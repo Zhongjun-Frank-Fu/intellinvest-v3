@@ -1,0 +1,391 @@
+---
+import ProdLayout from '../layouts/ProdLayout.astro';
+import AiRecommendation from '../components/AiRecommendation.astro';
+// TODO: Sprint B — reports and performance data will be fetched client-side via ReportsDashboard island
+const activeReports: any[] = [];
+const mockPerformanceHistory: {month: string; portfolio: number; benchmark: number}[] = [];
+
+// TODO: Fetch user portfolios via api.portfolio.list()
+const portfolios: {id: string; name: string; type: 'paper' | 'live'}[] = [];
+
+const reportTemplates = [
+  { type: 'performance', icon: 'trending_up', name: 'Monthly Performance', description: 'Track returns, alpha, and benchmark comparison' },
+  { type: 'risk', icon: 'shield', name: 'Risk Analysis', description: 'Portfolio beta, VaR, drawdown, and stress tests' },
+  { type: 'tax', icon: 'receipt_long', name: 'Tax Optimization', description: 'Capital gains, tax-loss harvesting opportunities' },
+  { type: 'backtest', icon: 'science', name: 'Strategy Backtest', description: 'Historical simulation of your investment strategy' },
+];
+
+const metricsCards = [
+  { href: '/reports/metrics/return', icon: 'trending_up', iconColor: 'var(--color-accent)', label: 'Total Return', value: '—', valueColor: 'var(--color-text-muted)', sub: 'Generate a report to see metrics' },
+  { href: '/reports/metrics/risk', icon: 'shield', iconColor: 'var(--color-warning)', label: 'Risk Score', value: '—', valueColor: 'var(--color-text-muted)', sub: 'Generate a report to see metrics' },
+  { href: '/reports/metrics/sector', icon: 'donut_large', iconColor: 'var(--color-primary)', label: 'Top Sector', value: '—', valueColor: 'var(--color-text-muted)', sub: 'Generate a report to see metrics' },
+  { href: '/reports/metrics/sharpe', icon: 'analytics', iconColor: 'var(--color-accent)', label: 'Sharpe Ratio', value: '—', valueColor: 'var(--color-text-muted)', sub: 'Generate a report to see metrics' },
+];
+---
+
+<ProdLayout title="Reports" activeTab="cabin" activeNav="reports">
+<div class="p-4 lg:p-8 page-enter">
+  <div class="flex flex-col lg:flex-row gap-6 max-w-7xl mx-auto">
+    <!-- Main Content -->
+    <div class="flex-1 flex flex-col gap-5">
+      <!-- Header row -->
+      <div class="flex items-center justify-between fade-up">
+        <div>
+          <h1 class="text-2xl font-bold text-[var(--color-heading)]">Reports</h1>
+          <p class="text-sm text-[var(--color-text-muted)] mt-1">AI-generated insights and analytics</p>
+        </div>
+        <a href="/chat?intent=generate-report&from=reports&source=system" class="flex items-center gap-2 rounded-lg bg-[var(--color-primary)] px-4 py-2.5 text-sm font-medium text-white hover:bg-[var(--color-primary-dark)] transition-colors btn-press btn-glow btn-icon-hover no-underline">
+          <span class="material-symbols-outlined text-lg">auto_awesome</span>
+          Generate Report
+        </a>
+      </div>
+
+      <!-- Portfolio Tabs -->
+      <div class="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-hide" id="portfolio-tabs">
+        {portfolios.map((p, i) => (
+          <button
+            data-portfolio-id={p.id}
+            class={`flex items-center gap-2 px-4 py-2 rounded-full text-xs font-medium whitespace-nowrap transition-all btn-press ${i === 0 ? 'bg-[var(--color-primary)] text-white shadow-sm' : 'bg-[var(--color-surface-inset)] text-[var(--color-text-muted)] border border-[var(--color-border)] hover:border-[var(--color-primary)]/50 hover:text-[var(--color-heading)]'}`}
+          >
+            <span class="material-symbols-outlined text-sm">{p.type === 'paper' ? 'description' : 'account_balance'}</span>
+            {p.name}
+          </button>
+        ))}
+      </div>
+
+      <!-- Performance Overview -->
+      <div class="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-6 card-interactive">
+        <div class="flex items-center justify-between mb-6">
+          <h2 class="text-lg font-semibold text-[var(--color-heading)]">Performance vs Benchmark</h2>
+          <div class="flex items-center gap-4 text-xs">
+            <span class="flex items-center gap-1.5">
+              <span class="w-3 h-0.5 bg-[var(--color-primary)] rounded"></span>
+              Portfolio
+            </span>
+            <span class="flex items-center gap-1.5">
+              <span class="w-3 h-0.5 bg-[var(--color-text-muted)] rounded"></span>
+              S&P 500
+            </span>
+          </div>
+        </div>
+        <div class="flex items-end gap-3 h-48">
+          {mockPerformanceHistory.map((m) => (
+            <div class="flex-1 flex flex-col items-center gap-1">
+              <div class="w-full flex items-end justify-center gap-1 h-40">
+                <div
+                  class={`w-5 rounded-t transition-all bar-animate ${m.portfolio >= 0 ? 'bg-[var(--color-primary)]' : 'bg-[var(--color-danger)]'}`}
+                  style={`height: ${Math.abs(m.portfolio) * 20}px`}
+                  title={`Portfolio: ${m.portfolio > 0 ? '+' : ''}${m.portfolio}%`}
+                ></div>
+                <div
+                  class={`w-5 rounded-t transition-all bar-animate ${m.benchmark >= 0 ? 'bg-[var(--color-border-hover)]' : 'bg-[var(--color-danger)]/50'}`}
+                  style={`height: ${Math.abs(m.benchmark) * 20}px`}
+                  title={`Benchmark: ${m.benchmark > 0 ? '+' : ''}${m.benchmark}%`}
+                ></div>
+              </div>
+              <span class="text-xs text-[var(--color-text-muted)]">{m.month}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <!-- Key Metrics Dashboard (clickable) -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 cascade">
+        {metricsCards.map((m) => (
+          <a href={m.href} class="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4 fade-up stat-card group hover:border-[var(--color-primary)]/50 transition-all no-underline block">
+            <div class="flex items-center justify-between mb-2">
+              <div class="flex items-center gap-2">
+                <span class="material-symbols-outlined text-sm" style={`color: ${m.iconColor}`}>{m.icon}</span>
+                <span class="text-[10px] text-[var(--color-text-muted)] uppercase tracking-wider">{m.label}</span>
+              </div>
+              <span class="material-symbols-outlined text-xs text-[var(--color-text-muted)] opacity-0 group-hover:opacity-100 transition-opacity">chevron_right</span>
+            </div>
+            <p class="text-xl font-bold tabular-nums" style={`color: ${m.valueColor}`}>{m.value}</p>
+            <p class="text-[10px] text-[var(--color-text-muted)] mt-1">{m.sub}</p>
+          </a>
+        ))}
+      </div>
+
+      <!-- Recent Reports (expandable) -->
+      <div>
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-sm font-semibold text-[var(--color-heading)]">Recent Reports</h2>
+          <button id="toggle-reports" class="text-[10px] text-[var(--color-primary)] font-medium flex items-center gap-1 hover:underline btn-press">
+            <span id="toggle-reports-label">View All</span>
+            <span class="material-symbols-outlined text-xs" id="toggle-reports-icon">expand_more</span>
+          </button>
+        </div>
+        <div id="recent-reports-list" class="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] overflow-hidden divide-y divide-[var(--color-border)]">
+          <p class="text-sm text-[var(--color-text-muted)] text-center py-6">Loading reports...</p>
+        </div>
+      </div>
+
+      <!-- Report Library (collapsible) -->
+      <div>
+        <button id="toggle-library" class="w-full flex items-center justify-between p-4 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] hover:border-[var(--color-primary)]/30 transition-colors btn-press">
+          <div class="flex items-center gap-2">
+            <span class="material-symbols-outlined text-base text-[var(--color-primary)]">library_books</span>
+            <span class="text-sm font-semibold text-[var(--color-heading)]">Report Library</span>
+            <span class="text-[10px] text-[var(--color-text-muted)] bg-[var(--color-surface-inset)] px-2 py-0.5 rounded-full">{reportTemplates.length} templates</span>
+          </div>
+          <span class="material-symbols-outlined text-sm text-[var(--color-text-muted)]" id="toggle-library-icon">expand_more</span>
+        </button>
+        <div id="library-content" class="hidden mt-3 grid grid-cols-1 sm:grid-cols-2 gap-3">
+          {reportTemplates.map((t) => (
+            <div class="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4 card-interactive">
+              <div class="flex items-start gap-3">
+                <div class="w-9 h-9 rounded-lg bg-[var(--color-primary)]/10 flex items-center justify-center flex-shrink-0 mt-0.5">
+                  <span class="material-symbols-outlined text-base text-[var(--color-primary)]">{t.icon}</span>
+                </div>
+                <div class="flex-1 min-w-0">
+                  <h4 class="text-sm font-semibold text-[var(--color-heading)]">{t.name}</h4>
+                  <p class="text-[10px] text-[var(--color-text-muted)] mt-0.5 leading-relaxed">{t.description}</p>
+                  <a href={`/chat?intent=generate-report&type=${t.type}&from=reports&source=system`} class="mt-2 inline-flex items-center gap-1 text-[10px] font-medium text-[var(--color-primary)] hover:underline no-underline">
+                    <span class="material-symbols-outlined text-xs">auto_awesome</span>
+                    Generate
+                  </a>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <!-- Chat CTA -->
+      <a href="/chat?intent=generate-report&from=reports&source=system" class="flex items-center justify-between p-4 rounded-xl border border-[var(--color-primary)]/30 bg-[var(--color-primary)]/5 hover:bg-[var(--color-primary)]/10 transition-colors no-underline group">
+        <div class="flex items-center gap-3">
+          <span class="material-symbols-outlined text-lg text-[var(--color-primary)]">chat</span>
+          <div>
+            <p class="text-sm font-semibold text-[var(--color-heading)]">Discuss Reports with AI</p>
+            <p class="text-[10px] text-[var(--color-text-muted)]">Ask questions, compare periods, or generate new reports</p>
+          </div>
+        </div>
+        <span class="material-symbols-outlined text-sm text-[var(--color-primary)] group-hover:translate-x-1 transition-transform">arrow_forward</span>
+      </a>
+    </div>
+
+    <!-- Right Sidebar -->
+    <aside class="w-full lg:w-80 flex-shrink-0 flex flex-col gap-5 slide-in-right">
+      <!-- Scheduled Reports -->
+      <div class="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-5 card-interactive">
+        <div class="flex items-center gap-2 mb-4">
+          <span class="material-symbols-outlined text-[var(--color-primary)] text-lg">schedule</span>
+          <h3 class="text-sm font-semibold text-[var(--color-heading)]">Scheduled Reports</h3>
+        </div>
+        <div class="space-y-3">
+          <div class="flex items-center justify-between p-3 rounded-lg bg-[var(--color-surface-inset)] border border-[var(--color-border)] row-hover">
+            <div>
+              <p class="text-xs font-medium text-[var(--color-heading)]">Weekly Performance</p>
+              <p class="text-[10px] text-[var(--color-text-muted)]">Every Monday, 8:00 AM</p>
+            </div>
+            <span class="text-[10px] font-medium text-[var(--color-accent)] bg-[var(--color-accent)]/10 px-2 py-0.5 rounded">Active</span>
+          </div>
+          <div class="flex items-center justify-between p-3 rounded-lg bg-[var(--color-surface-inset)] border border-[var(--color-border)] row-hover">
+            <div>
+              <p class="text-xs font-medium text-[var(--color-heading)]">Monthly Summary</p>
+              <p class="text-[10px] text-[var(--color-text-muted)]">1st of month, 9:00 AM</p>
+            </div>
+            <span class="text-[10px] font-medium text-[var(--color-accent)] bg-[var(--color-accent)]/10 px-2 py-0.5 rounded">Active</span>
+          </div>
+          <div class="flex items-center justify-between p-3 rounded-lg bg-[var(--color-surface-inset)] border border-[var(--color-border)] row-hover">
+            <div>
+              <p class="text-xs font-medium text-[var(--color-heading)]">Tax Report</p>
+              <p class="text-[10px] text-[var(--color-text-muted)]">Quarterly</p>
+            </div>
+            <span class="text-[10px] font-medium text-[var(--color-warning)] bg-[var(--color-warning)]/10 px-2 py-0.5 rounded">Paused</span>
+          </div>
+        </div>
+        <button onclick="window.showToast&&window.showToast('Report schedule configured','success')" class="mt-4 w-full text-xs text-[var(--color-text-muted)] font-medium flex items-center justify-center gap-1 py-2 rounded-lg border border-dashed border-[var(--color-border)] hover:border-[var(--color-primary)] hover:text-[var(--color-primary)] transition-colors btn-press">
+          <span class="material-symbols-outlined text-sm">add</span>
+          Schedule New Report
+        </button>
+      </div>
+
+      <!-- Export Options -->
+      <div class="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-5 card-interactive">
+        <div class="flex items-center gap-2 mb-4">
+          <span class="material-symbols-outlined text-[var(--color-primary)] text-lg">download</span>
+          <h3 class="text-sm font-semibold text-[var(--color-heading)]">Export</h3>
+        </div>
+        <div class="grid grid-cols-2 gap-2 stagger">
+          <button id="export-pdf-btn" class="flex items-center justify-center gap-1.5 p-2.5 rounded-lg bg-[var(--color-surface-inset)] border border-[var(--color-border)] hover:border-[var(--color-primary)]/50 transition-colors text-xs text-[var(--color-text-muted)] hover:text-[var(--color-heading)] btn-press">
+            <span class="material-symbols-outlined text-base">picture_as_pdf</span>
+            PDF
+          </button>
+          <button id="export-csv-btn" class="flex items-center justify-center gap-1.5 p-2.5 rounded-lg bg-[var(--color-surface-inset)] border border-[var(--color-border)] hover:border-[var(--color-primary)]/50 transition-colors text-xs text-[var(--color-text-muted)] hover:text-[var(--color-heading)] btn-press">
+            <span class="material-symbols-outlined text-base">table_view</span>
+            CSV
+          </button>
+          <button id="export-json-btn" class="flex items-center justify-center gap-1.5 p-2.5 rounded-lg bg-[var(--color-surface-inset)] border border-[var(--color-border)] hover:border-[var(--color-primary)]/50 transition-colors text-xs text-[var(--color-text-muted)] hover:text-[var(--color-heading)] btn-press">
+            <span class="material-symbols-outlined text-base">data_object</span>
+            JSON
+          </button>
+          <button onclick="navigator.clipboard.writeText(window.location.href);window.showToast&&window.showToast('Share link copied!','success')" class="flex items-center justify-center gap-1.5 p-2.5 rounded-lg bg-[var(--color-surface-inset)] border border-[var(--color-border)] hover:border-[var(--color-primary)]/50 transition-colors text-xs text-[var(--color-text-muted)] hover:text-[var(--color-heading)] btn-press">
+            <span class="material-symbols-outlined text-base">share</span>
+            Share
+          </button>
+        </div>
+      </div>
+
+      <AiRecommendation page="reports" />
+    </aside>
+  </div>
+</div>
+<script>
+  // Portfolio tab switching
+  document.getElementById('portfolio-tabs')?.addEventListener('click', (e) => {
+    const btn = (e.target as HTMLElement).closest('button');
+    if (!btn) return;
+    document.querySelectorAll('#portfolio-tabs button').forEach((b) => {
+      b.className = b === btn
+        ? 'flex items-center gap-2 px-4 py-2 rounded-full text-xs font-medium whitespace-nowrap transition-all btn-press bg-[var(--color-primary)] text-white shadow-sm'
+        : 'flex items-center gap-2 px-4 py-2 rounded-full text-xs font-medium whitespace-nowrap transition-all btn-press bg-[var(--color-surface-inset)] text-[var(--color-text-muted)] border border-[var(--color-border)] hover:border-[var(--color-primary)]/50 hover:text-[var(--color-heading)]';
+    });
+    (window as any).showToast?.(`Viewing ${btn.textContent?.trim()}`, 'info');
+  });
+
+  // Recent Reports expand/collapse
+  let reportsExpanded = false;
+  document.getElementById('toggle-reports')?.addEventListener('click', () => {
+    reportsExpanded = !reportsExpanded;
+    document.querySelectorAll('[data-report-row]').forEach((row, i) => {
+      if (i >= 3) (row as HTMLElement).classList.toggle('hidden', !reportsExpanded);
+    });
+    document.getElementById('toggle-reports-label')!.textContent = reportsExpanded ? 'Collapse' : 'View All';
+    document.getElementById('toggle-reports-icon')!.textContent = reportsExpanded ? 'expand_less' : 'expand_more';
+  });
+
+  // Report Library expand/collapse
+  document.getElementById('toggle-library')?.addEventListener('click', () => {
+    const content = document.getElementById('library-content')!;
+    const icon = document.getElementById('toggle-library-icon')!;
+    const isHidden = content.classList.contains('hidden');
+    content.classList.toggle('hidden', !isHidden);
+    icon.textContent = isHidden ? 'expand_less' : 'expand_more';
+  });
+
+  // Export handlers
+  function downloadBlob(content: string, filename: string, mime: string) {
+    const blob = new Blob([content], { type: mime });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = filename; a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  const reportDate = new Date().toISOString().slice(0, 10);
+
+  document.getElementById('export-csv-btn')?.addEventListener('click', () => {
+    const csv = 'Metric,Value\nTotal Return,—\nRisk Score,—\nTop Sector,—\nSharpe Ratio,—\nBeta,—\nVaR,—';
+    downloadBlob(csv, `report-${reportDate}.csv`, 'text/csv;charset=utf-8;');
+    (window as any).showToast?.('CSV downloaded', 'success');
+  });
+
+  document.getElementById('export-json-btn')?.addEventListener('click', () => {
+    const json = JSON.stringify({ title: 'IntelliInvest Report', date: reportDate, metrics: { totalReturn: '—', riskScore: '—', topSector: '—', sharpeRatio: '—' } }, null, 2);
+    downloadBlob(json, `report-${reportDate}.json`, 'application/json');
+    (window as any).showToast?.('JSON downloaded', 'success');
+  });
+
+  document.getElementById('export-pdf-btn')?.addEventListener('click', () => {
+    const txt = `INTELLINVEST PERFORMANCE REPORT\nDate: ${reportDate}\n\n--- Key Metrics ---\nTotal Return: —\nRisk Score: —\nTop Sector: —\nSharpe Ratio: —\n\nGenerated by IntelliInvest AI`;
+    downloadBlob(txt, `report-${reportDate}.txt`, 'text/plain');
+    (window as any).showToast?.('Report exported (TXT format)', 'success');
+  });
+
+  // ─── Hydrate Reports page from API ───
+  (async () => {
+    const base = document.querySelector('meta[name="api-base-url"]')?.getAttribute('content') ?? 'http://localhost:3001';
+
+    // ─── Hydrate Portfolio Tabs ───
+    const tabsContainer = document.getElementById('portfolio-tabs');
+    try {
+      const pRes = await fetch(`${base}/v3/portfolios?page=1&page_size=20`, { credentials: 'include' });
+      if (pRes.ok) {
+        const pJson = await pRes.json();
+        const portfolios = pJson.data?.portfolios ?? pJson.data?.items ?? [];
+        if (portfolios.length > 0 && tabsContainer) {
+          tabsContainer.innerHTML = portfolios.map((p: any, i: number) => {
+            const name = p.name ?? p.portfolio_name ?? 'Portfolio';
+            const type = p.type ?? p.portfolio_type ?? 'paper';
+            const icon = type === 'paper' ? 'description' : 'account_balance';
+            const cls = i === 0
+              ? 'flex items-center gap-2 px-4 py-2 rounded-full text-xs font-medium whitespace-nowrap transition-all btn-press bg-[var(--color-primary)] text-white shadow-sm'
+              : 'flex items-center gap-2 px-4 py-2 rounded-full text-xs font-medium whitespace-nowrap transition-all btn-press bg-[var(--color-surface-inset)] text-[var(--color-text-muted)] border border-[var(--color-border)] hover:border-[var(--color-primary)]/50 hover:text-[var(--color-heading)]';
+            return `<button data-portfolio-id="${p.id}" class="${cls}"><span class="material-symbols-outlined text-sm">${icon}</span>${name}</button>`;
+          }).join('');
+        }
+      }
+    } catch { /* portfolio tabs remain empty */ }
+
+    // ─── Hydrate Recent Reports ───
+    const container = document.getElementById('recent-reports-list');
+    if (!container) return;
+    try {
+      const res = await fetch(`${base}/v3/reports?page=1&page_size=10`, { credentials: 'include' });
+      if (!res.ok) throw new Error(`${res.status}`);
+      const json = await res.json();
+      const reports = json.data?.reports ?? json.data?.items ?? [];
+      if (reports.length === 0) {
+        container.innerHTML = '<p class="text-sm text-[var(--color-text-muted)] text-center py-6">No reports yet. Click <strong>Generate Report</strong> to create your first one.</p>';
+      } else {
+        container.innerHTML = reports.map((r: any, i: number) => {
+          const title = r.title ?? r.report_type ?? 'Report';
+          const type = r.report_type ?? '';
+          const date = r.created_at ?? r.createdAt ?? r.updated_at;
+          const dateStr = date ? new Date(date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : '';
+          const typeIcons: Record<string, string> = { performance: 'trending_up', risk: 'shield', tax: 'receipt_long', backtest: 'science' };
+          const icon = typeIcons[type] ?? 'description';
+          return `<div data-report-row class="flex items-center gap-4 p-4 hover:bg-[var(--color-surface-inset)] transition-colors cursor-pointer${i >= 3 ? ' hidden' : ''}" data-report-id="${r.id ?? ''}">
+            <div class="w-9 h-9 rounded-lg bg-[var(--color-primary)]/10 flex items-center justify-center flex-shrink-0">
+              <span class="material-symbols-outlined text-base text-[var(--color-primary)]">${icon}</span>
+            </div>
+            <div class="flex-1 min-w-0">
+              <h3 class="text-sm font-semibold text-[var(--color-heading)] truncate">${title}</h3>
+              <p class="text-[10px] text-[var(--color-text-muted)]">${type}${dateStr ? ` · ${dateStr}` : ''}</p>
+            </div>
+            <span class="material-symbols-outlined text-sm text-[var(--color-text-muted)]">chevron_right</span>
+          </div>`;
+        }).join('');
+
+        // ─── Hydrate key metrics from the most recent report ───
+        const latestReport = reports[0];
+        if (latestReport) {
+          const metrics = latestReport.metrics ?? latestReport.data?.metrics;
+          if (metrics) {
+            const metricEls = document.querySelectorAll('.stat-card .text-xl.font-bold');
+            const metricSubs = document.querySelectorAll('.stat-card .text-\\[10px\\].text-\\[var\\(--color-text-muted\\)\\].mt-1');
+            const vals = [
+              metrics.total_return != null ? `${metrics.total_return > 0 ? '+' : ''}${metrics.total_return}%` : null,
+              metrics.risk_score != null ? `${metrics.risk_score}/100` : null,
+              metrics.top_sector ?? null,
+              metrics.sharpe_ratio != null ? String(Number(metrics.sharpe_ratio).toFixed(2)) : null,
+            ];
+            const colors = [
+              metrics.total_return != null ? (metrics.total_return >= 0 ? 'var(--color-accent)' : 'var(--color-danger)') : null,
+              metrics.risk_score != null ? 'var(--color-warning)' : null,
+              metrics.top_sector ? 'var(--color-primary)' : null,
+              metrics.sharpe_ratio != null ? 'var(--color-accent)' : null,
+            ];
+            metricEls.forEach((el, i) => {
+              if (vals[i]) {
+                el.textContent = vals[i]!;
+                if (colors[i]) (el as HTMLElement).style.color = colors[i]!;
+              }
+            });
+            metricSubs.forEach((el) => {
+              if (el.textContent?.includes('Generate a report')) {
+                el.textContent = `From latest report · ${new Date(latestReport.created_at ?? latestReport.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`;
+              }
+            });
+          }
+        }
+      }
+    } catch {
+      if (container) {
+        container.innerHTML = '<p class="text-sm text-[var(--color-text-muted)] text-center py-6">No reports yet. Click <strong>Generate Report</strong> to create your first one.</p>';
+      }
+    }
+  })();
+</script>
+</ProdLayout>

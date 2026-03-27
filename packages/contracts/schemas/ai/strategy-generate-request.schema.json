@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://intellinvest.dev/schemas/ai/strategy-generate-request.schema.json",
+  "title": "Strategy Generate Request",
+  "description": "策略生成 AI 输入 — use_case: strategy.generate",
+  "type": "object",
+  "properties": {
+    "goal": {
+      "type": "object",
+      "description": "用户投资目标",
+      "properties": {
+        "title": { "type": "string" },
+        "description": { "type": ["string", "null"] },
+        "target_amount": { "type": ["string", "null"] },
+        "target_date": { "type": ["string", "null"], "format": "date" },
+        "priority": { "type": "integer", "minimum": 1, "maximum": 5 }
+      },
+      "required": ["title", "priority"],
+      "additionalProperties": false
+    },
+    "profile": {
+      "type": "object",
+      "description": "用户投资偏好",
+      "properties": {
+        "risk_tolerance": { "type": "string", "enum": ["low", "moderate", "high", "aggressive"] },
+        "investment_horizon": { "type": "string", "enum": ["short", "medium", "long"] },
+        "monthly_budget": { "type": "string", "pattern": "^[0-9]+(\\.[0-9]+)?$" },
+        "experience_level": { "type": "string", "enum": ["beginner", "intermediate", "advanced"] },
+        "preferred_assets": { "type": "array", "items": { "type": "string" }, "default": [] }
+      },
+      "required": ["risk_tolerance", "investment_horizon", "monthly_budget", "experience_level"],
+      "additionalProperties": false
+    },
+    "market": {
+      "type": "object",
+      "description": "当前市场快照",
+      "properties": {
+        "trend_bias": { "type": "string", "enum": ["bullish", "neutral", "bearish"] },
+        "volatility_regime": { "type": "string", "enum": ["low", "normal", "high", "extreme"] },
+        "indices": { "type": "object", "additionalProperties": true },
+        "key_drivers": { "type": "array", "items": { "type": "string" }, "default": [] }
+      },
+      "required": ["trend_bias", "volatility_regime"],
+      "additionalProperties": false
+    },
+    "holdings": {
+      "type": "array",
+      "description": "当前持仓",
+      "items": {
+        "type": "object",
+        "properties": {
+          "symbol": { "type": "string" },
+          "asset_type": { "type": "string" },
+          "quantity": { "type": "string" },
+          "cost_basis": { "type": "string" },
+          "market_value": { "type": ["string", "null"] }
+        },
+        "required": ["symbol", "asset_type", "quantity", "cost_basis"],
+        "additionalProperties": false
+      },
+      "default": []
+    }
+  },
+  "required": ["goal", "profile", "market"],
+  "additionalProperties": false
+}

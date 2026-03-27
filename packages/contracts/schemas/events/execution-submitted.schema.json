@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://intellinvest.dev/schemas/events/execution-submitted.schema.json",
+  "title": "Execution Order Submitted Event Payload",
+  "description": "execution.order.submitted 事件 payload — Connector Hub 触发",
+  "type": "object",
+  "properties": {
+    "order_request_id": { "type": "string", "format": "uuid" },
+    "external_order_id": { "type": "string", "description": "Broker 端订单 ID" },
+    "connector_account_id": { "type": "string", "format": "uuid" },
+    "symbol": { "type": "string" },
+    "quantity": { "type": "string" },
+    "side": { "type": "string", "enum": ["buy", "sell"] },
+    "submitted_at": { "type": "string", "format": "date-time" }
+  },
+  "required": ["order_request_id", "external_order_id", "connector_account_id", "symbol", "quantity", "side", "submitted_at"],
+  "additionalProperties": false
+}

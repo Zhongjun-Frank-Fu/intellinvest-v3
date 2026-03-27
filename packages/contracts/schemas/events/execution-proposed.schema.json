@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://intellinvest.dev/schemas/events/execution-proposed.schema.json",
+  "title": "Execution Intent Proposed Event Payload",
+  "description": "execution.intent.proposed 事件 payload — Portfolio Module 触发",
+  "type": "object",
+  "properties": {
+    "intent_id": { "type": "string", "format": "uuid" },
+    "user_id": { "type": "string", "format": "uuid" },
+    "portfolio_id": { "type": "string", "format": "uuid" },
+    "symbol": { "type": "string" },
+    "quantity": { "type": "string" },
+    "intent_type": { "type": "string", "enum": ["buy", "sell", "rebalance"] },
+    "proposed_by": { "type": "string", "enum": ["ai", "user", "system"] },
+    "risk_level": { "type": "string", "enum": ["low", "medium", "high"] },
+    "expires_at": { "type": "string", "format": "date-time" }
+  },
+  "required": ["intent_id", "user_id", "portfolio_id", "symbol", "quantity", "intent_type", "proposed_by", "risk_level", "expires_at"],
+  "additionalProperties": false
+}

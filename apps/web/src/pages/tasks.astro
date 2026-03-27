@@ -1,0 +1,168 @@
+---
+import ProdLayout from '../layouts/ProdLayout.astro';
+import AiRecommendation from '../components/AiRecommendation.astro';
+import TaskDashboard from '../islands/TaskDashboard';
+import TaskCalendar from '../islands/TaskCalendar';
+
+const CATEGORY_META: Record<string, { icon: string; color: string }> = {
+  research: { icon: 'search', color: 'var(--color-primary)' },
+  buy: { icon: 'shopping_cart', color: 'var(--color-accent)' },
+  sell: { icon: 'sell', color: 'var(--color-danger)' },
+  rebalance: { icon: 'balance', color: 'var(--color-warning)' },
+  monitor: { icon: 'monitoring', color: 'var(--color-secondary)' },
+  hold: { icon: 'front_hand', color: 'var(--color-text-muted)' },
+  alert: { icon: 'notifications', color: 'var(--color-warning)' },
+};
+---
+
+<ProdLayout title="Tasks" activeTab="cabin" activeNav="tasks">
+  <div class="p-4 lg:p-8 page-enter">
+  <div class="flex flex-col lg:flex-row gap-6 max-w-7xl mx-auto">
+    <!-- Main Content -->
+    <div class="flex-1 flex flex-col gap-5">
+      <!-- Header -->
+      <div class="flex items-center justify-between fade-up">
+        <div>
+          <h1 class="text-2xl font-bold text-[var(--color-heading)]" data-i18n="task.page_title">Daily Tasks</h1>
+          <p class="text-sm text-[var(--color-text-muted)] mt-1">
+            {new Date().toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}
+          </p>
+        </div>
+        <div class="flex items-center gap-2">
+          <!-- View Toggle -->
+          <div id="view-toggle" class="flex items-center gap-0.5 p-1 rounded-lg bg-[var(--color-surface-inset)] border border-[var(--color-border)]">
+            <button data-view="list" class="flex items-center gap-1 px-2.5 py-1.5 rounded text-xs font-medium bg-[var(--color-primary)] text-white transition-all btn-press">
+              <span class="material-symbols-outlined text-sm">dashboard</span>Dashboard
+            </button>
+            <button data-view="calendar" class="flex items-center gap-1 px-2.5 py-1.5 rounded text-xs font-medium text-[var(--color-text-muted)] hover:text-[var(--color-heading)] transition-all btn-press">
+              <span class="material-symbols-outlined text-sm">calendar_month</span>Calendar
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Task Views (switchable: Dashboard / Calendar) -->
+      <div id="view-list">
+        <TaskDashboard client:load />
+      </div>
+      <div id="view-calendar" style="display:none">
+        <TaskCalendar client:load />
+      </div>
+    </div>
+
+    <!-- Right Sidebar -->
+    <aside class="w-full lg:w-80 flex-shrink-0 flex flex-col gap-5 slide-in-right">
+      <!-- Daily Summary -->
+      <div class="rounded-xl bg-gradient-to-br from-[var(--color-surface)] to-[var(--color-surface-inset)] border border-[var(--color-border)] p-5 relative overflow-hidden">
+        <div class="absolute -top-10 -right-10 w-32 h-32 bg-[var(--color-accent)]/10 rounded-full blur-2xl"></div>
+        <div class="relative z-10">
+          <div class="flex items-center gap-2 mb-3">
+            <span class="material-symbols-outlined text-[var(--color-accent)]">task_alt</span>
+            <h3 class="text-sm font-semibold text-[var(--color-heading)]" data-i18n="task.daily_summary">Daily Summary</h3>
+          </div>
+          <div class="flex items-center justify-center my-4">
+            <div class="relative w-28 h-28 flex items-center justify-center">
+              <svg class="w-full h-full transform -rotate-90" role="img" id="summary-gauge" aria-label="Task completion: 0%">
+                <circle class="text-[var(--color-border-hover)]" cx="56" cy="56" fill="transparent" r="48" stroke="currentColor" stroke-width="8"></circle>
+                <circle id="summary-gauge-fill" class="text-[var(--color-accent)] gauge-animate" cx="56" cy="56" fill="transparent" r="48" stroke="currentColor" stroke-dasharray={`${2 * Math.PI * 48}`} stroke-dashoffset={`${2 * Math.PI * 48}`} stroke-linecap="round" stroke-width="8"></circle>
+              </svg>
+              <div class="absolute inset-0 flex flex-col items-center justify-center">
+                <span id="summary-done-count" class="text-2xl font-bold text-[var(--color-heading)]">0</span>
+                <span class="text-[10px] text-[var(--color-text-muted)]">of <span id="summary-total">0</span> <span data-i18n="task.of_done">done</span></span>
+              </div>
+            </div>
+          </div>
+          <p id="summary-remaining" class="text-xs text-[var(--color-text-muted)] text-center">Loading...</p>
+        </div>
+      </div>
+
+      <!-- Task Categories -->
+      <div class="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-5">
+        <div class="flex items-center gap-2 mb-4">
+          <span class="material-symbols-outlined text-[var(--color-primary)] text-lg">category</span>
+          <h3 class="text-sm font-semibold text-[var(--color-heading)]" data-i18n="task.categories">Task Categories</h3>
+        </div>
+        <div id="category-list" class="space-y-2 stagger-fast">
+          {Object.entries(CATEGORY_META).map(([type, meta]) => (
+            <div class="flex items-center gap-3 p-2.5 rounded-lg row-hover opacity-40" data-cat-type={type}>
+              <div class="w-8 h-8 rounded-lg flex items-center justify-center" style={`background: ${meta.color}15`}>
+                <span class="material-symbols-outlined text-base" style={`color: ${meta.color}`}>{meta.icon}</span>
+              </div>
+              <div class="flex-1">
+                <p class="text-xs font-medium text-[var(--color-heading)] capitalize">{type}</p>
+              </div>
+              <span class="text-xs font-bold bg-[var(--color-surface-inset)] px-2 py-0.5 rounded text-[var(--color-text-muted)]" data-cat-count>0</span>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <AiRecommendation page="tasks" />
+    </aside>
+  </div>
+  </div>
+<script>
+  // View toggle
+  document.getElementById('view-toggle')?.addEventListener('click', (e) => {
+    const btn = (e.target as HTMLElement).closest('button[data-view]') as HTMLButtonElement | null;
+    if (!btn) return;
+    const view = btn.dataset.view;
+    document.querySelectorAll('#view-toggle button').forEach((b) => {
+      b.className = 'flex items-center gap-1 px-2.5 py-1.5 rounded text-xs font-medium text-[var(--color-text-muted)] hover:text-[var(--color-heading)] transition-all btn-press';
+    });
+    btn.className = 'flex items-center gap-1 px-2.5 py-1.5 rounded text-xs font-medium bg-[var(--color-primary)] text-white transition-all btn-press';
+    const listEl = document.getElementById('view-list');
+    const calEl = document.getElementById('view-calendar');
+    if (listEl && calEl) {
+      listEl.style.display = view === 'list' ? '' : 'none';
+      calEl.style.display = view === 'calendar' ? '' : 'none';
+    }
+  });
+
+  // Hydrate sidebar stats from API
+  (async () => {
+    const base = document.querySelector('meta[name="api-base-url"]')?.getAttribute('content') ?? 'http://localhost:3001';
+    try {
+      const res = await fetch(`${base}/v3/tasks/daily/stats`, { credentials: 'include', headers: { 'Content-Type': 'application/json' } });
+      if (!res.ok) return;
+      const json = await res.json();
+      const s = json.data?.stats;
+      if (!s) return;
+
+      const pending = s.pending ?? 0;
+      const completed = s.completed ?? 0;
+      const skipped = s.skipped ?? 0;
+      const total = s.total ?? 0;
+      const progress = total > 0 ? Math.round(((completed + skipped) / total) * 100) : 0;
+
+      const setText = (id: string, text: string) => { const el = document.getElementById(id); if (el) el.textContent = text; };
+
+      // Daily summary gauge
+      const circumference = 2 * Math.PI * 48;
+      setText('summary-done-count', String(completed + skipped));
+      setText('summary-total', String(total));
+      const gaugeFill = document.getElementById('summary-gauge-fill');
+      if (gaugeFill) gaugeFill.setAttribute('stroke-dashoffset', String(circumference * (1 - progress / 100)));
+      const gauge = document.getElementById('summary-gauge');
+      if (gauge) gauge.setAttribute('aria-label', `Task completion: ${progress}%`);
+      setText('summary-remaining', pending > 0 ? `${pending} tasks remaining today` : 'All tasks completed!');
+
+      // Category counts
+      const byType = s.by_type ?? {};
+      document.querySelectorAll('[data-cat-type]').forEach((el) => {
+        const type = (el as HTMLElement).dataset.catType ?? '';
+        const count = byType[type] ?? 0;
+        const badge = el.querySelector('[data-cat-count]');
+        if (badge) {
+          badge.textContent = String(count);
+          if (count > 0) badge.className = 'text-xs font-bold bg-[var(--color-surface-inset)] px-2 py-0.5 rounded text-[var(--color-heading)]';
+        }
+        if (count > 0) (el as HTMLElement).classList.remove('opacity-40');
+      });
+    } catch {
+      const setText = (id: string, text: string) => { const el = document.getElementById(id); if (el) el.textContent = text; };
+      setText('summary-remaining', 'Connect to API to see your tasks');
+    }
+  })();
+</script>
+</ProdLayout>

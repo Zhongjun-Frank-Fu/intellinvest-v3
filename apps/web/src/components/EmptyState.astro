@@ -1,0 +1,25 @@
+---
+interface Props {
+  icon: string;
+  title: string;
+  description: string;
+  ctaText?: string;
+  ctaHref?: string;
+}
+
+const { icon, title, description, ctaText, ctaHref } = Astro.props;
+---
+
+<div class="flex flex-col items-center justify-center py-12 px-4 text-center fade-up">
+  <div class="w-16 h-16 rounded-2xl bg-[var(--color-surface-inset)] border border-[var(--color-border)] flex items-center justify-center mb-4 float-subtle">
+    <span class="material-symbols-outlined text-3xl text-[var(--color-text-muted)]">{icon}</span>
+  </div>
+  <h3 class="text-sm font-semibold text-[var(--color-heading)] mb-1">{title}</h3>
+  <p class="text-xs text-[var(--color-text-muted)] max-w-sm">{description}</p>
+  {ctaText && ctaHref && (
+    <a href={ctaHref} class="mt-4 flex items-center gap-1.5 text-xs font-medium text-[var(--color-primary)] hover:text-[var(--color-heading)] transition-colors no-underline btn-press link-slide">
+      <span class="material-symbols-outlined text-sm">arrow_forward</span>
+      {ctaText}
+    </a>
+  )}
+</div>

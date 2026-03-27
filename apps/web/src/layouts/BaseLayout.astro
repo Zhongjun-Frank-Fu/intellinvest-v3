@@ -1,0 +1,106 @@
+---
+import '../styles/design-tokens-v2.css';
+import { ClientRouter } from 'astro:transitions';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const { title = 'IntelliInvest', description = 'AI-driven investment advisory platform' } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en" class="dark scroll-smooth">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="api-base-url" content={import.meta.env.PUBLIC_API_URL ?? 'http://localhost:3001'} />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL@20..48,400,0..1&display=swap" rel="stylesheet" />
+    <ClientRouter />
+    <title>{title}</title>
+    <script is:inline>
+      (function() {
+        var t = localStorage.getItem('theme');
+        if (t === 'light') document.documentElement.classList.remove('dark');
+        else document.documentElement.classList.add('dark');
+      })();
+    </script>
+    <!-- NProgress bar styles -->
+    <style is:global>
+      #nprogress { pointer-events: none; }
+      #nprogress .bar {
+        background: var(--color-primary);
+        position: fixed;
+        z-index: 9999;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 2px;
+      }
+      #nprogress .peg {
+        display: block;
+        position: absolute;
+        right: 0;
+        width: 100px;
+        height: 100%;
+        box-shadow: 0 0 10px var(--color-primary), 0 0 5px var(--color-primary);
+        opacity: 1;
+        transform: rotate(3deg) translate(0px, -4px);
+      }
+    </style>
+  </head>
+  <body class="min-h-screen bg-[var(--color-surface-alt)] font-[var(--font-family-display)] text-[var(--color-text)] antialiased">
+    <slot />
+    <script>
+      // NProgress-like bar using Astro View Transitions lifecycle
+      function createProgressBar() {
+        let bar = document.getElementById('nprogress');
+        if (bar) return bar;
+        bar = document.createElement('div');
+        bar.id = 'nprogress';
+        bar.innerHTML = '<div class="bar"><div class="peg"></div></div>';
+        document.body.appendChild(bar);
+        return bar;
+      }
+
+      function startProgress() {
+        const bar = createProgressBar();
+        const inner = bar.querySelector('.bar') as HTMLElement;
+        if (inner) {
+          inner.style.transition = 'none';
+          inner.style.transform = 'translateX(-100%)';
+          inner.style.opacity = '1';
+          requestAnimationFrame(() => {
+            inner.style.transition = 'transform 8s cubic-bezier(0.1, 0.8, 0.2, 1)';
+            inner.style.transform = 'translateX(-15%)';
+          });
+        }
+      }
+
+      function finishProgress() {
+        const bar = document.getElementById('nprogress');
+        const inner = bar?.querySelector('.bar') as HTMLElement;
+        if (inner) {
+          inner.style.transition = 'transform 300ms ease, opacity 300ms ease 200ms';
+          inner.style.transform = 'translateX(0)';
+          inner.style.opacity = '0';
+        }
+      }
+
+      document.addEventListener('astro:before-preparation', startProgress);
+      document.addEventListener('astro:after-swap', finishProgress);
+      // Re-apply theme after View Transition swap
+      document.addEventListener('astro:after-swap', () => {
+        const t = localStorage.getItem('theme');
+        if (t === 'light') document.documentElement.classList.remove('dark');
+        else document.documentElement.classList.add('dark');
+      });
+    </script>
+  </body>
+</html>

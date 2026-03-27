@@ -1,0 +1,204 @@
+---
+import DemoV1Layout from '../layouts/DemoV1Layout.astro';
+import AiRecommendation from '../components/AiRecommendation.astro';
+import EmptyState from '../components/EmptyState.astro';
+import { mockReports, mockPerformanceHistory } from '../lib/mock-data';
+---
+
+<DemoV1Layout title="Reports" activeTab="cabin" activeNav="reports">
+<div class="p-4 lg:p-8 page-enter">
+  <div class="flex flex-col lg:flex-row gap-6 max-w-7xl mx-auto">
+    <!-- Main Content -->
+    <div class="flex-1 flex flex-col gap-6">
+      <!-- Header row -->
+      <div class="flex items-center justify-between">
+        <div>
+          <h1 class="text-2xl font-bold text-[var(--color-heading)]" data-i18n="page.reports">Reports</h1>
+          <p class="text-sm text-[var(--color-text-muted)] mt-1" data-i18n="report.subtitle">AI-generated insights and analytics</p>
+        </div>
+        <a href="/demov1.1-chat?intent=generate-report&from=reports" class="flex items-center gap-2 rounded-lg bg-[var(--color-primary)] px-4 py-2.5 text-sm font-medium text-white hover:bg-[var(--color-primary-dark)] transition-colors btn-press btn-glow btn-icon-hover no-underline">
+          <span class="material-symbols-outlined text-lg">auto_awesome</span>
+          <span data-i18n="report.generate">Generate Report</span>
+        </a>
+      </div>
+
+      <!-- Performance Overview -->
+      <div class="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-6 card-interactive">
+        <div class="flex items-center justify-between mb-6">
+          <h2 class="text-lg font-semibold text-[var(--color-heading)]" data-i18n="report.perf_vs_benchmark">Performance vs Benchmark</h2>
+          <div class="flex items-center gap-4 text-xs">
+            <span class="flex items-center gap-1.5">
+              <span class="w-3 h-0.5 bg-[var(--color-primary)] rounded"></span>
+              <span data-i18n="report.portfolio_legend">Portfolio</span>
+            </span>
+            <span class="flex items-center gap-1.5">
+              <span class="w-3 h-0.5 bg-[var(--color-text-muted)] rounded"></span>
+              <span data-i18n="report.benchmark_legend">S&P 500</span>
+            </span>
+          </div>
+        </div>
+        <!-- Bar chart -->
+        <div class="flex items-end gap-3 h-48">
+          {mockPerformanceHistory.map((m) => (
+            <div class="flex-1 flex flex-col items-center gap-1">
+              <div class="w-full flex items-end justify-center gap-1 h-40">
+                <div
+                  class={`w-5 rounded-t transition-all bar-animate ${m.portfolio >= 0 ? 'bg-[var(--color-primary)]' : 'bg-[var(--color-danger)]'}`}
+                  style={`height: ${Math.abs(m.portfolio) * 20}px`}
+                  title={`Portfolio: ${m.portfolio > 0 ? '+' : ''}${m.portfolio}%`}
+                ></div>
+                <div
+                  class={`w-5 rounded-t transition-all bar-animate ${m.benchmark >= 0 ? 'bg-[var(--color-border-hover)]' : 'bg-[var(--color-danger)]/50'}`}
+                  style={`height: ${Math.abs(m.benchmark) * 20}px`}
+                  title={`Benchmark: ${m.benchmark > 0 ? '+' : ''}${m.benchmark}%`}
+                ></div>
+              </div>
+              <span class="text-xs text-[var(--color-text-muted)]">{m.month}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <!-- Report Cards Grid -->
+      {mockReports.length === 0 ? (
+        <EmptyState icon="bar_chart" title="No reports generated" description="Use AI to generate your first performance report." ctaText="Generate Report" ctaHref="/demov1.1-chat?intent=generate-report&from=reports" />
+      ) : (
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 stagger">
+        {mockReports.map((report) => (
+          <a href={`/demov1.1-report/${report.id}`} class="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-5 card-lift fade-up stat-card group cursor-pointer block no-underline">
+            <div class="flex items-start justify-between mb-4">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-lg bg-[var(--color-primary)]/10 flex items-center justify-center">
+                  <span class="material-symbols-outlined text-[var(--color-primary)]">{report.icon}</span>
+                </div>
+                <div>
+                  <h3 class="text-sm font-semibold text-[var(--color-heading)] group-hover:text-[var(--color-primary)] transition-colors">{report.title}</h3>
+                  <p class="text-xs text-[var(--color-text-muted)]">{report.subtitle}</p>
+                </div>
+              </div>
+              <span class="material-symbols-outlined text-[var(--color-text-muted)] text-lg opacity-0 group-hover:opacity-100 transition-opacity">open_in_new</span>
+            </div>
+            <div class="grid grid-cols-3 gap-3">
+              {Object.entries(report.metrics).slice(0, 3).map(([key, value]) => (
+                <div class="rounded-lg bg-[var(--color-surface-inset)] p-2.5">
+                  <p class="text-[10px] text-[var(--color-text-muted)] uppercase tracking-wider">{key.replace(/([A-Z])/g, ' $1').trim()}</p>
+                  <p class={`text-sm font-semibold mt-0.5 ${String(value).startsWith('+') ? 'text-[var(--color-accent)]' : String(value).startsWith('-') ? 'text-[var(--color-danger)]' : 'text-[var(--color-heading)]'}`}>{value}</p>
+                </div>
+              ))}
+            </div>
+            <div class="mt-3 flex items-center justify-between">
+              <span class="text-[10px] text-[var(--color-text-muted)]">
+                <span data-i18n="report.generated_on">Generated</span> {new Date(report.generated_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
+              </span>
+              <span class="text-xs text-[var(--color-primary)] font-medium flex items-center gap-1 link-slide">
+                <span data-i18n="report.view_full">View Full Report</span> <span class="material-symbols-outlined text-sm">arrow_forward</span>
+              </span>
+            </div>
+          </a>
+        ))}
+      </div>
+      )}
+    </div>
+
+    <!-- Right Sidebar -->
+    <aside class="w-full lg:w-80 flex-shrink-0 flex flex-col gap-6">
+      <!-- Scheduled Reports -->
+      <div class="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-5 card-interactive">
+        <div class="flex items-center gap-2 mb-4">
+          <span class="material-symbols-outlined text-[var(--color-primary)] text-lg">schedule</span>
+          <h3 class="text-sm font-semibold text-[var(--color-heading)]" data-i18n="report.scheduled">Scheduled Reports</h3>
+        </div>
+        <div class="space-y-3">
+          <div class="flex items-center justify-between p-3 rounded-lg bg-[var(--color-surface-inset)] border border-[var(--color-border)] row-hover">
+            <div>
+              <p class="text-xs font-medium text-[var(--color-heading)]" data-i18n="report.weekly">Weekly Performance</p>
+              <p class="text-[10px] text-[var(--color-text-muted)]" data-i18n="report.every_monday">Every Monday, 8:00 AM</p>
+            </div>
+            <span class="text-[10px] font-medium text-[var(--color-accent)] bg-[var(--color-accent)]/10 px-2 py-0.5 rounded" data-i18n="status.active">Active</span>
+          </div>
+          <div class="flex items-center justify-between p-3 rounded-lg bg-[var(--color-surface-inset)] border border-[var(--color-border)] row-hover">
+            <div>
+              <p class="text-xs font-medium text-[var(--color-heading)]" data-i18n="report.monthly">Monthly Summary</p>
+              <p class="text-[10px] text-[var(--color-text-muted)]" data-i18n="report.first_of_month">1st of month, 9:00 AM</p>
+            </div>
+            <span class="text-[10px] font-medium text-[var(--color-accent)] bg-[var(--color-accent)]/10 px-2 py-0.5 rounded" data-i18n="status.active">Active</span>
+          </div>
+          <div class="flex items-center justify-between p-3 rounded-lg bg-[var(--color-surface-inset)] border border-[var(--color-border)] row-hover">
+            <div>
+              <p class="text-xs font-medium text-[var(--color-heading)]" data-i18n="report.tax">Tax Report</p>
+              <p class="text-[10px] text-[var(--color-text-muted)]" data-i18n="report.quarterly">Quarterly</p>
+            </div>
+            <span class="text-[10px] font-medium text-[var(--color-warning)] bg-[var(--color-warning)]/10 px-2 py-0.5 rounded" data-i18n="status.paused">Paused</span>
+          </div>
+        </div>
+        <button onclick="window.showToast&&window.showToast(window.__t__?.('report.schedule_done')||'Report schedule configured','success')" class="mt-4 w-full text-xs text-[var(--color-text-muted)] font-medium flex items-center justify-center gap-1 py-2 rounded-lg border border-dashed border-[var(--color-border)] hover:border-[var(--color-primary)] hover:text-[var(--color-primary)] transition-colors btn-press">
+          <span class="material-symbols-outlined text-sm">add</span>
+          <span data-i18n="report.schedule">Schedule New Report</span>
+        </button>
+      </div>
+
+      <!-- Export Options -->
+      <div class="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-5 card-interactive">
+        <div class="flex items-center gap-2 mb-4">
+          <span class="material-symbols-outlined text-[var(--color-primary)] text-lg">download</span>
+          <h3 class="text-sm font-semibold text-[var(--color-heading)]" data-i18n="report.export">Export</h3>
+        </div>
+        <div class="grid grid-cols-2 gap-2 stagger">
+          <button id="export-pdf-btn" class="flex items-center justify-center gap-1.5 p-2.5 rounded-lg bg-[var(--color-surface-inset)] border border-[var(--color-border)] hover:border-[var(--color-primary)]/50 transition-colors text-xs text-[var(--color-text-muted)] hover:text-[var(--color-heading)] btn-press">
+            <span class="material-symbols-outlined text-base">picture_as_pdf</span>
+            PDF
+          </button>
+          <button id="export-csv-btn" class="flex items-center justify-center gap-1.5 p-2.5 rounded-lg bg-[var(--color-surface-inset)] border border-[var(--color-border)] hover:border-[var(--color-primary)]/50 transition-colors text-xs text-[var(--color-text-muted)] hover:text-[var(--color-heading)] btn-press">
+            <span class="material-symbols-outlined text-base">table_view</span>
+            CSV
+          </button>
+          <button id="export-json-btn" class="flex items-center justify-center gap-1.5 p-2.5 rounded-lg bg-[var(--color-surface-inset)] border border-[var(--color-border)] hover:border-[var(--color-primary)]/50 transition-colors text-xs text-[var(--color-text-muted)] hover:text-[var(--color-heading)] btn-press">
+            <span class="material-symbols-outlined text-base">data_object</span>
+            JSON
+          </button>
+          <button onclick="navigator.clipboard.writeText(window.location.href);window.showToast&&window.showToast(window.__t__?.('toast.share_link_copied')||'Share link copied to clipboard!','success')" class="flex items-center justify-center gap-1.5 p-2.5 rounded-lg bg-[var(--color-surface-inset)] border border-[var(--color-border)] hover:border-[var(--color-primary)]/50 transition-colors text-xs text-[var(--color-text-muted)] hover:text-[var(--color-heading)] btn-press">
+            <span class="material-symbols-outlined text-base">share</span>
+            <span data-i18n="report.share">Share</span>
+          </button>
+        </div>
+      </div>
+
+      <AiRecommendation page="reports" />
+    </aside>
+  </div>
+</div>
+<script>
+  function downloadBlob(content: string, filename: string, mime: string) {
+    const blob = new Blob([content], { type: mime });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = filename; a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  const reportData = {
+    title: 'IntelliInvest Performance Report',
+    date: new Date().toISOString().slice(0, 10),
+    summary: 'AI-generated portfolio analytics and performance insights.',
+  };
+
+  document.getElementById('export-csv-btn')?.addEventListener('click', () => {
+    const csv = 'Metric,Value\nTotal Return,+12.4%\nAlpha vs Benchmark,+3.2%\nSharpe Ratio,2.1\nMax Drawdown,-4.8%\nPortfolio Health,82/100';
+    downloadBlob(csv, `report-${reportData.date}.csv`, 'text/csv;charset=utf-8;');
+    (window as any).showToast?.((window as any).__t__?.('report.csv_downloaded') ?? 'CSV downloaded', 'success');
+  });
+
+  document.getElementById('export-json-btn')?.addEventListener('click', () => {
+    const json = JSON.stringify({ ...reportData, metrics: { totalReturn: '+12.4%', alpha: '+3.2%', sharpe: 2.1, maxDrawdown: '-4.8%' } }, null, 2);
+    downloadBlob(json, `report-${reportData.date}.json`, 'application/json');
+    (window as any).showToast?.((window as any).__t__?.('report.json_downloaded') ?? 'JSON downloaded', 'success');
+  });
+
+  document.getElementById('export-pdf-btn')?.addEventListener('click', () => {
+    // Generate a simple text report as a downloadable file
+    const txt = `INTELLINVEST PERFORMANCE REPORT\nDate: ${reportData.date}\n\n--- Summary ---\n${reportData.summary}\n\n--- Key Metrics ---\nTotal Return: +12.4%\nAlpha vs Benchmark: +3.2%\nSharpe Ratio: 2.1\nMax Drawdown: -4.8%\nPortfolio Health: 82/100\n\n--- Performance History ---\nOct: +5.2% (vs +2.8% benchmark)\nNov: -1.2% (vs -0.5% benchmark)\nDec: +3.1% (vs +2.1% benchmark)\nJan: +6.5% (vs +4.0% benchmark)\nFeb: +4.8% (vs +3.2% benchmark)\nMar: +2.3% (vs +1.5% benchmark)\n\nGenerated by IntelliInvest AI`;
+    downloadBlob(txt, `report-${reportData.date}.txt`, 'text/plain');
+    (window as any).showToast?.((window as any).__t__?.('toast.report_exported_txt')||'Report exported (TXT format)', 'success');
+  });
+</script>
+</DemoV1Layout>

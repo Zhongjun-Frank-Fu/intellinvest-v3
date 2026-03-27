@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://intellinvest.dev/schemas/domain/execution-intent.schema.json",
+  "title": "ExecutionIntent",
+  "description": "交易执行意图 — Portfolio Module canonical owner。Human-in-the-Loop 审批的起点",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "user_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "portfolio_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "daily_task_id": {
+      "type": ["string", "null"],
+      "format": "uuid",
+      "description": "关联的每日任务"
+    },
+    "intent_type": {
+      "type": "string",
+      "enum": ["buy", "sell", "rebalance"]
+    },
+    "symbol": {
+      "type": "string",
+      "minLength": 1
+    },
+    "quantity": {
+      "type": "string",
+      "pattern": "^[0-9]+(\\.[0-9]+)?$",
+      "description": "建议数量（decimal as string）"
+    },
+    "rationale": {
+      "type": ["string", "null"],
+      "description": "建议理由"
+    },
+    "risk_level": {
+      "type": "string",
+      "enum": ["low", "medium", "high"]
+    },
+    "risk_warnings": {
+      "type": "array",
+      "items": { "type": "string" },
+      "default": []
+    },
+    "status": {
+      "type": "string",
+      "enum": ["proposed", "approved", "rejected", "expired"],
+      "default": "proposed"
+    },
+    "proposed_by": {
+      "type": "string",
+      "enum": ["ai", "user", "system"]
+    },
+    "ai_run_id": {
+      "type": ["string", "null"],
+      "format": "uuid"
+    },
+    "expires_at": {
+      "type": ["string", "null"],
+      "format": "date-time"
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "required": ["id", "user_id", "portfolio_id", "intent_type", "symbol", "quantity", "risk_level", "status", "proposed_by", "created_at", "updated_at"],
+  "additionalProperties": false
+}

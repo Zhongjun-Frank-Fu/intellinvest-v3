@@ -1,0 +1,136 @@
+{
+  "version": "sprint2",
+  "total": 117,
+  "passed": 107,
+  "rate": 91.5,
+  "by_intent": {
+    "greeting": {
+      "pass": 5,
+      "total": 5
+    },
+    "general-help": {
+      "pass": 5,
+      "total": 5
+    },
+    "thanks": {
+      "pass": 5,
+      "total": 5
+    },
+    "education": {
+      "pass": 5,
+      "total": 5
+    },
+    "analyze-stock": {
+      "pass": 4,
+      "total": 5
+    },
+    "market-analysis": {
+      "pass": 5,
+      "total": 5
+    },
+    "generate-strategy": {
+      "pass": 4,
+      "total": 5
+    },
+    "goal-setting": {
+      "pass": 5,
+      "total": 5
+    },
+    "portfolio-review": {
+      "pass": 5,
+      "total": 5
+    },
+    "risk-analysis": {
+      "pass": 5,
+      "total": 5
+    },
+    "rebalance": {
+      "pass": 5,
+      "total": 5
+    },
+    "generate-tasks": {
+      "pass": 2,
+      "total": 5
+    },
+    "generate-report": {
+      "pass": 2,
+      "total": 5
+    },
+    "analyze-news": {
+      "pass": 5,
+      "total": 5
+    },
+    "compliance-check": {
+      "pass": 4,
+      "total": 5
+    },
+    "strategy-refine": {
+      "pass": 5,
+      "total": 5
+    },
+    "earnings-analysis": {
+      "pass": 5,
+      "total": 5
+    },
+    "fear-concern": {
+      "pass": 5,
+      "total": 5
+    },
+    "comparison": {
+      "pass": 3,
+      "total": 3
+    },
+    "today-tasks": {
+      "pass": 4,
+      "total": 4
+    },
+    "goal-progress": {
+      "pass": 3,
+      "total": 3
+    },
+    "report-list": {
+      "pass": 2,
+      "total": 3
+    },
+    "dividend-analysis": {
+      "pass": 3,
+      "total": 3
+    },
+    "etf-analysis": {
+      "pass": 3,
+      "total": 3
+    },
+    "chart-candlestick": {
+      "pass": 1,
+      "total": 1
+    },
+    "chart-ohlc": {
+      "pass": 1,
+      "total": 1
+    },
+    "chart-renko": {
+      "pass": 1,
+      "total": 1
+    },
+    "chart-heikin-ashi": {
+      "pass": 1,
+      "total": 1
+    },
+    "chart-footprint": {
+      "pass": 1,
+      "total": 1
+    },
+    "chart-kagi": {
+      "pass": 1,
+      "total": 1
+    },
+    "allocation-review": {
+      "pass": 2,
+      "total": 2
+    }
+  },
+  "failures": {
+    "NO_INTENT": 2,
+    "AI_ERROR": 8
+  }
+}

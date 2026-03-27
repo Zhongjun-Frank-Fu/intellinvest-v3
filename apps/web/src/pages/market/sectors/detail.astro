@@ -1,0 +1,12 @@
+---
+import ProdLayout from '../../../layouts/ProdLayout.astro';
+import Breadcrumb from '../../../components/Breadcrumb.astro';
+import SectorDeepDive from '../../../islands/market/SectorDeepDive';
+---
+
+<ProdLayout title="Sector Detail" activeTab="cabin" activeNav="market">
+  <div class="p-6 lg:p-8 max-w-7xl mx-auto page-enter">
+    <Breadcrumb items={[{ label: 'Market', href: '/market' }, { label: 'Sectors', href: '/market/sectors' }, { label: 'Detail' }]} />
+    <SectorDeepDive client:load />
+  </div>
+</ProdLayout>

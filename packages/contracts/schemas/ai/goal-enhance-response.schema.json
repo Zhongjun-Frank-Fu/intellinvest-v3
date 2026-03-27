@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "ai/goal-enhance-response.schema.json",
+  "title": "GoalEnhanceResponse",
+  "description": "AI output for goal description enhancement. Used by goal.enhance PromptSpec (FEAT-12).",
+  "type": "object",
+  "required": ["enhanced_description"],
+  "additionalProperties": false,
+  "properties": {
+    "enhanced_description": {
+      "type": "string",
+      "minLength": 10,
+      "maxLength": 500,
+      "description": "A 2-3 sentence professional description of the investment goal"
+    }
+  }
+}

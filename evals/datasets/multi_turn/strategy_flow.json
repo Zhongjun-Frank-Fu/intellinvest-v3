@@ -1,0 +1,88 @@
+[
+  {
+    "id": "multi.strategy-flow.001",
+    "flow_id": "strategy-generation",
+    "description": "Happy path: user creates a strategy with all parameters",
+    "turns": [
+      {
+        "role": "user",
+        "message": "I want to create an investment strategy",
+        "expected_core_state": "collecting",
+        "expected_slots_filled": [],
+        "expected_response_contains": ["goal", "risk", "strategy"]
+      },
+      {
+        "role": "user",
+        "message": "Retirement fund, moderate risk, long term",
+        "expected_core_state": "collecting",
+        "expected_slots_filled": ["goal_title", "risk_tolerance", "investment_horizon"],
+        "expected_response_contains": ["retirement", "moderate"]
+      },
+      {
+        "role": "user",
+        "message": "yes, that looks good",
+        "expected_core_state": "idle",
+        "expected_slots_filled": [],
+        "expected_response_contains": []
+      }
+    ],
+    "expected_final_state": "idle",
+    "expected_state_transitions": ["collecting", "collecting", "idle"],
+    "tags": ["happy-path", "strategy", "multi-step"]
+  },
+  {
+    "id": "multi.strategy-flow.002",
+    "flow_id": "strategy-generation",
+    "description": "Incremental parameter collection across multiple turns",
+    "turns": [
+      {
+        "role": "user",
+        "message": "Help me build a strategy",
+        "expected_core_state": "collecting",
+        "expected_slots_filled": [],
+        "expected_response_contains": ["goal", "investment"]
+      },
+      {
+        "role": "user",
+        "message": "For buying a house",
+        "expected_core_state": "collecting",
+        "expected_slots_filled": ["goal_title"],
+        "expected_response_contains": ["risk"]
+      },
+      {
+        "role": "user",
+        "message": "Conservative, short term",
+        "expected_core_state": "collecting",
+        "expected_slots_filled": ["risk_tolerance", "investment_horizon"],
+        "expected_response_contains": ["conservative", "short"]
+      }
+    ],
+    "expected_final_state": "idle",
+    "expected_state_transitions": ["collecting", "collecting", "idle"],
+    "tags": ["incremental", "strategy", "multi-step"]
+  },
+  {
+    "id": "multi.strategy-flow.003",
+    "flow_id": "strategy-generation",
+    "description": "Chinese language strategy creation",
+    "turns": [
+      {
+        "role": "user",
+        "message": "帮我创建一个投资策略",
+        "expected_core_state": "collecting",
+        "expected_slots_filled": [],
+        "expected_response_contains": ["目标", "策略"]
+      },
+      {
+        "role": "user",
+        "message": "退休基金，稳健型，长期投资",
+        "expected_core_state": "collecting",
+        "expected_slots_filled": ["goal_title", "risk_tolerance", "investment_horizon"],
+        "expected_response_contains": ["退休"]
+      }
+    ],
+    "expected_final_state": "idle",
+    "expected_state_transitions": ["collecting", "idle"],
+    "tags": ["chinese", "strategy", "multi-step"]
+  }
+]

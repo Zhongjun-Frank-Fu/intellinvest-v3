@@ -1,0 +1,172 @@
+---
+// IntelliInvest v3 — Landing Page (SSG)
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Footer from '../components/Footer.astro';
+---
+
+<BaseLayout title="IntelliInvest — AI-Driven Investment Advisory" description="Intelligent investment strategies powered by AI. Get personalized portfolio advice, daily task tracking, and market insights.">
+  <!-- Hero -->
+  <header class="bg-[var(--color-surface-alt)] border-b border-[var(--color-border)]">
+    <nav class="mx-auto flex max-w-6xl items-center justify-between px-6 py-3 backdrop-blur-sm">
+      <div class="flex flex-col">
+        <span class="text-xl font-bold text-[var(--color-heading)]">IntelliInvest</span>
+        <span class="text-[var(--color-primary)] text-[10px] font-medium uppercase tracking-wider">AI Advisor</span>
+      </div>
+      <div class="flex items-center gap-4">
+        <a href="/login" class="text-sm text-[var(--color-text-muted)] hover:text-[var(--color-heading)] transition-colors">Sign In</a>
+        <a
+          href="/dashboard"
+          class="rounded-lg bg-[var(--color-primary)] px-4 py-2 text-sm font-medium text-white hover:bg-[var(--color-primary-dark)] transition-colors"
+        >
+          Get Started
+        </a>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <!-- Hero section -->
+    <section class="scroll-smooth bg-[var(--color-surface-alt)] px-6 pb-24 pt-20 relative overflow-hidden">
+      <!-- Background glow -->
+      <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-[var(--color-primary)]/5 rounded-full blur-3xl"></div>
+
+      <div class="mx-auto max-w-4xl text-center relative z-10">
+        <div class="inline-flex items-center gap-2 rounded-full border border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-1.5 text-xs text-[var(--color-text-muted)] mb-8 shadow-sm">
+          <span class="material-symbols-outlined text-[var(--color-accent)] text-sm">auto_awesome</span>
+          Powered by Advanced AI
+        </div>
+
+        <h1 class="text-4xl font-bold tracking-tight text-[var(--color-heading)] sm:text-5xl lg:text-5xl">
+          AI-Powered
+          <span class="text-[var(--color-primary)]"> Investment</span>
+          <br />Advisory
+        </h1>
+        <p class="mx-auto mt-6 max-w-2xl text-lg text-[var(--color-text-muted)]">
+          Generate personalized investment strategies, track daily tasks, manage your portfolio,
+          and get real-time AI insights — all in one platform.
+        </p>
+        <div class="mt-10 flex justify-center gap-4">
+          <a
+            href="/dashboard"
+            class="rounded-lg bg-[var(--color-primary)] px-6 py-3 text-sm font-medium text-white hover:bg-[var(--color-primary-dark)] transition-colors shadow-lg shadow-[var(--color-primary)]/25"
+          >
+            Start Investing Smarter
+          </a>
+          <a
+            href="#features"
+            class="rounded-lg border border-[var(--color-border)] px-6 py-3 text-sm font-medium text-[var(--color-text)] hover:bg-[var(--color-surface)] transition-colors"
+          >
+            Learn More
+          </a>
+        </div>
+
+        <!-- Stats bar -->
+        <div class="mt-16 flex justify-center gap-16">
+          <div class="text-center">
+            <p class="text-2xl font-bold text-[var(--color-heading)]">$2.4M+</p>
+            <p class="text-xs text-[var(--color-text-muted)] mt-1">Assets Tracked</p>
+          </div>
+          <div class="text-center">
+            <p class="text-2xl font-bold text-[var(--color-heading)]">12K+</p>
+            <p class="text-xs text-[var(--color-text-muted)] mt-1">Tasks Completed</p>
+          </div>
+          <div class="text-center">
+            <p class="text-2xl font-bold text-[var(--color-accent)]">+18.5%</p>
+            <p class="text-xs text-[var(--color-text-muted)] mt-1">Avg. Returns</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Features -->
+    <section id="features" class="bg-[var(--color-surface-alt)] px-6 py-20">
+      <div class="mx-auto max-w-6xl">
+        <h2 class="text-center text-3xl font-bold text-[var(--color-heading)]">Everything You Need</h2>
+        <p class="mx-auto mt-4 max-w-2xl text-center text-[var(--color-text-muted)]">
+          From strategy generation to portfolio management, IntelliInvest covers your entire investment workflow.
+        </p>
+
+        <div class="mt-12 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <div class="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-6 shadow-sm hover:border-[var(--color-primary)]/30 transition-colors group">
+            <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-[var(--color-primary)]/10">
+              <span class="material-symbols-outlined text-[var(--color-primary)]">trending_up</span>
+            </div>
+            <h3 class="mt-4 text-lg font-semibold text-[var(--color-heading)]">AI Strategy Generation</h3>
+            <p class="mt-2 text-sm text-[var(--color-text-muted)] leading-relaxed">
+              Set your investment goals and let AI generate personalized strategies with asset allocation, risk parameters, and rationale.
+            </p>
+          </div>
+
+          <div class="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-6 shadow-sm hover:border-[var(--color-accent)]/30 transition-colors group">
+            <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-[var(--color-accent)]/10">
+              <span class="material-symbols-outlined text-[var(--color-accent)]">checklist</span>
+            </div>
+            <h3 class="mt-4 text-lg font-semibold text-[var(--color-heading)]">Daily Task Tracking</h3>
+            <p class="mt-2 text-sm text-[var(--color-text-muted)] leading-relaxed">
+              AI breaks down your strategies into actionable daily tasks. Track progress, complete actions, and stay on course.
+            </p>
+          </div>
+
+          <div class="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-6 shadow-sm hover:border-[var(--color-warning)]/30 transition-colors group">
+            <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-[var(--color-warning)]/10">
+              <span class="material-symbols-outlined text-[var(--color-warning)]">cases</span>
+            </div>
+            <h3 class="mt-4 text-lg font-semibold text-[var(--color-heading)]">Portfolio Management</h3>
+            <p class="mt-2 text-sm text-[var(--color-text-muted)] leading-relaxed">
+              View positions, track allocations, monitor unrealized P&L, and sync with external brokers.
+            </p>
+          </div>
+
+          <div class="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-6 shadow-sm hover:border-[var(--color-primary)]/30 transition-colors group">
+            <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-[var(--color-primary)]/10">
+              <span class="material-symbols-outlined text-[var(--color-primary)]">chat_bubble</span>
+            </div>
+            <h3 class="mt-4 text-lg font-semibold text-[var(--color-heading)]">AI Chat Assistant</h3>
+            <p class="mt-2 text-sm text-[var(--color-text-muted)] leading-relaxed">
+              Chat with your AI advisor in real-time. Get instant insights, ask questions, and receive actionable recommendations.
+            </p>
+          </div>
+
+          <div class="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-6 shadow-sm hover:border-[var(--color-accent)]/30 transition-colors group">
+            <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-[var(--color-accent)]/10">
+              <span class="material-symbols-outlined text-[var(--color-accent)]">bar_chart</span>
+            </div>
+            <h3 class="mt-4 text-lg font-semibold text-[var(--color-heading)]">Automated Reports</h3>
+            <p class="mt-2 text-sm text-[var(--color-text-muted)] leading-relaxed">
+              Generate comprehensive investment reports with performance analysis, risk assessment, and market commentary.
+            </p>
+          </div>
+
+          <div class="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-6 shadow-sm hover:border-[var(--color-warning)]/30 transition-colors group">
+            <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-[var(--color-warning)]/10">
+              <span class="material-symbols-outlined text-[var(--color-warning)]">shield</span>
+            </div>
+            <h3 class="mt-4 text-lg font-semibold text-[var(--color-heading)]">Secure & Private</h3>
+            <p class="mt-2 text-sm text-[var(--color-text-muted)] leading-relaxed">
+              End-to-end encryption, JWT authentication, rate limiting, and audit logging keep your data safe.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="bg-[var(--color-surface-alt)] px-6 py-20 pb-24 text-[var(--color-heading)] relative overflow-hidden">
+      <div class="absolute top-0 left-1/2 -translate-x-1/2 w-[400px] h-[400px] bg-[var(--color-primary)]/5 rounded-full blur-3xl"></div>
+      <div class="mx-auto max-w-4xl text-center relative z-10">
+        <h2 class="text-3xl font-bold">Ready to invest smarter?</h2>
+        <p class="mx-auto mt-4 max-w-xl text-[var(--color-text-muted)]">
+          Start with AI-generated strategies tailored to your goals and risk tolerance.
+        </p>
+        <a
+          href="/dashboard"
+          class="mt-8 inline-block rounded-lg bg-[var(--color-primary)] px-8 py-3 font-medium text-white hover:bg-[var(--color-primary-dark)] transition-colors shadow-lg shadow-[var(--color-primary)]/25"
+        >
+          Get Started Free
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <Footer />
+</BaseLayout>

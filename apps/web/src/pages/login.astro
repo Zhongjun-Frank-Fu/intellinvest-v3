@@ -1,0 +1,13 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import AuthForm from '../islands/AuthForm';
+---
+
+<BaseLayout title="Sign In — IntelliInvest">
+  <AuthForm mode="login" client:load />
+</BaseLayout>
+
+<script>
+  import { guardGuest } from '../lib/auth-guard';
+  guardGuest();
+</script>

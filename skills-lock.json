@@ -1,0 +1,170 @@
+{
+  "version": 1,
+  "skills": {
+    "astro": {
+      "source": "joabgonzalez/ai-agents-skills",
+      "sourceType": "github",
+      "computedHash": "d85b8ea513fb718a7c39b855c3f41df17e193d80af8e6713d5823109d8942a3f"
+    },
+    "backend-fastify": {
+      "source": "jarvusinnovations/agent-skills",
+      "sourceType": "github",
+      "computedHash": "b71ec0d6b294c209f5e2c5f4719231fa1133e95b552b467b71bf2b9d4aecd5ed"
+    },
+    "clipboard": {
+      "source": "ivantorresedge/molcajete.ai",
+      "sourceType": "github",
+      "computedHash": "f3c577480d03047efec553ee9d98aff2f9e257fab70387b8465b7b470596d94c"
+    },
+    "code-documentation": {
+      "source": "ivantorresedge/molcajete.ai",
+      "sourceType": "github",
+      "computedHash": "9a51057182ffc57283d4dd57e3919cc54e75c7fc7037c40a46fbc4c2a55dc4ca"
+    },
+    "copywriting": {
+      "source": "ivantorresedge/molcajete.ai",
+      "sourceType": "github",
+      "computedHash": "122dbd94b6e5f261b08b4b73667d82834a1f26d83aa4ca98a3a299f90ea6baa9"
+    },
+    "cosmic": {
+      "source": "cosmicjs/skills",
+      "sourceType": "github",
+      "computedHash": "719df9d3a14249f529d590c7f2a73c447aa3a7c291f62ef43841853f0bb1641f"
+    },
+    "dev-workflow": {
+      "source": "ivantorresedge/molcajete.ai",
+      "sourceType": "github",
+      "computedHash": "561c763c4ed88a5e0eaab65cfe0c08f9266d636c2b972fae576accce43e17e05"
+    },
+    "gherkin": {
+      "source": "ivantorresedge/molcajete.ai",
+      "sourceType": "github",
+      "computedHash": "5af5273cbe0ffbb83da62d36b356ccade7d52a0890bc8cedd637abca45160e4e"
+    },
+    "git-committing": {
+      "source": "ivantorresedge/molcajete.ai",
+      "sourceType": "github",
+      "computedHash": "db321dd06314140a3d4b108a5e9dcd81d618ab7590bc4dd9f449f55ce1cbb168"
+    },
+    "go-testing": {
+      "source": "ivantorresedge/molcajete.ai",
+      "sourceType": "github",
+      "computedHash": "d4ed57b559cbc496ba454eeddb96cb6c8e93946819bf34496cfe3a805d14b421"
+    },
+    "go-writing-code": {
+      "source": "ivantorresedge/molcajete.ai",
+      "sourceType": "github",
+      "computedHash": "09d65df39f506b9d7b88784f79a73eb7c80fe58344d54335403af6d1d9945593"
+    },
+    "gsap-core": {
+      "source": "greensock/gsap-skills",
+      "sourceType": "github",
+      "computedHash": "c4a01101d9e1aafbf4b49f75d74f9349790d8741981ba0237c990093863035a6"
+    },
+    "gsap-frameworks": {
+      "source": "greensock/gsap-skills",
+      "sourceType": "github",
+      "computedHash": "151f82c17668f8568be9ee77a7b6faadc295118fe5ee77e44c6971f59c66c857"
+    },
+    "gsap-performance": {
+      "source": "greensock/gsap-skills",
+      "sourceType": "github",
+      "computedHash": "863842ac2d7aee53fd4f0025c960173d7ad3e658a5715b89b2211fa280213c1f"
+    },
+    "gsap-plugins": {
+      "source": "greensock/gsap-skills",
+      "sourceType": "github",
+      "computedHash": "83f5517521ddb74264d5227a2f11e58425edd10d20e8c0f1264e10cbcc00e712"
+    },
+    "gsap-react": {
+      "source": "greensock/gsap-skills",
+      "sourceType": "github",
+      "computedHash": "7d3b52822681a4158e371f895c58fb7030ecaf33f585a534b7162f9e92c5d893"
+    },
+    "gsap-scrolltrigger": {
+      "source": "greensock/gsap-skills",
+      "sourceType": "github",
+      "computedHash": "1cdc5647693783cb7a662d84a5de434c88a051ed56b4d33597c9b5782b5973e6"
+    },
+    "gsap-timeline": {
+      "source": "greensock/gsap-skills",
+      "sourceType": "github",
+      "computedHash": "54981c2feec5a9c0d57988aeb32315af32bdeadd261550d5e9db7a7b1f08b487"
+    },
+    "gsap-utils": {
+      "source": "greensock/gsap-skills",
+      "sourceType": "github",
+      "computedHash": "1ab2387f6e694718a4f1b5acf2a4ab16e1b884c3428adf5f6b26d830f00826cf"
+    },
+    "node-testing": {
+      "source": "ivantorresedge/molcajete.ai",
+      "sourceType": "github",
+      "computedHash": "276fb7c32f3a7340edbb99e7c00cdfa5ed2d99d0ea7b11edde11853afb770388"
+    },
+    "node-writing-code": {
+      "source": "ivantorresedge/molcajete.ai",
+      "sourceType": "github",
+      "computedHash": "a5da7130dbead53c2f68a0f27b593b86d1c05586201ea0ece7f9823d9740dc67"
+    },
+    "playwright-skill": {
+      "source": "testdino-hq/playwright-skill",
+      "sourceType": "github",
+      "computedHash": "f4ca78eed719b36537cc09cac79bfabc754557a3e325c3948afe311eb4dd1d40"
+    },
+    "project-management": {
+      "source": "ivantorresedge/molcajete.ai",
+      "sourceType": "github",
+      "computedHash": "3ba1b417e16eb43c011b840ede7694a73abb67e8e68026bf1cfa5b718f3fb32a"
+    },
+    "prompting": {
+      "source": "ivantorresedge/molcajete.ai",
+      "sourceType": "github",
+      "computedHash": "a44aaba31e4969251ef0856053562641be98d2b4334c5ddebfa21324a7cf1131"
+    },
+    "react-components": {
+      "source": "ivantorresedge/molcajete.ai",
+      "sourceType": "github",
+      "computedHash": "628b201f5c1ad245d51edb1123bdae7df141e36e74c2ae2c18dae5930540aabb"
+    },
+    "react-testing": {
+      "source": "ivantorresedge/molcajete.ai",
+      "sourceType": "github",
+      "computedHash": "d05d90a8c9eb56eac80398d85ccf36231092c018bde4d379895f7153d7bc5458"
+    },
+    "react-writing-code": {
+      "source": "ivantorresedge/molcajete.ai",
+      "sourceType": "github",
+      "computedHash": "71b30eeafe55970aa3c847f3bcd201e16e1dc7e4e84919528dd378a7963352d8"
+    },
+    "research-methods": {
+      "source": "ivantorresedge/molcajete.ai",
+      "sourceType": "github",
+      "computedHash": "352c8db4cdc0b23a4c972d40a797d83a884486e9e904c89886e43fc40a8b357c"
+    },
+    "software-principles": {
+      "source": "ivantorresedge/molcajete.ai",
+      "sourceType": "github",
+      "computedHash": "7d7bb3cb28e062c25b92cc43935c395353dfd80bf91c2d8fa939fb940c41c06c"
+    },
+    "tailwind-css": {
+      "source": "ivantorresedge/molcajete.ai",
+      "sourceType": "github",
+      "computedHash": "0930eb29d4b41393a7d7b776a4e417202348d2442280c282104879f4051c557c"
+    },
+    "typescript-testing": {
+      "source": "ivantorresedge/molcajete.ai",
+      "sourceType": "github",
+      "computedHash": "f490f123c48f3bfe6d24dde0dcd6ea14edae9183efbf2a737d08946a8e9be30b"
+    },
+    "typescript-writing-code": {
+      "source": "ivantorresedge/molcajete.ai",
+      "sourceType": "github",
+      "computedHash": "a3fe9521cad6a140d935c80b8ba77cfd8fadf301094611773d262d5dee2162f0"
+    },
+    "versioning": {
+      "source": "ivantorresedge/molcajete.ai",
+      "sourceType": "github",
+      "computedHash": "b28c12f15ffd42f08b6804bf40e7c77fa44bf52e733d1ee05223c5e5a5c8c576"
+    }
+  }
+}

@@ -1,0 +1,2136 @@
+/*  ╔══════════════════════════════════════════════════╗
+ *  ║  IntelliInvest — Design Tokens v2                ║
+ *  ║  Institutional AI Advisor Theme                  ║
+ *  ║  Based on demo3 template layout & palette        ║
+ *  ╚══════════════════════════════════════════════════╝
+ *
+ *  Usage:  import this file INSTEAD OF global.css
+ *          in BaseLayout.astro to switch themes.
+ *
+ *  Changes vs v1:
+ *    - Warmer, deeper surfaces (navy tint)
+ *    - Added elevation / shadow scale
+ *    - Added layout tokens (header, sidebar, radius)
+ *    - Added interactive-state tokens
+ *    - Added component-level semantic tokens
+ */
+
+@import "tailwindcss";
+
+@theme {
+  /* ━━ Brand ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+  --color-primary: #1978e5;
+  --color-primary-dark: #1460c2;
+  --color-primary-light: #3b8eed;
+  --color-primary-subtle: #1978e510;   /* badges, tinted bg        */
+  --color-secondary: #0ea5e9;
+  --color-accent: #10b981;
+  --color-accent-dark: #059669;
+  --color-accent-subtle: #10b98115;    /* success tinted bg        */
+  --color-danger: #ef4444;
+  --color-danger-subtle: #ef444415;    /* error tinted bg          */
+  --color-warning: #f59e0b;
+  --color-warning-subtle: #f59e0b15;   /* warning tinted bg        */
+  --color-purple: #8b5cf6;
+
+  /* ━━ Surfaces (dark → light, 5-step scale) ━━━━━━━━ */
+  --color-surface-inset: #0b1018;      /* deepest: code blocks, inner wells  */
+  --color-surface-alt: #0f1620;        /* page background                    */
+  --color-surface: #161d2a;            /* card / panel / sidebar             */
+  --color-surface-raised: #1c2536;     /* elevated cards, dropdowns          */
+  --color-surface-overlay: #222d40;    /* modals, popovers                   */
+
+  /* ━━ Borders ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+  --color-border: #1c2536;             /* default / resting                  */
+  --color-border-hover: #2d3a4e;       /* interactive hover                  */
+  --color-border-muted: #3e4d64;       /* secondary / subtle                 */
+  --color-border-focus: #1978e550;     /* focus rings                        */
+
+  /* ━━ Text ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+  --color-text: #e8edf4;              /* primary body text                  */
+  --color-text-muted: #8b9ab5;        /* secondary / labels                 */
+  --color-text-faint: #586981;        /* captions, timestamps               */
+  --color-text-disabled: #3e4d64;    /* disabled inputs, labels            */
+  --color-text-inverse: #0f1620;      /* text on light / accent bg          */
+  --color-heading: #ffffff;           /* headings, card titles — auto-dark  */
+
+  /* ━━ Sidebar ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+  --color-sidebar-bg: #0f1620;
+  --color-sidebar-text: #8b9ab5;
+  --color-sidebar-active: #1978e5;
+  --color-sidebar-hover: #ffffff08;    /* white/5 hover overlay              */
+
+  /* ━━ Typography ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+  --font-family-display: "Inter", system-ui, sans-serif;
+  --font-family-mono: "JetBrains Mono", "Fira Code", monospace;
+
+  /* ━━ Layout ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+  --layout-header-h: 3.5rem;          /* 56px — top nav bar                 */
+  --layout-subheader-h: 3rem;         /* 48px — chat/section sub-header     */
+  --layout-sidebar-w: 18rem;          /* 288px — session sidebar            */
+  --layout-footer-h: 1.75rem;         /* 28px — status footer               */
+  --layout-content-max-w: 56rem;      /* 896px — chat message max-width     */
+  --layout-card-max-w: 42rem;         /* 672px — strategy card max-width    */
+
+  /* ━━ Radius ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+  --radius-sm: 0.375rem;              /* 6px  — badges, tags                */
+  --radius-md: 0.5rem;                /* 8px  — inputs, buttons             */
+  --radius-lg: 0.75rem;               /* 12px — cards, panels               */
+  --radius-xl: 1rem;                  /* 16px — strategy cards, modals      */
+  --radius-2xl: 1.25rem;              /* 20px — chat input, premium cards   */
+  --radius-full: 9999px;              /* pill buttons, avatars              */
+
+  /* ━━ Shadows (navy-tinted for cohesion) ━━━━━━━━━━━━ */
+  --shadow-sm: 0 1px 3px rgba(0, 6, 18, 0.3), 0 0 0 1px rgba(0, 6, 18, 0.05);
+  --shadow-md: 0 4px 14px -2px rgba(0, 6, 18, 0.35), 0 0 0 1px rgba(0, 6, 18, 0.06);
+  --shadow-lg: 0 8px 28px -4px rgba(0, 6, 18, 0.4), 0 0 0 1px rgba(0, 6, 18, 0.06);
+  --shadow-xl: 0 20px 50px -8px rgba(0, 6, 18, 0.5);
+  --shadow-primary: 0 4px 16px -2px #1978e535;  /* primary CTA glow  */
+  --shadow-accent: 0 4px 16px -2px #10b98135;   /* success CTA glow  */
+  --shadow-focus: 0 0 0 3px #1978e540;          /* focus ring shadow */
+
+  /* ━━ Transitions ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+  --transition-fast: 150ms cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-base: 200ms cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-slow: 300ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/*  ━━ Z-INDEX SCALE ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ *
+ *  z-10   Sticky header, in-page elevated content
+ *  z-30   In-page dropdowns (activity filter, etc.)
+ *  z-40   Mobile sidebar overlay (dim scrim)
+ *  z-50   Mobile sidebar panel
+ *  z-60   Header dropdowns (notification, user menu)
+ *  z-70   Tooltips ([data-tooltip])
+ *  z-9990 Toast notifications (always on top)
+ *
+ *  Direction conventions:
+ *    • Header dropdowns → open downward (top-full), right-aligned (right-0)
+ *    • In-page dropdowns → open downward (top-full), right-aligned
+ *    • Tooltips → open upward (bottom: 100%), centered (left: 50%)
+ *    • Sidebar (mobile) → slides from left, overlay covers main area
+ *  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+
+/* ━━ Scrollbar ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--color-border-hover);
+  border-radius: var(--radius-full);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-border-muted);
+}
+
+/* ━━ Selection ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+::selection {
+  background: var(--color-primary-subtle);
+  color: var(--color-text);
+}
+
+/* ━━ Focus ring utility ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+.focus-ring:focus-visible {
+  outline: 2px solid var(--color-border-focus);
+  outline-offset: 2px;
+}
+
+/* ━━ Global focus-visible defaults ━━━━━━━━━━━━━━━━━━ */
+a:focus-visible,
+button:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+input:focus-visible,
+[role="tab"]:focus-visible,
+[role="button"]:focus-visible,
+[role="switch"]:focus-visible,
+[tabindex="0"]:focus-visible {
+  outline: 2px solid var(--color-border-focus);
+  outline-offset: 2px;
+}
+
+/* ━━ Disabled button styles ━━━━━━━━━━━━━━━━━━━━━━━━━ */
+button:disabled,
+button[aria-disabled="true"] {
+  opacity: 0.5;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+/* ━━ Card micro-interactions ━━━━━━━━━━━━━━━━━━━━━━━━━ */
+.card-interactive {
+  transition: border-color 260ms cubic-bezier(0.4, 0, 0.2, 1),
+              box-shadow 260ms cubic-bezier(0.4, 0, 0.2, 1),
+              transform 260ms cubic-bezier(0.4, 0, 0.2, 1),
+              background-color 260ms ease,
+              filter 260ms ease;
+}
+.card-interactive:hover {
+  border-color: var(--color-border-hover);
+  box-shadow: 0 8px 28px -6px rgba(0, 0, 0, 0.22), 0 0 0 1px rgba(25, 120, 229, 0.06);
+  transform: translateY(-3px);
+  filter: brightness(1.02);
+}
+.card-interactive:active {
+  transform: translateY(0) scale(0.99);
+  box-shadow: var(--shadow-sm);
+  filter: brightness(0.98);
+  transition-duration: 80ms;
+}
+
+.card-lift {
+  transition: box-shadow 250ms ease, transform 250ms ease;
+}
+.card-lift:hover {
+  box-shadow: var(--shadow-lg);
+  transform: translateY(-2px);
+}
+
+/* ━━ Button micro-interactions ━━━━━━━━━━━━━━━━━━━━━━━ */
+.btn-press {
+  transition: transform 120ms cubic-bezier(0.4, 0, 0.2, 1), box-shadow 120ms ease;
+}
+.btn-press:active:not(:disabled) {
+  transform: scale(0.96);
+  transition: transform 60ms ease;
+}
+
+.btn-glow {
+  transition: background-color 200ms ease,
+              box-shadow 200ms cubic-bezier(0.4, 0, 0.2, 1),
+              transform 120ms cubic-bezier(0.4, 0, 0.2, 1),
+              filter 200ms ease;
+}
+.btn-glow:hover:not(:disabled) {
+  box-shadow: 0 4px 16px #1978e535, 0 0 0 1px #1978e520;
+  filter: brightness(1.08);
+}
+.btn-glow:active:not(:disabled) {
+  transform: scale(0.96);
+  box-shadow: 0 2px 8px #1978e525;
+  filter: brightness(0.95);
+  transition-duration: 60ms;
+}
+
+.btn-glow-accent {
+  transition: background-color 200ms ease,
+              box-shadow 200ms cubic-bezier(0.4, 0, 0.2, 1),
+              transform 120ms cubic-bezier(0.4, 0, 0.2, 1),
+              filter 200ms ease;
+}
+.btn-glow-accent:hover:not(:disabled) {
+  box-shadow: 0 4px 16px #10b98135, 0 0 0 1px #10b98120;
+  filter: brightness(1.08);
+}
+.btn-glow-accent:active:not(:disabled) {
+  transform: scale(0.96);
+  box-shadow: 0 2px 8px #10b98125;
+  filter: brightness(0.95);
+  transition-duration: 60ms;
+}
+
+/* ━━ Ripple effect for interactive elements ━━━━━━━━━━ */
+@keyframes ripple-out {
+  0%   { transform: scale(0); opacity: 0.4; }
+  100% { transform: scale(2.5); opacity: 0; }
+}
+.btn-ripple {
+  position: relative;
+  overflow: hidden;
+}
+.btn-ripple::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0;
+  transform: scale(0);
+  pointer-events: none;
+}
+.btn-ripple:active::after {
+  animation: ripple-out 400ms ease-out;
+}
+
+/* ━━ Button loading spinner ━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+@keyframes btn-spin {
+  to { transform: rotate(360deg); }
+}
+.btn-loading {
+  position: relative;
+  color: transparent !important;
+  pointer-events: none;
+}
+.btn-loading::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 1em;
+  height: 1em;
+  border: 2px solid rgba(255,255,255,0.3);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: btn-spin 0.6s linear infinite;
+}
+
+/* ━━ Progress bar animations ━━━━━━━━━━━━━━━━━━━━━━━━━ */
+@keyframes progress-fill {
+  from { transform: scaleX(0); }
+  to   { transform: scaleX(1); }
+}
+.progress-bar {
+  transform-origin: left;
+  transition: transform 600ms cubic-bezier(0.4, 0, 0.2, 1);
+  animation: progress-fill 800ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@keyframes progress-shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+.progress-shimmer {
+  background-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255,255,255,0.15) 50%,
+    transparent 100%
+  );
+  background-size: 200% 100%;
+  animation: progress-shimmer 2s ease infinite;
+}
+
+/* ━━ Dropdown/popover entrance ━━━━━━━━━━━━━━━━━━━━━━━ */
+@keyframes dropdown-in {
+  from { opacity: 0; transform: translateY(-4px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.dropdown-enter {
+  animation: dropdown-in 150ms ease-out;
+}
+@keyframes dropdown-out {
+  from { opacity: 1; transform: translateY(0) scale(1); }
+  to { opacity: 0; transform: translateY(-4px) scale(0.98); }
+}
+.dropdown-exit {
+  animation: dropdown-out 120ms ease-in forwards;
+}
+
+/* ━━ Message entrance animation ━━━━━━━━━━━━━━━━━━━━━━ */
+@keyframes msg-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.msg-enter {
+  animation: msg-in 300ms ease-out;
+}
+
+/* ━━ Stagger entrance for lists ━━━━━━━━━━━━━━━━━━━━━━ */
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.fade-up {
+  animation: fade-up 400ms ease-out both;
+}
+.stagger > :nth-child(1) { animation-delay: 0ms; }
+.stagger > :nth-child(2) { animation-delay: 50ms; }
+.stagger > :nth-child(3) { animation-delay: 100ms; }
+.stagger > :nth-child(4) { animation-delay: 150ms; }
+.stagger > :nth-child(5) { animation-delay: 200ms; }
+.stagger > :nth-child(6) { animation-delay: 250ms; }
+.stagger > :nth-child(7) { animation-delay: 300ms; }
+.stagger > :nth-child(8) { animation-delay: 350ms; }
+
+/* ━━ Gauge/chart load animation ━━━━━━━━━━━━━━━━━━━━━━ */
+@keyframes gauge-fill {
+  from { stroke-dashoffset: var(--gauge-circumference, 251); }
+}
+.gauge-animate {
+  animation: gauge-fill 1s cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+@keyframes bar-grow {
+  from { transform: scaleY(0); }
+  to { transform: scaleY(1); }
+}
+.bar-animate {
+  transform-origin: bottom;
+  animation: bar-grow 600ms cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+/* ━━ Engagement button (like, bookmark) ━━━━━━━━━━━━━━ */
+@keyframes pop {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.25); }
+  100% { transform: scale(1); }
+}
+.engage-btn {
+  transition: color 150ms ease, background-color 150ms ease, transform 150ms ease;
+  border-radius: 0.5rem;
+  padding: 0.5rem 0.625rem;
+  min-height: 44px;
+  min-width: 44px;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  border: none;
+  background: none;
+  font-size: inherit;
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+.engage-btn:hover {
+  color: var(--color-primary);
+  background-color: color-mix(in srgb, var(--color-primary) 8%, transparent);
+}
+.engage-btn:active {
+  transform: scale(0.92);
+}
+.engage-btn.active {
+  color: var(--color-primary);
+  background-color: color-mix(in srgb, var(--color-primary) 10%, transparent);
+}
+.engage-pop {
+  animation: pop 300ms ease;
+}
+
+/* ━━ Star rating hover preview ━━━━━━━━━━━━━━━━━━━━━━ */
+.star-rating {
+  display: inline-flex;
+  align-items: center;
+}
+.star-btn {
+  transition: transform 150ms ease;
+}
+.star-btn:hover {
+  transform: scale(1.3);
+}
+
+/* ━━ Follow button animation ━━━━━━━━━━━━━━━━━━━━━━━━ */
+.follow-btn {
+  transition: all 200ms cubic-bezier(.4,0,.2,1);
+}
+.follow-btn:active {
+  transform: scale(0.93);
+}
+
+/* ━━ Reply form slide-in ━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+@keyframes reply-slide-in {
+  from { opacity: 0; transform: translateY(-8px); max-height: 0; }
+  to   { opacity: 1; transform: translateY(0); max-height: 200px; }
+}
+.reply-form {
+  animation: reply-slide-in 250ms ease-out both;
+  overflow: hidden;
+}
+
+/* ━━ Comment/review appear animation ━━━━━━━━━━━━━━━━ */
+@keyframes comment-appear {
+  from { opacity: 0; transform: translateY(8px) scale(0.97); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+.comment-new {
+  animation: comment-appear 300ms ease-out both;
+}
+
+/* ━━ Leaderboard medal styling ━━━━━━━━━━━━━━━━━━━━━━ */
+.medal-gold   { color: #f59e0b; text-shadow: 0 1px 2px rgba(245,158,11,.3); }
+.medal-silver { color: #94a3b8; text-shadow: 0 1px 2px rgba(148,163,184,.3); }
+.medal-bronze { color: #d97706; text-shadow: 0 1px 2px rgba(217,119,6,.3); }
+
+/* ━━ Toggle switch animation ━━━━━━━━━━━━━━━━━━━━━━━━━ */
+.toggle-track {
+  transition: background-color 200ms ease;
+}
+.toggle-thumb {
+  transition: transform 200ms cubic-bezier(0.4, 0, 0.2, 1), background-color 200ms ease;
+}
+
+/* ━━ Skeleton pulse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+@keyframes skeleton-pulse {
+  0%, 100% { opacity: 0.4; }
+  50% { opacity: 0.7; }
+}
+.skeleton {
+  background: var(--color-surface-raised);
+  border-radius: var(--radius-md);
+  animation: skeleton-pulse 1.5s ease-in-out infinite;
+}
+
+/* ━━ Typing indicator dots ━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+@keyframes typing-dot {
+  0%, 80%, 100% { opacity: 0.25; transform: translateY(0) scale(0.85); }
+  40% { opacity: 1; transform: translateY(-5px) scale(1); }
+}
+.typing-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--color-primary);
+  display: inline-block;
+  will-change: transform, opacity;
+}
+.typing-dot:nth-child(1) { animation: typing-dot 1.4s cubic-bezier(0.4,0,0.2,1) infinite 0ms; }
+.typing-dot:nth-child(2) { animation: typing-dot 1.4s cubic-bezier(0.4,0,0.2,1) infinite 160ms; }
+.typing-dot:nth-child(3) { animation: typing-dot 1.4s cubic-bezier(0.4,0,0.2,1) infinite 320ms; }
+
+/* ━━ Chat message bubble hover ━━━━━━━━━━━━━━━━━━━━━━━ */
+.chat-bubble {
+  transition: background-color 250ms cubic-bezier(0.4,0,0.2,1),
+              box-shadow 250ms cubic-bezier(0.4,0,0.2,1),
+              border-color 250ms cubic-bezier(0.4,0,0.2,1),
+              transform 250ms cubic-bezier(0.4,0,0.2,1);
+}
+.chat-bubble:hover {
+  background-color: var(--color-surface-raised);
+  box-shadow: 0 6px 20px -4px rgba(0,0,0,0.15), 0 0 0 1px rgba(25,120,229,0.05);
+  border-color: var(--color-border-hover);
+  transform: translateY(-1px);
+}
+.chat-bubble:active {
+  transform: scale(0.995);
+  box-shadow: 0 2px 6px -2px rgba(0,0,0,0.1);
+  transition-duration: 80ms;
+}
+
+/* ━━ Card inner interactive elements ━━━━━━━━━━━━━━━━━ */
+
+/* Stat tile — used for metric blocks inside cards (e.g., Support/Resistance, Trend/Volatility) */
+.card-stat {
+  transition: all 220ms cubic-bezier(0.4,0,0.2,1);
+  cursor: default;
+}
+.card-stat:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 14px -4px rgba(0,0,0,0.15);
+  filter: brightness(1.08);
+}
+.card-stat:active {
+  transform: scale(0.97);
+  transition-duration: 60ms;
+}
+
+/* Row item — used for list rows inside cards (e.g., technical indicators, holdings) */
+.card-row {
+  transition: all 200ms cubic-bezier(0.4,0,0.2,1);
+  cursor: pointer;
+  position: relative;
+}
+.card-row::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--color-primary);
+  border-radius: 0 2px 2px 0;
+  transform: scaleY(0);
+  transition: transform 200ms cubic-bezier(0.4,0,0.2,1);
+}
+.card-row:hover {
+  background-color: color-mix(in srgb, var(--color-primary) 4%, var(--color-surface-inset));
+  border-color: var(--color-border-hover);
+  transform: translateX(2px);
+}
+.card-row:hover::before {
+  transform: scaleY(1);
+}
+.card-row:active {
+  transform: translateX(1px) scale(0.995);
+  transition-duration: 60ms;
+}
+
+/* Gauge bar — hover highlight for progress/gauge elements */
+.card-gauge:hover .card-gauge-fill {
+  filter: brightness(1.15) saturate(1.2);
+  transition: filter 200ms ease;
+}
+
+/* Card action button — primary */
+.card-action-primary {
+  transition: all 200ms cubic-bezier(0.4,0,0.2,1);
+  cursor: pointer;
+}
+.card-action-primary:hover:not(:disabled) {
+  filter: brightness(1.1);
+  box-shadow: 0 4px 14px -4px rgba(25,120,229,0.3);
+  transform: translateY(-1px);
+}
+.card-action-primary:active:not(:disabled) {
+  transform: scale(0.96);
+  filter: brightness(0.95);
+  transition-duration: 60ms;
+}
+
+/* Card action button — ghost */
+.card-action-ghost {
+  transition: all 200ms cubic-bezier(0.4,0,0.2,1);
+  cursor: pointer;
+}
+.card-action-ghost:hover:not(:disabled) {
+  background: rgba(25,120,229,0.06);
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+  transform: translateY(-1px);
+}
+.card-action-ghost:active:not(:disabled) {
+  transform: scale(0.96);
+  background: rgba(25,120,229,0.10);
+  transition-duration: 60ms;
+}
+
+/* Tag/badge inside cards */
+.card-tag {
+  transition: all 180ms ease;
+  cursor: pointer;
+}
+.card-tag:hover {
+  transform: scale(1.05);
+  filter: brightness(1.1);
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+.card-tag:active {
+  transform: scale(0.95);
+  transition-duration: 60ms;
+}
+
+/* Expandable row detail */
+@keyframes row-expand {
+  from { opacity: 0; max-height: 0; transform: translateY(-4px); }
+  to { opacity: 1; max-height: 200px; transform: translateY(0); }
+}
+.card-row-detail {
+  animation: row-expand 250ms cubic-bezier(0.22,0.61,0.36,1) both;
+  overflow: hidden;
+}
+
+/* ━━ User message bubble (right-aligned, blue tint) ━━ */
+.chat-bubble-user {
+  background: linear-gradient(135deg, rgba(25,120,229,0.10) 0%, rgba(14,165,233,0.06) 100%);
+  border-color: rgba(25,120,229,0.18);
+}
+.chat-bubble-user:hover {
+  background: linear-gradient(135deg, rgba(25,120,229,0.18) 0%, rgba(14,165,233,0.12) 100%);
+  border-color: rgba(25,120,229,0.30);
+  box-shadow: 0 6px 20px -4px rgba(25,120,229,0.12), 0 0 0 1px rgba(25,120,229,0.08);
+  transform: translateY(-1px);
+}
+.chat-bubble-user:active {
+  transform: scale(0.995);
+  box-shadow: 0 2px 6px -2px rgba(25,120,229,0.08);
+  transition-duration: 80ms;
+}
+
+/* ━━ Card accent lines ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+.card-accent-line {
+  height: 2px;
+  background: linear-gradient(90deg, var(--color-primary) 0%, transparent 60%);
+}
+.card-accent-line-accent {
+  height: 2px;
+  background: linear-gradient(90deg, var(--color-accent) 0%, transparent 60%);
+}
+.card-accent-line-danger {
+  height: 2px;
+  background: linear-gradient(90deg, var(--color-danger) 0%, transparent 60%);
+}
+.card-accent-line-warning {
+  height: 2px;
+  background: linear-gradient(90deg, var(--color-warning) 0%, transparent 60%);
+}
+
+/* ━━ Chat suggestion chip ━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+.chat-suggestion-chip {
+  transition: all 220ms cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+  overflow: hidden;
+}
+.chat-suggestion-chip::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at var(--mouse-x, 50%) var(--mouse-y, 50%), rgba(25,120,229,0.08) 0%, transparent 60%);
+  opacity: 0;
+  transition: opacity 300ms ease;
+  pointer-events: none;
+}
+.chat-suggestion-chip:hover::before {
+  opacity: 1;
+}
+.chat-suggestion-chip:hover {
+  border-color: var(--color-primary);
+  background: linear-gradient(135deg, rgba(25,120,229,0.05) 0%, rgba(14,165,233,0.03) 100%);
+  box-shadow: 0 4px 16px -4px rgba(25,120,229,0.18), 0 0 0 1px rgba(25,120,229,0.08);
+  transform: translateY(-2px);
+}
+.chat-suggestion-chip:active {
+  transform: scale(0.96) translateY(0);
+  transition-duration: 60ms;
+  box-shadow: 0 1px 4px rgba(25,120,229,0.1);
+  background: rgba(25,120,229,0.08);
+}
+
+/* ━━ Chat follow-up chip ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+.chat-followup-chip {
+  transition: all 220ms cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+  overflow: hidden;
+}
+.chat-followup-chip::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(25,120,229,0.06) 0%, transparent 100%);
+  opacity: 0;
+  transition: opacity 250ms ease;
+  pointer-events: none;
+}
+.chat-followup-chip:hover::before {
+  opacity: 1;
+}
+.chat-followup-chip:hover {
+  border-color: var(--color-primary);
+  box-shadow: 0 4px 14px -4px rgba(25,120,229,0.15), 0 0 0 1px rgba(25,120,229,0.06);
+  transform: translateY(-2px);
+}
+.chat-followup-chip:active {
+  transform: scale(0.95) translateY(0);
+  transition-duration: 60ms;
+  box-shadow: none;
+  background: rgba(25,120,229,0.06);
+}
+
+/* ━━ Chat prompt button (toned-down scale) ━━━━━━━━━━━ */
+.chat-prompt-btn {
+  transition: all 200ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+.chat-prompt-btn:hover {
+  transform: scale(1.02);
+}
+.chat-prompt-btn:active {
+  transform: scale(0.96);
+  transition-duration: 80ms;
+}
+
+/* ━━ Card expand/collapse (grid-rows + opacity two-phase) ━━ */
+.card-expandable {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 350ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+.card-expandable.is-open {
+  grid-template-rows: 1fr;
+}
+.card-expandable > .card-expandable-inner {
+  overflow: hidden;
+}
+/* Phase 2: inner content fades in after container opens */
+.card-expandable > .card-expandable-inner > * {
+  opacity: 0;
+  transition: opacity 250ms ease-out;
+}
+.card-expandable.is-open > .card-expandable-inner > * {
+  opacity: 1;
+  transition: opacity 250ms ease-out 120ms; /* 120ms delay — container opens first */
+}
+
+/* ━━ Send button spinner ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+@keyframes spin-smooth {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+.send-spinner {
+  animation: spin-smooth 800ms linear infinite;
+}
+
+/* ━━ Input focus glow (smooth transition) ━━━━━━━━━━━━ */
+@keyframes input-focus-breathe {
+  0%, 100% { box-shadow: 0 0 0 3px rgb(25 120 229 / 0.10), 0 4px 20px -4px rgb(25 120 229 / 0.06); }
+  50% { box-shadow: 0 0 0 3px rgb(25 120 229 / 0.16), 0 4px 24px -4px rgb(25 120 229 / 0.10); }
+}
+.chat-input-wrap {
+  transition: border-color 300ms cubic-bezier(0.4,0,0.2,1),
+              box-shadow 300ms cubic-bezier(0.4,0,0.2,1),
+              background-color 300ms ease;
+}
+.chat-input-wrap:focus-within {
+  border-color: var(--color-primary);
+  animation: input-focus-breathe 2.5s ease-in-out infinite;
+  background-color: color-mix(in srgb, var(--color-surface) 95%, var(--color-primary) 5%);
+}
+
+/* ━━ Streaming text cursor ━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+@keyframes cursor-blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.15; }
+}
+.stream-cursor::after {
+  content: '▎';
+  color: var(--color-primary);
+  font-weight: 300;
+  animation: cursor-blink 900ms ease-in-out infinite;
+  margin-left: 1px;
+  text-shadow: 0 0 8px rgba(25,120,229,0.4);
+}
+
+/* ━━ Card skeleton shimmer ━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+@keyframes shimmer-slide {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+.card-skeleton {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-xl, 0.75rem);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  padding: 1.25rem;
+}
+.card-skeleton::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgb(255 255 255 / 0.04) 40%,
+    rgb(255 255 255 / 0.08) 50%,
+    rgb(255 255 255 / 0.04) 60%,
+    transparent 100%
+  );
+  animation: shimmer-slide 1.2s ease-in-out infinite;
+}
+.card-skeleton-line {
+  height: 10px;
+  border-radius: 4px;
+  background: var(--color-surface-raised);
+  margin-bottom: 8px;
+}
+.card-skeleton-line:last-child { margin-bottom: 0; }
+.card-skeleton-line.w-3\/4 { width: 75%; }
+.card-skeleton-line.w-1\/2 { width: 50%; }
+.card-skeleton-line.w-full { width: 100%; }
+.card-skeleton-block {
+  height: 48px;
+  border-radius: 8px;
+  background: var(--color-surface-raised);
+  margin-bottom: 8px;
+}
+
+/* ━━ Card reveal animation ━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+@keyframes card-reveal {
+  0% {
+    opacity: 0;
+    transform: translateY(12px) scale(0.97);
+    filter: blur(3px);
+  }
+  50% {
+    opacity: 0.8;
+    filter: blur(0.5px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+  }
+}
+.card-reveal {
+  animation: card-reveal 450ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+
+/* Border glow pulse on card entrance */
+@keyframes border-glow {
+  0% { box-shadow: 0 0 0 0 rgb(25 120 229 / 0.20); }
+  40% { box-shadow: 0 0 16px 3px rgb(25 120 229 / 0.10); }
+  100% { box-shadow: 0 0 0 0 transparent; }
+}
+.card-glow {
+  animation: border-glow 1s ease-out;
+}
+
+/* ━━ Stagger reveal for card internals ━━━━━━━━━━━━━━━ */
+@keyframes item-reveal {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.stagger-reveal > * {
+  opacity: 0;
+  animation: item-reveal 250ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+.stagger-reveal > :nth-child(1) { animation-delay: 0ms; }
+.stagger-reveal > :nth-child(2) { animation-delay: 50ms; }
+.stagger-reveal > :nth-child(3) { animation-delay: 100ms; }
+.stagger-reveal > :nth-child(4) { animation-delay: 150ms; }
+.stagger-reveal > :nth-child(5) { animation-delay: 200ms; }
+.stagger-reveal > :nth-child(6) { animation-delay: 250ms; }
+.stagger-reveal > :nth-child(7) { animation-delay: 300ms; }
+.stagger-reveal > :nth-child(8) { animation-delay: 350ms; }
+.stagger-reveal > :nth-child(9) { animation-delay: 400ms; }
+.stagger-reveal > :nth-child(10) { animation-delay: 450ms; }
+
+/* ━━ Action / Follow-up bar slide-up entrance ━━━━━━━━ */
+@keyframes bar-slide-up {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.action-bar-enter {
+  opacity: 0;
+  animation: bar-slide-up 300ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+.followup-bar-enter {
+  opacity: 0;
+  animation: bar-slide-up 300ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+
+/* ━━ S3-5: Card edit mode transition ━━━━━━━━━━━━━━━━━━ */
+@keyframes card-edit-enter {
+  from {
+    opacity: 0;
+    transform: translateY(4px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+.card-edit-enter {
+  animation: card-edit-enter 250ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+
+/* ━━ S3-5: Card cross-turn update pulse ━━━━━━━━━━━━━━━ */
+@keyframes card-update-pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(25, 120, 229, 0.3);
+  }
+  50% {
+    box-shadow: 0 0 12px 4px rgba(25, 120, 229, 0.15);
+  }
+  100% {
+    box-shadow: 0 0 0 0 transparent;
+  }
+}
+.card-updated {
+  animation: card-update-pulse 800ms ease-out;
+}
+
+/* ━━ S3-5: Optimistic submit shimmer ━━━━━━━━━━━━━━━━━━ */
+@keyframes optimistic-shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+.card-submitting {
+  position: relative;
+  overflow: hidden;
+}
+.card-submitting::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(25, 120, 229, 0.04) 40%,
+    rgba(25, 120, 229, 0.08) 50%,
+    rgba(25, 120, 229, 0.04) 60%,
+    transparent 100%
+  );
+  background-size: 200% 100%;
+  animation: optimistic-shimmer 1.5s ease-in-out infinite;
+  pointer-events: none;
+  border-radius: inherit;
+}
+
+/* ━━ S3-5: Suggested actions entrance ━━━━━━━━━━━━━━━━━ */
+@keyframes suggested-enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+.suggested-actions-enter > * {
+  opacity: 0;
+  animation: suggested-enter 200ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+.suggested-actions-enter > :nth-child(1) { animation-delay: 50ms; }
+.suggested-actions-enter > :nth-child(2) { animation-delay: 100ms; }
+.suggested-actions-enter > :nth-child(3) { animation-delay: 150ms; }
+.suggested-actions-enter > :nth-child(4) { animation-delay: 200ms; }
+.suggested-actions-enter > :nth-child(5) { animation-delay: 250ms; }
+.suggested-actions-enter > :nth-child(6) { animation-delay: 300ms; }
+
+/* ━━ Welcome hero float ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+@keyframes hero-glow {
+  0%, 100% { box-shadow: 0 0 20px rgba(25,120,229,0.15), 0 0 40px rgba(25,120,229,0.05); }
+  50% { box-shadow: 0 0 30px rgba(25,120,229,0.25), 0 0 60px rgba(25,120,229,0.1); }
+}
+.chat-hero-icon {
+  animation: float 3s ease-in-out infinite, hero-glow 3s ease-in-out infinite;
+}
+
+/* ━━ Send button pulse when ready ━━━━━━━━━━━━━━━━━━━━ */
+@keyframes send-ready-pulse {
+  0%, 100% { box-shadow: 0 4px 14px rgba(25,120,229,0.25); }
+  50% { box-shadow: 0 6px 22px rgba(25,120,229,0.4); }
+}
+.send-btn-ready {
+  animation: send-ready-pulse 2s ease-in-out infinite;
+  transition: transform 200ms cubic-bezier(0.4,0,0.2,1), box-shadow 200ms ease, filter 200ms ease;
+}
+.send-btn-ready:hover {
+  animation: none;
+  box-shadow: 0 6px 28px rgba(25,120,229,0.4);
+  transform: scale(1.08);
+  filter: brightness(1.1);
+}
+.send-btn-ready:active {
+  transform: scale(0.92);
+  box-shadow: 0 2px 8px rgba(25,120,229,0.15);
+  filter: brightness(0.95);
+  transition-duration: 60ms;
+}
+
+/* ━━ Send button loading state (legacy — kept for backward compat) ━━━━ */
+@keyframes send-loading-orbit {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+.send-loading {
+  animation: send-loading-orbit 700ms linear infinite;
+  filter: drop-shadow(0 0 4px rgba(25,120,229,0.3));
+}
+
+/* ━━ Stop button (replaces send during generation) ━━━━━━━━━━━ */
+@keyframes stop-btn-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(239,68,68,0.3), 0 2px 8px rgba(239,68,68,0.15); }
+  50% { box-shadow: 0 0 0 4px rgba(239,68,68,0.08), 0 2px 12px rgba(239,68,68,0.25); }
+}
+.stop-btn-active {
+  background: rgba(239,68,68,0.12);
+  border: 1.5px solid rgba(239,68,68,0.3);
+  animation: stop-btn-pulse 2s ease-in-out infinite;
+  cursor: pointer;
+  transition: all 200ms cubic-bezier(0.4,0,0.2,1);
+}
+.stop-btn-active:hover {
+  background: rgba(239,68,68,0.2);
+  border-color: rgba(239,68,68,0.5);
+  animation: none;
+  box-shadow: 0 2px 12px rgba(239,68,68,0.3);
+  transform: scale(1.05);
+}
+.stop-btn-active:active {
+  transform: scale(0.92);
+  background: rgba(239,68,68,0.3);
+}
+.stop-btn-icon {
+  display: block;
+  width: 12px;
+  height: 12px;
+  border-radius: 2.5px;
+  background: rgb(239,68,68);
+  transition: border-radius 200ms ease;
+}
+.stop-btn-active:hover .stop-btn-icon {
+  border-radius: 3px;
+  background: rgb(220,50,50);
+}
+
+/* ━━ Input area loading progress bar ━━━━━━━━━━━━━━━━━━ */
+@keyframes input-progress-slide {
+  0% { transform: translateX(-100%); }
+  50% { transform: translateX(0%); }
+  100% { transform: translateX(100%); }
+}
+.chat-input-progress {
+  height: 100%;
+  width: 40%;
+  background: linear-gradient(90deg, transparent, var(--color-primary), transparent);
+  opacity: 0.5;
+  animation: input-progress-slide 2s ease-in-out infinite;
+}
+
+/* ━━ Streaming status bar ━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+@keyframes streaming-icon-pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.6; transform: scale(0.9); }
+}
+.streaming-status-icon {
+  animation: streaming-icon-pulse 1.5s ease-in-out infinite;
+}
+
+@keyframes streaming-bar-slide {
+  0% { width: 0%; margin-left: 0; }
+  50% { width: 60%; margin-left: 20%; }
+  100% { width: 0%; margin-left: 100%; }
+}
+.streaming-progress-bar {
+  display: inline-block;
+  height: 3px;
+  width: 32px;
+  border-radius: 1.5px;
+  background: var(--color-primary);
+  opacity: 0.25;
+  position: relative;
+  overflow: hidden;
+}
+.streaming-progress-bar::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  width: 60%;
+  border-radius: 1.5px;
+  background: var(--color-primary);
+  opacity: 0.8;
+  animation: streaming-bar-slide 1.8s ease-in-out infinite;
+}
+
+/* ━━ Streaming status bar entrance ━━━━━━━━━━━━━━━━━━━ */
+.streaming-status-bar {
+  animation: msg-enter 300ms cubic-bezier(0.22,1,0.36,1) both;
+}
+
+/* ━━ Glass morphism for chat panels ━━━━━━━━━━━━━━━━━━ */
+.chat-glass {
+  background: color-mix(in srgb, var(--color-surface) 85%, transparent 15%);
+  backdrop-filter: blur(12px) saturate(1.2);
+  -webkit-backdrop-filter: blur(12px) saturate(1.2);
+}
+
+/* ━━ Context banner slide-in ━━━━━━━━━━━━━━━━━━━━━━━━━ */
+@keyframes banner-slide-in {
+  from { opacity: 0; transform: translateY(-100%); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.banner-enter {
+  animation: banner-slide-in 300ms cubic-bezier(0.22,0.61,0.36,1) both;
+}
+
+/* ━━ Assistant avatar ring animation ━━━━━━━━━━━━━━━━━ */
+@keyframes avatar-ring {
+  0% { box-shadow: 0 0 0 0 rgba(25,120,229,0.35); }
+  50% { box-shadow: 0 0 0 5px rgba(25,120,229,0.08); }
+  100% { box-shadow: 0 0 0 8px rgba(25,120,229,0); }
+}
+.ai-avatar-ring {
+  animation: avatar-ring 1.2s cubic-bezier(0.22,0.61,0.36,1);
+}
+
+/* ━━ Avatar hover glow ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+.chat-avatar {
+  transition: transform 250ms cubic-bezier(0.4,0,0.2,1), box-shadow 250ms ease, filter 250ms ease;
+}
+.chat-avatar:hover {
+  transform: scale(1.1);
+  box-shadow: 0 4px 12px rgba(25,120,229,0.25);
+  filter: brightness(1.1);
+}
+
+/* ━━ Sidebar conversation item hover ━━━━━━━━━━━━━━━━━ */
+@keyframes conv-item-press {
+  0% { transform: scale(1); }
+  50% { transform: scale(0.98); }
+  100% { transform: scale(1); }
+}
+.conv-item-click {
+  animation: conv-item-press 200ms ease;
+}
+
+/* ━━ Message action button (copy, like, etc.) ━━━━━━━━ */
+.msg-action-btn {
+  transition: all 200ms cubic-bezier(0.4,0,0.2,1);
+  opacity: 0;
+  transform: scale(0.8);
+}
+.chat-bubble:hover ~ .msg-actions .msg-action-btn,
+.msg-actions:hover .msg-action-btn {
+  opacity: 1;
+  transform: scale(1);
+}
+.msg-action-btn:hover {
+  color: var(--color-primary);
+  background: rgba(25,120,229,0.08);
+  transform: scale(1.1);
+}
+.msg-action-btn:active {
+  transform: scale(0.9);
+  transition-duration: 60ms;
+}
+
+/* ━━ Smooth scroll for chat ━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+.scroll-smooth {
+  scroll-behavior: smooth;
+}
+
+/* ━━ Tooltip ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+[data-tooltip] {
+  position: relative;
+}
+[data-tooltip]::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%) translateY(4px);
+  padding: 4px 8px;
+  background: var(--color-surface-overlay);
+  color: var(--color-text);
+  font-size: 11px;
+  white-space: nowrap;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border);
+  box-shadow: var(--shadow-md);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 150ms ease, transform 150ms ease;
+  z-index: 70;
+}
+[data-tooltip]:hover::after,
+[data-tooltip]:focus-visible::after {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* ━━ Scroll fade indicator (horizontal tables) ━━━━━━━ */
+.scroll-fade-right {
+  -webkit-overflow-scrolling: touch;
+}
+.scroll-fade-right::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 40px;
+  background: linear-gradient(to right, transparent, var(--color-surface));
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 200ms ease;
+}
+.scroll-fade-right.is-scrollable::after {
+  opacity: 1;
+}
+
+/* ━━ Notification badge pulse ━━━━━━━━━━━━━━━━━━━━━━━━━ */
+@keyframes notif-pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.15); }
+}
+.notif-badge {
+  animation: notif-pulse 2s ease-in-out infinite;
+}
+.notif-badge:empty {
+  animation: none;
+}
+
+/* ━━ Count-up number animation ━━━━━━━━━━━━━━━━━━━━━━━━ */
+@keyframes count-reveal {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.count-up {
+  animation: count-reveal 600ms cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+/* ━━ Banner slide-down entrance ━━━━━━━━━━━━━━━━━━━━━━━ */
+@keyframes banner-slide {
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.banner-enter {
+  animation: banner-slide 400ms cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+/* ━━ Checkbox check animation ━━━━━━━━━━━━━━━━━━━━━━━━━ */
+@keyframes check-bounce {
+  0% { transform: scale(0.8); }
+  50% { transform: scale(1.15); }
+  100% { transform: scale(1); }
+}
+input[type="checkbox"]:checked {
+  animation: check-bounce 250ms ease;
+}
+
+/* ━━ Card approval animation ━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+.card-approved {
+  border-left: 4px solid var(--color-accent) !important;
+  opacity: 0.5;
+  transition: all 400ms ease;
+}
+.card-rejected {
+  border-left: 4px solid var(--color-danger) !important;
+  opacity: 0.3;
+  transition: all 400ms ease;
+}
+
+/* ━━ Live indicator dot ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+@keyframes live-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+.live-dot {
+  animation: live-pulse 2s ease-in-out infinite;
+}
+
+/* ━━ Auto-save badge animation ━━━━━━━━━━━━━━━━━━━━━━━━ */
+@keyframes badge-in {
+  from { opacity: 0; transform: translateY(-2px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.auto-save-badge {
+  animation: badge-in 200ms ease;
+}
+
+/* ━━ GPU-accelerated hints (scoped to active state) ━━━ */
+.fade-up,
+.msg-enter,
+.dropdown-enter,
+.bar-animate,
+.gauge-animate,
+.card-reveal,
+.card-edit-enter,
+.card-updated,
+.suggested-actions-enter > *,
+.action-bar-enter,
+.followup-bar-enter,
+.stagger-reveal > * {
+  will-change: transform;
+}
+/* Only promote interactive elements during hover/focus */
+.card-interactive:hover,
+.card-lift:hover,
+.btn-press:active,
+.btn-glow:hover,
+.btn-glow-accent:hover {
+  will-change: transform;
+}
+
+/* ━━ Page entrance ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+@keyframes page-in {
+  from { opacity: 0; transform: translateY(8px) scale(0.998); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+.page-enter {
+  animation: page-in 380ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+
+/* ━━ Section reveal (for lazy-loaded content blocks) ━━ */
+@keyframes section-reveal {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.section-enter {
+  animation: section-reveal 450ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+
+/* ━━ Slide-in from left (for sidebars, drawers) ━━━━━ */
+@keyframes slide-in-left {
+  from { opacity: 0; transform: translateX(-16px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+.slide-in-left {
+  animation: slide-in-left 300ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+
+/* ━━ Slide-in from right (for panels) ━━━━━━━━━━━━━━━ */
+@keyframes slide-in-right {
+  from { opacity: 0; transform: translateX(16px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+.slide-in-right {
+  animation: slide-in-right 300ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+
+/* ━━ Scale-up reveal (for charts, gauges) ━━━━━━━━━━━ */
+@keyframes scale-reveal {
+  from { opacity: 0; transform: scale(0.92); }
+  to   { opacity: 1; transform: scale(1); }
+}
+.scale-reveal {
+  animation: scale-reveal 400ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+
+/* ━━ Blur-in (premium content reveal) ━━━━━━━━━━━━━━━ */
+@keyframes blur-in {
+  from { opacity: 0; filter: blur(4px); transform: scale(0.98); }
+  to   { opacity: 1; filter: blur(0); transform: scale(1); }
+}
+.blur-in {
+  animation: blur-in 500ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+
+/* ━━ Stat card hover glow ━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+.stat-card {
+  transition: border-color 220ms cubic-bezier(0.4, 0, 0.2, 1),
+              box-shadow 220ms cubic-bezier(0.4, 0, 0.2, 1),
+              transform 220ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+.stat-card:hover {
+  border-color: var(--color-primary-light, var(--color-primary));
+  box-shadow: 0 0 0 1px var(--color-primary-subtle), 0 8px 24px -6px rgba(25, 120, 229, 0.12);
+  transform: translateY(-2px);
+}
+.stat-card:active {
+  transform: translateY(0) scale(0.99);
+  transition-duration: 80ms;
+}
+
+/* ━━ Shimmer text effect ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+@keyframes shimmer-text {
+  0% { background-position: -200% center; }
+  100% { background-position: 200% center; }
+}
+.shimmer-value {
+  color: var(--color-heading);
+}
+
+/* ━━ Smooth number flip ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+@keyframes num-flip {
+  0%   { opacity: 0; transform: translateY(-6px) scale(0.95); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+.num-flip {
+  animation: num-flip 400ms cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+/* ━━ Pulse ring (live indicators) ━━━━━━━━━━━━━━━━━━━━ */
+@keyframes pulse-ring {
+  0%   { box-shadow: 0 0 0 0 var(--color-accent); opacity: 0.6; }
+  100% { box-shadow: 0 0 0 6px var(--color-accent); opacity: 0; }
+}
+.pulse-ring {
+  position: relative;
+}
+.pulse-ring::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  animation: pulse-ring 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+/* ━━ Nav icon active animation ━━━━━━━━━━━━━━━━━━━━━━━ */
+@keyframes nav-icon-pop {
+  0%   { transform: scale(1) translateY(0); }
+  30%  { transform: scale(1.22) translateY(-1px); }
+  50%  { transform: scale(0.95); }
+  70%  { transform: scale(1.05); }
+  100% { transform: scale(1) translateY(0); }
+}
+.nav-icon-active {
+  animation: nav-icon-pop 500ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  font-variation-settings: 'FILL' 1;
+}
+/* Hover wiggle for inactive nav icons */
+@keyframes nav-icon-wiggle {
+  0%, 100% { transform: rotate(0deg); }
+  25%  { transform: rotate(-8deg); }
+  75%  { transform: rotate(8deg); }
+}
+.nav-icon-hover:hover > .material-symbols-outlined:not(.nav-icon-active) {
+  animation: nav-icon-wiggle 400ms ease;
+}
+
+/* ━━ Tab icon active animation ━━━━━━━━━━━━━━━━━━━━━━━ */
+@keyframes tab-icon-bounce {
+  0%   { transform: scale(1); }
+  40%  { transform: scale(1.25); }
+  60%  { transform: scale(0.9); }
+  80%  { transform: scale(1.08); }
+  100% { transform: scale(1); }
+}
+.tab-icon-active {
+  animation: tab-icon-bounce 450ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  font-variation-settings: 'FILL' 1;
+}
+
+/* ━━ Notification bell ring ━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+@keyframes bell-ring {
+  0%   { transform: rotate(0deg); }
+  10%  { transform: rotate(14deg); }
+  20%  { transform: rotate(-12deg); }
+  30%  { transform: rotate(10deg); }
+  40%  { transform: rotate(-8deg); }
+  50%  { transform: rotate(5deg); }
+  60%  { transform: rotate(-3deg); }
+  70%  { transform: rotate(1deg); }
+  100% { transform: rotate(0deg); }
+}
+.bell-ring {
+  animation: bell-ring 600ms cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+  transform-origin: top center;
+}
+
+/* ━━ Search icon pulse on focus ━━━━━━━━━━━━━━━━━━━━━━ */
+@keyframes search-pulse {
+  /* NOTE: do NOT include translateY(-50%) here — Tailwind handles vertical
+     centering via the separate CSS `translate` property; adding it to
+     `transform` would double the offset. */
+  0%   { transform: scale(1); }
+  30%  { transform: scale(1.2) rotate(-8deg); }
+  60%  { transform: scale(0.95) rotate(4deg); }
+  100% { transform: scale(1) rotate(0deg); }
+}
+.search-icon-active {
+  animation: search-pulse 400ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  color: var(--color-primary) !important;
+}
+
+/* ━━ Search result icon stagger entrance ━━━━━━━━━━━━━ */
+@keyframes search-item-in {
+  from { opacity: 0; transform: translateX(-6px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+.search-result-animate {
+  animation: search-item-in 200ms ease-out both;
+}
+
+/* ━━ Chat session icon active ━━━━━━━━━━━━━━━━━━━━━━━━ */
+.chat-session-active > .material-symbols-outlined {
+  animation: nav-icon-pop 500ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  font-variation-settings: 'FILL' 1;
+}
+.chat-session-hover:not(.chat-session-active):hover > .material-symbols-outlined {
+  animation: nav-icon-wiggle 400ms ease;
+}
+
+/* ━━ Unified interaction system ━━━━━━━━━━━━━━━━━━━━━━━
+ * Shared hover/active/selected patterns across:
+ *   - Sidebar nav items
+ *   - Chat conversation list
+ *   - Header tab bar
+ *   - Rich card shells
+ * ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+
+/* Active indicator bar — vertical line on left edge */
+@keyframes indicator-bar-in {
+  from { transform: translateY(-50%) scaleY(0); opacity: 0; }
+  to   { transform: translateY(-50%) scaleY(1); opacity: 1; }
+}
+.active-indicator-bar {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 3px;
+  height: 20px;
+  border-radius: 0 4px 4px 0;
+  background: var(--color-primary);
+  animation: indicator-bar-in 200ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+/* Nav item unified hover — subtle bg + icon scale */
+.nav-item-unified {
+  position: relative;
+  transition: background-color 200ms ease,
+              color 200ms ease,
+              transform 120ms ease;
+}
+.nav-item-unified:hover {
+  background-color: var(--color-surface-inset);
+  color: var(--color-text);
+}
+.nav-item-unified:active {
+  transform: scale(0.97);
+  transition-duration: 60ms;
+}
+.nav-item-unified:hover > .material-symbols-outlined {
+  transform: scale(1.1);
+  transition: transform 200ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* Nav item active state */
+.nav-item-active {
+  background: color-mix(in srgb, var(--color-primary) 10%, transparent);
+  color: var(--color-primary);
+}
+.nav-item-active > .material-symbols-outlined {
+  font-variation-settings: 'FILL' 1;
+  animation: nav-icon-pop 500ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+/* Card hover unified — lift + glow */
+.card-hover-unified {
+  transition: border-color 250ms ease,
+              box-shadow 250ms cubic-bezier(0.4, 0, 0.2, 1),
+              transform 250ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+.card-hover-unified:hover {
+  border-color: var(--color-border-hover);
+  box-shadow: 0 6px 24px -4px rgba(0, 0, 0, 0.15),
+              0 0 0 1px color-mix(in srgb, var(--color-primary) 8%, transparent);
+  transform: translateY(-2px);
+}
+.card-hover-unified:active {
+  transform: translateY(0) scale(0.99);
+  transition-duration: 80ms;
+}
+
+/* Stagger entrance for list items */
+@keyframes list-item-enter {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.list-stagger > * {
+  animation: list-item-enter 0.25s ease-out both;
+}
+.list-stagger > *:nth-child(1)  { animation-delay: 0s; }
+.list-stagger > *:nth-child(2)  { animation-delay: 0.03s; }
+.list-stagger > *:nth-child(3)  { animation-delay: 0.06s; }
+.list-stagger > *:nth-child(4)  { animation-delay: 0.09s; }
+.list-stagger > *:nth-child(5)  { animation-delay: 0.12s; }
+.list-stagger > *:nth-child(6)  { animation-delay: 0.15s; }
+.list-stagger > *:nth-child(7)  { animation-delay: 0.18s; }
+.list-stagger > *:nth-child(8)  { animation-delay: 0.21s; }
+.list-stagger > *:nth-child(9)  { animation-delay: 0.24s; }
+.list-stagger > *:nth-child(10) { animation-delay: 0.27s; }
+
+/* ━━ Notification item stagger entrance ━━━━━━━━━━━━━━ */
+@keyframes notif-item-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.notif-stagger > *:nth-child(1) { animation: notif-item-in 250ms ease-out both 0ms; }
+.notif-stagger > *:nth-child(2) { animation: notif-item-in 250ms ease-out both 50ms; }
+.notif-stagger > *:nth-child(3) { animation: notif-item-in 250ms ease-out both 100ms; }
+.notif-stagger > *:nth-child(4) { animation: notif-item-in 250ms ease-out both 150ms; }
+.notif-stagger > *:nth-child(5) { animation: notif-item-in 250ms ease-out both 200ms; }
+
+/* ━━ Logo hover animation ━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+@keyframes logo-shimmer {
+  0%   { background-position: -200% center; }
+  100% { background-position: 200% center; }
+}
+.logo-hover {
+  transition: letter-spacing 300ms ease, opacity 200ms ease;
+}
+.logo-hover:hover {
+  letter-spacing: 0.03em;
+  color: var(--color-primary);
+}
+
+/* ━━ CTA button icon hover ━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+@keyframes cta-icon-sparkle {
+  0%   { transform: rotate(0deg) scale(1); }
+  25%  { transform: rotate(-12deg) scale(1.15); }
+  50%  { transform: rotate(8deg) scale(1.1); }
+  75%  { transform: rotate(-4deg) scale(1.05); }
+  100% { transform: rotate(0deg) scale(1); }
+}
+.btn-icon-hover:hover > .material-symbols-outlined {
+  animation: cta-icon-sparkle 500ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.btn-icon-hover:active > .material-symbols-outlined {
+  transform: scale(0.85);
+  transition: transform 80ms ease;
+}
+
+/* ━━ Strategy / Execution card hover glow ━━━━━━━━━━━━ */
+.card-hover-glow {
+  transition: border-color 240ms cubic-bezier(0.4, 0, 0.2, 1),
+              box-shadow 240ms cubic-bezier(0.4, 0, 0.2, 1),
+              transform 240ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+.card-hover-glow:hover {
+  border-color: var(--color-border-hover);
+  box-shadow: 0 8px 24px -4px rgba(25, 120, 229, 0.1),
+              0 4px 8px -2px rgba(0, 0, 0, 0.1),
+              0 0 0 1px rgba(25, 120, 229, 0.05);
+  transform: translateY(-2px);
+}
+.card-hover-glow:active {
+  transform: translateY(0) scale(0.995);
+  box-shadow: var(--shadow-sm);
+  transition-duration: 80ms;
+}
+
+/* ━━ Community filter tab hover hint ━━━━━━━━━━━━━━━━━ */
+.tab-hover-hint {
+  position: relative;
+}
+.tab-hover-hint:not([aria-selected="true"])::after {
+  content: '';
+  position: absolute;
+  bottom: 2px;
+  left: 20%;
+  width: 60%;
+  height: 1.5px;
+  background: var(--color-primary);
+  border-radius: 1px;
+  transform: scaleX(0);
+  transform-origin: center;
+  transition: transform 200ms ease;
+}
+.tab-hover-hint:not([aria-selected="true"]):hover::after {
+  transform: scaleX(1);
+}
+
+/* ━━ Icon spin on hover ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+.icon-spin-hover {
+  transition: transform 400ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+.icon-spin-hover:hover {
+  transform: rotate(90deg);
+}
+
+/* ━━ Icon lift on hover (material icons in buttons) ━━ */
+.icon-lift-hover .material-symbols-outlined {
+  transition: transform 200ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.icon-lift-hover:hover .material-symbols-outlined {
+  transform: translateY(-1px) scale(1.08);
+}
+
+/* ━━ Magnetic hover (subtle pull toward cursor) ━━━━━ */
+.magnetic-hover {
+  transition: transform 300ms cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+.magnetic-hover:hover {
+  transform: translateY(-2px) scale(1.01);
+}
+.magnetic-hover:active {
+  transform: translateY(0) scale(0.98);
+  transition-duration: 80ms;
+}
+
+/* ━━ Glow border on hover (premium elements) ━━━━━━━━ */
+.hover-glow-border {
+  transition: box-shadow 250ms cubic-bezier(0.4, 0, 0.2, 1),
+              border-color 250ms ease;
+}
+.hover-glow-border:hover {
+  border-color: rgba(25, 120, 229, 0.3);
+  box-shadow: 0 0 12px -2px rgba(25, 120, 229, 0.15),
+              0 0 4px -1px rgba(25, 120, 229, 0.1);
+}
+
+/* ━━ Badge bounce-in ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+@keyframes badge-bounce {
+  0%   { transform: scale(0); }
+  50%  { transform: scale(1.2); }
+  100% { transform: scale(1); }
+}
+.badge-bounce {
+  animation: badge-bounce 400ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+/* ━━ Smooth expand collapse ━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+.expand-collapse {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 300ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+.expand-collapse.open {
+  grid-template-rows: 1fr;
+}
+.expand-collapse > * {
+  overflow: hidden;
+}
+
+/* ━━ Hover underline slide ━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+.link-slide {
+  position: relative;
+}
+.link-slide::after {
+  content: '';
+  position: absolute;
+  bottom: -1px;
+  left: 0;
+  width: 100%;
+  height: 1.5px;
+  background: var(--color-primary);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 200ms ease;
+  border-radius: 1px;
+}
+.link-slide:hover::after {
+  transform: scaleX(1);
+}
+
+/* ━━ Row highlight on hover ━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+.row-hover {
+  transition: background-color 150ms ease,
+              transform 150ms cubic-bezier(0.4, 0, 0.2, 1),
+              box-shadow 150ms ease;
+}
+.row-hover:hover {
+  background-color: var(--color-surface-raised);
+  transform: translateX(3px);
+  box-shadow: -3px 0 0 0 var(--color-primary);
+}
+.row-hover:active {
+  transform: translateX(1px);
+  transition-duration: 60ms;
+}
+
+/* ━━ Gradient border glow ━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+@keyframes border-glow {
+  0%, 100% { box-shadow: 0 0 0 1px var(--color-border); }
+  50% { box-shadow: 0 0 0 1px var(--color-primary), 0 0 8px var(--color-primary-subtle); }
+}
+.border-glow {
+  animation: border-glow 3s ease-in-out infinite;
+}
+
+/* ━━ Smooth tab indicator ━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+.tab-item {
+  position: relative;
+  transition: color 200ms ease, background-color 200ms ease;
+}
+.tab-item::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 20%;
+  width: 60%;
+  height: 2px;
+  background: var(--color-primary);
+  transform: scaleX(0);
+  transform-origin: center;
+  transition: transform 200ms ease;
+  border-radius: 1px;
+}
+.tab-item.active::after,
+.tab-item:hover::after {
+  transform: scaleX(1);
+}
+
+/* ━━ Scale-in for modals/dialogs ━━━━━━━━━━━━━━━━━━━━━ */
+@keyframes scale-in {
+  from { opacity: 0; transform: scale(0.95); }
+  to   { opacity: 1; transform: scale(1); }
+}
+.scale-in {
+  animation: scale-in 200ms cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+/* ━━ Stagger extended (up to 12 children) ━━━━━━━━━━━━ */
+.stagger > :nth-child(9) { animation-delay: 400ms; }
+.stagger > :nth-child(10) { animation-delay: 450ms; }
+.stagger > :nth-child(11) { animation-delay: 500ms; }
+.stagger > :nth-child(12) { animation-delay: 550ms; }
+
+/* ━━ Subtle float for featured cards ━━━━━━━━━━━━━━━━━ */
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-3px); }
+}
+.float-subtle {
+  animation: float 4s ease-in-out infinite;
+}
+
+/* ━━ Progress ring (circular) ━━━━━━━━━━━━━━━━━━━━━━━━ */
+@keyframes ring-fill {
+  from { stroke-dashoffset: var(--ring-circumference, 283); }
+}
+.ring-animate {
+  animation: ring-fill 1.2s cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+/* ━━ Smooth input focus ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+input:not([type="checkbox"]):not([type="radio"]),
+textarea,
+select {
+  transition: border-color 200ms ease, box-shadow 200ms ease;
+}
+input:not([type="checkbox"]):not([type="radio"]):focus,
+textarea:focus,
+select:focus {
+  box-shadow: 0 0 0 3px var(--input-ring-focus, #1978e520);
+}
+
+/* ━━ Donut chart spin-in ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+@keyframes donut-spin {
+  from { transform: rotate(-90deg); opacity: 0; }
+  15%  { opacity: 1; }
+  to   { transform: rotate(0deg); opacity: 1; }
+}
+.donut-animate {
+  animation: donut-spin 800ms cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+/* ━━ SVG sparkline draw animation ━━━━━━━━━━━━━━━━━━━━ */
+@keyframes sparkline-draw {
+  to { stroke-dashoffset: 0; }
+}
+
+/* ━━ Card hover lift ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+.card-lift {
+  transition: transform 300ms cubic-bezier(0.4, 0, 0.2, 1), box-shadow 300ms ease;
+}
+.card-lift:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 25px -5px rgba(0,0,0,0.15), 0 4px 10px -5px rgba(0,0,0,0.08);
+}
+
+/* ━━ Stagger extended (up to 20 children) ━━━━━━━━━━━━ */
+.stagger > :nth-child(13) { animation-delay: 600ms; }
+.stagger > :nth-child(14) { animation-delay: 650ms; }
+.stagger > :nth-child(15) { animation-delay: 700ms; }
+.stagger > :nth-child(16) { animation-delay: 750ms; }
+.stagger > :nth-child(17) { animation-delay: 800ms; }
+.stagger > :nth-child(18) { animation-delay: 850ms; }
+.stagger > :nth-child(19) { animation-delay: 900ms; }
+.stagger > :nth-child(20) { animation-delay: 950ms; }
+
+/* ━━ Fast stagger (shorter delays for dense lists) ━━ */
+.stagger-fast > * { animation: fade-up 300ms cubic-bezier(0.22, 0.61, 0.36, 1) both; }
+.stagger-fast > :nth-child(1)  { animation-delay: 0ms; }
+.stagger-fast > :nth-child(2)  { animation-delay: 30ms; }
+.stagger-fast > :nth-child(3)  { animation-delay: 60ms; }
+.stagger-fast > :nth-child(4)  { animation-delay: 90ms; }
+.stagger-fast > :nth-child(5)  { animation-delay: 120ms; }
+.stagger-fast > :nth-child(6)  { animation-delay: 150ms; }
+.stagger-fast > :nth-child(7)  { animation-delay: 180ms; }
+.stagger-fast > :nth-child(8)  { animation-delay: 210ms; }
+.stagger-fast > :nth-child(9)  { animation-delay: 240ms; }
+.stagger-fast > :nth-child(10) { animation-delay: 270ms; }
+
+/* ━━ Cascade reveal (for grids — fade from top-left) ━ */
+@keyframes cascade-in {
+  from { opacity: 0; transform: translateY(10px) scale(0.97); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+.cascade > * {
+  animation: cascade-in 350ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+.cascade > :nth-child(1)  { animation-delay: 0ms; }
+.cascade > :nth-child(2)  { animation-delay: 60ms; }
+.cascade > :nth-child(3)  { animation-delay: 120ms; }
+.cascade > :nth-child(4)  { animation-delay: 180ms; }
+.cascade > :nth-child(5)  { animation-delay: 240ms; }
+.cascade > :nth-child(6)  { animation-delay: 300ms; }
+.cascade > :nth-child(7)  { animation-delay: 360ms; }
+.cascade > :nth-child(8)  { animation-delay: 420ms; }
+
+/* ━━ Hover group highlight (dim siblings) ━━━━━━━━━━━ */
+.hover-dim-group:hover > * {
+  opacity: 0.5;
+  transition: opacity 200ms ease;
+}
+.hover-dim-group:hover > *:hover {
+  opacity: 1;
+  transform: scale(1.01);
+  transition: opacity 150ms ease, transform 150ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* ━━ Number count-up entrance ━━━━━━━━━━━━━━━━━━━━━━━ */
+@keyframes count-reveal {
+  0%   { opacity: 0; transform: translateY(8px) scale(0.9); filter: blur(2px); }
+  60%  { opacity: 1; filter: blur(0); }
+  100% { transform: translateY(0) scale(1); }
+}
+.count-reveal {
+  animation: count-reveal 500ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+
+/* ━━ Chart container entrance ━━━━━━━━━━━━━━━━━━━━━━━ */
+@keyframes chart-entrance {
+  from { opacity: 0; transform: translateY(12px) scale(0.96); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+.chart-enter {
+  animation: chart-entrance 600ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+
+/* ━━ GPU hints for new animations ━━━━━━━━━━━━━━━━━━━ */
+.section-enter,
+.slide-in-left,
+.slide-in-right,
+.scale-reveal,
+.blur-in,
+.cascade > *,
+.stagger-fast > *,
+.chart-enter,
+.count-reveal {
+  will-change: transform;
+}
+
+/* ━━ Reduced motion preference ━━━━━━━━━━━━━━━━━━━━━━━ */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ━━ Light mode overrides ━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+html:not(.dark) {
+  /* — Surfaces — */
+  --color-surface-inset: #f1f5f9;
+  --color-surface-alt: #f8fafc;
+  --color-surface: #ffffff;
+  --color-surface-raised: #f8fafc;
+  --color-surface-overlay: #ffffff;
+
+  /* — Borders — */
+  --color-border: #e2e8f0;
+  --color-border-hover: #cbd5e1;
+  --color-border-muted: #94a3b8;
+  --color-border-focus: #1978e550;
+
+  /* — Text — */
+  --color-text: #1e293b;
+  --color-text-muted: #64748b;
+  --color-text-faint: #94a3b8;
+  --color-text-disabled: #cbd5e1;
+  --color-text-inverse: #ffffff;
+  --color-heading: #1e293b;
+
+  /* — Sidebar — */
+  --color-sidebar-bg: #ffffff;
+  --color-sidebar-text: #64748b;
+  --color-sidebar-active: #1978e5;
+  --color-sidebar-hover: #f1f5f9;
+
+  /* — Brand (slightly adjusted for light bg) — */
+  --color-primary-subtle: #1978e512;
+  --color-accent-subtle: #10b98112;
+  --color-danger-subtle: #ef444412;
+  --color-warning-subtle: #f59e0b12;
+
+  /* — Shadows (lighter for light mode) — */
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.08);
+  --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.1);
+  --shadow-xl: 0 16px 48px rgba(0, 0, 0, 0.12);
+  --shadow-primary: 0 4px 14px #1978e520;
+  --shadow-accent: 0 4px 14px #10b98120;
+  --shadow-focus: 0 0 0 3px #1978e530;
+}
+
+/* Light mode scrollbar */
+html:not(.dark) ::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+}
+html:not(.dark) ::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+/* Light mode selection */
+html:not(.dark) ::selection {
+  background: #1978e525;
+  color: #1e293b;
+}
+
+/* ━━ Light mode: targeted refinements ━━━━━━━━━━━━━━━━ */
+/* Sidebar nav hover — surface-on-surface-alt invisible in light */
+html:not(.dark) aside nav a:hover,
+html:not(.dark) aside a[href*="settings"]:hover {
+  background-color: var(--color-surface-inset);
+}
+
+/* Sidebar chat items hover */
+html:not(.dark) .hover\:bg-white\/5:hover {
+  background-color: rgba(0, 0, 0, 0.04);
+}
+
+/* Tooltip — dark bg in light mode for visibility */
+html:not(.dark) [data-tooltip]::after {
+  background: #1e293b;
+  color: #f8fafc;
+  border-color: #334155;
+}
+
+/* Skeleton loader */
+html:not(.dark) .skeleton {
+  background: #e2e8f0;
+}
+
+/* btn-loading spinner */
+html:not(.dark) .btn-loading::after {
+  border-color: rgba(0, 0, 0, 0.15);
+  border-top-color: #1e293b;
+}
+
+/* ━━ Semantic component tokens (CSS custom props) ━━━━ */
+:root {
+  /* — Header — */
+  --header-bg: var(--color-surface);
+  --header-border: var(--color-border);
+
+  /* — Sidebar — */
+  --sidebar-bg: var(--color-surface);
+  --sidebar-border: var(--color-border);
+  --sidebar-item-hover: var(--color-sidebar-hover);
+  --sidebar-item-active-bg: var(--color-primary-subtle);
+  --sidebar-item-active-text: var(--color-primary);
+  --sidebar-item-active-border: #1978e525;
+
+  /* — Chat bubbles — */
+  --chat-bubble-user-bg: var(--color-surface);
+  --chat-bubble-user-border: var(--color-border);
+  --chat-bubble-ai-bg: var(--color-surface);
+  --chat-bubble-ai-border: var(--color-border);
+  --chat-avatar-user: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
+  --chat-avatar-ai-bg: var(--color-primary);
+
+  /* — Input — */
+  --input-bg: var(--color-surface-alt);
+  --input-border: var(--color-border);
+  --input-border-focus: var(--color-primary);
+  --input-placeholder: var(--color-text-muted);
+  --input-ring-focus: #1978e520;
+
+  /* — Strategy card — */
+  --card-premium-bg: #000000;
+  --card-premium-border: var(--color-border);
+
+  /* — Badge — */
+  --badge-primary-bg: var(--color-primary-subtle);
+  --badge-primary-text: var(--color-primary);
+  --badge-success-bg: var(--color-accent-subtle);
+  --badge-success-text: var(--color-accent);
+  --badge-warning-bg: var(--color-warning-subtle);
+  --badge-warning-text: var(--color-warning);
+  --badge-danger-bg: var(--color-danger-subtle);
+  --badge-danger-text: var(--color-danger);
+
+  /* — Status footer — */
+  --footer-bg: var(--color-surface-inset);
+  --footer-border: var(--color-border);
+  --footer-text: var(--color-text-muted);
+
+  /* — Button — */
+  --btn-primary-bg: var(--color-primary);
+  --btn-primary-hover: var(--color-primary-dark);
+  --btn-primary-text: #ffffff;
+  --btn-primary-shadow: var(--shadow-primary);
+  --btn-ghost-bg: transparent;
+  --btn-ghost-hover: var(--color-surface-raised);
+  --btn-ghost-border: var(--color-border-hover);
+  --btn-ghost-text: var(--color-text);
+
+  /* — Search — */
+  --search-bg: var(--color-surface-alt);
+  --search-border: var(--color-border);
+  --search-border-focus: var(--color-border-focus);
+  --search-kbd-bg: var(--color-surface-raised);
+  --search-kbd-text: var(--color-text-faint);
+  --search-kbd-border: var(--color-border);
+}

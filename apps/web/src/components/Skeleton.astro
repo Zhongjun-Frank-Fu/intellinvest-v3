@@ -1,0 +1,37 @@
+---
+interface Props {
+  variant?: 'text' | 'rect' | 'circle';
+  width?: string;
+  height?: string;
+  size?: string;
+  class?: string;
+}
+
+const { variant = 'rect', width, height, size, class: className } = Astro.props;
+
+const variantStyles: Record<string, string> = {
+  text: 'rounded-sm',
+  rect: 'rounded-lg',
+  circle: 'rounded-full',
+};
+
+const defaults: Record<string, { width?: string; height?: string }> = {
+  text: { height: 'h-4' },
+  rect: {},
+  circle: {},
+};
+
+const resolvedWidth = variant === 'circle' ? (size ?? 'w-10') : (width ?? defaults[variant].width ?? '');
+const resolvedHeight = variant === 'circle' ? (size ?? 'h-10') : (height ?? defaults[variant].height ?? '');
+---
+
+<div
+  class:list={[
+    'skeleton',
+    variantStyles[variant],
+    resolvedWidth,
+    resolvedHeight,
+    className,
+  ]}
+  aria-hidden="true"
+/>

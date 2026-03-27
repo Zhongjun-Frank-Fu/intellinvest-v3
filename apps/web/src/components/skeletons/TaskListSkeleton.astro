@@ -1,0 +1,18 @@
+---
+import Skeleton from '../Skeleton.astro';
+---
+
+<div class="space-y-2">
+  {Array.from({ length: 4 }).map(() => (
+    <div class="flex items-center gap-3 p-3 rounded-lg bg-[var(--color-surface-inset)]">
+      <Skeleton variant="circle" size="w-9 h-9" />
+      <div class="flex-1 space-y-1.5">
+        <div class="flex items-center gap-2">
+          <Skeleton variant="text" width="w-3/4" height="h-3" />
+          <Skeleton variant="text" width="w-16" height="h-3" />
+        </div>
+        <Skeleton variant="text" width="w-1/2" height="h-2.5" />
+      </div>
+    </div>
+  ))}
+</div>

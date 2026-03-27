@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://intellinvest.dev/schemas/domain/daily-task.schema.json",
+  "title": "DailyTask",
+  "description": "每日任务实例 — Tactic & Task Module canonical owner",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "task_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "scheduled_date": {
+      "type": "string",
+      "format": "date",
+      "description": "计划执行日期"
+    },
+    "category": {
+      "type": "string",
+      "enum": ["must", "should", "optional"],
+      "default": "should",
+      "description": "优先分类"
+    },
+    "status": {
+      "type": "string",
+      "enum": ["pending", "in_progress", "completed", "skipped", "deferred"],
+      "default": "pending"
+    },
+    "completion_note": {
+      "type": ["string", "null"]
+    },
+    "completed_at": {
+      "type": ["string", "null"],
+      "format": "date-time"
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "required": ["id", "task_id", "scheduled_date", "category", "status", "created_at", "updated_at"],
+  "additionalProperties": false
+}

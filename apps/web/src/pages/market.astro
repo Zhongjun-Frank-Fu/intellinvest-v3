@@ -1,0 +1,8 @@
+---
+import ProdLayout from '../layouts/ProdLayout.astro';
+import MarketDashboard from '../islands/MarketDashboard';
+---
+
+<ProdLayout title="Market" activeTab="cabin" activeNav="market">
+  <MarketDashboard client:load />
+</ProdLayout>

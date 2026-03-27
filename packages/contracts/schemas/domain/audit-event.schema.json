@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://intellinvest.dev/schemas/domain/audit-event.schema.json",
+  "title": "AuditEvent",
+  "description": "审计事件（不可变）— Audit Module canonical owner。一旦创建不可修改、不可删除",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "trace_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "actor_id": {
+      "type": "string",
+      "description": "user_id 或 'system'"
+    },
+    "actor_type": {
+      "type": "string",
+      "enum": ["user", "system", "ai"]
+    },
+    "module": {
+      "type": "string",
+      "description": "来源模块"
+    },
+    "action": {
+      "type": "string",
+      "description": "动作名称"
+    },
+    "entity_type": {
+      "type": "string",
+      "description": "操作的实体类型"
+    },
+    "entity_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "before_snapshot": {
+      "type": ["object", "null"],
+      "description": "变更前快照",
+      "additionalProperties": true
+    },
+    "after_snapshot": {
+      "type": ["object", "null"],
+      "description": "变更后快照",
+      "additionalProperties": true
+    },
+    "metadata": {
+      "type": ["object", "null"],
+      "description": "附加元数据",
+      "additionalProperties": true
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "不可修改"
+    }
+  },
+  "required": ["id", "trace_id", "actor_id", "actor_type", "module", "action", "entity_type", "entity_id", "created_at"],
+  "additionalProperties": false
+}

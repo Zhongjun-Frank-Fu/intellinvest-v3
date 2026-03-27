@@ -1,0 +1,496 @@
+---
+import DemoV1Layout from '../layouts/DemoV1Layout.astro';
+import { mockPostCategories, mockStrategies, mockGoals, mockAiGeneratedStrategies } from '../lib/mock-data';
+
+function getGoalName(goalId: string) {
+  return mockGoals.find((g) => g.id === goalId)?.title ?? '';
+}
+
+const statusIcon: Record<string, string> = { active: 'play_circle', draft: 'edit_note', paused: 'pause_circle' };
+const statusColor: Record<string, string> = { active: 'var(--color-accent)', draft: 'var(--color-warning)', paused: 'var(--color-text-muted)' };
+const riskColorMap: Record<string, string> = { low: 'var(--color-accent)', moderate: 'var(--color-warning)', high: 'var(--color-danger)' };
+---
+
+<DemoV1Layout title="New Post" activeTab="community" activeNav="community">
+  <div class="p-4 lg:p-8">
+    <div class="max-w-2xl mx-auto">
+      <!-- Breadcrumb -->
+      <div class="flex items-center gap-2 mb-6">
+        <a href="/demov1.1-community" class="text-xs text-[var(--color-text-muted)] hover:text-[var(--color-primary)] transition-colors flex items-center gap-1 no-underline">
+          <span class="material-symbols-outlined text-sm">arrow_back</span> Community
+        </a>
+        <span class="text-xs text-[var(--color-text-muted)]">/</span>
+        <span class="text-xs text-[var(--color-heading)]">New Post</span>
+      </div>
+
+      <div class="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-6">
+        <h1 class="text-xl font-bold text-[var(--color-heading)] mb-6">Create a Post</h1>
+
+        <!-- Post type toggle -->
+        <div class="mb-6">
+          <label class="block text-xs font-medium text-[var(--color-text-muted)] uppercase tracking-wider mb-2">Post Type</label>
+          <div id="post-type-toggle" class="flex items-center gap-1 p-1 rounded-lg bg-[var(--color-surface-inset)] border border-[var(--color-border)] w-fit">
+            <button data-type="discussion" class="px-4 py-2 rounded-md text-xs font-medium bg-[var(--color-primary)] text-white transition-colors btn-press">
+              <span class="material-symbols-outlined text-sm align-middle mr-1">forum</span>
+              Discussion
+            </button>
+            <button data-type="strategy" class="px-4 py-2 rounded-md text-xs font-medium text-[var(--color-text-muted)] hover:text-[var(--color-heading)] transition-colors btn-press">
+              <span class="material-symbols-outlined text-sm align-middle mr-1">trending_up</span>
+              Strategy
+            </button>
+          </div>
+        </div>
+
+        <!-- Title -->
+        <div class="mb-5">
+          <label for="post-title" class="block text-xs font-medium text-[var(--color-text-muted)] uppercase tracking-wider mb-2">Title</label>
+          <input id="post-title" type="text" placeholder="Give your post a clear, descriptive title..." class="w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-inset)] px-4 py-2.5 text-sm text-[var(--color-heading)] placeholder:text-[var(--color-text-muted)] focus:border-[var(--color-primary)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] transition-colors" />
+        </div>
+
+        <!-- Category -->
+        <div class="mb-5">
+          <label for="post-category" class="block text-xs font-medium text-[var(--color-text-muted)] uppercase tracking-wider mb-2">Category</label>
+          <select id="post-category" class="w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-inset)] px-4 py-2.5 text-sm text-[var(--color-heading)] focus:border-[var(--color-primary)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] transition-colors">
+            <option value="">Select a category...</option>
+            {mockPostCategories.map((cat) => (
+              <option value={cat}>{cat}</option>
+            ))}
+          </select>
+        </div>
+
+        <!-- Tags -->
+        <div class="mb-5">
+          <label for="post-tags" class="block text-xs font-medium text-[var(--color-text-muted)] uppercase tracking-wider mb-2">Tags</label>
+          <input id="post-tags" type="text" placeholder="e.g. AI, Momentum, Tech (comma-separated)" class="w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-inset)] px-4 py-2.5 text-sm text-[var(--color-heading)] placeholder:text-[var(--color-text-muted)] focus:border-[var(--color-primary)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] transition-colors" />
+        </div>
+
+        <!-- Content -->
+        <div class="mb-5">
+          <div class="flex items-center justify-between mb-2">
+            <label for="post-content" class="block text-xs font-medium text-[var(--color-text-muted)] uppercase tracking-wider">Content</label>
+            <span id="char-count" class="text-[10px] text-[var(--color-text-muted)]">0 / 2,000</span>
+          </div>
+          <textarea id="post-content" rows="6" maxlength="2000" placeholder="Share your thoughts, analysis, or strategy details..." class="w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-inset)] px-4 py-3 text-sm text-[var(--color-heading)] placeholder:text-[var(--color-text-muted)] focus:border-[var(--color-primary)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] transition-colors resize-none"></textarea>
+        </div>
+
+        <!-- Strategy-specific fields (hidden by default) -->
+        <div id="strategy-fields" class="hidden space-y-5 mb-5">
+
+          <!-- Strategy Source Selector -->
+          <div class="p-4 rounded-lg bg-[var(--color-surface-inset)] border border-[var(--color-border)]">
+            <h3 class="text-sm font-semibold text-[var(--color-heading)] flex items-center gap-2 mb-4">
+              <span class="material-symbols-outlined text-[var(--color-primary)]">link</span>
+              Link a Strategy
+            </h3>
+            <div id="strategy-source-toggle" class="flex items-center gap-1 p-1 rounded-lg bg-[var(--color-surface)] border border-[var(--color-border)] mb-4">
+              <button data-source="manual" class="flex-1 px-3 py-2 rounded-md text-xs font-medium bg-[var(--color-primary)] text-white transition-colors btn-press flex items-center justify-center gap-1.5">
+                <span class="material-symbols-outlined text-sm">edit</span>
+                Manual
+              </button>
+              <button data-source="my-strategies" class="flex-1 px-3 py-2 rounded-md text-xs font-medium text-[var(--color-text-muted)] hover:text-[var(--color-heading)] transition-colors btn-press flex items-center justify-center gap-1.5">
+                <span class="material-symbols-outlined text-sm">folder_open</span>
+                My Strategies
+              </button>
+              <button data-source="ai-chat" class="flex-1 px-3 py-2 rounded-md text-xs font-medium text-[var(--color-text-muted)] hover:text-[var(--color-heading)] transition-colors btn-press flex items-center justify-center gap-1.5">
+                <span class="material-symbols-outlined text-sm">auto_awesome</span>
+                AI Chat
+              </button>
+            </div>
+
+            <!-- Manual source (default) -->
+            <div id="source-manual" class="space-y-4">
+              <p class="text-xs text-[var(--color-text-muted)]">Fill in the strategy details manually below.</p>
+            </div>
+
+            <!-- My Strategies source -->
+            <div id="source-my-strategies" class="hidden space-y-3">
+              <p class="text-xs text-[var(--color-text-muted)] mb-2">Select from your existing strategies to auto-fill details:</p>
+              <div class="space-y-2 max-h-64 overflow-y-auto pr-1">
+                {mockStrategies.map((strat) => {
+                  const goalName = getGoalName(strat.goal_id);
+                  return (
+                    <button
+                      data-import-strategy
+                      data-strat-name={strat.name}
+                      data-strat-goal={goalName}
+                      data-strat-status={strat.status}
+                      data-strat-version={`v${strat.current_version}`}
+                      data-strat-id={strat.id}
+                      class="w-full text-left p-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] hover:border-[var(--color-primary)] hover:bg-[var(--color-primary)]/5 transition-all group cursor-pointer"
+                    >
+                      <div class="flex items-center gap-3">
+                        <div class="w-9 h-9 rounded-lg flex items-center justify-center shrink-0" style={`background: ${statusColor[strat.status]}15`}>
+                          <span class="material-symbols-outlined text-lg" style={`color: ${statusColor[strat.status]}`}>{statusIcon[strat.status]}</span>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                          <div class="flex items-center gap-2">
+                            <span class="text-sm font-semibold text-[var(--color-heading)] group-hover:text-[var(--color-primary)] transition-colors truncate">{strat.name}</span>
+                            <span class="text-[10px] font-medium px-1.5 py-0.5 rounded shrink-0" style={`background: ${statusColor[strat.status]}15; color: ${statusColor[strat.status]}`}>{strat.status}</span>
+                          </div>
+                          <div class="flex items-center gap-2 mt-0.5">
+                            <span class="text-[10px] text-[var(--color-text-muted)] flex items-center gap-0.5">
+                              <span class="material-symbols-outlined text-[10px]">flag</span> {goalName}
+                            </span>
+                            <span class="text-[10px] text-[var(--color-text-muted)]">•</span>
+                            <span class="text-[10px] text-[var(--color-text-muted)]">v{strat.current_version}</span>
+                          </div>
+                        </div>
+                        <span class="material-symbols-outlined text-sm text-[var(--color-text-muted)] group-hover:text-[var(--color-primary)] transition-colors shrink-0">arrow_forward</span>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <!-- AI Chat source -->
+            <div id="source-ai-chat" class="hidden space-y-3">
+              <p class="text-xs text-[var(--color-text-muted)] mb-2">Import a strategy generated by your AI advisor:</p>
+              <div class="space-y-2 max-h-64 overflow-y-auto pr-1">
+                {mockAiGeneratedStrategies.map((strat) => {
+                  const dateStr = new Date(strat.generatedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+                  return (
+                    <button
+                      data-import-ai
+                      data-ai-name={strat.name}
+                      data-ai-risk={strat.risk}
+                      data-ai-return={strat.returnEstimate}
+                      data-ai-allocation={strat.allocation}
+                      data-ai-desc={strat.description}
+                      data-ai-session={strat.session}
+                      class="w-full text-left p-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] hover:border-[var(--color-primary)] hover:bg-[var(--color-primary)]/5 transition-all group cursor-pointer"
+                    >
+                      <div class="flex items-center gap-3">
+                        <div class="w-9 h-9 rounded-lg bg-[var(--color-primary)]/10 flex items-center justify-center shrink-0">
+                          <span class="material-symbols-outlined text-lg text-[var(--color-primary)]">auto_awesome</span>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                          <div class="flex items-center gap-2">
+                            <span class="text-sm font-semibold text-[var(--color-heading)] group-hover:text-[var(--color-primary)] transition-colors truncate">{strat.name}</span>
+                            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded shrink-0" style={`background: ${riskColorMap[strat.risk]}15; color: ${riskColorMap[strat.risk]}`}>{strat.risk}</span>
+                          </div>
+                          <div class="flex items-center gap-2 mt-0.5">
+                            <span class="text-[10px] text-[var(--color-text-muted)] flex items-center gap-0.5">
+                              <span class="material-symbols-outlined text-[10px]">chat</span> {strat.session}
+                            </span>
+                            <span class="text-[10px] text-[var(--color-text-muted)]">•</span>
+                            <span class="text-[10px] text-[var(--color-text-muted)]">{dateStr}</span>
+                            <span class="text-[10px] text-[var(--color-text-muted)]">•</span>
+                            <span class="text-[10px] font-bold text-[var(--color-accent)]">{strat.returnEstimate}</span>
+                          </div>
+                        </div>
+                        <span class="material-symbols-outlined text-sm text-[var(--color-text-muted)] group-hover:text-[var(--color-primary)] transition-colors shrink-0">arrow_forward</span>
+                      </div>
+                    </button>
+                  );
+                })}
+                <!-- Link to generate new -->
+                <a href="/demov1.1-chat?intent=generate-strategy&from=community" class="flex items-center gap-2 p-3 rounded-lg border border-dashed border-[var(--color-border)] hover:border-[var(--color-primary)] text-[var(--color-text-muted)] hover:text-[var(--color-primary)] transition-all no-underline group">
+                  <span class="material-symbols-outlined text-lg group-hover:text-[var(--color-primary)]">add_circle</span>
+                  <span class="text-xs font-medium">Generate a new strategy with AI Chat</span>
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <!-- Imported strategy preview (hidden until selection) -->
+          <div id="imported-preview" class="hidden p-4 rounded-lg border-2 border-[var(--color-primary)]/30 bg-[var(--color-primary)]/5 relative">
+            <div class="flex items-center justify-between mb-3">
+              <div class="flex items-center gap-2">
+                <span id="preview-icon" class="material-symbols-outlined text-[var(--color-primary)]">analytics</span>
+                <span class="text-[10px] font-bold text-[var(--color-primary)] uppercase tracking-wider">Linked Strategy</span>
+              </div>
+              <button id="clear-import" class="text-[10px] text-[var(--color-text-muted)] hover:text-[var(--color-danger)] transition-colors flex items-center gap-1 btn-press">
+                <span class="material-symbols-outlined text-xs">close</span> Remove
+              </button>
+            </div>
+            <h4 id="preview-name" class="text-sm font-bold text-[var(--color-heading)]"></h4>
+            <p id="preview-desc" class="text-xs text-[var(--color-text-muted)] mt-1 line-clamp-2"></p>
+            <div class="flex items-center gap-3 mt-2">
+              <span id="preview-risk" class="text-[10px] font-bold px-2 py-0.5 rounded"></span>
+              <span id="preview-return" class="text-[10px] font-bold text-[var(--color-accent)]"></span>
+              <span id="preview-source" class="text-[10px] text-[var(--color-text-muted)]"></span>
+            </div>
+          </div>
+
+          <!-- Strategy details form -->
+          <div id="strategy-detail-fields" class="p-4 rounded-lg bg-[var(--color-surface-inset)] border border-[var(--color-border)]">
+            <h3 class="text-sm font-semibold text-[var(--color-heading)] flex items-center gap-2 mb-4">
+              <span class="material-symbols-outlined text-[var(--color-primary)]">analytics</span>
+              Strategy Details
+            </h3>
+            <div class="grid grid-cols-2 gap-4">
+              <div>
+                <label for="strat-risk" class="block text-xs font-medium text-[var(--color-text-muted)] uppercase tracking-wider mb-2">Risk Level</label>
+                <select id="strat-risk" class="w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] px-3 py-2 text-sm text-[var(--color-heading)] focus:border-[var(--color-primary)] focus:outline-none transition-colors">
+                  <option value="low">Low Risk</option>
+                  <option value="moderate" selected>Moderate Risk</option>
+                  <option value="high">High Risk</option>
+                </select>
+              </div>
+              <div>
+                <label for="strat-return" class="block text-xs font-medium text-[var(--color-text-muted)] uppercase tracking-wider mb-2">YTD Return</label>
+                <input id="strat-return" type="text" placeholder="+12.5%" class="w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] px-3 py-2 text-sm text-[var(--color-heading)] placeholder:text-[var(--color-text-muted)] focus:border-[var(--color-primary)] focus:outline-none transition-colors" />
+              </div>
+            </div>
+            <div class="mt-4">
+              <label for="strat-allocation" class="block text-xs font-medium text-[var(--color-text-muted)] uppercase tracking-wider mb-2">Asset Allocation</label>
+              <textarea id="strat-allocation" rows="3" placeholder="e.g. AAPL 25%, NVDA 20%, BND 15%..." class="w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] px-3 py-2 text-sm text-[var(--color-heading)] placeholder:text-[var(--color-text-muted)] focus:border-[var(--color-primary)] focus:outline-none resize-none transition-colors"></textarea>
+            </div>
+          </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="flex items-center justify-between pt-4 border-t border-[var(--color-border)]">
+          <a href="/demov1.1-community" class="text-sm text-[var(--color-text-muted)] hover:text-[var(--color-heading)] transition-colors no-underline">Cancel</a>
+          <div class="flex items-center gap-3">
+            <button id="draft-btn" class="rounded-lg border border-[var(--color-border)] px-4 py-2 text-sm font-medium text-[var(--color-text-muted)] hover:text-[var(--color-heading)] hover:border-[var(--color-heading)] transition-colors btn-press">
+              Save Draft
+            </button>
+            <button id="publish-btn" class="rounded-lg bg-[var(--color-primary)] px-5 py-2 text-sm font-medium text-white hover:bg-[var(--color-primary-dark)] transition-colors btn-press">
+              <span class="material-symbols-outlined text-sm align-middle mr-1">send</span>
+              Publish
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Post type toggle
+    const typeToggle = document.getElementById('post-type-toggle');
+    const stratFields = document.getElementById('strategy-fields');
+    typeToggle?.querySelectorAll<HTMLButtonElement>('button[data-type]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        typeToggle.querySelectorAll('button').forEach((b) => {
+          b.className = 'px-4 py-2 rounded-md text-xs font-medium text-[var(--color-text-muted)] hover:text-[var(--color-heading)] transition-colors btn-press';
+        });
+        btn.className = 'px-4 py-2 rounded-md text-xs font-medium bg-[var(--color-primary)] text-white transition-colors btn-press';
+        if (btn.dataset.type === 'strategy') {
+          stratFields?.classList.remove('hidden');
+          // Auto-set category to Strategy
+          const cat = document.getElementById('post-category') as HTMLSelectElement;
+          if (cat) cat.value = 'Strategy';
+        } else {
+          stratFields?.classList.add('hidden');
+        }
+      });
+    });
+
+    // Strategy source toggle
+    const sourceToggle = document.getElementById('strategy-source-toggle');
+    const sourceManual = document.getElementById('source-manual');
+    const sourceMyStrats = document.getElementById('source-my-strategies');
+    const sourceAiChat = document.getElementById('source-ai-chat');
+    const sourcePanels: Record<string, HTMLElement | null> = {
+      'manual': sourceManual,
+      'my-strategies': sourceMyStrats,
+      'ai-chat': sourceAiChat,
+    };
+
+    sourceToggle?.querySelectorAll<HTMLButtonElement>('button[data-source]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        // Update toggle styles
+        sourceToggle.querySelectorAll('button').forEach((b) => {
+          b.className = 'flex-1 px-3 py-2 rounded-md text-xs font-medium text-[var(--color-text-muted)] hover:text-[var(--color-heading)] transition-colors btn-press flex items-center justify-center gap-1.5';
+        });
+        btn.className = 'flex-1 px-3 py-2 rounded-md text-xs font-medium bg-[var(--color-primary)] text-white transition-colors btn-press flex items-center justify-center gap-1.5';
+        // Show corresponding panel
+        Object.values(sourcePanels).forEach((p) => p?.classList.add('hidden'));
+        const panel = sourcePanels[btn.dataset.source ?? 'manual'];
+        panel?.classList.remove('hidden');
+      });
+    });
+
+    // Import preview elements
+    const importPreview = document.getElementById('imported-preview');
+    const previewName = document.getElementById('preview-name');
+    const previewDesc = document.getElementById('preview-desc');
+    const previewRisk = document.getElementById('preview-risk');
+    const previewReturn = document.getElementById('preview-return');
+    const previewSource = document.getElementById('preview-source');
+    const previewIcon = document.getElementById('preview-icon');
+    const detailFields = document.getElementById('strategy-detail-fields');
+
+    const riskColors: Record<string, string> = { low: 'var(--color-accent)', moderate: 'var(--color-warning)', high: 'var(--color-danger)' };
+
+    function showImportPreview(name: string, desc: string, risk: string, ret: string, source: string, icon: string) {
+      if (!importPreview || !previewName || !previewDesc || !previewRisk || !previewReturn || !previewSource || !previewIcon) return;
+      previewName.textContent = name;
+      previewDesc.textContent = desc;
+      previewRisk.textContent = risk;
+      previewRisk.style.background = `color-mix(in srgb, ${riskColors[risk] || 'var(--color-text-muted)'} 15%, transparent)`;
+      previewRisk.style.color = riskColors[risk] || 'var(--color-text-muted)';
+      previewReturn.textContent = ret;
+      previewSource.textContent = source;
+      previewIcon.textContent = icon;
+      importPreview.classList.remove('hidden');
+      // Animate in
+      importPreview.style.animation = 'none';
+      importPreview.offsetHeight; // force reflow
+      importPreview.style.animation = 'comment-appear 300ms ease-out';
+    }
+
+    function fillStrategyFields(risk: string, ret: string, allocation: string) {
+      const riskSel = document.getElementById('strat-risk') as HTMLSelectElement;
+      const retInput = document.getElementById('strat-return') as HTMLInputElement;
+      const allocInput = document.getElementById('strat-allocation') as HTMLTextAreaElement;
+      if (riskSel) riskSel.value = risk;
+      if (retInput) retInput.value = ret;
+      if (allocInput) allocInput.value = allocation;
+    }
+
+    // Import from My Strategies
+    document.querySelectorAll<HTMLButtonElement>('[data-import-strategy]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const name = btn.dataset.stratName ?? '';
+        const goal = btn.dataset.stratGoal ?? '';
+        const status = btn.dataset.stratStatus ?? '';
+        const version = btn.dataset.stratVersion ?? '';
+
+        // Auto-fill title if empty
+        const titleInput = document.getElementById('post-title') as HTMLInputElement;
+        if (titleInput && !titleInput.value.trim()) {
+          titleInput.value = `Strategy Sharing: ${name}`;
+        }
+
+        // Auto-fill content if empty
+        const contentInput = document.getElementById('post-content') as HTMLTextAreaElement;
+        if (contentInput && !contentInput.value.trim()) {
+          contentInput.value = `I'm sharing my "${name}" strategy (${version}), aligned with my ${goal} goal. Currently ${status}.\n\nHere's my analysis and approach:`;
+          // Update char count
+          const charCountEl = document.getElementById('char-count');
+          if (charCountEl) {
+            charCountEl.textContent = `${contentInput.value.length.toLocaleString()} / 2,000`;
+          }
+        }
+
+        showImportPreview(
+          name,
+          `Goal: ${goal} • Status: ${status} • Version: ${version}`,
+          'moderate', '', `From My Strategies`,
+          'folder_open'
+        );
+
+        // Highlight the selected card
+        document.querySelectorAll('[data-import-strategy]').forEach((b) => {
+          b.classList.remove('border-[var(--color-primary)]', 'bg-[var(--color-primary)]/5');
+        });
+        btn.classList.add('border-[var(--color-primary)]', 'bg-[var(--color-primary)]/5');
+
+        (window as any).showToast?.(`Linked "${name}" strategy`, 'success');
+      });
+    });
+
+    // Import from AI Chat
+    document.querySelectorAll<HTMLButtonElement>('[data-import-ai]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const name = btn.dataset.aiName ?? '';
+        const risk = btn.dataset.aiRisk ?? 'moderate';
+        const ret = btn.dataset.aiReturn ?? '';
+        const allocation = btn.dataset.aiAllocation ?? '';
+        const desc = btn.dataset.aiDesc ?? '';
+        const session = btn.dataset.aiSession ?? '';
+
+        // Auto-fill title if empty
+        const titleInput = document.getElementById('post-title') as HTMLInputElement;
+        if (titleInput && !titleInput.value.trim()) {
+          titleInput.value = `AI Strategy: ${name}`;
+        }
+
+        // Auto-fill content if empty
+        const contentInput = document.getElementById('post-content') as HTMLTextAreaElement;
+        if (contentInput && !contentInput.value.trim()) {
+          contentInput.value = `${desc}\n\nGenerated from my AI Chat session "${session}". Here are the details and my thoughts on this strategy:`;
+          const charCountEl = document.getElementById('char-count');
+          if (charCountEl) {
+            charCountEl.textContent = `${contentInput.value.length.toLocaleString()} / 2,000`;
+          }
+        }
+
+        // Auto-fill tags
+        const tagsInput = document.getElementById('post-tags') as HTMLInputElement;
+        if (tagsInput && !tagsInput.value.trim()) {
+          tagsInput.value = 'AI-Generated';
+        }
+
+        // Fill strategy detail fields
+        fillStrategyFields(risk, ret, allocation);
+
+        showImportPreview(name, desc, risk, ret, `AI Chat: ${session}`, 'auto_awesome');
+
+        // Highlight the selected card
+        document.querySelectorAll('[data-import-ai]').forEach((b) => {
+          b.classList.remove('border-[var(--color-primary)]', 'bg-[var(--color-primary)]/5');
+        });
+        btn.classList.add('border-[var(--color-primary)]', 'bg-[var(--color-primary)]/5');
+
+        (window as any).showToast?.(`Imported "${name}" from AI Chat`, 'success');
+      });
+    });
+
+    // Clear import
+    document.getElementById('clear-import')?.addEventListener('click', () => {
+      importPreview?.classList.add('hidden');
+      // Reset highlights
+      document.querySelectorAll('[data-import-strategy], [data-import-ai]').forEach((b) => {
+        b.classList.remove('border-[var(--color-primary)]', 'bg-[var(--color-primary)]/5');
+      });
+      // Clear fields
+      fillStrategyFields('moderate', '', '');
+      (window as any).showToast?.('Strategy unlinked', 'info');
+    });
+
+    // Character counter
+    const contentInput = document.getElementById('post-content') as HTMLTextAreaElement;
+    const charCount = document.getElementById('char-count');
+    contentInput?.addEventListener('input', () => {
+      const len = contentInput.value.length;
+      if (charCount) {
+        charCount.textContent = `${len.toLocaleString()} / 2,000`;
+        charCount.style.color = len > 1800 ? 'var(--color-warning)' : len > 1950 ? 'var(--color-danger)' : '';
+      }
+    });
+
+    // Publish with validation
+    const publishBtn = document.getElementById('publish-btn') as HTMLButtonElement;
+    publishBtn?.addEventListener('click', () => {
+      const title = (document.getElementById('post-title') as HTMLInputElement)?.value?.trim();
+      const content = contentInput?.value?.trim();
+      if (!title) {
+        (window as any).showToast?.('Please enter a title', 'warning');
+        (document.getElementById('post-title') as HTMLInputElement)?.focus();
+        return;
+      }
+      if (!content) {
+        (window as any).showToast?.('Please add some content', 'warning');
+        contentInput?.focus();
+        return;
+      }
+      const category = (document.getElementById('post-category') as HTMLSelectElement)?.value;
+      if (!category) {
+        (window as any).showToast?.('Please select a category', 'warning');
+        (document.getElementById('post-category') as HTMLSelectElement)?.focus();
+        return;
+      }
+      // Disable button and show loading state
+      publishBtn.disabled = true;
+      publishBtn.innerHTML = '<span class="material-symbols-outlined text-sm align-middle mr-1 animate-spin">progress_activity</span> Publishing...';
+      setTimeout(() => {
+        (window as any).showToast?.('Post published to community!', 'success');
+        setTimeout(() => { window.location.href = '/demov1.1-community'; }, 600);
+      }, 800);
+    });
+
+    // Save draft
+    document.getElementById('draft-btn')?.addEventListener('click', () => {
+      const title = (document.getElementById('post-title') as HTMLInputElement)?.value?.trim();
+      if (!title) {
+        (window as any).showToast?.('Add a title before saving draft', 'warning');
+        return;
+      }
+      (window as any).showToast?.('Draft saved!', 'info');
+    });
+  </script>
+</DemoV1Layout>

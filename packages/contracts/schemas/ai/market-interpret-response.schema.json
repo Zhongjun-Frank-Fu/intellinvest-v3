@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://intellinvest.dev/schemas/ai/market-interpret-response.schema.json",
+  "title": "Market Interpret Response",
+  "description": "市场解读 AI 输出 — use_case: market.interpret",
+  "type": "object",
+  "properties": {
+    "trend_bias": {
+      "type": "string",
+      "enum": ["bullish", "neutral", "bearish"]
+    },
+    "volatility_regime": {
+      "type": "string",
+      "enum": ["low", "normal", "high", "extreme"]
+    },
+    "key_drivers": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "关键驱动因素"
+    },
+    "sentiment_regime": {
+      "type": "string",
+      "enum": ["fear", "neutral", "greed"]
+    },
+    "fear_greed_index": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100
+    },
+    "confidence": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "market_summary": {
+      "type": "string",
+      "description": "市场概况文字描述"
+    },
+    "notable_events": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "值得关注的事件",
+      "default": []
+    },
+    "risk_alerts": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "风险预警",
+      "default": []
+    }
+  },
+  "required": ["trend_bias", "volatility_regime", "key_drivers", "sentiment_regime", "fear_greed_index", "confidence", "market_summary"],
+  "additionalProperties": false
+}

@@ -1,0 +1,13 @@
+---
+import DemoV1Layout from '../layouts/DemoV1Layout.astro';
+import MarketDashboard from '../islands/MarketDashboard';
+import { mockMarketLeaders } from '../lib/mock-data';
+---
+
+<DemoV1Layout title="Market" activeTab="cabin" activeNav="market">
+  <MarketDashboard
+    demo={true}
+    leaders={mockMarketLeaders}
+    client:load
+  />
+</DemoV1Layout>

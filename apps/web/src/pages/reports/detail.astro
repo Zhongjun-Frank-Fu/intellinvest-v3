@@ -1,0 +1,12 @@
+---
+import ProdLayout from '../../layouts/ProdLayout.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import ReportDetail from '../../islands/ReportDetail';
+---
+
+<ProdLayout title="Report Detail" activeTab="cabin" activeNav="reports">
+  <div class="p-6 lg:p-8 max-w-[1400px] mx-auto page-enter">
+    <Breadcrumb items={[{ label: 'Reports', href: '/reports' }, { label: 'Report Detail' }]} />
+    <ReportDetail client:load />
+  </div>
+</ProdLayout>

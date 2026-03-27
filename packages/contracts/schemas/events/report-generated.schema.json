@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://intellinvest.dev/schemas/events/report-generated.schema.json",
+  "title": "Report Version Generated Event Payload",
+  "description": "report.version.generated 事件 payload — Reporting Module 触发",
+  "type": "object",
+  "properties": {
+    "report_id": { "type": "string", "format": "uuid" },
+    "report_version_id": { "type": "string", "format": "uuid" },
+    "user_id": { "type": "string", "format": "uuid" },
+    "report_type": { "type": "string", "enum": ["daily", "weekly", "monthly", "strategy_review"] },
+    "version": { "type": "integer", "minimum": 1 },
+    "period_start": { "type": "string", "format": "date" },
+    "period_end": { "type": "string", "format": "date" },
+    "ai_generated": { "type": "boolean", "description": "是否为 AI 生成（vs rule-based fallback）" },
+    "ai_run_id": { "type": ["string", "null"], "format": "uuid" }
+  },
+  "required": ["report_id", "report_version_id", "user_id", "report_type", "version", "period_start", "period_end", "ai_generated"],
+  "additionalProperties": false
+}

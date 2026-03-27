@@ -1,0 +1,344 @@
+---
+import ProdLayout from '../../layouts/ProdLayout.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+// TODO: Sprint B — replace with TaskDetail island that fetches task by ID from API
+const id = Astro.url.searchParams.get('id') || '';
+const task = {
+  id,
+  title: 'Loading...',
+  description: '',
+  action_type: 'research',
+  status: 'pending',
+  target_asset: '',
+  target_quantity: '',
+  due_date: null as string | null,
+  created_at: new Date().toISOString(),
+  tactic_id: null as string | null,
+  task_type: '',
+};
+
+const ACTION_ICONS: Record<string, string> = {
+  buy: 'shopping_cart', sell: 'sell', hold: 'front_hand',
+  rebalance: 'balance', monitor: 'monitoring', research: 'search', alert: 'notifications',
+};
+const ACTION_COLORS: Record<string, string> = {
+  buy: 'var(--color-accent)', sell: 'var(--color-danger)', hold: 'var(--color-text-muted)',
+  rebalance: 'var(--color-warning)', monitor: 'var(--color-secondary)', research: 'var(--color-primary)', alert: 'var(--color-warning)',
+};
+const STATUS_COLORS: Record<string, string> = {
+  pending: 'var(--color-warning)', active: 'var(--color-primary)', completed: 'var(--color-accent)',
+  skipped: 'var(--color-text-muted)', cancelled: 'var(--color-danger)',
+};
+const iconColor = ACTION_COLORS[task.action_type] ?? 'var(--color-text-muted)';
+const statusColor = STATUS_COLORS[task.status] ?? 'var(--color-text-muted)';
+
+// Demo strategy mapping
+const strategyMap: Record<string, { name: string; id: string }> = {
+  'tact-001': { name: 'Growth & Dividend Blend', id: 'strat-001' },
+  'tact-002': { name: 'Growth & Dividend Blend', id: 'strat-001' },
+  'tact-003': { name: 'Conservative Income', id: 'strat-002' },
+  'tact-004': { name: 'Growth & Dividend Blend', id: 'strat-001' },
+  'tact-005': { name: 'Conservative Income', id: 'strat-002' },
+};
+const linkedStrategy = task.tactic_id ? strategyMap[task.tactic_id] : null;
+---
+
+<ProdLayout title="Task Detail" activeTab="cabin" activeNav="tasks">
+<div class="p-4 lg:p-8 page-enter">
+  <div class="max-w-4xl mx-auto flex flex-col gap-5">
+    <Breadcrumb items={[{ label: 'Tasks', href: '/tasks' }, { label: task.title }]} />
+
+    <!-- Task Header -->
+    <div class="flex items-start gap-4">
+      <div class="w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0" style={`background: color-mix(in srgb, ${iconColor} 12%, transparent)`}>
+        <span class="material-symbols-outlined text-2xl" style={`color: ${iconColor}`}>{ACTION_ICONS[task.action_type] ?? 'task'}</span>
+      </div>
+      <div class="flex-1 min-w-0">
+        <h1 class="text-xl font-bold text-[var(--color-heading)]">{task.title}</h1>
+        <div class="flex items-center gap-2 mt-1">
+          <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full" style={`color: ${iconColor}; background: color-mix(in srgb, ${iconColor} 10%, transparent)`}>{task.action_type}</span>
+          <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full" style={`color: ${statusColor}; background: color-mix(in srgb, ${statusColor} 10%, transparent)`}>{task.status}</span>
+        </div>
+      </div>
+      {(task.status === 'pending' || task.status === 'active') && (
+        <div class="flex items-center gap-2 flex-shrink-0">
+          <button onclick="window.showToast&&window.showToast('Task completed','success')" class="rounded-lg bg-[var(--color-accent)] px-4 py-2 text-xs font-bold text-white btn-press">Done</button>
+          <button onclick="window.showToast&&window.showToast('Task skipped','info')" class="rounded-lg border border-[var(--color-border)] px-4 py-2 text-xs text-[var(--color-text-muted)] btn-press">Skip</button>
+        </div>
+      )}
+    </div>
+
+    <!-- Task Details Card -->
+    <div class="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-6">
+      <h2 class="text-sm font-semibold text-[var(--color-heading)] mb-3">Details</h2>
+      {task.description && (
+        <p class="text-sm text-[var(--color-text-muted)] leading-relaxed mb-4">{task.description}</p>
+      )}
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+        <div>
+          <p class="text-[10px] text-[var(--color-text-muted)] uppercase tracking-wider">Action Type</p>
+          <div class="flex items-center gap-1.5 mt-1">
+            <span class="material-symbols-outlined text-sm" style={`color: ${iconColor}`}>{ACTION_ICONS[task.action_type] ?? 'task'}</span>
+            <p class="text-sm font-medium text-[var(--color-heading)] capitalize">{task.action_type}</p>
+          </div>
+        </div>
+        {task.target_asset && (
+          <div>
+            <p class="text-[10px] text-[var(--color-text-muted)] uppercase tracking-wider">Target Asset</p>
+            <p class="text-sm font-medium text-[var(--color-heading)] mt-1">{task.target_asset}</p>
+          </div>
+        )}
+        {task.target_quantity && (
+          <div>
+            <p class="text-[10px] text-[var(--color-text-muted)] uppercase tracking-wider">Quantity</p>
+            <p class="text-sm font-medium text-[var(--color-heading)] mt-1">{task.target_quantity}</p>
+          </div>
+        )}
+        <div>
+          <p class="text-[10px] text-[var(--color-text-muted)] uppercase tracking-wider">Due Date</p>
+          <p class="text-sm font-medium text-[var(--color-heading)] mt-1">{task.due_date ?? 'Today'}</p>
+        </div>
+        <div>
+          <p class="text-[10px] text-[var(--color-text-muted)] uppercase tracking-wider">Status</p>
+          <p class="text-sm font-medium capitalize mt-1" style={`color: ${statusColor}`}>{task.status}</p>
+        </div>
+        <div>
+          <p class="text-[10px] text-[var(--color-text-muted)] uppercase tracking-wider">Created</p>
+          <p class="text-sm font-medium text-[var(--color-heading)] mt-1">{new Date(task.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Linked Strategy -->
+    {linkedStrategy && (
+      <a href={`/strategies?id=${linkedStrategy.id}`} class="flex items-center gap-3 bg-[var(--color-primary)]/5 rounded-xl border border-[var(--color-primary)]/20 p-4 no-underline hover:bg-[var(--color-primary)]/10 transition-all group">
+        <span class="material-symbols-outlined text-[var(--color-primary)]">trending_up</span>
+        <div class="flex-1">
+          <p class="text-[9px] text-[var(--color-text-muted)] uppercase font-bold">Linked Strategy</p>
+          <p class="text-sm font-semibold text-[var(--color-heading)]">{linkedStrategy.name}</p>
+        </div>
+        <span class="material-symbols-outlined text-[var(--color-primary)] opacity-0 group-hover:opacity-100 transition-opacity">arrow_forward</span>
+      </a>
+    )}
+
+    <!-- Linked Tactic (populated via API in Sprint B) -->
+    <div id="tactic-section" class="hidden">
+      <div class="flex items-center gap-2.5 px-4 py-3 bg-[var(--color-surface-inset)] rounded-xl border border-[var(--color-border)]">
+        <span class="material-symbols-outlined text-base text-[var(--color-text-muted)]">checklist</span>
+        <div>
+          <p class="text-[9px] text-[var(--color-text-muted)] uppercase font-bold">Tactic</p>
+          <p id="tactic-title" class="text-sm font-medium text-[var(--color-heading)]"></p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Chat CTA -->
+    <a href={`/chat?intent=discuss-task&task_id=${task.id}&from=tasks&source=system`} class="flex items-center justify-between p-4 rounded-xl border border-[var(--color-primary)]/30 bg-[var(--color-primary)]/5 hover:bg-[var(--color-primary)]/10 transition-colors no-underline group">
+      <div class="flex items-center gap-3">
+        <span class="material-symbols-outlined text-lg text-[var(--color-primary)]">chat</span>
+        <div>
+          <p class="text-sm font-semibold text-[var(--color-heading)]">Discuss with AI</p>
+          <p class="text-[10px] text-[var(--color-text-muted)]">Get AI guidance on completing this task</p>
+        </div>
+      </div>
+      <span class="material-symbols-outlined text-sm text-[var(--color-primary)] group-hover:translate-x-1 transition-transform">arrow_forward</span>
+    </a>
+  </div>
+</div>
+<script>
+  // ─── Hydrate task detail from API ───
+  (async () => {
+    const base = document.querySelector('meta[name="api-base-url"]')?.getAttribute('content') ?? 'http://localhost:3001';
+    const params = new URLSearchParams(window.location.search);
+    const taskId = params.get('id');
+    if (!taskId) return;
+
+    const ACTION_ICONS: Record<string, string> = {
+      buy: 'shopping_cart', sell: 'sell', hold: 'front_hand',
+      rebalance: 'balance', monitor: 'monitoring', research: 'search', alert: 'notifications',
+    };
+    const ACTION_COLORS: Record<string, string> = {
+      buy: 'var(--color-accent)', sell: 'var(--color-danger)', hold: 'var(--color-text-muted)',
+      rebalance: 'var(--color-warning)', monitor: 'var(--color-secondary)', research: 'var(--color-primary)', alert: 'var(--color-warning)',
+    };
+    const STATUS_COLORS: Record<string, string> = {
+      pending: 'var(--color-warning)', active: 'var(--color-primary)', completed: 'var(--color-accent)',
+      skipped: 'var(--color-text-muted)', cancelled: 'var(--color-danger)',
+    };
+
+    try {
+      const res = await fetch(`${base}/v3/tasks/daily/${taskId}`, { credentials: 'include' });
+      if (!res.ok) throw new Error(`${res.status}`);
+      const json = await res.json();
+      const dt = json.data?.daily_task ?? json.data?.task ?? json.data;
+      if (!dt) throw new Error('No task data');
+      const task = dt.task ?? dt;
+      const status = dt.status ?? task.status ?? 'pending';
+      const actionType = task.action_type ?? task.actionType ?? 'research';
+      const title = task.title ?? dt.title ?? 'Task';
+      const description = task.description ?? dt.description ?? '';
+      const targetAsset = task.target_asset ?? task.targetAsset ?? '';
+      const targetQty = task.target_quantity ?? task.targetQuantity ?? '';
+      const dueDate = dt.due_date ?? task.due_date ?? null;
+      const createdAt = task.created_at ?? dt.created_at ?? new Date().toISOString();
+      const tacticId = task.tactic_id ?? dt.tactic_id ?? null;
+
+      const iconColor = ACTION_COLORS[actionType] ?? 'var(--color-text-muted)';
+      const statusColor = STATUS_COLORS[status] ?? 'var(--color-text-muted)';
+
+      // Update title
+      const h1 = document.querySelector('h1');
+      if (h1) h1.textContent = title;
+
+      // Update breadcrumb
+      const breadcrumbItems = document.querySelectorAll('nav li');
+      if (breadcrumbItems.length > 1) {
+        const lastBreadcrumb = breadcrumbItems[breadcrumbItems.length - 1];
+        if (lastBreadcrumb) lastBreadcrumb.textContent = title;
+      }
+
+      // Update header icon
+      const headerIcon = document.querySelector('.w-12.h-12 .material-symbols-outlined');
+      const headerIconContainer = document.querySelector('.w-12.h-12');
+      if (headerIcon) headerIcon.textContent = ACTION_ICONS[actionType] ?? 'task';
+      if (headerIcon) (headerIcon as HTMLElement).style.color = iconColor;
+      if (headerIconContainer) (headerIconContainer as HTMLElement).style.background = `color-mix(in srgb, ${iconColor} 12%, transparent)`;
+
+      // Update action type + status badges
+      const badges = document.querySelectorAll('.text-\\[10px\\].font-bold.uppercase.tracking-wider.px-2');
+      if (badges[0]) {
+        badges[0].textContent = actionType;
+        (badges[0] as HTMLElement).style.color = iconColor;
+        (badges[0] as HTMLElement).style.background = `color-mix(in srgb, ${iconColor} 10%, transparent)`;
+      }
+      if (badges[1]) {
+        badges[1].textContent = status;
+        (badges[1] as HTMLElement).style.color = statusColor;
+        (badges[1] as HTMLElement).style.background = `color-mix(in srgb, ${statusColor} 10%, transparent)`;
+      }
+
+      // Update description
+      const detailsCard = document.querySelector('.rounded-xl.border .text-sm.text-\\[var\\(--color-text-muted\\)\\].leading-relaxed');
+      if (description && detailsCard) {
+        detailsCard.textContent = description;
+        (detailsCard as HTMLElement).style.display = '';
+      } else if (!description && detailsCard) {
+        (detailsCard as HTMLElement).style.display = 'none';
+      }
+
+      // Update grid details
+      const detailGrid = document.querySelector('.grid.grid-cols-2.sm\\:grid-cols-4');
+      if (detailGrid) {
+        const cells = detailGrid.querySelectorAll(':scope > div');
+        // Action Type cell (index 0)
+        const actionIcon = cells[0]?.querySelector('.material-symbols-outlined');
+        const actionLabel = cells[0]?.querySelector('.text-sm.font-medium');
+        if (actionIcon) {
+          actionIcon.textContent = ACTION_ICONS[actionType] ?? 'task';
+          (actionIcon as HTMLElement).style.color = iconColor;
+        }
+        if (actionLabel) actionLabel.textContent = actionType;
+
+        // Target Asset - show/hide
+        let cellIdx = 1;
+        const assetCell = cells[cellIdx];
+        if (assetCell) {
+          const assetLabel = assetCell.querySelector('.text-sm.font-medium.text-\\[var\\(--color-heading\\)\\].mt-1');
+          if (targetAsset && assetLabel) {
+            assetLabel.textContent = targetAsset;
+            (assetCell as HTMLElement).style.display = '';
+          } else if (assetCell.querySelector('.text-\\[10px\\]')?.textContent?.includes('Target')) {
+            (assetCell as HTMLElement).style.display = targetAsset ? '' : 'none';
+          }
+        }
+
+        // Due Date
+        const dueDateCell = Array.from(cells).find(c => c.querySelector('.text-\\[10px\\]')?.textContent?.includes('Due'));
+        if (dueDateCell) {
+          const val = dueDateCell.querySelector('.text-sm.font-medium');
+          if (val) val.textContent = dueDate ? new Date(dueDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : 'Today';
+        }
+
+        // Status
+        const statusCell = Array.from(cells).find(c => c.querySelector('.text-\\[10px\\]')?.textContent?.includes('Status'));
+        if (statusCell) {
+          const val = statusCell.querySelector('.text-sm.font-medium');
+          if (val) {
+            val.textContent = status;
+            (val as HTMLElement).style.color = statusColor;
+          }
+        }
+
+        // Created
+        const createdCell = Array.from(cells).find(c => c.querySelector('.text-\\[10px\\]')?.textContent?.includes('Created'));
+        if (createdCell) {
+          const val = createdCell.querySelector('.text-sm.font-medium');
+          if (val) val.textContent = new Date(createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+        }
+      }
+
+      // Show/hide Done/Skip buttons based on status
+      const actionBtns = document.querySelector('.flex.items-center.gap-2.flex-shrink-0');
+      if (actionBtns) {
+        (actionBtns as HTMLElement).style.display = (status === 'pending' || status === 'active') ? '' : 'none';
+      }
+
+      // Wire up Done/Skip buttons to call API
+      const doneBtn = actionBtns?.querySelector('button:first-child');
+      const skipBtn = actionBtns?.querySelector('button:last-child');
+      if (doneBtn) {
+        doneBtn.addEventListener('click', async () => {
+          try {
+            await fetch(`${base}/v3/tasks/daily/${taskId}/complete`, { method: 'POST', credentials: 'include' });
+            (window as any).showToast?.('Task completed!', 'success');
+            setTimeout(() => window.location.href = '/tasks', 800);
+          } catch { (window as any).showToast?.('Failed to complete task', 'error'); }
+        });
+      }
+      if (skipBtn) {
+        skipBtn.addEventListener('click', async () => {
+          try {
+            await fetch(`${base}/v3/tasks/daily/${taskId}/skip`, { method: 'POST', credentials: 'include' });
+            (window as any).showToast?.('Task skipped', 'info');
+            setTimeout(() => window.location.href = '/tasks', 800);
+          } catch { (window as any).showToast?.('Failed to skip task', 'error'); }
+        });
+      }
+
+      // Hydrate tactic section if present
+      if (tacticId) {
+        try {
+          const tacticRes = await fetch(`${base}/v3/tactics/${tacticId}`, { credentials: 'include' });
+          if (tacticRes.ok) {
+            const tacticJson = await tacticRes.json();
+            const tactic = tacticJson.data?.tactic ?? tacticJson.data;
+            if (tactic) {
+              const tacticSection = document.getElementById('tactic-section');
+              const tacticTitle = document.getElementById('tactic-title');
+              if (tacticSection) tacticSection.classList.remove('hidden');
+              if (tacticTitle) tacticTitle.textContent = tactic.title ?? tactic.name ?? 'Tactic';
+            }
+          }
+        } catch { /* tactic hydration optional */ }
+      }
+
+      // Update chat CTA link with real task ID
+      const chatCta = document.querySelector('a[href*="discuss-task"]');
+      if (chatCta) {
+        chatCta.setAttribute('href', `/chat?intent=discuss-task&task_id=${taskId}&from=tasks&source=system`);
+      }
+    } catch (err) {
+      console.warn('[task-detail] API hydration failed:', err);
+      const h1 = document.querySelector('h1');
+      if (h1) h1.textContent = 'Failed to load task';
+      const detailsCard = document.querySelector('.rounded-xl.border.border-\\[var\\(--color-border\\)\\].bg-\\[var\\(--color-surface\\)\\].p-6');
+      if (detailsCard) {
+        detailsCard.innerHTML = `<div class="text-center py-8">
+          <span class="material-symbols-outlined text-3xl text-[var(--color-text-muted)] mb-2">error_outline</span>
+          <p class="text-sm text-[var(--color-text-muted)]">Could not load task details. <a href="/tasks" class="text-[var(--color-primary)] no-underline hover:underline">Back to Tasks</a></p>
+        </div>`;
+      }
+    }
+  })();
+</script>
+</ProdLayout>

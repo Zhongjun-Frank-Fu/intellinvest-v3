@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://intellinvest.dev/schemas/domain/strategy-version.schema.json",
+  "title": "StrategyVersion",
+  "description": "策略版本（不可变）— Strategy Module canonical owner。一旦创建不可修改，修改策略 = 创建新版本",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "strategy_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "版本号（auto-increment）"
+    },
+    "methodology": {
+      "type": "string",
+      "minLength": 1,
+      "description": "投资方法论描述"
+    },
+    "asset_allocation": {
+      "type": "object",
+      "description": "资产配置方案（结构化 JSON）",
+      "additionalProperties": true
+    },
+    "risk_parameters": {
+      "type": "object",
+      "description": "风险参数",
+      "additionalProperties": true
+    },
+    "constraints": {
+      "type": ["object", "null"],
+      "description": "约束条件",
+      "additionalProperties": true
+    },
+    "rationale": {
+      "type": ["string", "null"],
+      "description": "AI 生成的推理说明"
+    },
+    "ai_run_id": {
+      "type": ["string", "null"],
+      "format": "uuid",
+      "description": "关联的 AI 运行记录"
+    },
+    "change_reason": {
+      "type": ["string", "null"],
+      "description": "版本变更原因"
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "创建即不可变"
+    }
+  },
+  "required": ["id", "strategy_id", "version", "methodology", "asset_allocation", "risk_parameters", "created_at"],
+  "additionalProperties": false
+}

@@ -1,0 +1,122 @@
+import { readFileSync, existsSync } from 'node:fs';
+import { resolve } from 'node:path';
+import Fastify from 'fastify';
+import { createContainer } from './container.js';
+import { loadSecrets } from '@intellinvest/config';
+import { dbReady, runMigrations } from '@intellinvest/domain';
+import { registerPlugins } from './plugins/index.js';
+import { registerModules } from './modules/index.js';
+import { registerAiSubscribers } from './events/ai-subscribers.js';
+import { registerTaskSubscribers } from './events/task-subscribers.js';
+import { registerStrategySubscribers } from './events/strategy-subscribers.js';
+import { registerSensingSubscribers } from './events/sensing-subscribers.js';
+import { registerNotificationSubscribers } from './events/notification-subscribers.js';
+import { registerSemanticFeedbackSubscribers } from './events/semantic-feedback-subscribers.js';
+import { createMarketSyncScheduler, type MarketSyncScheduler } from './services/market-sync-scheduler.js';
+
+// Load .env file if present (development convenience — production uses real env vars)
+for (const envPath of ['.env', '../../.env']) {
+  const abs = resolve(envPath);
+  if (existsSync(abs)) {
+    const envContent = readFileSync(abs, 'utf-8');
+    for (const raw of envContent.split('\n')) {
+      const t = raw.trimEnd().trim();
+      if (!t || t.startsWith('#')) continue;
+      const eq = t.indexOf('=');
+      if (eq < 0) continue;
+      const k = t.slice(0, eq).trim();
+      const v = t.slice(eq + 1).trim();
+      if (!process.env[k]) process.env[k] = v;
+    }
+    break;
+  }
+}
+
+export async function buildApp(
+  envOverride?: Record<string, string | undefined>,
+) {
+  // T-010: Load secrets from configured provider before wiring the container
+  const secretsProvider = (envOverride?.SECRETS_PROVIDER ?? process.env.SECRETS_PROVIDER ?? 'env') as 'env' | 'cloudflare' | 'aws';
+  const secrets = await loadSecrets(secretsProvider);
+  const mergedEnv: Record<string, string | undefined> = { ...secrets, ...envOverride };
+
+  const container = await createContainer(mergedEnv);
+  // Wait for SQLite pragmas to finish before accepting any requests
+  await dbReady;
+
+  // T-016: Run Drizzle migrations in production before registering routes
+  if (container.env.NODE_ENV === 'production') {
+    try {
+      const migrationsFolder =
+        container.env.DB_DRIVER === 'pg' ? './drizzle/pg' : './drizzle/sqlite';
+      await runMigrations(container.db, {
+        driver: container.env.DB_DRIVER,
+        migrationsFolder,
+      });
+    } catch (err) {
+      // Logger not yet available — Fastify instance created below
+      console.error('[server] Migration failed (non-fatal):', err);
+    }
+  }
+
+  const app = Fastify({
+    logger: {
+      level: container.env.LOG_LEVEL,
+      transport:
+        container.env.NODE_ENV === 'development'
+          ? { target: 'pino-pretty' }
+          : undefined,
+    },
+  });
+
+  app.decorate('container', container);
+
+  await registerPlugins(app, container);
+  await registerModules(app, container);
+  registerAiSubscribers(container, app.log);
+  registerTaskSubscribers(container, app.log);
+  registerStrategySubscribers(container, app.log);
+  registerSensingSubscribers(container, app.log);
+  registerNotificationSubscribers(container);  // CC-24: Event-to-notification bridge
+  registerSemanticFeedbackSubscribers(container, app.log);  // Phase 5: Feedback loop
+
+  return { app, container };
+}
+
+async function main() {
+  const { app, container } = await buildApp();
+  const port = Number(process.env.PORT ?? 3001);
+
+  await app.listen({ port, host: '0.0.0.0' });
+  app.log.info(`API ready on http://localhost:${port}`);
+
+  // Start background market data sync scheduler (gated by MARKET_SYNC_ENABLED)
+  const scheduler = createMarketSyncScheduler(container, null, app.log);
+
+  for (const signal of ['SIGINT', 'SIGTERM'] as const) {
+    process.on(signal, async () => {
+      app.log.info(`Received ${signal}, shutting down...`);
+      scheduler?.stop();
+      await app.close();
+      process.exit(0);
+    });
+  }
+}
+
+// Only run main() when this file is executed directly (not imported in tests)
+const scriptPath = process.argv[1]?.replace(/\\/g, '/');
+const isDirectRun =
+  import.meta.url === `file://${scriptPath}` ||
+  import.meta.url === `file:///${scriptPath}`;
+if (isDirectRun) {
+  main().catch((err) => {
+    console.error('Fatal startup error:', err);
+    process.exit(1);
+  });
+}
+
+declare module 'fastify' {
+  interface FastifyInstance {
+    container: import('./container.js').Container;
+  }
+}

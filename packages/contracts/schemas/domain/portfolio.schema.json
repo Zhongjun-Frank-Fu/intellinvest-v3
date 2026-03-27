@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://intellinvest.dev/schemas/domain/portfolio.schema.json",
+  "title": "Portfolio",
+  "description": "投资组合容器 — Portfolio Module canonical owner",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "user_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "connector_account_id": {
+      "type": ["string", "null"],
+      "format": "uuid",
+      "description": "关联 Broker 账户"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100
+    },
+    "portfolio_type": {
+      "type": "string",
+      "enum": ["live", "paper", "mock"]
+    },
+    "base_currency": {
+      "type": "string",
+      "default": "USD",
+      "pattern": "^[A-Z]{3}$"
+    },
+    "status": {
+      "type": "string",
+      "enum": ["active", "archived"],
+      "default": "active"
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "required": ["id", "user_id", "name", "portfolio_type", "base_currency", "status", "created_at", "updated_at"],
+  "additionalProperties": false
+}

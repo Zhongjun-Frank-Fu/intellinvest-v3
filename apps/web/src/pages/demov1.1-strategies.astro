@@ -1,0 +1,357 @@
+---
+import DemoV1Layout from '../layouts/DemoV1Layout.astro';
+import AiRecommendation from '../components/AiRecommendation.astro';
+import EmptyState from '../components/EmptyState.astro';
+import { mockStrategies, mockGoals } from '../lib/mock-data';
+
+const statusIcon: Record<string, string> = {
+  active: 'play_circle',
+  draft: 'edit_note',
+  paused: 'pause_circle',
+  archived: 'archive',
+};
+const statusColor: Record<string, string> = {
+  active: 'var(--color-accent)',
+  draft: 'var(--color-warning)',
+  paused: 'var(--color-text-muted)',
+  archived: 'var(--color-danger)',
+};
+
+function getGoalName(goalId: string) {
+  return mockGoals.find((g) => g.id === goalId)?.title ?? goalId;
+}
+
+const stratMetrics: Record<string, { ret: string; sharpe: string; dd: string; alpha: string }> = {
+  'strat-001': { ret: '+12.4%', sharpe: '1.84', dd: '-6.2%', alpha: '+3.1%' },
+  'strat-002': { ret: '+8.7%', sharpe: '1.22', dd: '-9.4%', alpha: '+1.5%' },
+  'strat-003': { ret: '+5.1%', sharpe: '2.10', dd: '-3.1%', alpha: '+0.8%' },
+  'strat-004': { ret: '+6.9%', sharpe: '1.45', dd: '-7.8%', alpha: '+2.0%' },
+};
+---
+
+<DemoV1Layout title="Strategies" activeTab="cabin" activeNav="strategies">
+  <div class="p-4 lg:p-8 page-enter">
+  <div class="flex flex-col lg:flex-row gap-6 max-w-7xl mx-auto">
+    <!-- Main Content -->
+    <div class="flex-1 flex flex-col gap-6">
+      <!-- Header -->
+      <div class="flex items-center justify-between">
+        <div>
+          <h1 class="text-2xl font-bold text-[var(--color-heading)]" data-i18n="strat.page_title">Investment Strategies</h1>
+          <p class="text-sm text-[var(--color-text-muted)] mt-1" data-i18n="strat.page_subtitle">AI-generated strategies aligned with your goals</p>
+        </div>
+        <a href="/demov1.1-chat?intent=generate-strategy&from=strategies" class="flex items-center gap-2 rounded-lg bg-[var(--color-primary)] px-4 py-2.5 text-sm font-medium text-white hover:bg-[var(--color-primary-dark)] transition-colors no-underline btn-press btn-glow btn-icon-hover">
+          <span class="material-symbols-outlined text-lg">auto_awesome</span>
+          <span data-i18n="strat.generate">Generate Strategy</span>
+        </a>
+      </div>
+
+      <!-- Stats row -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 stagger">
+        <div class="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4 fade-up stat-card">
+          <p class="text-xs text-[var(--color-text-muted)]" data-i18n="strat.total">Total Strategies</p>
+          <p class="text-2xl font-bold text-[var(--color-heading)] mt-1">{mockStrategies.length}</p>
+        </div>
+        <div class="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4 fade-up stat-card">
+          <p class="text-xs text-[var(--color-text-muted)]" data-i18n="status.active">Active</p>
+          <div class="flex items-baseline gap-2 mt-1">
+            <p class="text-2xl font-bold text-[var(--color-heading)]">{mockStrategies.filter(s => s.status === 'active').length}</p>
+            <span class="text-xs font-medium text-[var(--color-accent)] bg-[var(--color-accent)]/10 px-2 py-0.5 rounded" data-i18n="strat.running">running</span>
+          </div>
+        </div>
+        <div class="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4 fade-up stat-card">
+          <p class="text-xs text-[var(--color-text-muted)]" data-i18n="strat.draft">Draft</p>
+          <p class="text-2xl font-bold text-[var(--color-heading)] mt-1">{mockStrategies.filter(s => s.status === 'draft').length}</p>
+        </div>
+        <div class="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4 fade-up stat-card">
+          <p class="text-xs text-[var(--color-text-muted)]" data-i18n="strat.avg_version">Avg. Version</p>
+          <p class="text-2xl font-bold text-[var(--color-heading)] mt-1">v{(mockStrategies.reduce((s, st) => s + st.current_version, 0) / mockStrategies.length).toFixed(1)}</p>
+        </div>
+      </div>
+
+      <!-- Strategy Cards -->
+      {mockStrategies.length === 0 ? (
+        <div class="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)]">
+          <EmptyState icon="trending_up" title="No strategies created" description="Let AI generate an investment strategy based on your goals." ctaText="Generate Strategy" ctaHref="/demov1.1-chat?intent=generate-strategy&from=strategies" />
+        </div>
+      ) : null}
+      <div class="space-y-3 stagger" id="strategy-list">
+        {mockStrategies.map((strategy, idx) => {
+          const isActive = strategy.status === 'active';
+          const m = stratMetrics[strategy.id] ?? stratMetrics['strat-001'];
+          return (
+            <div
+              data-strategy-card={strategy.id}
+              role="button"
+              tabindex="0"
+              aria-expanded={idx === 0 ? 'true' : 'false'}
+              aria-label={strategy.name}
+              class={`rounded-xl bg-[var(--color-surface)] cursor-pointer transition-all duration-300 ease-[cubic-bezier(0.25,0.46,0.45,0.94)] card-hover-glow ${idx === 0 ? 'is-selected border-2 border-[var(--color-primary)]/40' : isActive ? 'border border-[var(--color-accent)]/25' : 'border border-[var(--color-border)]'}`}
+            >
+              <!-- Compact header (always visible) -->
+              <div class="flex items-center gap-4 px-5 py-3.5 group" data-strategy-header>
+                {isActive && <div class="w-1 self-stretch rounded-full bg-[var(--color-accent)] flex-shrink-0 strat-accent-bar"></div>}
+                <div class="flex-1 min-w-0">
+                  <div class="flex items-center gap-2.5">
+                    <h3 class={`font-semibold truncate strat-title ${idx === 0 ? 'text-lg font-bold text-[var(--color-heading)]' : `text-sm ${isActive ? 'text-[var(--color-heading)]' : 'text-[var(--color-text-muted)]'}`}`} style="transition: font-size 400ms cubic-bezier(0.4, 0, 0.2, 1), color 300ms ease">{strategy.name}</h3>
+                    <span class="strat-selected-badge text-[9px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wide text-[var(--color-primary)] bg-[var(--color-primary)]/10 border border-[var(--color-primary)]/20" style={`transition: opacity 200ms ease; ${idx !== 0 ? 'opacity:0; pointer-events:none' : ''}`} data-i18n="strat.selected">Selected</span>
+                    <span class={`strat-status-badge text-[9px] font-bold px-2 py-0.5 rounded-full uppercase flex-shrink-0 ${
+                      isActive ? 'text-[var(--color-accent)] bg-[var(--color-accent)]/10' :
+                      strategy.status === 'draft' ? 'text-[var(--color-warning)] bg-[var(--color-warning)]/10' :
+                      'text-[var(--color-text-muted)] bg-[var(--color-surface-inset)]'
+                    }`} style={`transition: opacity 200ms ease; ${idx === 0 ? 'opacity:0; pointer-events:none' : ''}`} data-i18n={`strat.status_${strategy.status}`}>{strategy.status}</span>
+                  </div>
+                  <div class="flex items-center gap-3 mt-0.5 text-[10px] text-[var(--color-text-muted)]">
+                    <span class="flex items-center gap-1"><span class="material-symbols-outlined text-xs">flag</span> {getGoalName(strategy.goal_id)}</span>
+                    <span>v{strategy.current_version}</span>
+                    <span><span data-i18n="strat.updated">Updated</span> {new Date(strategy.updated_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</span>
+                  </div>
+                </div>
+                <!-- Mini bar (hidden when expanded) -->
+                <div class="w-24 flex-shrink-0 hidden sm:block strat-mini-bar" style={`transition: opacity 200ms ease; ${idx === 0 ? 'opacity:0; pointer-events:none' : ''}`}>
+                  <div class="flex gap-0.5 h-1.5 rounded-full overflow-hidden">
+                    <div class={`rounded-l-full ${isActive ? 'bg-[var(--color-accent)]' : 'bg-[var(--color-text-muted)]/30'}`} style="width:45%"></div>
+                    <div class={isActive ? 'bg-[var(--color-accent)]/60' : 'bg-[var(--color-text-muted)]/20'} style="width:25%"></div>
+                    <div class={isActive ? 'bg-[var(--color-accent)]/35' : 'bg-[var(--color-text-muted)]/12'} style="width:20%"></div>
+                    <div class={`rounded-r-full ${isActive ? 'bg-[var(--color-accent)]/20' : 'bg-[var(--color-text-muted)]/8'}`} style="width:10%"></div>
+                  </div>
+                </div>
+                <a href={`/demov1.1-strategy/${strategy.id}`} class="strat-go-btn material-symbols-outlined text-[var(--color-primary)] text-lg flex-shrink-0 no-underline hover:scale-110 transition-transform" style={`transition: opacity 200ms ease, transform 200ms ease; ${idx !== 0 ? 'opacity:0; pointer-events:none' : ''}`} onclick="event.stopPropagation()">arrow_forward</a>
+                <span class="strat-chevron material-symbols-outlined text-[var(--color-text-muted)] text-base flex-shrink-0 opacity-0 group-hover:opacity-100 transition-opacity" style={idx === 0 ? 'opacity:0 !important; pointer-events:none' : ''}>chevron_right</span>
+              </div>
+
+              <!-- Expandable details (shown when selected) -->
+              <div class="strat-details" style={`display:grid; grid-template-rows:${idx === 0 ? '1fr' : '0fr'}; transition: grid-template-rows 350ms cubic-bezier(0.4, 0, 0.2, 1)`}>
+                <div class="px-5 pb-5 pt-1 overflow-hidden" style={`opacity:${idx === 0 ? '1' : '0'}; transition: opacity 250ms ease-out`}>
+                  <!-- Performance metrics -->
+                  <div class="grid grid-cols-4 gap-3 mb-4">
+                    <div class="rounded-lg bg-[var(--color-surface-inset)] p-2.5">
+                      <p class="text-[9px] font-bold uppercase tracking-wider text-[var(--color-text-muted)]" data-i18n="strat.return">Return</p>
+                      <p class="text-sm font-black text-[var(--color-accent)] mt-0.5">{m.ret}</p>
+                    </div>
+                    <div class="rounded-lg bg-[var(--color-surface-inset)] p-2.5">
+                      <p class="text-[9px] font-bold uppercase tracking-wider text-[var(--color-text-muted)]" data-i18n="strat.sharpe">Sharpe</p>
+                      <p class="text-sm font-black text-[var(--color-heading)] mt-0.5">{m.sharpe}</p>
+                    </div>
+                    <div class="rounded-lg bg-[var(--color-surface-inset)] p-2.5">
+                      <p class="text-[9px] font-bold uppercase tracking-wider text-[var(--color-text-muted)]" data-i18n="strat.max_dd">Max DD</p>
+                      <p class="text-sm font-black text-[var(--color-heading)] mt-0.5">{m.dd}</p>
+                    </div>
+                    <div class="rounded-lg bg-[var(--color-surface-inset)] p-2.5">
+                      <p class="text-[9px] font-bold uppercase tracking-wider text-[var(--color-text-muted)]" data-i18n="strat.alpha">Alpha</p>
+                      <p class="text-sm font-black text-[var(--color-accent)] mt-0.5">{m.alpha}</p>
+                    </div>
+                  </div>
+                  <!-- Allocation -->
+                  <p class="text-[9px] font-bold uppercase tracking-wider text-[var(--color-text-muted)] mb-1.5" data-i18n="strat.allocation">Allocation</p>
+                  <div class="flex gap-0.5 h-2.5 rounded-full overflow-hidden">
+                    <div class="bg-[var(--color-primary)] rounded-l-full progress-bar" style="width:45%"></div>
+                    <div class="bg-[var(--color-primary)]/60 progress-bar" style="width:25%"></div>
+                    <div class="bg-[var(--color-primary)]/35 progress-bar" style="width:20%"></div>
+                    <div class="bg-[var(--color-primary)]/20 rounded-r-full progress-bar" style="width:10%"></div>
+                  </div>
+                  <div class="flex items-center gap-4 mt-1.5 text-[10px] text-[var(--color-text-muted)]">
+                    <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-[var(--color-primary)]"></span> <span data-i18n="strat.us_equities">US Equities</span> 45%</span>
+                    <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-[var(--color-primary)]/60"></span> <span data-i18n="strat.bonds">Bonds</span> 25%</span>
+                    <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-[var(--color-primary)]/35"></span> <span data-i18n="strat.intl">Intl</span> 20%</span>
+                    <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-[var(--color-primary)]/20"></span> <span data-i18n="port.crypto">Crypto</span> 10%</span>
+                  </div>
+                  <!-- Tags -->
+                  <div class="flex items-center gap-2 mt-3">
+                    <span class="text-[10px] px-2 py-0.5 rounded-full bg-[var(--color-primary)]/10 text-[var(--color-primary)] font-medium" data-i18n="strat.moderate_risk">Moderate Risk</span>
+                    <span class="text-[10px] px-2 py-0.5 rounded-full bg-[var(--color-surface-inset)] text-[var(--color-text-muted)]" data-i18n="strat.monthly_rebalance">Monthly Rebalance</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      <script>
+        {
+          // Grid-based expand/collapse (GPU-friendly, no magic max-height)
+          const gridExpandT   = 'grid-template-rows 350ms cubic-bezier(0.4, 0, 0.2, 1)';
+          const gridCollapseT = 'grid-template-rows 280ms cubic-bezier(0.4, 0, 0.2, 1) 100ms';
+          const opacityInT    = 'opacity 250ms ease-out 120ms';
+          const opacityOutT   = 'opacity 180ms ease-in';
+          const noT           = 'grid-template-rows 0ms';
+          const noOpT         = 'opacity 0ms';
+          let pendingTimer: number | null = null;
+
+          function showEl(el: HTMLElement | null, animate: boolean) {
+            if (!el) return;
+            if (!animate) el.style.transition = 'none';
+            el.style.opacity = '1'; el.style.pointerEvents = '';
+            if (!animate) { void el.offsetWidth; el.style.transition = ''; }
+          }
+          function hideEl(el: HTMLElement | null, animate: boolean) {
+            if (!el) return;
+            if (!animate) el.style.transition = 'none';
+            el.style.opacity = '0'; el.style.pointerEvents = 'none';
+            if (!animate) { void el.offsetWidth; el.style.transition = ''; }
+          }
+
+          function collapseStratCard(c: Element, animate: boolean) {
+            c.classList.remove('is-selected');
+            c.setAttribute('aria-expanded', 'false');
+            (c as HTMLElement).style.borderWidth = '';
+            (c as HTMLElement).style.borderColor = '';
+            c.classList.add('border');
+            c.classList.remove('border-2');
+            const det = c.querySelector('.strat-details') as HTMLElement;
+            if (det) {
+              det.style.transition = animate ? gridCollapseT : noT;
+              det.style.gridTemplateRows = '0fr';
+              const inner = det.firstElementChild as HTMLElement;
+              if (inner) { inner.style.transition = animate ? opacityOutT : noOpT; inner.style.opacity = '0'; }
+              det.setAttribute('aria-hidden', 'true');
+            }
+            showEl(c.querySelector('.strat-mini-bar') as HTMLElement, animate);
+            hideEl(c.querySelector('.strat-selected-badge') as HTMLElement, animate);
+            showEl(c.querySelector('.strat-status-badge') as HTMLElement, animate);
+            hideEl(c.querySelector('.strat-go-btn') as HTMLElement, animate);
+            // Chevron: clear inline styles so Tailwind opacity-0/group-hover:opacity-100 takes over
+            const chev = c.querySelector('.strat-chevron') as HTMLElement;
+            if (chev) { chev.style.opacity = ''; chev.style.pointerEvents = ''; }
+            const title = c.querySelector('.strat-title') as HTMLElement;
+            if (title) {
+              if (!animate) title.style.transition = 'none';
+              else title.style.transition = '';
+              title.classList.remove('text-lg', 'font-bold'); title.classList.add('text-sm', 'font-semibold');
+            }
+          }
+
+          function expandStratCard(c: Element, animate: boolean) {
+            c.classList.add('is-selected', 'border-2');
+            c.classList.remove('border');
+            c.setAttribute('aria-expanded', 'true');
+            (c as HTMLElement).style.borderColor = 'color-mix(in srgb, var(--color-primary) 40%, transparent)';
+            hideEl(c.querySelector('.strat-mini-bar') as HTMLElement, animate);
+            showEl(c.querySelector('.strat-selected-badge') as HTMLElement, animate);
+            hideEl(c.querySelector('.strat-status-badge') as HTMLElement, animate);
+            showEl(c.querySelector('.strat-go-btn') as HTMLElement, animate);
+            hideEl(c.querySelector('.strat-chevron') as HTMLElement, animate);
+            const title = c.querySelector('.strat-title') as HTMLElement;
+            if (title) {
+              if (!animate) title.style.transition = 'none';
+              else title.style.transition = '';
+              title.classList.add('text-lg', 'font-bold'); title.classList.remove('text-sm', 'font-semibold');
+            }
+            const det = c.querySelector('.strat-details') as HTMLElement;
+            if (det) {
+              det.style.transition = animate ? gridExpandT : noT;
+              det.style.gridTemplateRows = '1fr';
+              const inner = det.firstElementChild as HTMLElement;
+              if (inner) { inner.style.transition = animate ? opacityInT : noOpT; inner.style.opacity = '1'; }
+              det.setAttribute('aria-hidden', 'false');
+            }
+          }
+
+          document.querySelectorAll('[data-strategy-card]').forEach((card) => {
+            // Keyboard support
+            card.addEventListener('keydown', (e) => {
+              const ke = e as KeyboardEvent;
+              if (ke.key === 'Enter' || ke.key === ' ') {
+                if ((ke.target as HTMLElement).closest('a[href]')) return;
+                ke.preventDefault();
+                card.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+              }
+            });
+            card.addEventListener('click', (e) => {
+              if ((e.target as HTMLElement).closest('a[href]')) return;
+              if (card.classList.contains('is-selected')) return;
+
+              // Rapid click: cancel pending timer, jump to final state instantly
+              const isRapid = pendingTimer !== null;
+              if (isRapid) { clearTimeout(pendingTimer!); pendingTimer = null; }
+              if (isRapid) {
+                document.querySelectorAll('[data-strategy-card]').forEach((c) => {
+                  if (c === card) return;
+                  collapseStratCard(c, false);
+                });
+                expandStratCard(card, false);
+                return;
+              }
+
+              // Phase 1: Expand new card — container opens, then content fades in
+              expandStratCard(card, true);
+
+              // Phase 2: Collapse others after delay — content fades out, then container closes
+              pendingTimer = window.setTimeout(() => {
+                pendingTimer = null;
+                document.querySelectorAll('[data-strategy-card]').forEach((c) => {
+                  if (c === card) return;
+                  collapseStratCard(c, true);
+                });
+              }, 80);
+            });
+          });
+        }
+      </script>
+    </div>
+
+    <!-- Right Sidebar -->
+    <aside class="w-full lg:w-80 flex-shrink-0 flex flex-col gap-6">
+      <!-- Goals Overview -->
+      <div class="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-5">
+        <div class="flex items-center gap-2 mb-4">
+          <span class="material-symbols-outlined text-[var(--color-primary)]">flag</span>
+          <h3 class="text-sm font-semibold text-[var(--color-heading)]" data-i18n="strat.goals_heading">Investment Goals</h3>
+        </div>
+        <div class="space-y-3">
+          {mockGoals.map((goal) => {
+            const stratCount = mockStrategies.filter(s => s.goal_id === goal.id).length;
+            return (
+              <div class="p-3 rounded-lg bg-[var(--color-surface-inset)] border border-[var(--color-border)]">
+                <div class="flex items-center justify-between">
+                  <p class="text-xs font-medium text-[var(--color-heading)]">{goal.title}</p>
+                  <span class="text-[10px] text-[var(--color-text-muted)]">{stratCount} strategies</span>
+                </div>
+                <p class="text-[10px] text-[var(--color-text-muted)] mt-1">{goal.description}</p>
+                <div class="flex items-center justify-between mt-2">
+                  <span class="text-[10px] text-[var(--color-primary)] font-medium">${parseInt(goal.target_amount).toLocaleString()}</span>
+                  <span class="text-[10px] text-[var(--color-text-muted)]">by {new Date(goal.target_date).getFullYear()}</span>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      <!-- AI Insights -->
+      <div class="rounded-xl bg-gradient-to-br from-[var(--color-surface)] to-[var(--color-surface-inset)] border border-[var(--color-border)] p-5 relative overflow-hidden">
+        <div class="absolute -top-10 -right-10 w-32 h-32 bg-[var(--color-primary)]/10 rounded-full blur-2xl"></div>
+        <div class="relative z-10">
+          <div class="flex items-center gap-2 mb-3">
+            <span class="material-symbols-outlined text-[var(--color-primary)]">auto_awesome</span>
+            <h3 class="text-sm font-semibold text-[var(--color-heading)]" data-i18n="dash.ai_insights">AI Insights</h3>
+          </div>
+          <div class="space-y-3">
+            <div class="p-3 rounded-lg bg-[var(--color-surface-inset)]/80 border border-[var(--color-border)]">
+              <div class="flex items-start gap-2">
+                <span class="material-symbols-outlined text-[var(--color-accent)] text-base mt-0.5">trending_up</span>
+                <div>
+                  <p class="text-xs font-medium text-[var(--color-heading)]" data-i18n="strat.growth_outperform">Growth & Dividend outperforming</p>
+                  <p class="text-[10px] text-[var(--color-text-muted)] mt-0.5">+4.8% this month vs +3.2% benchmark</p>
+                </div>
+              </div>
+            </div>
+            <div class="p-3 rounded-lg bg-[var(--color-surface-inset)]/80 border border-[var(--color-border)]">
+              <div class="flex items-start gap-2">
+                <span class="material-symbols-outlined text-[var(--color-warning)] text-base mt-0.5">lightbulb</span>
+                <div>
+                  <p class="text-xs font-medium text-[var(--color-heading)]" data-i18n="strat.draft_ready">Draft strategy ready</p>
+                  <p class="text-[10px] text-[var(--color-text-muted)] mt-0.5">Tech Innovation Focus has been backtested. Review results to activate.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <AiRecommendation page="strategies" />
+    </aside>
+  </div>
+  </div>
+</DemoV1Layout>

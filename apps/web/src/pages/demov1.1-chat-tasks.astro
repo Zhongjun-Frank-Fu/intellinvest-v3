@@ -1,0 +1,709 @@
+---
+import DemoV1Layout from '../layouts/DemoV1Layout.astro';
+---
+
+<DemoV1Layout title="AI Chat — Tasks & Goals" activeTab="chat" activeNav="chat">
+  <div class="flex flex-col h-full">
+    <!-- Chat sub-header -->
+    <div class="flex items-center justify-between px-6 py-2 border-b border-[var(--color-border)] bg-[var(--color-surface)]/50">
+      <div class="flex items-center gap-3">
+        <span class="text-sm font-semibold text-[var(--color-heading)]">Task & Goal Management</span>
+        <span class="bg-[var(--color-primary)]/15 text-[var(--color-primary)] text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wide">Task Planner</span>
+      </div>
+      <div class="flex items-center gap-4">
+        <div class="flex items-center gap-1.5">
+          <div class="w-1.5 h-1.5 rounded-full bg-[var(--color-accent)] animate-pulse"></div>
+          <span class="text-[10px] font-bold text-[var(--color-text-muted)] uppercase tracking-tight">Today</span>
+        </div>
+        <button onclick="window.showToast && window.showToast('Share link copied!', 'success')" class="text-[var(--color-text-muted)] hover:text-[var(--color-heading)] transition-colors btn-press">
+          <span class="material-symbols-outlined text-lg">ios_share</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Messages -->
+    <div class="flex-1 overflow-y-auto scroll-smooth p-6 space-y-8">
+
+      <!-- User Message 1 -->
+      <div class="flex items-start gap-4 max-w-4xl mx-auto msg-enter">
+        <div class="w-10 h-10 rounded-full bg-gradient-to-br from-[var(--color-primary)] to-[var(--color-secondary)] flex items-center justify-center shrink-0 text-white font-bold text-xs shadow-sm">DU</div>
+        <div class="bg-[var(--color-surface)] p-4 rounded-xl rounded-tl-none border border-[var(--color-border)] shadow-sm max-w-2xl">
+          <p class="text-[var(--color-text)] text-sm leading-relaxed">What are my tasks for today? Also, I want to set a new investment goal.</p>
+          <span class="text-[10px] text-[var(--color-text-muted)] mt-2 block">8:30 AM</span>
+        </div>
+      </div>
+
+      <!-- AI Response 1 — Daily Task List -->
+      <div class="flex items-start gap-4 max-w-4xl mx-auto msg-enter">
+        <div class="w-10 h-10 rounded-full bg-[var(--color-primary)] flex items-center justify-center shrink-0 text-white shadow-lg shadow-[var(--color-primary)]/20">
+          <span class="material-symbols-outlined">auto_awesome</span>
+        </div>
+        <div class="flex-1 space-y-4">
+          <div class="bg-[var(--color-surface)] p-5 rounded-xl rounded-tl-none border border-[var(--color-border)] shadow-sm max-w-2xl">
+            <h4 class="text-[var(--color-primary)] font-bold text-[10px] uppercase tracking-widest mb-3 flex items-center gap-2">
+              <span class="material-symbols-outlined text-sm">checklist</span>
+              Today's Task Plan — March 15, 2026
+              <span class="bg-[var(--color-surface-inset)] text-[var(--color-text-muted)] text-[8px] font-medium px-1.5 py-0.5 rounded ml-auto">D1:task_query</span>
+            </h4>
+            <p class="text-[var(--color-text-muted)] text-sm leading-relaxed mb-4">
+              You have <span class="font-semibold text-[var(--color-heading)]">5 tasks</span> scheduled today. 2 completed, 1 in progress, 2 pending. Here's your plan:
+            </p>
+
+            <!-- Progress bar -->
+            <div class="mb-5">
+              <div class="flex items-center justify-between mb-1.5">
+                <span class="text-[10px] font-bold text-[var(--color-text-muted)] uppercase">Daily Progress</span>
+                <span class="text-[10px] font-bold text-[var(--color-accent)]">2/5 completed</span>
+              </div>
+              <div class="h-2 bg-[var(--color-surface-inset)] rounded-full overflow-hidden">
+                <div class="h-full bg-gradient-to-r from-[var(--color-accent)] to-[var(--color-primary)] rounded-full transition-all duration-700" style="width: 40%"></div>
+              </div>
+            </div>
+
+            <!-- Task List -->
+            <div class="space-y-2">
+              {[
+                { status: 'done', icon: 'check_circle', iconColor: 'var(--color-accent)', title: 'Review AAPL Q1 earnings report', time: '8:00 AM', tactic: 'Growth Portfolio', priority: 'high' },
+                { status: 'done', icon: 'check_circle', iconColor: 'var(--color-accent)', title: 'Rebalance bond allocation to 25%', time: '8:15 AM', tactic: 'Balanced Strategy', priority: 'high' },
+                { status: 'active', icon: 'play_circle', iconColor: 'var(--color-primary)', title: 'Set stop-loss for NVDA position', time: '9:00 AM', tactic: 'Risk Management', priority: 'medium' },
+                { status: 'pending', icon: 'radio_button_unchecked', iconColor: 'var(--color-text-muted)', title: 'Research Healthcare ETFs (XLV, VHT)', time: '10:30 AM', tactic: 'Diversification', priority: 'medium' },
+                { status: 'pending', icon: 'radio_button_unchecked', iconColor: 'var(--color-text-muted)', title: 'Check Fed interest rate decision impact', time: '2:00 PM', tactic: 'Macro Analysis', priority: 'low' },
+              ].map((task) => (
+                <div class={`flex items-start gap-3 p-3 rounded-lg border transition-colors ${
+                  task.status === 'done' ? 'bg-[var(--color-accent)]/5 border-[var(--color-accent)]/20' :
+                  task.status === 'active' ? 'bg-[var(--color-primary)]/5 border-[var(--color-primary)]/20' :
+                  'bg-[var(--color-surface-inset)] border-[var(--color-border)]'
+                }`}>
+                  <span class="material-symbols-outlined text-lg mt-0.5" style={`color: ${task.iconColor}`}>{task.icon}</span>
+                  <div class="flex-1 min-w-0">
+                    <div class="flex items-center gap-2">
+                      <span class={`text-xs font-semibold ${task.status === 'done' ? 'text-[var(--color-text-muted)] line-through' : 'text-[var(--color-heading)]'}`}>{task.title}</span>
+                      <span class={`text-[8px] font-bold px-1.5 py-0.5 rounded uppercase ${
+                        task.priority === 'high' ? 'bg-[var(--color-danger)]/15 text-[var(--color-danger)]' :
+                        task.priority === 'medium' ? 'bg-[var(--color-warning)]/15 text-[var(--color-warning)]' :
+                        'bg-[var(--color-text-muted)]/15 text-[var(--color-text-muted)]'
+                      }`}>{task.priority}</span>
+                    </div>
+                    <div class="flex items-center gap-3 mt-1">
+                      <span class="text-[10px] text-[var(--color-text-muted)]">{task.time}</span>
+                      <span class="text-[10px] text-[var(--color-primary)]">{task.tactic}</span>
+                    </div>
+                  </div>
+                  {task.status === 'pending' && (
+                    <div class="flex gap-1 shrink-0">
+                      <button onclick="window.showToast && window.showToast('Task marked as done!', 'success')" class="text-[10px] font-bold text-[var(--color-accent)] bg-[var(--color-accent)]/10 px-2 py-1 rounded hover:bg-[var(--color-accent)]/20 transition-colors btn-press">Done</button>
+                      <button onclick="window.showToast && window.showToast('Task skipped', 'info')" class="text-[10px] font-bold text-[var(--color-text-muted)] bg-[var(--color-surface)] px-2 py-1 rounded hover:bg-[var(--color-border)] transition-colors btn-press">Skip</button>
+                    </div>
+                  )}
+                  {task.status === 'active' && (
+                    <span class="text-[8px] font-bold text-[var(--color-primary)] bg-[var(--color-primary)]/10 px-2 py-0.5 rounded-full uppercase shrink-0">In Progress</span>
+                  )}
+                </div>
+              ))}
+            </div>
+
+            <span class="text-[10px] text-[var(--color-text-muted)] mt-4 block">8:30 AM · Task Planner v2.0</span>
+          </div>
+
+          <!-- Goal Creation Flow -->
+          <div class="bg-[var(--color-surface)] p-5 rounded-xl border border-[var(--color-border)] shadow-sm max-w-2xl">
+            <h4 class="text-[var(--color-primary)] font-bold text-[10px] uppercase tracking-widest mb-3 flex items-center gap-2">
+              <span class="material-symbols-outlined text-sm">flag</span>
+              Create New Investment Goal
+            </h4>
+            <p class="text-[var(--color-text-muted)] text-sm leading-relaxed mb-4">
+              I'd be happy to help you set a new goal. Tell me more about what you'd like to achieve. Here are some common goal templates to get started:
+            </p>
+
+            <!-- Goal Templates -->
+            <div class="grid grid-cols-2 gap-2">
+              {[
+                { icon: 'savings', title: 'Retirement Fund', desc: 'Long-term wealth accumulation', horizon: '20+ years', risk: 'Moderate' },
+                { icon: 'home', title: 'Property Down Payment', desc: 'Save for real estate purchase', horizon: '3-5 years', risk: 'Conservative' },
+                { icon: 'school', title: 'Education Fund', desc: 'College savings plan', horizon: '5-10 years', risk: 'Moderate' },
+                { icon: 'flight_takeoff', title: 'Financial Freedom', desc: 'Passive income target', horizon: '10-15 years', risk: 'Aggressive' },
+              ].map((goal) => (
+                <button onclick={`window.showToast && window.showToast('Starting "${goal.title}" goal setup...', 'info')`} class="text-left p-3 rounded-lg border border-[var(--color-border)] hover:border-[var(--color-primary)]/40 hover:bg-[var(--color-primary)]/5 transition-all group btn-press">
+                  <div class="flex items-center gap-2 mb-1.5">
+                    <span class="material-symbols-outlined text-sm text-[var(--color-primary)] group-hover:scale-110 transition-transform">{goal.icon}</span>
+                    <span class="text-xs font-bold text-[var(--color-heading)]">{goal.title}</span>
+                  </div>
+                  <p class="text-[10px] text-[var(--color-text-muted)] leading-relaxed">{goal.desc}</p>
+                  <div class="flex gap-3 mt-2">
+                    <span class="text-[8px] text-[var(--color-text-muted)]">Horizon: {goal.horizon}</span>
+                    <span class="text-[8px] text-[var(--color-primary)]">Risk: {goal.risk}</span>
+                  </div>
+                </button>
+              ))}
+            </div>
+
+            <p class="text-[10px] text-[var(--color-text-muted)] mt-3">Or describe your goal in your own words and I'll help create a custom plan.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- User Message 2 -->
+      <div class="flex items-start gap-4 max-w-4xl mx-auto msg-enter">
+        <div class="w-10 h-10 rounded-full bg-gradient-to-br from-[var(--color-primary)] to-[var(--color-secondary)] flex items-center justify-center shrink-0 text-white font-bold text-xs shadow-sm">DU</div>
+        <div class="bg-[var(--color-surface)] p-4 rounded-xl rounded-tl-none border border-[var(--color-border)] shadow-sm max-w-2xl">
+          <p class="text-[var(--color-text)] text-sm leading-relaxed">Postpone the Healthcare ETF research task to tomorrow and skip the Fed task. Also, my current Growth strategy isn't performing well — can you suggest revisions?</p>
+          <span class="text-[10px] text-[var(--color-text-muted)] mt-2 block">8:35 AM</span>
+        </div>
+      </div>
+
+      <!-- AI Response 2 — Task Modification + Strategy Revision -->
+      <div class="flex items-start gap-4 max-w-4xl mx-auto msg-enter">
+        <div class="w-10 h-10 rounded-full bg-[var(--color-primary)] flex items-center justify-center shrink-0 text-white shadow-lg shadow-[var(--color-primary)]/20">
+          <span class="material-symbols-outlined">auto_awesome</span>
+        </div>
+        <div class="flex-1 space-y-4">
+          <!-- Task Modifications Confirmation -->
+          <div class="bg-[var(--color-surface)] p-5 rounded-xl rounded-tl-none border border-[var(--color-border)] shadow-sm max-w-2xl">
+            <h4 class="text-[var(--color-accent)] font-bold text-[10px] uppercase tracking-widest mb-3 flex items-center gap-2">
+              <span class="material-symbols-outlined text-sm">edit_note</span>
+              Task Adjustments Applied
+            </h4>
+
+            <div class="space-y-2 mb-4">
+              <!-- Postponed task -->
+              <div class="flex items-center gap-3 p-2.5 rounded-lg bg-[var(--color-warning)]/10 border border-[var(--color-warning)]/20">
+                <span class="material-symbols-outlined text-[var(--color-warning)] text-sm">schedule</span>
+                <div class="flex-1">
+                  <span class="text-xs font-medium text-[var(--color-heading)]">Research Healthcare ETFs</span>
+                  <div class="flex items-center gap-2 mt-0.5">
+                    <span class="text-[10px] text-[var(--color-text-muted)] line-through">Today 10:30 AM</span>
+                    <span class="material-symbols-outlined text-[10px] text-[var(--color-text-muted)]">arrow_forward</span>
+                    <span class="text-[10px] font-semibold text-[var(--color-warning)]">Tomorrow 10:00 AM</span>
+                  </div>
+                </div>
+                <span class="text-[8px] font-bold text-[var(--color-warning)] bg-[var(--color-warning)]/15 px-2 py-0.5 rounded-full uppercase">Postponed</span>
+              </div>
+
+              <!-- Skipped task -->
+              <div class="flex items-center gap-3 p-2.5 rounded-lg bg-[var(--color-surface-inset)] border border-[var(--color-border)]">
+                <span class="material-symbols-outlined text-[var(--color-text-muted)] text-sm">skip_next</span>
+                <div class="flex-1">
+                  <span class="text-xs font-medium text-[var(--color-text-muted)] line-through">Check Fed interest rate decision impact</span>
+                </div>
+                <span class="text-[8px] font-bold text-[var(--color-text-muted)] bg-[var(--color-surface)] px-2 py-0.5 rounded-full uppercase border border-[var(--color-border)]">Skipped</span>
+              </div>
+            </div>
+
+            <p class="text-xs text-[var(--color-text-muted)]">Updated daily plan: <span class="font-semibold text-[var(--color-heading)]">3 tasks remaining</span> (1 active, 0 pending). You're ahead of schedule!</p>
+          </div>
+
+          <!-- Strategy Revision Proposal -->
+          <div class="bg-[var(--color-surface)] p-5 rounded-xl border border-[var(--color-border)] shadow-sm max-w-2xl">
+            <h4 class="text-[var(--color-primary)] font-bold text-[10px] uppercase tracking-widest mb-3 flex items-center gap-2">
+              <span class="material-symbols-outlined text-sm">auto_fix_high</span>
+              Strategy Revision — Growth Portfolio
+            </h4>
+            <p class="text-[var(--color-text-muted)] text-sm leading-relaxed mb-4">
+              Your Growth Portfolio has underperformed by <span class="text-[var(--color-danger)] font-semibold">-3.2%</span> vs benchmark this quarter, primarily due to semiconductor drag. Here's my proposed revision:
+            </p>
+
+            <!-- Before / After Comparison -->
+            <div class="grid grid-cols-2 gap-3 mb-4">
+              <div class="p-3 rounded-lg bg-[var(--color-surface-inset)] border border-[var(--color-border)]">
+                <p class="text-[10px] font-bold text-[var(--color-danger)] uppercase mb-2 flex items-center gap-1">
+                  <span class="material-symbols-outlined text-[10px]">close</span> Current
+                </p>
+                <div class="space-y-1.5 text-[10px]">
+                  <div class="flex justify-between"><span class="text-[var(--color-text-muted)]">Tech</span><span class="text-[var(--color-heading)] font-semibold">65%</span></div>
+                  <div class="flex justify-between"><span class="text-[var(--color-text-muted)]">Bonds</span><span class="text-[var(--color-heading)] font-semibold">10%</span></div>
+                  <div class="flex justify-between"><span class="text-[var(--color-text-muted)]">Healthcare</span><span class="text-[var(--color-heading)] font-semibold">5%</span></div>
+                  <div class="flex justify-between"><span class="text-[var(--color-text-muted)]">Cash</span><span class="text-[var(--color-heading)] font-semibold">20%</span></div>
+                </div>
+              </div>
+              <div class="p-3 rounded-lg bg-[var(--color-accent)]/5 border border-[var(--color-accent)]/20">
+                <p class="text-[10px] font-bold text-[var(--color-accent)] uppercase mb-2 flex items-center gap-1">
+                  <span class="material-symbols-outlined text-[10px]">check</span> Proposed
+                </p>
+                <div class="space-y-1.5 text-[10px]">
+                  <div class="flex justify-between"><span class="text-[var(--color-text-muted)]">Tech</span><span class="text-[var(--color-heading)] font-semibold">45% <span class="text-[var(--color-danger)]">↓20</span></span></div>
+                  <div class="flex justify-between"><span class="text-[var(--color-text-muted)]">Bonds</span><span class="text-[var(--color-heading)] font-semibold">15% <span class="text-[var(--color-accent)]">↑5</span></span></div>
+                  <div class="flex justify-between"><span class="text-[var(--color-text-muted)]">Healthcare</span><span class="text-[var(--color-heading)] font-semibold">20% <span class="text-[var(--color-accent)]">↑15</span></span></div>
+                  <div class="flex justify-between"><span class="text-[var(--color-text-muted)]">Cash</span><span class="text-[var(--color-heading)] font-semibold">20%</span></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Expected Impact -->
+            <div class="grid grid-cols-3 gap-2 mb-4">
+              <div class="bg-[var(--color-surface-inset)] rounded-lg p-2.5 text-center border border-[var(--color-border)]">
+                <p class="text-[8px] text-[var(--color-text-muted)] uppercase">Expected Return</p>
+                <p class="text-sm font-bold text-[var(--color-accent)]">+12.8%</p>
+                <p class="text-[8px] text-[var(--color-accent)]">vs current +9.6%</p>
+              </div>
+              <div class="bg-[var(--color-surface-inset)] rounded-lg p-2.5 text-center border border-[var(--color-border)]">
+                <p class="text-[8px] text-[var(--color-text-muted)] uppercase">Max Drawdown</p>
+                <p class="text-sm font-bold text-[var(--color-heading)]">-8.2%</p>
+                <p class="text-[8px] text-[var(--color-accent)]">vs current -12.4%</p>
+              </div>
+              <div class="bg-[var(--color-surface-inset)] rounded-lg p-2.5 text-center border border-[var(--color-border)]">
+                <p class="text-[8px] text-[var(--color-text-muted)] uppercase">Sharpe Ratio</p>
+                <p class="text-sm font-bold text-[var(--color-primary)]">1.92</p>
+                <p class="text-[8px] text-[var(--color-accent)]">vs current 1.34</p>
+              </div>
+            </div>
+
+            <!-- Risk Evaluation (CC-12) -->
+            <div class="p-3 rounded-lg bg-[var(--color-warning)]/10 border border-[var(--color-warning)]/20 mb-4">
+              <p class="text-[10px] font-bold text-[var(--color-warning)] uppercase mb-1 flex items-center gap-1">
+                <span class="material-symbols-outlined text-xs">warning</span>
+                Risk Evaluation
+              </p>
+              <div class="space-y-1 text-[10px] text-[var(--color-text-muted)]">
+                <p><span class="font-semibold text-[var(--color-heading)]">Risk Level:</span> Medium</p>
+                <p><span class="font-semibold text-[var(--color-heading)]">Risk Type:</span> Sector rotation risk, timing risk</p>
+                <p><span class="font-semibold text-[var(--color-heading)]">Rationale:</span> Reducing tech during a potential AI-driven rally could underperform if momentum continues</p>
+              </div>
+            </div>
+
+            <div class="flex gap-2">
+              <button onclick="window.showToast && window.showToast('Strategy revision applied!', 'success')" class="flex-1 bg-[var(--color-primary)] hover:bg-[var(--color-primary-dark)] text-white text-xs font-bold py-2.5 rounded-lg transition-colors flex items-center justify-center gap-1 btn-press btn-glow">
+                <span class="material-symbols-outlined text-sm">check</span>
+                Apply Revision
+              </button>
+              <button onclick="window.showToast && window.showToast('Generating alternative revision...', 'info')" class="flex-1 bg-[var(--color-surface-raised)] hover:bg-[var(--color-border-hover)] text-[var(--color-heading)] text-xs font-bold py-2.5 rounded-lg transition-colors flex items-center justify-center gap-1 border border-[var(--color-border)] btn-press">
+                <span class="material-symbols-outlined text-sm">refresh</span>
+                Try Another
+              </button>
+            </div>
+
+            <span class="text-[10px] text-[var(--color-text-muted)] mt-4 block">8:35 AM · Strategy Advisor v3.2</span>
+          </div>
+        </div>
+      </div>
+
+
+      <!-- Suggested Prompts -->
+      <div class="flex flex-wrap gap-2 max-w-4xl mx-auto px-14">
+        <button onclick="window.showToast && window.showToast('查看明天任务', 'info')" class="text-xs px-3 py-1.5 rounded-full border border-[var(--color-primary)]/30 bg-[var(--color-primary)]/5 text-[var(--color-primary)] hover:bg-[var(--color-primary)]/15 transition-colors btn-press">
+          查看明天任务
+        </button>
+        <button onclick="window.showToast && window.showToast('更新策略', 'info')" class="text-xs px-3 py-1.5 rounded-full border border-[var(--color-primary)]/30 bg-[var(--color-primary)]/5 text-[var(--color-primary)] hover:bg-[var(--color-primary)]/15 transition-colors btn-press">
+          更新策略
+        </button>
+        <button onclick="window.showToast && window.showToast('生成本周报告', 'info')" class="text-xs px-3 py-1.5 rounded-full border border-[var(--color-primary)]/30 bg-[var(--color-primary)]/5 text-[var(--color-primary)] hover:bg-[var(--color-primary)]/15 transition-colors btn-press">
+          生成本周报告
+        </button>
+      </div>
+    </div>
+
+    <!-- Input Area -->
+    <div class="p-5 bg-[var(--color-surface)] border-t border-[var(--color-border)]">
+      <div class="max-w-4xl mx-auto">
+        <div class="relative flex items-end gap-2 bg-[var(--color-surface-alt)] border border-[var(--color-border)] rounded-2xl p-2 focus-within:ring-2 focus-within:ring-[var(--color-primary)]/20 focus-within:border-[var(--color-primary)] transition-all">
+          <button onclick="window.showToast && window.showToast('File attachment coming soon', 'info')" class="p-2 text-[var(--color-text-muted)] hover:text-[var(--color-primary)] hover:bg-[var(--color-primary)]/10 rounded-xl transition-colors shrink-0 btn-press">
+            <span class="material-symbols-outlined">attach_file</span>
+          </button>
+          <textarea class="w-full bg-transparent border-none focus:ring-0 p-2 text-[var(--color-text)] text-sm resize-none max-h-32 placeholder-[var(--color-text-muted)] outline-none" placeholder="Manage tasks, set goals, or revise strategies..." rows="1"></textarea>
+          <button id="chat-send-btn" class="p-2 bg-[var(--color-primary)] hover:bg-[var(--color-primary-dark)] text-white rounded-xl shadow-sm transition-all shrink-0 flex items-center justify-center btn-press btn-glow opacity-50 cursor-not-allowed" disabled>
+            <span class="material-symbols-outlined text-[20px]">send</span>
+          </button>
+        </div>
+        <p class="text-[10px] text-[var(--color-text-muted)] text-center mt-2">Task plans generated from your active strategies · AI can make mistakes — review before executing</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const textarea = document.querySelector<HTMLTextAreaElement>('#chat-send-btn')?.closest('.relative')?.querySelector('textarea');
+    const sendBtn = document.getElementById('chat-send-btn') as HTMLButtonElement | null;
+    function updateSendState() {
+      if (!sendBtn || !textarea) return;
+      const hasText = textarea.value.trim().length > 0;
+      sendBtn.disabled = !hasText;
+      sendBtn.classList.toggle('opacity-50', !hasText);
+      sendBtn.classList.toggle('cursor-not-allowed', !hasText);
+    }
+    function escapeHtml(str: string): string {
+      const div = document.createElement('div');
+      div.textContent = str;
+      return div.innerHTML;
+    }
+
+    function getTimeStr(): string {
+      const now = new Date();
+      let h = now.getHours();
+      const m = now.getMinutes().toString().padStart(2, '0');
+      const ampm = h >= 12 ? 'PM' : 'AM';
+      h = h % 12 || 12;
+      return `${h}:${m} ${ampm}`;
+    }
+
+    function pickTemplate(msg: string): string {
+      const lower = msg.toLowerCase();
+      const time = getTimeStr();
+
+      if (/goal|目标|retirement|saving/i.test(lower)) {
+        return `
+          <div class="bg-[var(--color-surface)] p-5 rounded-xl rounded-tl-none border border-[var(--color-border)] shadow-sm max-w-2xl">
+            <h4 class="text-[var(--color-primary)] font-bold text-[10px] uppercase tracking-widest mb-3 flex items-center gap-2">
+              <span class="material-symbols-outlined text-sm">flag</span>
+              Investment Goal Setup Wizard
+              <span class="bg-[var(--color-surface-inset)] text-[var(--color-text-muted)] text-[8px] font-medium px-1.5 py-0.5 rounded ml-auto">G1:goal_setup</span>
+            </h4>
+            <p class="text-[var(--color-text-muted)] text-sm leading-relaxed mb-4">
+              Let's create a personalized investment goal. Choose a template below or describe your own — I'll build a custom plan with timeline, milestones, and risk assessment.
+            </p>
+            <div class="grid grid-cols-2 gap-2 mb-4">
+              <button onclick="window.showToast && window.showToast('Starting Retirement Fund setup...', 'info')" class="text-left p-3 rounded-lg border border-[var(--color-border)] hover:border-[var(--color-primary)]/40 hover:bg-[var(--color-primary)]/5 transition-all group btn-press">
+                <div class="flex items-center gap-2 mb-1.5">
+                  <span class="material-symbols-outlined text-sm text-[var(--color-primary)] group-hover:scale-110 transition-transform">savings</span>
+                  <span class="text-xs font-bold text-[var(--color-heading)]">Retirement Fund</span>
+                </div>
+                <p class="text-[10px] text-[var(--color-text-muted)] leading-relaxed">Long-term wealth accumulation</p>
+                <div class="flex gap-3 mt-2">
+                  <span class="text-[8px] text-[var(--color-text-muted)]">Horizon: 20+ years</span>
+                  <span class="text-[8px] text-[var(--color-primary)]">Risk: Moderate</span>
+                </div>
+              </button>
+              <button onclick="window.showToast && window.showToast('Starting Property Down Payment setup...', 'info')" class="text-left p-3 rounded-lg border border-[var(--color-border)] hover:border-[var(--color-primary)]/40 hover:bg-[var(--color-primary)]/5 transition-all group btn-press">
+                <div class="flex items-center gap-2 mb-1.5">
+                  <span class="material-symbols-outlined text-sm text-[var(--color-primary)] group-hover:scale-110 transition-transform">home</span>
+                  <span class="text-xs font-bold text-[var(--color-heading)]">Property Down Payment</span>
+                </div>
+                <p class="text-[10px] text-[var(--color-text-muted)] leading-relaxed">Save for real estate purchase</p>
+                <div class="flex gap-3 mt-2">
+                  <span class="text-[8px] text-[var(--color-text-muted)]">Horizon: 3-5 years</span>
+                  <span class="text-[8px] text-[var(--color-primary)]">Risk: Conservative</span>
+                </div>
+              </button>
+              <button onclick="window.showToast && window.showToast('Starting Education Fund setup...', 'info')" class="text-left p-3 rounded-lg border border-[var(--color-border)] hover:border-[var(--color-primary)]/40 hover:bg-[var(--color-primary)]/5 transition-all group btn-press">
+                <div class="flex items-center gap-2 mb-1.5">
+                  <span class="material-symbols-outlined text-sm text-[var(--color-primary)] group-hover:scale-110 transition-transform">school</span>
+                  <span class="text-xs font-bold text-[var(--color-heading)]">Education Fund</span>
+                </div>
+                <p class="text-[10px] text-[var(--color-text-muted)] leading-relaxed">College savings plan</p>
+                <div class="flex gap-3 mt-2">
+                  <span class="text-[8px] text-[var(--color-text-muted)]">Horizon: 5-10 years</span>
+                  <span class="text-[8px] text-[var(--color-primary)]">Risk: Moderate</span>
+                </div>
+              </button>
+              <button onclick="window.showToast && window.showToast('Starting Financial Freedom setup...', 'info')" class="text-left p-3 rounded-lg border border-[var(--color-border)] hover:border-[var(--color-primary)]/40 hover:bg-[var(--color-primary)]/5 transition-all group btn-press">
+                <div class="flex items-center gap-2 mb-1.5">
+                  <span class="material-symbols-outlined text-sm text-[var(--color-primary)] group-hover:scale-110 transition-transform">flight_takeoff</span>
+                  <span class="text-xs font-bold text-[var(--color-heading)]">Financial Freedom</span>
+                </div>
+                <p class="text-[10px] text-[var(--color-text-muted)] leading-relaxed">Passive income target</p>
+                <div class="flex gap-3 mt-2">
+                  <span class="text-[8px] text-[var(--color-text-muted)]">Horizon: 10-15 years</span>
+                  <span class="text-[8px] text-[var(--color-primary)]">Risk: Aggressive</span>
+                </div>
+              </button>
+            </div>
+            <p class="text-[10px] text-[var(--color-text-muted)] mb-3">Or describe your goal in your own words and I'll help create a custom plan.</p>
+            <span class="text-[10px] text-[var(--color-text-muted)] block">${time} · Task Planner v2.0</span>
+          </div>`;
+      }
+
+      if (/strategy|策略|revise|improve/i.test(lower)) {
+        return `
+          <div class="bg-[var(--color-surface)] p-5 rounded-xl rounded-tl-none border border-[var(--color-border)] shadow-sm max-w-2xl">
+            <h4 class="text-[var(--color-primary)] font-bold text-[10px] uppercase tracking-widest mb-3 flex items-center gap-2">
+              <span class="material-symbols-outlined text-sm">auto_fix_high</span>
+              Strategy Revision — Growth Portfolio
+              <span class="bg-[var(--color-surface-inset)] text-[var(--color-text-muted)] text-[8px] font-medium px-1.5 py-0.5 rounded ml-auto">S1:strategy_rev</span>
+            </h4>
+            <p class="text-[var(--color-text-muted)] text-sm leading-relaxed mb-4">
+              Analyzing your current portfolio performance. Your Growth Portfolio has underperformed by <span class="text-[var(--color-danger)] font-semibold">-3.2%</span> vs benchmark this quarter. Here's my proposed revision:
+            </p>
+            <div class="grid grid-cols-2 gap-3 mb-4">
+              <div class="p-3 rounded-lg bg-[var(--color-surface-inset)] border border-[var(--color-border)]">
+                <p class="text-[10px] font-bold text-[var(--color-danger)] uppercase mb-2 flex items-center gap-1">
+                  <span class="material-symbols-outlined text-[10px]">close</span> Current
+                </p>
+                <div class="space-y-1.5 text-[10px]">
+                  <div class="flex justify-between"><span class="text-[var(--color-text-muted)]">Tech</span><span class="text-[var(--color-heading)] font-semibold">65%</span></div>
+                  <div class="flex justify-between"><span class="text-[var(--color-text-muted)]">Bonds</span><span class="text-[var(--color-heading)] font-semibold">10%</span></div>
+                  <div class="flex justify-between"><span class="text-[var(--color-text-muted)]">Healthcare</span><span class="text-[var(--color-heading)] font-semibold">5%</span></div>
+                  <div class="flex justify-between"><span class="text-[var(--color-text-muted)]">Cash</span><span class="text-[var(--color-heading)] font-semibold">20%</span></div>
+                </div>
+              </div>
+              <div class="p-3 rounded-lg bg-[var(--color-accent)]/5 border border-[var(--color-accent)]/20">
+                <p class="text-[10px] font-bold text-[var(--color-accent)] uppercase mb-2 flex items-center gap-1">
+                  <span class="material-symbols-outlined text-[10px]">check</span> Proposed
+                </p>
+                <div class="space-y-1.5 text-[10px]">
+                  <div class="flex justify-between"><span class="text-[var(--color-text-muted)]">Tech</span><span class="text-[var(--color-heading)] font-semibold">45% <span class="text-[var(--color-danger)]">↓20</span></span></div>
+                  <div class="flex justify-between"><span class="text-[var(--color-text-muted)]">Bonds</span><span class="text-[var(--color-heading)] font-semibold">15% <span class="text-[var(--color-accent)]">↑5</span></span></div>
+                  <div class="flex justify-between"><span class="text-[var(--color-text-muted)]">Healthcare</span><span class="text-[var(--color-heading)] font-semibold">20% <span class="text-[var(--color-accent)]">↑15</span></span></div>
+                  <div class="flex justify-between"><span class="text-[var(--color-text-muted)]">Cash</span><span class="text-[var(--color-heading)] font-semibold">20%</span></div>
+                </div>
+              </div>
+            </div>
+            <div class="grid grid-cols-3 gap-2 mb-4">
+              <div class="bg-[var(--color-surface-inset)] rounded-lg p-2.5 text-center border border-[var(--color-border)]">
+                <p class="text-[8px] text-[var(--color-text-muted)] uppercase">Expected Return</p>
+                <p class="text-sm font-bold text-[var(--color-accent)]">+12.8%</p>
+                <p class="text-[8px] text-[var(--color-accent)]">vs current +9.6%</p>
+              </div>
+              <div class="bg-[var(--color-surface-inset)] rounded-lg p-2.5 text-center border border-[var(--color-border)]">
+                <p class="text-[8px] text-[var(--color-text-muted)] uppercase">Max Drawdown</p>
+                <p class="text-sm font-bold text-[var(--color-heading)]">-8.2%</p>
+                <p class="text-[8px] text-[var(--color-accent)]">vs current -12.4%</p>
+              </div>
+              <div class="bg-[var(--color-surface-inset)] rounded-lg p-2.5 text-center border border-[var(--color-border)]">
+                <p class="text-[8px] text-[var(--color-text-muted)] uppercase">Sharpe Ratio</p>
+                <p class="text-sm font-bold text-[var(--color-primary)]">1.92</p>
+                <p class="text-[8px] text-[var(--color-accent)]">vs current 1.34</p>
+              </div>
+            </div>
+            <div class="p-3 rounded-lg bg-[var(--color-warning)]/10 border border-[var(--color-warning)]/20 mb-4">
+              <p class="text-[10px] font-bold text-[var(--color-warning)] uppercase mb-1 flex items-center gap-1">
+                <span class="material-symbols-outlined text-xs">warning</span>
+                Risk Evaluation
+              </p>
+              <div class="space-y-1 text-[10px] text-[var(--color-text-muted)]">
+                <p><span class="font-semibold text-[var(--color-heading)]">Risk Level:</span> Medium</p>
+                <p><span class="font-semibold text-[var(--color-heading)]">Risk Type:</span> Sector rotation risk, timing risk</p>
+                <p><span class="font-semibold text-[var(--color-heading)]">Rationale:</span> Reducing tech during a potential AI-driven rally could underperform if momentum continues</p>
+              </div>
+            </div>
+            <div class="flex gap-2">
+              <a href="/demov1.1-tasks" class="flex-1 bg-[var(--color-primary)] hover:bg-[var(--color-primary-dark)] text-white text-xs font-bold py-2.5 rounded-lg transition-colors flex items-center justify-center gap-1 btn-press btn-glow no-underline">
+                <span class="material-symbols-outlined text-sm">check</span>
+                Apply Revision
+              </a>
+              <button onclick="window.showToast && window.showToast('Generating alternative revision...', 'info')" class="flex-1 bg-[var(--color-surface-raised)] hover:bg-[var(--color-border-hover)] text-[var(--color-heading)] text-xs font-bold py-2.5 rounded-lg transition-colors flex items-center justify-center gap-1 border border-[var(--color-border)] btn-press">
+                <span class="material-symbols-outlined text-sm">refresh</span>
+                Try Another
+              </button>
+            </div>
+            <span class="text-[10px] text-[var(--color-text-muted)] mt-4 block">${time} · Task Planner v2.0</span>
+          </div>`;
+      }
+
+      if (/tomorrow|明天|schedule|plan/i.test(lower)) {
+        return `
+          <div class="bg-[var(--color-surface)] p-5 rounded-xl rounded-tl-none border border-[var(--color-border)] shadow-sm max-w-2xl">
+            <h4 class="text-[var(--color-primary)] font-bold text-[10px] uppercase tracking-widest mb-3 flex items-center gap-2">
+              <span class="material-symbols-outlined text-sm">event_upcoming</span>
+              Tomorrow's Task Plan
+              <span class="bg-[var(--color-surface-inset)] text-[var(--color-text-muted)] text-[8px] font-medium px-1.5 py-0.5 rounded ml-auto">T1:plan_tomorrow</span>
+            </h4>
+            <p class="text-[var(--color-text-muted)] text-sm leading-relaxed mb-4">
+              I've prepared <span class="font-semibold text-[var(--color-heading)]">5 tasks</span> for tomorrow based on your active strategies and pending items.
+            </p>
+            <div class="mb-5">
+              <div class="flex items-center justify-between mb-1.5">
+                <span class="text-[10px] font-bold text-[var(--color-text-muted)] uppercase">Planned Progress</span>
+                <span class="text-[10px] font-bold text-[var(--color-primary)]">0/5 completed</span>
+              </div>
+              <div class="h-2 bg-[var(--color-surface-inset)] rounded-full overflow-hidden">
+                <div class="h-full bg-gradient-to-r from-[var(--color-primary)] to-[var(--color-secondary)] rounded-full transition-all duration-700" style="width: 0%"></div>
+              </div>
+            </div>
+            <div class="space-y-2">
+              <div class="flex items-start gap-3 p-3 rounded-lg border bg-[var(--color-surface-inset)] border-[var(--color-border)]">
+                <span class="material-symbols-outlined text-lg mt-0.5" style="color: var(--color-text-muted)">radio_button_unchecked</span>
+                <div class="flex-1 min-w-0">
+                  <div class="flex items-center gap-2">
+                    <span class="text-xs font-semibold text-[var(--color-heading)]">Research Healthcare ETFs (XLV, VHT)</span>
+                    <span class="text-[8px] font-bold px-1.5 py-0.5 rounded uppercase bg-[var(--color-danger)]/15 text-[var(--color-danger)]">high</span>
+                  </div>
+                  <div class="flex items-center gap-3 mt-1">
+                    <span class="text-[10px] text-[var(--color-text-muted)]">9:00 AM</span>
+                    <span class="text-[10px] text-[var(--color-primary)]">Diversification</span>
+                  </div>
+                </div>
+              </div>
+              <div class="flex items-start gap-3 p-3 rounded-lg border bg-[var(--color-surface-inset)] border-[var(--color-border)]">
+                <span class="material-symbols-outlined text-lg mt-0.5" style="color: var(--color-text-muted)">radio_button_unchecked</span>
+                <div class="flex-1 min-w-0">
+                  <div class="flex items-center gap-2">
+                    <span class="text-xs font-semibold text-[var(--color-heading)]">Review revised Growth Portfolio performance</span>
+                    <span class="text-[8px] font-bold px-1.5 py-0.5 rounded uppercase bg-[var(--color-danger)]/15 text-[var(--color-danger)]">high</span>
+                  </div>
+                  <div class="flex items-center gap-3 mt-1">
+                    <span class="text-[10px] text-[var(--color-text-muted)]">10:00 AM</span>
+                    <span class="text-[10px] text-[var(--color-primary)]">Growth Portfolio</span>
+                  </div>
+                </div>
+              </div>
+              <div class="flex items-start gap-3 p-3 rounded-lg border bg-[var(--color-surface-inset)] border-[var(--color-border)]">
+                <span class="material-symbols-outlined text-lg mt-0.5" style="color: var(--color-text-muted)">radio_button_unchecked</span>
+                <div class="flex-1 min-w-0">
+                  <div class="flex items-center gap-2">
+                    <span class="text-xs font-semibold text-[var(--color-heading)]">Set up retirement goal milestones</span>
+                    <span class="text-[8px] font-bold px-1.5 py-0.5 rounded uppercase bg-[var(--color-warning)]/15 text-[var(--color-warning)]">medium</span>
+                  </div>
+                  <div class="flex items-center gap-3 mt-1">
+                    <span class="text-[10px] text-[var(--color-text-muted)]">11:30 AM</span>
+                    <span class="text-[10px] text-[var(--color-primary)]">Goal Planning</span>
+                  </div>
+                </div>
+              </div>
+              <div class="flex items-start gap-3 p-3 rounded-lg border bg-[var(--color-surface-inset)] border-[var(--color-border)]">
+                <span class="material-symbols-outlined text-lg mt-0.5" style="color: var(--color-text-muted)">radio_button_unchecked</span>
+                <div class="flex-1 min-w-0">
+                  <div class="flex items-center gap-2">
+                    <span class="text-xs font-semibold text-[var(--color-heading)]">Analyze MSFT earnings impact on tech allocation</span>
+                    <span class="text-[8px] font-bold px-1.5 py-0.5 rounded uppercase bg-[var(--color-warning)]/15 text-[var(--color-warning)]">medium</span>
+                  </div>
+                  <div class="flex items-center gap-3 mt-1">
+                    <span class="text-[10px] text-[var(--color-text-muted)]">1:00 PM</span>
+                    <span class="text-[10px] text-[var(--color-primary)]">Macro Analysis</span>
+                  </div>
+                </div>
+              </div>
+              <div class="flex items-start gap-3 p-3 rounded-lg border bg-[var(--color-surface-inset)] border-[var(--color-border)]">
+                <span class="material-symbols-outlined text-lg mt-0.5" style="color: var(--color-text-muted)">radio_button_unchecked</span>
+                <div class="flex-1 min-w-0">
+                  <div class="flex items-center gap-2">
+                    <span class="text-xs font-semibold text-[var(--color-heading)]">Rebalance bond ladder positions</span>
+                    <span class="text-[8px] font-bold px-1.5 py-0.5 rounded uppercase bg-[var(--color-text-muted)]/15 text-[var(--color-text-muted)]">low</span>
+                  </div>
+                  <div class="flex items-center gap-3 mt-1">
+                    <span class="text-[10px] text-[var(--color-text-muted)]">3:00 PM</span>
+                    <span class="text-[10px] text-[var(--color-primary)]">Balanced Strategy</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="mt-4">
+              <a href="/demov1.1-tasks" class="inline-flex items-center gap-1 text-xs font-bold text-[var(--color-primary)] hover:underline">
+                <span class="material-symbols-outlined text-sm">open_in_new</span>
+                View full task board
+              </a>
+            </div>
+            <span class="text-[10px] text-[var(--color-text-muted)] mt-3 block">${time} · Task Planner v2.0</span>
+          </div>`;
+      }
+
+      // Default: today's task update
+      return `
+        <div class="bg-[var(--color-surface)] p-5 rounded-xl rounded-tl-none border border-[var(--color-border)] shadow-sm max-w-2xl">
+          <h4 class="text-[var(--color-primary)] font-bold text-[10px] uppercase tracking-widest mb-3 flex items-center gap-2">
+            <span class="material-symbols-outlined text-sm">checklist</span>
+            Today's Task Update
+            <span class="bg-[var(--color-surface-inset)] text-[var(--color-text-muted)] text-[8px] font-medium px-1.5 py-0.5 rounded ml-auto">D2:task_update</span>
+          </h4>
+          <p class="text-[var(--color-text-muted)] text-sm leading-relaxed mb-4">
+            Here's your current task progress: <span class="font-semibold text-[var(--color-heading)]">3 completed</span>, <span class="font-semibold text-[var(--color-heading)]">1 pending</span>, <span class="font-semibold text-[var(--color-text-muted)]">1 skipped</span>.
+          </p>
+          <div class="mb-5">
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="text-[10px] font-bold text-[var(--color-text-muted)] uppercase">Completion Rate</span>
+              <span class="text-[10px] font-bold text-[var(--color-accent)]">3/5 — 60%</span>
+            </div>
+            <div class="h-2 bg-[var(--color-surface-inset)] rounded-full overflow-hidden">
+              <div class="h-full bg-gradient-to-r from-[var(--color-accent)] to-[var(--color-primary)] rounded-full transition-all duration-700" style="width: 60%"></div>
+            </div>
+          </div>
+          <div class="space-y-2">
+            <div class="flex items-start gap-3 p-3 rounded-lg border bg-[var(--color-accent)]/5 border-[var(--color-accent)]/20">
+              <span class="material-symbols-outlined text-lg mt-0.5" style="color: var(--color-accent)">check_circle</span>
+              <div class="flex-1 min-w-0">
+                <div class="flex items-center gap-2">
+                  <span class="text-xs font-semibold text-[var(--color-text-muted)] line-through">Review AAPL Q1 earnings report</span>
+                  <span class="text-[8px] font-bold px-1.5 py-0.5 rounded uppercase bg-[var(--color-danger)]/15 text-[var(--color-danger)]">high</span>
+                </div>
+                <div class="flex items-center gap-3 mt-1">
+                  <span class="text-[10px] text-[var(--color-text-muted)]">8:00 AM</span>
+                  <span class="text-[10px] text-[var(--color-primary)]">Growth Portfolio</span>
+                </div>
+              </div>
+            </div>
+            <div class="flex items-start gap-3 p-3 rounded-lg border bg-[var(--color-accent)]/5 border-[var(--color-accent)]/20">
+              <span class="material-symbols-outlined text-lg mt-0.5" style="color: var(--color-accent)">check_circle</span>
+              <div class="flex-1 min-w-0">
+                <div class="flex items-center gap-2">
+                  <span class="text-xs font-semibold text-[var(--color-text-muted)] line-through">Rebalance bond allocation to 25%</span>
+                  <span class="text-[8px] font-bold px-1.5 py-0.5 rounded uppercase bg-[var(--color-danger)]/15 text-[var(--color-danger)]">high</span>
+                </div>
+                <div class="flex items-center gap-3 mt-1">
+                  <span class="text-[10px] text-[var(--color-text-muted)]">8:15 AM</span>
+                  <span class="text-[10px] text-[var(--color-primary)]">Balanced Strategy</span>
+                </div>
+              </div>
+            </div>
+            <div class="flex items-start gap-3 p-3 rounded-lg border bg-[var(--color-accent)]/5 border-[var(--color-accent)]/20">
+              <span class="material-symbols-outlined text-lg mt-0.5" style="color: var(--color-accent)">check_circle</span>
+              <div class="flex-1 min-w-0">
+                <div class="flex items-center gap-2">
+                  <span class="text-xs font-semibold text-[var(--color-text-muted)] line-through">Set stop-loss for NVDA position</span>
+                  <span class="text-[8px] font-bold px-1.5 py-0.5 rounded uppercase bg-[var(--color-warning)]/15 text-[var(--color-warning)]">medium</span>
+                </div>
+                <div class="flex items-center gap-3 mt-1">
+                  <span class="text-[10px] text-[var(--color-text-muted)]">9:00 AM</span>
+                  <span class="text-[10px] text-[var(--color-primary)]">Risk Management</span>
+                </div>
+              </div>
+            </div>
+            <div class="flex items-start gap-3 p-3 rounded-lg border bg-[var(--color-surface-inset)] border-[var(--color-border)]">
+              <span class="material-symbols-outlined text-lg mt-0.5" style="color: var(--color-text-muted)">radio_button_unchecked</span>
+              <div class="flex-1 min-w-0">
+                <div class="flex items-center gap-2">
+                  <span class="text-xs font-semibold text-[var(--color-heading)]">Review market close summary</span>
+                  <span class="text-[8px] font-bold px-1.5 py-0.5 rounded uppercase bg-[var(--color-warning)]/15 text-[var(--color-warning)]">medium</span>
+                </div>
+                <div class="flex items-center gap-3 mt-1">
+                  <span class="text-[10px] text-[var(--color-text-muted)]">4:00 PM</span>
+                  <span class="text-[10px] text-[var(--color-primary)]">Daily Review</span>
+                </div>
+              </div>
+              <div class="flex gap-1 shrink-0">
+                <button onclick="window.showToast && window.showToast('Task marked as done!', 'success')" class="text-[10px] font-bold text-[var(--color-accent)] bg-[var(--color-accent)]/10 px-2 py-1 rounded hover:bg-[var(--color-accent)]/20 transition-colors btn-press">Done</button>
+                <button onclick="window.showToast && window.showToast('Task skipped', 'info')" class="text-[10px] font-bold text-[var(--color-text-muted)] bg-[var(--color-surface)] px-2 py-1 rounded hover:bg-[var(--color-border)] transition-colors btn-press">Skip</button>
+              </div>
+            </div>
+          </div>
+          <div class="mt-4">
+            <a href="/demov1.1-tasks" class="inline-flex items-center gap-1 text-xs font-bold text-[var(--color-primary)] hover:underline">
+              <span class="material-symbols-outlined text-sm">open_in_new</span>
+              Manage all tasks
+            </a>
+          </div>
+          <span class="text-[10px] text-[var(--color-text-muted)] mt-3 block">${time} · Task Planner v2.0</span>
+        </div>`;
+    }
+
+    function sendMessage() {
+      if (!textarea || !textarea.value.trim()) return;
+      const msg = textarea.value.trim();
+      const time = getTimeStr();
+      const chatContainer = document.querySelector('.overflow-y-auto.scroll-smooth');
+      if (!chatContainer) return;
+
+      // Append user bubble
+      const userDiv = document.createElement('div');
+      userDiv.className = 'flex items-start gap-4 max-w-4xl mx-auto msg-enter';
+      userDiv.innerHTML = `
+        <div class="w-10 h-10 rounded-full bg-gradient-to-br from-[var(--color-primary)] to-[var(--color-secondary)] flex items-center justify-center shrink-0 text-white font-bold text-xs shadow-sm">DU</div>
+        <div class="bg-[var(--color-surface)] p-4 rounded-xl rounded-tl-none border border-[var(--color-border)] shadow-sm max-w-2xl">
+          <p class="text-[var(--color-text)] text-sm leading-relaxed">${escapeHtml(msg)}</p>
+          <span class="text-[10px] text-[var(--color-text-muted)] mt-2 block">${time}</span>
+        </div>
+      `;
+      chatContainer.appendChild(userDiv);
+      chatContainer.scrollTop = chatContainer.scrollHeight;
+
+      // Clear textarea
+      textarea.value = '';
+      textarea.style.height = 'auto';
+      updateSendState();
+
+      // Append AI response after delay
+      setTimeout(() => {
+        const aiDiv = document.createElement('div');
+        aiDiv.className = 'flex items-start gap-4 max-w-4xl mx-auto msg-enter';
+        aiDiv.innerHTML = `
+          <div class="w-10 h-10 rounded-full bg-[var(--color-primary)] flex items-center justify-center shrink-0 text-white shadow-lg shadow-[var(--color-primary)]/20">
+            <span class="material-symbols-outlined">auto_awesome</span>
+          </div>
+          <div class="flex-1 space-y-4">
+            ${pickTemplate(msg)}
+          </div>
+        `;
+        chatContainer.appendChild(aiDiv);
+        chatContainer.scrollTop = chatContainer.scrollHeight;
+      }, 800);
+    }
+    sendBtn?.addEventListener('click', sendMessage);
+    textarea?.addEventListener('keydown', (e: KeyboardEvent) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); } });
+    textarea?.addEventListener('input', () => { if (textarea) { textarea.style.height = 'auto'; textarea.style.height = Math.min(textarea.scrollHeight, 128) + 'px'; updateSendState(); } });
+  </script>
+</DemoV1Layout>

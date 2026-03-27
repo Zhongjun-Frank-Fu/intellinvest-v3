@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://intellinvest.dev/schemas/domain/news-item.schema.json",
+  "title": "NewsItem",
+  "description": "新闻条目 — Market Intelligence Module canonical owner",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "summary": {
+      "type": ["string", "null"]
+    },
+    "source_name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source_url": {
+      "type": "string",
+      "format": "uri"
+    },
+    "published_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "relevance_score": {
+      "type": "string",
+      "pattern": "^[0-1](\\.[0-9]+)?$",
+      "description": "相关性评分 0-1（decimal as string）"
+    },
+    "symbols": {
+      "type": "array",
+      "items": { "type": "string" },
+      "default": [],
+      "description": "相关资产代码"
+    },
+    "sentiment": {
+      "type": "string",
+      "enum": ["positive", "neutral", "negative"]
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "required": ["id", "title", "source_name", "source_url", "published_at", "relevance_score", "sentiment", "created_at"],
+  "additionalProperties": false
+}

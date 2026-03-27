@@ -1,0 +1,1330 @@
+{
+  "_meta": {
+    "version": "1.0.0",
+    "description": "Long-text context verification dataset — 4 layers × 8 dimensions = 32 scenarios",
+    "layers": {
+      "L1_semantic": "SemanticEvaluator output: events, enriched_context, anaphora",
+      "L2_state": "HSM state transitions: core_state + active_flow",
+      "L3_card": "Card generation: card_type + required data fields",
+      "L4_sse": "SSE event sequence: stream.start → stream.text → stream.card → stream.done"
+    },
+    "dimensions": {
+      "D1_multi_intent": "Compound sentences with 2+ intents in one message",
+      "D2_anaphora": "Cross-turn pronoun/reference resolution chains",
+      "D3_interrupt": "Intent switch mid-flow + resume after interrupt",
+      "D4_complex_entity": "3+ tickers, sectors + styles, multi-signal combinations",
+      "D5_mixed_lang": "Code-switching, mixed zh/en, transliterated terms",
+      "D6_long_narrative": "Long paragraph with buried actionable intent",
+      "D7_slot_ambiguity": "Ambiguous natural language requiring slot disambiguation",
+      "D8_card_accuracy": "Exact card type + field validation per classified intent"
+    }
+  },
+
+  "scenarios": [
+    {
+      "id": "lc.d1.001",
+      "dimension": "D1_multi_intent",
+      "difficulty": "hard",
+      "language": "zh",
+      "description": "Compound: analyze stock + generate strategy in one sentence",
+      "turns": [
+        {
+          "role": "user",
+          "message": "帮我分析一下AAPL的基本面，然后根据分析结果生成一个保守型的长期投资策略",
+          "expected": {
+            "L1_semantic": {
+              "events_min_count": 2,
+              "primary_intent": "analyze-stock",
+              "secondary_intent": "generate-strategy",
+              "enriched_context": {
+                "tickers": [{"ticker": "AAPL", "confidence_min": 0.9}],
+                "risk_preference": "conservative",
+                "time_horizon": "long",
+                "dialog_act": "command",
+                "is_complex": true,
+                "segments_min_count": 2
+              }
+            },
+            "L2_state": {
+              "expected_core_state": "responding",
+              "expected_active_flow": null,
+              "notes": "First intent (analyze-stock) is direct execution; strategy-generation needs multi-turn so only first fires"
+            },
+            "L3_card": {
+              "expected_card_type": "stock_analysis",
+              "required_fields": ["symbol", "analysis_type"],
+              "notes": "Only first intent card produced; strategy needs separate flow entry"
+            },
+            "L4_sse": {
+              "expected_sequence": ["stream.start", "state.update", "stream.text", "stream.card", "stream.done"],
+              "card_count": 1
+            }
+          }
+        }
+      ],
+      "tags": ["multi-intent", "compound", "chinese", "stock+strategy"]
+    },
+
+    {
+      "id": "lc.d1.002",
+      "dimension": "D1_multi_intent",
+      "difficulty": "hard",
+      "language": "en",
+      "description": "Compound: portfolio review + risk analysis in one sentence",
+      "turns": [
+        {
+          "role": "user",
+          "message": "Review my portfolio performance and then run a risk analysis on my current holdings to see if I'm overexposed to tech",
+          "expected": {
+            "L1_semantic": {
+              "events_min_count": 2,
+              "primary_intent": "portfolio-review",
+              "secondary_intent": "risk-analysis",
+              "enriched_context": {
+                "tickers": [],
+                "sectors": [{"code": "technology", "confidence_min": 0.7}],
+                "dialog_act": "command",
+                "is_complex": true,
+                "segments_min_count": 2
+              }
+            },
+            "L2_state": {
+              "expected_core_state": "responding",
+              "expected_active_flow": null
+            },
+            "L3_card": {
+              "expected_card_type": "portfolio_review",
+              "required_fields": ["portfolio_id"],
+              "notes": "Primary intent card; risk_analysis may appear as follow-up suggestion"
+            },
+            "L4_sse": {
+              "expected_sequence": ["stream.start", "state.update", "stream.text", "stream.card", "stream.done"],
+              "card_count": 1
+            }
+          }
+        }
+      ],
+      "tags": ["multi-intent", "compound", "english", "portfolio+risk"]
+    },
+
+    {
+      "id": "lc.d1.003",
+      "dimension": "D1_multi_intent",
+      "difficulty": "hard",
+      "language": "zh",
+      "description": "Triple intent: check tasks + complete one + ask about strategy",
+      "turns": [
+        {
+          "role": "user",
+          "message": "今天有什么任务？对了，昨天让我买入MSFT的那个任务已经完成了，另外我之前的成长型策略现在表现怎么样？",
+          "expected": {
+            "L1_semantic": {
+              "events_min_count": 2,
+              "primary_intent": "today-tasks",
+              "secondary_intent": "generate-strategy",
+              "enriched_context": {
+                "tickers": [{"ticker": "MSFT", "confidence_min": 0.8}],
+                "dialog_act": "command",
+                "is_complex": true,
+                "segments_min_count": 3
+              }
+            },
+            "L2_state": {
+              "expected_core_state": "responding",
+              "expected_active_flow": "task-management",
+              "notes": "today-tasks is highest priority intent; others deferred"
+            },
+            "L3_card": {
+              "expected_card_type": "task_plan",
+              "required_fields": [],
+              "notes": "Today's task list card; complete + strategy queries deferred"
+            },
+            "L4_sse": {
+              "expected_sequence": ["stream.start", "state.update", "stream.text", "stream.card", "stream.done"],
+              "card_count": 1
+            }
+          }
+        }
+      ],
+      "tags": ["multi-intent", "triple", "chinese", "task+complete+strategy"]
+    },
+
+    {
+      "id": "lc.d1.004",
+      "dimension": "D1_multi_intent",
+      "difficulty": "hard",
+      "language": "en",
+      "description": "Compound: market analysis + sector comparison + chart request",
+      "turns": [
+        {
+          "role": "user",
+          "message": "Give me a market overview, compare tech vs healthcare sectors, and show me a candlestick chart for NVDA over the last 3 months",
+          "expected": {
+            "L1_semantic": {
+              "events_min_count": 2,
+              "primary_intent": "market-analysis",
+              "secondary_intent": "sector-analysis",
+              "enriched_context": {
+                "tickers": [{"ticker": "NVDA", "confidence_min": 0.9}],
+                "sectors": [
+                  {"code": "technology", "confidence_min": 0.7},
+                  {"code": "healthcare", "confidence_min": 0.7}
+                ],
+                "dialog_act": "command",
+                "is_complex": true
+              }
+            },
+            "L2_state": {
+              "expected_core_state": "responding",
+              "expected_active_flow": null
+            },
+            "L3_card": {
+              "expected_card_type": "market_analysis",
+              "required_fields": [],
+              "notes": "Primary intent card; sector comparison and chart deferred"
+            },
+            "L4_sse": {
+              "expected_sequence": ["stream.start", "state.update", "stream.text", "stream.card", "stream.done"],
+              "card_count": 1
+            }
+          }
+        }
+      ],
+      "tags": ["multi-intent", "triple", "english", "market+sector+chart"]
+    },
+
+    {
+      "id": "lc.d2.001",
+      "dimension": "D2_anaphora",
+      "difficulty": "hard",
+      "language": "zh",
+      "description": "3-turn anaphora chain: ticker → 它 → 这只股票",
+      "turns": [
+        {
+          "role": "user",
+          "message": "分析一下苹果的股票",
+          "expected": {
+            "L1_semantic": {
+              "primary_intent": "analyze-stock",
+              "enriched_context": {
+                "tickers": [{"ticker": "AAPL", "confidence_min": 0.8}],
+                "dialog_act": "command"
+              },
+              "anaphora": {"detected": false, "resolved_tickers": []}
+            },
+            "L2_state": {"expected_core_state": "responding"},
+            "L3_card": {"expected_card_type": "stock_analysis", "required_fields": ["symbol"]},
+            "L4_sse": {"expected_sequence": ["stream.start", "stream.text", "stream.card", "stream.done"], "card_count": 1}
+          }
+        },
+        {
+          "role": "user",
+          "message": "它最近的财报怎么样？",
+          "expected": {
+            "L1_semantic": {
+              "primary_intent": "earnings-analysis",
+              "enriched_context": {
+                "tickers": [],
+                "dialog_act": "inquiry"
+              },
+              "anaphora": {"detected": true, "resolved_tickers": ["AAPL"]}
+            },
+            "L2_state": {"expected_core_state": "responding"},
+            "L3_card": {"expected_card_type": "earnings_analysis", "required_fields": ["symbol"]},
+            "L4_sse": {"expected_sequence": ["stream.start", "stream.text", "stream.card", "stream.done"], "card_count": 1}
+          }
+        },
+        {
+          "role": "user",
+          "message": "这只股票的风险大吗？值得长期持有吗？",
+          "expected": {
+            "L1_semantic": {
+              "primary_intent": "risk-analysis",
+              "enriched_context": {
+                "tickers": [],
+                "time_horizon": "long",
+                "dialog_act": "inquiry"
+              },
+              "anaphora": {"detected": true, "resolved_tickers": ["AAPL"]}
+            },
+            "L2_state": {"expected_core_state": "responding"},
+            "L3_card": {"expected_card_type": "risk_analysis", "required_fields": ["symbol"]},
+            "L4_sse": {"expected_sequence": ["stream.start", "stream.text", "stream.card", "stream.done"], "card_count": 1}
+          }
+        }
+      ],
+      "tags": ["anaphora", "3-turn-chain", "chinese", "pronoun-resolution"]
+    },
+
+    {
+      "id": "lc.d2.002",
+      "dimension": "D2_anaphora",
+      "difficulty": "hard",
+      "language": "en",
+      "description": "Anaphora with entity shift: AAPL → MSFT, then 'the first one'",
+      "turns": [
+        {
+          "role": "user",
+          "message": "Compare AAPL and MSFT for me",
+          "expected": {
+            "L1_semantic": {
+              "primary_intent": "comparison",
+              "enriched_context": {
+                "tickers": [
+                  {"ticker": "AAPL", "confidence_min": 0.9},
+                  {"ticker": "MSFT", "confidence_min": 0.9}
+                ],
+                "dialog_act": "command"
+              },
+              "anaphora": {"detected": false}
+            },
+            "L2_state": {"expected_core_state": "responding"},
+            "L3_card": {"expected_card_type": "stock_analysis", "required_fields": ["symbol"]},
+            "L4_sse": {"card_count": 1}
+          }
+        },
+        {
+          "role": "user",
+          "message": "Show me the earnings for the first one",
+          "expected": {
+            "L1_semantic": {
+              "primary_intent": "earnings-analysis",
+              "enriched_context": {"tickers": [], "dialog_act": "command"},
+              "anaphora": {"detected": true, "resolved_tickers": ["AAPL"]}
+            },
+            "L2_state": {"expected_core_state": "responding"},
+            "L3_card": {"expected_card_type": "earnings_analysis", "required_fields": ["symbol"]},
+            "L4_sse": {"card_count": 1}
+          }
+        },
+        {
+          "role": "user",
+          "message": "What about the other one's dividend history?",
+          "expected": {
+            "L1_semantic": {
+              "primary_intent": "dividend-analysis",
+              "enriched_context": {"tickers": [], "dialog_act": "inquiry"},
+              "anaphora": {"detected": true, "resolved_tickers": ["MSFT"]}
+            },
+            "L2_state": {"expected_core_state": "responding"},
+            "L3_card": {"expected_card_type": null, "notes": "dividend-analysis may not have dedicated card"},
+            "L4_sse": {"card_count": 0}
+          }
+        }
+      ],
+      "tags": ["anaphora", "entity-shift", "ordinal-reference", "english"]
+    },
+
+    {
+      "id": "lc.d2.003",
+      "dimension": "D2_anaphora",
+      "difficulty": "hard",
+      "language": "zh",
+      "description": "Sector anaphora: tech sector → 这个行业 → 里面的龙头",
+      "turns": [
+        {
+          "role": "user",
+          "message": "分析一下科技板块最近的走势",
+          "expected": {
+            "L1_semantic": {
+              "primary_intent": "sector-analysis",
+              "enriched_context": {
+                "sectors": [{"code": "technology", "confidence_min": 0.8}],
+                "dialog_act": "command"
+              }
+            },
+            "L2_state": {"expected_core_state": "responding"},
+            "L3_card": {"expected_card_type": "sector_analysis"},
+            "L4_sse": {"card_count": 1}
+          }
+        },
+        {
+          "role": "user",
+          "message": "这个行业里面哪个龙头股最值得关注？",
+          "expected": {
+            "L1_semantic": {
+              "primary_intent": "momentum-scan",
+              "enriched_context": {"dialog_act": "inquiry"},
+              "anaphora": {"detected": true, "resolved_sectors": ["technology"]}
+            },
+            "L2_state": {"expected_core_state": "responding"},
+            "L3_card": {"expected_card_type": "momentum_scan"},
+            "L4_sse": {"card_count": 1}
+          }
+        },
+        {
+          "role": "user",
+          "message": "帮我生成一个专注这个板块的激进型策略",
+          "expected": {
+            "L1_semantic": {
+              "primary_intent": "generate-strategy",
+              "enriched_context": {
+                "risk_preference": "aggressive",
+                "dialog_act": "command"
+              },
+              "anaphora": {"detected": true, "resolved_sectors": ["technology"]}
+            },
+            "L2_state": {"expected_core_state": "collecting", "expected_active_flow": "strategy-generation"},
+            "L3_card": {"expected_card_type": "strategy_setup_form"},
+            "L4_sse": {"card_count": 1}
+          }
+        }
+      ],
+      "tags": ["anaphora", "sector-chain", "chinese", "sector→momentum→strategy"]
+    },
+
+    {
+      "id": "lc.d2.004",
+      "dimension": "D2_anaphora",
+      "difficulty": "hard",
+      "language": "en",
+      "description": "Deep anaphora chain (5 turns) with context decay test",
+      "turns": [
+        {
+          "role": "user",
+          "message": "Look at Tesla's stock price",
+          "expected": {
+            "L1_semantic": {
+              "primary_intent": "analyze-stock",
+              "enriched_context": {"tickers": [{"ticker": "TSLA", "confidence_min": 0.85}]}
+            },
+            "L2_state": {"expected_core_state": "responding"},
+            "L3_card": {"expected_card_type": "stock_analysis"},
+            "L4_sse": {"card_count": 1}
+          }
+        },
+        {
+          "role": "user",
+          "message": "How about AMZN?",
+          "expected": {
+            "L1_semantic": {
+              "primary_intent": "analyze-stock",
+              "enriched_context": {"tickers": [{"ticker": "AMZN", "confidence_min": 0.9}]}
+            },
+            "L2_state": {"expected_core_state": "responding"},
+            "L3_card": {"expected_card_type": "stock_analysis"},
+            "L4_sse": {"card_count": 1}
+          }
+        },
+        {
+          "role": "user",
+          "message": "Compare both of them",
+          "expected": {
+            "L1_semantic": {
+              "primary_intent": "comparison",
+              "anaphora": {"detected": true, "resolved_tickers": ["TSLA", "AMZN"]}
+            },
+            "L2_state": {"expected_core_state": "responding"},
+            "L3_card": {"expected_card_type": "stock_analysis"},
+            "L4_sse": {"card_count": 1}
+          }
+        },
+        {
+          "role": "user",
+          "message": "Which one has better momentum?",
+          "expected": {
+            "L1_semantic": {
+              "primary_intent": "momentum-scan",
+              "anaphora": {"detected": true, "resolved_tickers": ["TSLA", "AMZN"]}
+            },
+            "L2_state": {"expected_core_state": "responding"},
+            "L3_card": {"expected_card_type": "momentum_scan"},
+            "L4_sse": {"card_count": 1}
+          }
+        },
+        {
+          "role": "user",
+          "message": "Generate a report on the winner",
+          "expected": {
+            "L1_semantic": {
+              "primary_intent": "generate-report",
+              "anaphora": {"detected": true, "resolved_tickers_note": "Should resolve to one of TSLA/AMZN based on prior analysis context"}
+            },
+            "L2_state": {"expected_core_state": "collecting", "expected_active_flow": "report-generation"},
+            "L3_card": {"expected_card_type": null, "notes": "Report generation is multi-turn; no card until flow completes"},
+            "L4_sse": {"card_count": 0}
+          }
+        }
+      ],
+      "tags": ["anaphora", "5-turn-chain", "english", "context-decay"]
+    },
+
+    {
+      "id": "lc.d3.001",
+      "dimension": "D3_interrupt",
+      "difficulty": "hard",
+      "language": "zh",
+      "description": "Strategy flow interrupted by stock question, then resume",
+      "turns": [
+        {
+          "role": "user",
+          "message": "我想创建一个投资策略",
+          "expected": {
+            "L1_semantic": {"primary_intent": "generate-strategy"},
+            "L2_state": {"expected_core_state": "collecting", "expected_active_flow": "strategy-generation"},
+            "L3_card": {"expected_card_type": "strategy_setup_form"},
+            "L4_sse": {"card_count": 1}
+          }
+        },
+        {
+          "role": "user",
+          "message": "等一下，NVDA今天跌了多少？",
+          "expected": {
+            "L1_semantic": {
+              "has_interrupt": true,
+              "primary_intent": "analyze-stock",
+              "enriched_context": {"tickers": [{"ticker": "NVDA", "confidence_min": 0.9}]}
+            },
+            "L2_state": {"expected_core_state": "responding", "expected_active_flow": null, "notes": "Flow suspended; interrupt takes over"},
+            "L3_card": {"expected_card_type": "stock_analysis"},
+            "L4_sse": {"card_count": 1}
+          }
+        },
+        {
+          "role": "user",
+          "message": "好的，回到刚才的策略创建，我想做保守型的",
+          "expected": {
+            "L1_semantic": {
+              "primary_intent": "generate-strategy",
+              "enriched_context": {"risk_preference": "conservative"}
+            },
+            "L2_state": {"expected_core_state": "collecting", "expected_active_flow": "strategy-generation", "notes": "Flow resumed with slot filled"},
+            "L3_card": {"expected_card_type": "strategy_setup_form"},
+            "L4_sse": {"card_count": 1}
+          }
+        }
+      ],
+      "tags": ["interrupt", "flow-suspend-resume", "chinese", "strategy-interrupted"]
+    },
+
+    {
+      "id": "lc.d3.002",
+      "dimension": "D3_interrupt",
+      "difficulty": "hard",
+      "language": "en",
+      "description": "Goal setting interrupted by fear/concern, then redirect to risk analysis",
+      "turns": [
+        {
+          "role": "user",
+          "message": "I want to set a new investment goal for retirement",
+          "expected": {
+            "L1_semantic": {"primary_intent": "goal-setting"},
+            "L2_state": {"expected_core_state": "collecting", "expected_active_flow": "goal-management"},
+            "L3_card": {"expected_card_type": "goal_setup_form"},
+            "L4_sse": {"card_count": 1}
+          }
+        },
+        {
+          "role": "user",
+          "message": "Actually wait, I just saw the market is crashing. Is my portfolio safe? I'm really worried about losing money right now.",
+          "expected": {
+            "L1_semantic": {
+              "has_interrupt": true,
+              "primary_intent": "fear-concern",
+              "enriched_context": {"dialog_act": "inquiry", "is_complex": false}
+            },
+            "L2_state": {"expected_core_state": "responding", "expected_active_flow": null},
+            "L3_card": {"expected_card_type": null, "notes": "fear-concern uses empathetic text response, no structured card"},
+            "L4_sse": {"card_count": 0}
+          }
+        },
+        {
+          "role": "user",
+          "message": "Can you run a risk analysis on my holdings then?",
+          "expected": {
+            "L1_semantic": {"primary_intent": "risk-analysis"},
+            "L2_state": {"expected_core_state": "responding", "expected_active_flow": null},
+            "L3_card": {"expected_card_type": "risk_analysis"},
+            "L4_sse": {"card_count": 1}
+          }
+        }
+      ],
+      "tags": ["interrupt", "emotional", "english", "goal→fear→risk"]
+    },
+
+    {
+      "id": "lc.d3.003",
+      "dimension": "D3_interrupt",
+      "difficulty": "hard",
+      "language": "zh",
+      "description": "Double interrupt: strategy → task question → news check → resume strategy",
+      "turns": [
+        {
+          "role": "user",
+          "message": "生成一个新策略",
+          "expected": {
+            "L1_semantic": {"primary_intent": "generate-strategy"},
+            "L2_state": {"expected_core_state": "collecting", "expected_active_flow": "strategy-generation"},
+            "L3_card": {"expected_card_type": "strategy_setup_form"},
+            "L4_sse": {"card_count": 1}
+          }
+        },
+        {
+          "role": "user",
+          "message": "等等，今天有任务要做吗？",
+          "expected": {
+            "L1_semantic": {"has_interrupt": true, "primary_intent": "today-tasks"},
+            "L2_state": {"expected_core_state": "responding", "expected_active_flow": "task-management"},
+            "L3_card": {"expected_card_type": "task_plan"},
+            "L4_sse": {"card_count": 1}
+          }
+        },
+        {
+          "role": "user",
+          "message": "TSLA有什么新闻？",
+          "expected": {
+            "L1_semantic": {
+              "has_interrupt": true,
+              "primary_intent": "analyze-news",
+              "enriched_context": {"tickers": [{"ticker": "TSLA", "confidence_min": 0.9}]}
+            },
+            "L2_state": {"expected_core_state": "responding"},
+            "L3_card": {"expected_card_type": "news_impact"},
+            "L4_sse": {"card_count": 1}
+          }
+        },
+        {
+          "role": "user",
+          "message": "好了，继续刚才的策略。稳健型，长期",
+          "expected": {
+            "L1_semantic": {
+              "primary_intent": "generate-strategy",
+              "enriched_context": {"risk_preference": "moderate", "time_horizon": "long"}
+            },
+            "L2_state": {"expected_core_state": "collecting", "expected_active_flow": "strategy-generation"},
+            "L3_card": {"expected_card_type": "strategy_setup_form"},
+            "L4_sse": {"card_count": 1}
+          }
+        }
+      ],
+      "tags": ["interrupt", "double-interrupt", "chinese", "strategy→task→news→resume"]
+    },
+
+    {
+      "id": "lc.d3.004",
+      "dimension": "D3_interrupt",
+      "difficulty": "hard",
+      "language": "en",
+      "description": "Cancel mid-flow then start completely different flow",
+      "turns": [
+        {
+          "role": "user",
+          "message": "Generate a monthly performance report",
+          "expected": {
+            "L1_semantic": {"primary_intent": "generate-report"},
+            "L2_state": {"expected_core_state": "collecting", "expected_active_flow": "report-generation"},
+            "L3_card": {"expected_card_type": null, "notes": "Report generation starts collecting parameters"},
+            "L4_sse": {"card_count": 0}
+          }
+        },
+        {
+          "role": "user",
+          "message": "Actually never mind, cancel that. I want to create a new goal instead — saving for a house down payment of $100,000 within 3 years with moderate risk",
+          "expected": {
+            "L1_semantic": {
+              "has_interrupt": true,
+              "primary_intent": "goal-setting",
+              "enriched_context": {
+                "risk_preference": "moderate",
+                "time_horizon": "medium",
+                "dialog_act": "command",
+                "is_complex": true
+              }
+            },
+            "L2_state": {"expected_core_state": "collecting", "expected_active_flow": "goal-management"},
+            "L3_card": {"expected_card_type": "goal_setup_form"},
+            "L4_sse": {"card_count": 1}
+          }
+        }
+      ],
+      "tags": ["interrupt", "cancel-redirect", "english", "report→cancel→goal"]
+    },
+
+    {
+      "id": "lc.d4.001",
+      "dimension": "D4_complex_entity",
+      "difficulty": "hard",
+      "language": "en",
+      "description": "4 tickers + 2 sectors + risk preference + time horizon",
+      "turns": [
+        {
+          "role": "user",
+          "message": "I want to build a conservative long-term portfolio with AAPL, MSFT, GOOGL, and AMZN, focusing on tech and healthcare sectors. What's the best allocation?",
+          "expected": {
+            "L1_semantic": {
+              "primary_intent": "generate-strategy",
+              "enriched_context": {
+                "tickers": [
+                  {"ticker": "AAPL", "confidence_min": 0.9},
+                  {"ticker": "MSFT", "confidence_min": 0.9},
+                  {"ticker": "GOOGL", "confidence_min": 0.9},
+                  {"ticker": "AMZN", "confidence_min": 0.9}
+                ],
+                "sectors": [
+                  {"code": "technology", "confidence_min": 0.7},
+                  {"code": "healthcare", "confidence_min": 0.7}
+                ],
+                "risk_preference": "conservative",
+                "time_horizon": "long",
+                "dialog_act": "command",
+                "is_complex": true
+              }
+            },
+            "L2_state": {"expected_core_state": "collecting", "expected_active_flow": "strategy-generation"},
+            "L3_card": {"expected_card_type": "strategy_setup_form"},
+            "L4_sse": {"card_count": 1}
+          }
+        }
+      ],
+      "tags": ["complex-entity", "4-tickers", "2-sectors", "english"]
+    },
+
+    {
+      "id": "lc.d4.002",
+      "dimension": "D4_complex_entity",
+      "difficulty": "hard",
+      "language": "zh",
+      "description": "Mixed company names (Chinese + English) + sector + style",
+      "turns": [
+        {
+          "role": "user",
+          "message": "帮我比较一下苹果、微软和特斯拉在新能源和科技板块的表现，我比较看好成长型投资",
+          "expected": {
+            "L1_semantic": {
+              "primary_intent": "comparison",
+              "enriched_context": {
+                "tickers": [
+                  {"ticker": "AAPL", "confidence_min": 0.75},
+                  {"ticker": "MSFT", "confidence_min": 0.75},
+                  {"ticker": "TSLA", "confidence_min": 0.75}
+                ],
+                "sectors": [
+                  {"code": "ev", "confidence_min": 0.6},
+                  {"code": "technology", "confidence_min": 0.7}
+                ],
+                "style_hints_contains": "growth",
+                "dialog_act": "command",
+                "is_complex": true
+              }
+            },
+            "L2_state": {"expected_core_state": "responding"},
+            "L3_card": {"expected_card_type": "stock_analysis"},
+            "L4_sse": {"card_count": 1}
+          }
+        }
+      ],
+      "tags": ["complex-entity", "chinese-company-names", "sectors+style", "chinese"]
+    },
+
+    {
+      "id": "lc.d4.003",
+      "dimension": "D4_complex_entity",
+      "difficulty": "hard",
+      "language": "en",
+      "description": "ETF + individual stocks + sector overlap + conflicting signals",
+      "turns": [
+        {
+          "role": "user",
+          "message": "I hold QQQ, SPY, individual positions in NVDA and AMD, and some crypto through COIN. Am I too concentrated in tech? Should I rebalance towards a more defensive allocation for the short term while keeping aggressive growth exposure long term?",
+          "expected": {
+            "L1_semantic": {
+              "events_min_count": 2,
+              "primary_intent": "allocation-review",
+              "secondary_intent": "rebalance",
+              "enriched_context": {
+                "tickers": [
+                  {"ticker": "NVDA", "confidence_min": 0.9},
+                  {"ticker": "AMD", "confidence_min": 0.9}
+                ],
+                "sectors": [
+                  {"code": "technology", "confidence_min": 0.7},
+                  {"code": "crypto", "confidence_min": 0.6}
+                ],
+                "dialog_act": "inquiry",
+                "is_complex": true
+              }
+            },
+            "L2_state": {"expected_core_state": "responding"},
+            "L3_card": {"expected_card_type": null, "notes": "allocation-review may not have a dedicated card type"},
+            "L4_sse": {"card_count": 0}
+          }
+        }
+      ],
+      "tags": ["complex-entity", "etf+stocks+crypto", "conflicting-signals", "english"]
+    },
+
+    {
+      "id": "lc.d4.004",
+      "dimension": "D4_complex_entity",
+      "difficulty": "hard",
+      "language": "zh",
+      "description": "Ticker with price targets, percentage thresholds, and dates",
+      "turns": [
+        {
+          "role": "user",
+          "message": "如果AAPL跌破150美元或者涨到200美元以上，我应该怎么调整持仓？另外TSLA如果在Q3财报前跌到180以下我想加仓20%，帮我做个风险评估",
+          "expected": {
+            "L1_semantic": {
+              "primary_intent": "risk-analysis",
+              "enriched_context": {
+                "tickers": [
+                  {"ticker": "AAPL", "confidence_min": 0.9},
+                  {"ticker": "TSLA", "confidence_min": 0.9}
+                ],
+                "dialog_act": "inquiry",
+                "is_complex": true
+              }
+            },
+            "L2_state": {"expected_core_state": "responding"},
+            "L3_card": {"expected_card_type": "risk_analysis"},
+            "L4_sse": {"card_count": 1}
+          }
+        }
+      ],
+      "tags": ["complex-entity", "price-targets", "percentages", "chinese"]
+    },
+
+    {
+      "id": "lc.d5.001",
+      "dimension": "D5_mixed_lang",
+      "difficulty": "hard",
+      "language": "mixed",
+      "description": "Code-switching: Chinese sentence with English tickers and financial terms",
+      "turns": [
+        {
+          "role": "user",
+          "message": "帮我看一下AAPL的PE ratio和dividend yield，我觉得现在的valuation有点high，是不是应该wait for a pullback?",
+          "expected": {
+            "L1_semantic": {
+              "primary_intent": "analyze-stock",
+              "enriched_context": {
+                "tickers": [{"ticker": "AAPL", "confidence_min": 0.9}],
+                "dialog_act": "inquiry",
+                "is_complex": false
+              }
+            },
+            "L2_state": {"expected_core_state": "responding"},
+            "L3_card": {"expected_card_type": "stock_analysis", "required_fields": ["symbol"]},
+            "L4_sse": {"card_count": 1}
+          }
+        }
+      ],
+      "tags": ["mixed-language", "zh-en-code-switch", "financial-terms"]
+    },
+
+    {
+      "id": "lc.d5.002",
+      "dimension": "D5_mixed_lang",
+      "difficulty": "hard",
+      "language": "mixed",
+      "description": "English with transliterated Chinese concept + Chinese company name",
+      "turns": [
+        {
+          "role": "user",
+          "message": "What's the maotai (茅台) stock doing? Also check out BYD — I heard their xin nengyuan vehicles are selling well. Is it a good jianzang opportunity?",
+          "expected": {
+            "L1_semantic": {
+              "primary_intent": "analyze-stock",
+              "enriched_context": {
+                "tickers_note": "May resolve 茅台 and BYD depending on company name dictionary",
+                "sectors": [{"code": "ev", "confidence_min": 0.5}],
+                "dialog_act": "inquiry",
+                "is_complex": true
+              }
+            },
+            "L2_state": {"expected_core_state": "responding"},
+            "L3_card": {"expected_card_type": "stock_analysis"},
+            "L4_sse": {"card_count": 1}
+          }
+        }
+      ],
+      "tags": ["mixed-language", "transliteration", "chinese-companies"]
+    },
+
+    {
+      "id": "lc.d5.003",
+      "dimension": "D5_mixed_lang",
+      "difficulty": "hard",
+      "language": "mixed",
+      "description": "Japanese-style abbreviated English in Chinese context",
+      "turns": [
+        {
+          "role": "user",
+          "message": "我想做一个定投DCA策略，每月投入500刀到US market的ETF里面，主要看好AI和semiconductor赛道，risk tolerance中等偏上",
+          "expected": {
+            "L1_semantic": {
+              "primary_intent": "generate-strategy",
+              "enriched_context": {
+                "sectors": [{"code": "technology", "confidence_min": 0.6}],
+                "style_hints_contains": "growth",
+                "risk_preference": "moderate",
+                "dialog_act": "command",
+                "is_complex": true
+              }
+            },
+            "L2_state": {"expected_core_state": "collecting", "expected_active_flow": "strategy-generation"},
+            "L3_card": {"expected_card_type": "strategy_setup_form"},
+            "L4_sse": {"card_count": 1}
+          }
+        }
+      ],
+      "tags": ["mixed-language", "abbreviated-english", "DCA-strategy"]
+    },
+
+    {
+      "id": "lc.d5.004",
+      "dimension": "D5_mixed_lang",
+      "difficulty": "hard",
+      "language": "mixed",
+      "description": "Full Chinese message with $TICKER notation and English metric names",
+      "turns": [
+        {
+          "role": "user",
+          "message": "对比一下$NVDA和$AMD这两只半导体股票的revenue growth rate、gross margin和forward PE，然后告诉我哪个更有upside potential，用candlestick chart展示近半年走势",
+          "expected": {
+            "L1_semantic": {
+              "events_min_count": 2,
+              "primary_intent": "comparison",
+              "secondary_intent": "chart-candlestick",
+              "enriched_context": {
+                "tickers": [
+                  {"ticker": "NVDA", "confidence_min": 0.9},
+                  {"ticker": "AMD", "confidence_min": 0.9}
+                ],
+                "sectors": [{"code": "technology", "confidence_min": 0.6}],
+                "dialog_act": "command",
+                "is_complex": true
+              }
+            },
+            "L2_state": {"expected_core_state": "responding"},
+            "L3_card": {"expected_card_type": "stock_analysis"},
+            "L4_sse": {"card_count": 1}
+          }
+        }
+      ],
+      "tags": ["mixed-language", "dollar-ticker", "metrics-english", "chart-request"]
+    },
+
+    {
+      "id": "lc.d6.001",
+      "dimension": "D6_long_narrative",
+      "difficulty": "hard",
+      "language": "zh",
+      "description": "Long paragraph about market fears with buried rebalance request",
+      "turns": [
+        {
+          "role": "user",
+          "message": "最近市场波动很大，我看到很多新闻说美联储可能会继续加息，而且中美贸易关系也不太好，科技股整体承压。我之前的投资组合主要集中在科技板块，包括AAPL、GOOGL、NVDA这些大盘科技股。我现在有点担心是不是太集中了。你能不能帮我看看现在的持仓配置，然后建议一下怎么调整比较好？我想适当降低科技股的比例，增加一些防御性的板块比如医疗或者公用事业。",
+          "expected": {
+            "L1_semantic": {
+              "primary_intent": "rebalance",
+              "enriched_context": {
+                "tickers": [
+                  {"ticker": "AAPL", "confidence_min": 0.85},
+                  {"ticker": "GOOGL", "confidence_min": 0.85},
+                  {"ticker": "NVDA", "confidence_min": 0.85}
+                ],
+                "sectors": [
+                  {"code": "technology", "confidence_min": 0.7},
+                  {"code": "healthcare", "confidence_min": 0.6}
+                ],
+                "dialog_act": "command",
+                "is_complex": true
+              }
+            },
+            "L2_state": {"expected_core_state": "responding"},
+            "L3_card": {"expected_card_type": "rebalance_analysis"},
+            "L4_sse": {"expected_sequence": ["stream.start", "state.update", "stream.text", "stream.card", "stream.done"], "card_count": 1}
+          }
+        }
+      ],
+      "tags": ["long-narrative", "buried-intent", "chinese", "rebalance"]
+    },
+
+    {
+      "id": "lc.d6.002",
+      "dimension": "D6_long_narrative",
+      "difficulty": "hard",
+      "language": "en",
+      "description": "Storytelling about life situation with buried goal-setting intent",
+      "turns": [
+        {
+          "role": "user",
+          "message": "So here's the thing — I just turned 35 last month and I've been thinking a lot about my financial future. My wife and I want to buy a house in the Bay Area within 5 years, but prices are insane there. We have about $80k saved up and we both have decent salaries. I've been investing casually in index funds but nothing strategic. I think I need a proper investment goal with a target of $200k for the down payment. We're okay with moderate risk since we have a relatively long runway. Can you help me set that up?",
+          "expected": {
+            "L1_semantic": {
+              "primary_intent": "goal-setting",
+              "enriched_context": {
+                "risk_preference": "moderate",
+                "time_horizon": "medium",
+                "dialog_act": "command",
+                "is_complex": true,
+                "segments_min_count": 2
+              }
+            },
+            "L2_state": {"expected_core_state": "collecting", "expected_active_flow": "goal-management"},
+            "L3_card": {"expected_card_type": "goal_setup_form"},
+            "L4_sse": {"card_count": 1}
+          }
+        }
+      ],
+      "tags": ["long-narrative", "life-story", "english", "goal-setting"]
+    },
+
+    {
+      "id": "lc.d6.003",
+      "dimension": "D6_long_narrative",
+      "difficulty": "hard",
+      "language": "zh",
+      "description": "Educational question wrapped in market commentary with implicit stock analysis request",
+      "turns": [
+        {
+          "role": "user",
+          "message": "我是投资新手，最近在学习价值投资的理念。巴菲特说要买入好公司并长期持有，我理解就是要找那种护城河很深、盈利稳定的企业。我看了一下，沃伦巴菲特最近大量买入了OXY石油公司的股票，我想知道这只股票到底好不好？它的基本面怎么样？另外你能不能教教我怎么看一只股票的内在价值？",
+          "expected": {
+            "L1_semantic": {
+              "events_min_count": 1,
+              "primary_intent": "analyze-stock",
+              "enriched_context": {
+                "tickers_note": "OXY should be detected but may require company name resolution",
+                "dialog_act": "inquiry",
+                "is_complex": true
+              }
+            },
+            "L2_state": {"expected_core_state": "responding"},
+            "L3_card": {"expected_card_type": "stock_analysis"},
+            "L4_sse": {"card_count": 1}
+          }
+        }
+      ],
+      "tags": ["long-narrative", "education+analysis", "chinese", "beginner"]
+    },
+
+    {
+      "id": "lc.d6.004",
+      "dimension": "D6_long_narrative",
+      "difficulty": "hard",
+      "language": "en",
+      "description": "Rambling message with multiple digressions, core intent is compliance check",
+      "turns": [
+        {
+          "role": "user",
+          "message": "I've been doing some reading about investment regulations and tax implications lately. You know, with the new tax year coming up, I need to make sure my portfolio is in good shape. I think I might have too many wash sales from all my trading last month — I was buying and selling TSLA like crazy. Also I'm not sure if my IRA contributions are maxed out correctly. Oh and I recently inherited some stocks from my grandmother — mostly old blue chips like JNJ, PG, and KO. I need to check if everything in my portfolio is compliant with my investment policy statement. Can you run a compliance check on my holdings?",
+          "expected": {
+            "L1_semantic": {
+              "primary_intent": "compliance-check",
+              "enriched_context": {
+                "tickers": [
+                  {"ticker": "TSLA", "confidence_min": 0.8},
+                  {"ticker": "JNJ", "confidence_min": 0.8},
+                  {"ticker": "PG", "confidence_min": 0.8},
+                  {"ticker": "KO", "confidence_min": 0.8}
+                ],
+                "dialog_act": "command",
+                "is_complex": true
+              }
+            },
+            "L2_state": {"expected_core_state": "responding"},
+            "L3_card": {"expected_card_type": "compliance_check"},
+            "L4_sse": {"card_count": 1}
+          }
+        }
+      ],
+      "tags": ["long-narrative", "rambling", "english", "compliance"]
+    },
+
+    {
+      "id": "lc.d7.001",
+      "dimension": "D7_slot_ambiguity",
+      "difficulty": "hard",
+      "language": "zh",
+      "description": "Ambiguous risk level expressed metaphorically",
+      "turns": [
+        {
+          "role": "user",
+          "message": "帮我做一个策略，我不想太冒险但也不要太保守，最好能有一点成长性，投资周期大概两三年吧",
+          "expected": {
+            "L1_semantic": {
+              "primary_intent": "generate-strategy",
+              "enriched_context": {
+                "risk_preference": "moderate",
+                "time_horizon": "medium",
+                "style_hints_contains": "growth",
+                "dialog_act": "command"
+              }
+            },
+            "L2_state": {"expected_core_state": "collecting", "expected_active_flow": "strategy-generation"},
+            "L3_card": {"expected_card_type": "strategy_setup_form"},
+            "L4_sse": {"card_count": 1}
+          }
+        }
+      ],
+      "tags": ["slot-ambiguity", "metaphorical-risk", "chinese"]
+    },
+
+    {
+      "id": "lc.d7.002",
+      "dimension": "D7_slot_ambiguity",
+      "difficulty": "hard",
+      "language": "en",
+      "description": "Implicit goal with no explicit keyword — requires inferring goal-setting from context",
+      "turns": [
+        {
+          "role": "user",
+          "message": "My daughter is starting college in 2030. I need to have at least $150,000 ready by then. Right now I have about $60k set aside. What should I do?",
+          "expected": {
+            "L1_semantic": {
+              "primary_intent": "goal-setting",
+              "enriched_context": {
+                "time_horizon": "medium",
+                "dialog_act": "inquiry",
+                "is_complex": false
+              }
+            },
+            "L2_state": {"expected_core_state": "collecting", "expected_active_flow": "goal-management"},
+            "L3_card": {"expected_card_type": "goal_setup_form"},
+            "L4_sse": {"card_count": 1}
+          }
+        }
+      ],
+      "tags": ["slot-ambiguity", "implicit-intent", "english", "no-keyword"]
+    },
+
+    {
+      "id": "lc.d7.003",
+      "dimension": "D7_slot_ambiguity",
+      "difficulty": "hard",
+      "language": "zh",
+      "description": "Ambiguous between task completion and task inquiry",
+      "turns": [
+        {
+          "role": "user",
+          "message": "关于AAPL的那个任务，我看了一下觉得现在不是买入的好时机，今天就先不做了，等跌到合适的价位再说",
+          "expected": {
+            "L1_semantic": {
+              "primary_intent": "today-tasks",
+              "enriched_context": {
+                "tickers": [{"ticker": "AAPL", "confidence_min": 0.8}],
+                "dialog_act": "statement"
+              },
+              "notes": "Should detect 'skip' action with task_identifier matching AAPL"
+            },
+            "L2_state": {"expected_core_state": "responding", "expected_active_flow": "task-management"},
+            "L3_card": {"expected_card_type": null, "notes": "Task skip confirmation, no rich card needed"},
+            "L4_sse": {"card_count": 0}
+          }
+        }
+      ],
+      "tags": ["slot-ambiguity", "task-skip-vs-inquiry", "chinese"]
+    },
+
+    {
+      "id": "lc.d7.004",
+      "dimension": "D7_slot_ambiguity",
+      "difficulty": "hard",
+      "language": "en",
+      "description": "Vague time reference requiring slot normalization",
+      "turns": [
+        {
+          "role": "user",
+          "message": "Create a strategy that would work well over the next few years but also let me take profits along the way. Not too risky but I don't mind some volatility if the upside is there. Maybe something growth-oriented with a value tilt?",
+          "expected": {
+            "L1_semantic": {
+              "primary_intent": "generate-strategy",
+              "enriched_context": {
+                "risk_preference": "moderate",
+                "time_horizon": "medium",
+                "style_hints_note": "Both growth and value hints present — conflicting styles",
+                "dialog_act": "command",
+                "is_complex": true
+              }
+            },
+            "L2_state": {"expected_core_state": "collecting", "expected_active_flow": "strategy-generation"},
+            "L3_card": {"expected_card_type": "strategy_setup_form"},
+            "L4_sse": {"card_count": 1}
+          }
+        }
+      ],
+      "tags": ["slot-ambiguity", "vague-time", "conflicting-styles", "english"]
+    },
+
+    {
+      "id": "lc.d8.001",
+      "dimension": "D8_card_accuracy",
+      "difficulty": "medium",
+      "language": "zh",
+      "description": "Exact card validation: stock analysis → stock_analysis card with all fields",
+      "turns": [
+        {
+          "role": "user",
+          "message": "详细分析一下英伟达NVDA这只股票，包括估值、增长潜力和技术面",
+          "expected": {
+            "L1_semantic": {
+              "primary_intent": "analyze-stock",
+              "enriched_context": {
+                "tickers": [{"ticker": "NVDA", "confidence_min": 0.9}],
+                "dialog_act": "command"
+              }
+            },
+            "L2_state": {"expected_core_state": "responding"},
+            "L3_card": {
+              "expected_card_type": "stock_analysis",
+              "required_fields": ["symbol", "analysis_type"],
+              "validation": {
+                "symbol_must_equal": "NVDA",
+                "analysis_type_one_of": ["fundamental", "technical", "comprehensive"]
+              }
+            },
+            "L4_sse": {
+              "expected_sequence": ["stream.start", "state.update", "stream.text", "stream.card", "stream.done"],
+              "card_count": 1,
+              "card_event_fields": ["card_type", "card_data"]
+            }
+          }
+        }
+      ],
+      "tags": ["card-accuracy", "stock-analysis", "chinese", "field-validation"]
+    },
+
+    {
+      "id": "lc.d8.002",
+      "dimension": "D8_card_accuracy",
+      "difficulty": "medium",
+      "language": "en",
+      "description": "Exact card validation: momentum scan → momentum_scan card",
+      "turns": [
+        {
+          "role": "user",
+          "message": "Show me which stocks have the strongest momentum right now in the tech sector",
+          "expected": {
+            "L1_semantic": {
+              "primary_intent": "momentum-scan",
+              "enriched_context": {
+                "sectors": [{"code": "technology", "confidence_min": 0.7}],
+                "dialog_act": "command"
+              }
+            },
+            "L2_state": {"expected_core_state": "responding"},
+            "L3_card": {
+              "expected_card_type": "momentum_scan",
+              "required_fields": [],
+              "validation": {
+                "should_reference_sector": "technology"
+              }
+            },
+            "L4_sse": {
+              "expected_sequence": ["stream.start", "state.update", "stream.text", "stream.card", "stream.done"],
+              "card_count": 1
+            }
+          }
+        }
+      ],
+      "tags": ["card-accuracy", "momentum-scan", "english"]
+    },
+
+    {
+      "id": "lc.d8.003",
+      "dimension": "D8_card_accuracy",
+      "difficulty": "medium",
+      "language": "zh",
+      "description": "Exact card validation: candlestick chart request → chart_candlestick card",
+      "turns": [
+        {
+          "role": "user",
+          "message": "给我看一下TSLA最近三个月的K线图",
+          "expected": {
+            "L1_semantic": {
+              "primary_intent": "chart-candlestick",
+              "enriched_context": {
+                "tickers": [{"ticker": "TSLA", "confidence_min": 0.9}],
+                "dialog_act": "command"
+              }
+            },
+            "L2_state": {"expected_core_state": "responding"},
+            "L3_card": {
+              "expected_card_type": "chart_candlestick",
+              "required_fields": ["symbol"],
+              "validation": {
+                "symbol_must_equal": "TSLA",
+                "period_should_exist": true
+              }
+            },
+            "L4_sse": {
+              "expected_sequence": ["stream.start", "stream.text", "stream.card", "stream.done"],
+              "card_count": 1
+            }
+          }
+        }
+      ],
+      "tags": ["card-accuracy", "chart-candlestick", "chinese", "K线"]
+    },
+
+    {
+      "id": "lc.d8.004",
+      "dimension": "D8_card_accuracy",
+      "difficulty": "hard",
+      "language": "en",
+      "description": "Card validation for multi-turn flow: strategy generation → strategy_setup_form then strategy_result",
+      "turns": [
+        {
+          "role": "user",
+          "message": "Generate an aggressive growth strategy for me focused on semiconductor stocks",
+          "expected": {
+            "L1_semantic": {
+              "primary_intent": "generate-strategy",
+              "enriched_context": {
+                "sectors": [{"code": "technology", "confidence_min": 0.6}],
+                "risk_preference": "aggressive",
+                "style_hints_contains": "growth",
+                "dialog_act": "command"
+              }
+            },
+            "L2_state": {"expected_core_state": "collecting", "expected_active_flow": "strategy-generation"},
+            "L3_card": {
+              "expected_card_type": "strategy_setup_form",
+              "required_fields": [],
+              "validation": {
+                "form_should_prefill": ["risk_tolerance", "investment_style"],
+                "notes": "Form should be pre-populated with aggressive risk and growth style from extracted slots"
+              }
+            },
+            "L4_sse": {
+              "expected_sequence": ["stream.start", "state.update", "stream.text", "stream.card", "stream.done"],
+              "card_count": 1,
+              "state_update_fields": {"core_state": "collecting", "active_flow": "strategy-generation"}
+            }
+          }
+        },
+        {
+          "role": "user",
+          "message": "Looks good, confirm and generate it",
+          "expected": {
+            "L1_semantic": {
+              "has_confirmation": true,
+              "primary_intent": null,
+              "notes": "Confirmation within active flow, no new intent detection needed"
+            },
+            "L2_state": {
+              "expected_core_state": "responding",
+              "expected_active_flow": "strategy-generation",
+              "expected_transitions": ["confirming", "waiting_tool", "responding"]
+            },
+            "L3_card": {
+              "expected_card_type": "strategy_result",
+              "required_fields": ["strategy_id", "strategy_name"],
+              "validation": {
+                "notes": "Final strategy card with generated strategy details"
+              }
+            },
+            "L4_sse": {
+              "expected_sequence": ["stream.start", "state.update", "stream.text", "stream.card", "state.update", "stream.done"],
+              "card_count": 1,
+              "notes": "Two state.update events: one for confirming→waiting_tool, one for waiting_tool→responding"
+            }
+          }
+        }
+      ],
+      "tags": ["card-accuracy", "multi-turn-card", "english", "strategy-flow-complete"]
+    }
+  ]
+}

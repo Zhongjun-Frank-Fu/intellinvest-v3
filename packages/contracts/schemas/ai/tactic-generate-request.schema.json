@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://intellinvest.dev/schemas/ai/tactic-generate-request.schema.json",
+  "title": "Tactic Generate Request",
+  "description": "战术生成 AI 输入 — use_case: tactic.generate",
+  "type": "object",
+  "properties": {
+    "strategy_version": {
+      "type": "object",
+      "description": "当前策略版本",
+      "properties": {
+        "methodology": { "type": "string" },
+        "asset_allocation": { "type": "object", "additionalProperties": true },
+        "risk_parameters": { "type": "object", "additionalProperties": true },
+        "constraints": { "type": ["object", "null"], "additionalProperties": true }
+      },
+      "required": ["methodology", "asset_allocation", "risk_parameters"],
+      "additionalProperties": false
+    },
+    "market": {
+      "type": "object",
+      "description": "最新市场快照",
+      "properties": {
+        "trend_bias": { "type": "string", "enum": ["bullish", "neutral", "bearish"] },
+        "volatility_regime": { "type": "string", "enum": ["low", "normal", "high", "extreme"] },
+        "indices": { "type": "object", "additionalProperties": true },
+        "key_drivers": { "type": "array", "items": { "type": "string" }, "default": [] }
+      },
+      "required": ["trend_bias", "volatility_regime"],
+      "additionalProperties": false
+    }
+  },
+  "required": ["strategy_version", "market"],
+  "additionalProperties": false
+}

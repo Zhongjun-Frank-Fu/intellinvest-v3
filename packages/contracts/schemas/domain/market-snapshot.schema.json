@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://intellinvest.dev/schemas/domain/market-snapshot.schema.json",
+  "title": "MarketSnapshot",
+  "description": "市场快照 — Market Intelligence Module canonical owner",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "snapshot_date": {
+      "type": "string",
+      "format": "date"
+    },
+    "snapshot_time": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "indices": {
+      "type": "object",
+      "description": "主要指数数据",
+      "additionalProperties": true
+    },
+    "trend_bias": {
+      "type": "string",
+      "enum": ["bullish", "neutral", "bearish"]
+    },
+    "volatility_regime": {
+      "type": "string",
+      "enum": ["low", "normal", "high", "extreme"]
+    },
+    "key_drivers": {
+      "type": "array",
+      "items": { "type": "string" },
+      "default": []
+    },
+    "source": {
+      "type": "string",
+      "minLength": 1,
+      "description": "数据源标识"
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "required": ["id", "snapshot_date", "snapshot_time", "indices", "trend_bias", "volatility_regime", "source", "created_at"],
+  "additionalProperties": false
+}

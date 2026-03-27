@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://intellinvest.dev/schemas/ai/tactic-generate-response.schema.json",
+  "title": "Tactic Generate Response",
+  "description": "战术生成 AI 输出 — use_case: tactic.generate",
+  "type": "object",
+  "properties": {
+    "tactics": {
+      "type": "array",
+      "description": "生成的战术列表",
+      "items": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1
+          },
+          "action_type": {
+            "type": "string",
+            "enum": ["buy", "sell", "hold", "rebalance", "monitor", "research"]
+          },
+          "target_asset": {
+            "type": ["string", "null"]
+          },
+          "frequency": {
+            "type": "string",
+            "enum": ["once", "daily", "weekly", "monthly", "quarterly"]
+          },
+          "parameters": {
+            "type": ["object", "null"],
+            "additionalProperties": true
+          },
+          "priority": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5
+          },
+          "rationale": {
+            "type": "string"
+          }
+        },
+        "required": ["title", "description", "action_type", "frequency", "priority"],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    }
+  },
+  "required": ["tactics"],
+  "additionalProperties": false
+}

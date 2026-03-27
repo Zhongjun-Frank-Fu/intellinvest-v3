@@ -1,0 +1,12 @@
+---
+import ProdLayout from '../../layouts/ProdLayout.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import SectorsDetail from '../../islands/market/SectorsDetail';
+---
+
+<ProdLayout title="Sector Performance" activeTab="cabin" activeNav="market">
+  <div class="p-6 lg:p-8 max-w-7xl mx-auto page-enter">
+    <Breadcrumb items={[{ label: 'Market', href: '/market' }, { label: 'Sectors' }]} />
+    <SectorsDetail client:load />
+  </div>
+</ProdLayout>

@@ -1,0 +1,314 @@
+---
+import ProdLayout from '../layouts/ProdLayout.astro';
+import AiRecommendation from '../components/AiRecommendation.astro';
+import EmptyState from '../components/EmptyState.astro';
+// Auth state: defaults to new-user (safe for SSG). Client-side resolveAuthState() will update.
+import { IS_NEW_USER } from '../lib/auth-state';
+const activeAuditEvents: any[] = [];
+
+const actorIcon: Record<string, string> = {
+  user: 'person',
+  system: 'dns',
+  ai: 'auto_awesome',
+};
+const actorColor: Record<string, string> = {
+  user: 'var(--color-primary)',
+  system: 'var(--color-secondary)',
+  ai: 'var(--color-warning)',
+};
+const moduleIcon: Record<string, string> = {
+  execution: 'swap_horiz',
+  tasks: 'checklist',
+  market: 'candlestick_chart',
+  sentiment: 'speed',
+  strategy: 'trending_up',
+};
+const moduleColor: Record<string, string> = {
+  execution: 'var(--color-accent)',
+  tasks: 'var(--color-primary)',
+  market: 'var(--color-warning)',
+  sentiment: 'var(--color-secondary)',
+  strategy: 'var(--color-primary)',
+};
+
+// Group events by date
+const eventsByDate: Record<string, typeof activeAuditEvents> = {};
+for (const event of activeAuditEvents) {
+  const date = new Date(event.created_at).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+  if (!eventsByDate[date]) eventsByDate[date] = [];
+  eventsByDate[date].push(event);
+}
+
+---
+
+<ProdLayout title="Activity" activeTab="conduct" activeNav="activity">
+  {IS_NEW_USER ? (
+  <div class="flex items-center justify-center min-h-[60vh]">
+    <EmptyState icon="history" title="Your activity log is empty" description="Every action you take — trades approved, goals created, strategies modified — will be recorded here as an audit trail." ctaText="Start by Setting a Goal" ctaHref="/goals" />
+  </div>
+  ) : (
+  <div class="p-4 lg:p-8 page-enter">
+  <div class="flex flex-col lg:flex-row gap-6 max-w-7xl mx-auto">
+    <div class="flex-1 flex flex-col gap-6">
+      <!-- Header -->
+      <div class="flex items-center justify-between">
+        <div>
+          <h1 class="text-2xl font-bold text-[var(--color-heading)]" data-i18n="activity.page_title">Activity Log</h1>
+          <p class="text-sm text-[var(--color-text-muted)] mt-1" data-i18n="activity.subtitle">Complete audit trail of all system actions</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <div class="relative" id="activity-filter-wrap">
+            <button aria-label="Filter activity events" aria-haspopup="true" aria-expanded="false" id="activity-filter-btn" class="flex items-center gap-2 rounded-lg border border-[var(--color-border)] px-3 py-2.5 text-sm font-medium text-[var(--color-text-muted)] hover:text-[var(--color-heading)] hover:border-[var(--color-text-muted)] transition-all btn-press">
+              <span class="material-symbols-outlined text-base">filter_list</span>
+              <span data-i18n="activity.filter">Filter</span>
+            </button>
+            <div id="activity-filter-dd" role="menu" class="hidden absolute right-0 top-full mt-1 z-30 w-40 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] shadow-lg p-1">
+              <button role="menuitem" data-filter-actor="all" class="w-full text-left px-3 py-2.5 min-h-[44px] text-xs rounded hover:bg-[var(--color-surface-inset)] text-[var(--color-heading)] transition-colors btn-press" data-i18n="activity.all_events">All Events</button>
+              <button role="menuitem" data-filter-actor="user" class="w-full text-left px-3 py-2.5 min-h-[44px] text-xs rounded hover:bg-[var(--color-surface-inset)] text-[var(--color-heading)] transition-colors btn-press" data-i18n="activity.user_actions">User Actions</button>
+              <button role="menuitem" data-filter-actor="ai" class="w-full text-left px-3 py-2.5 min-h-[44px] text-xs rounded hover:bg-[var(--color-surface-inset)] text-[var(--color-heading)] transition-colors btn-press" data-i18n="activity.ai_actions">AI Actions</button>
+              <button role="menuitem" data-filter-actor="system" class="w-full text-left px-3 py-2.5 min-h-[44px] text-xs rounded hover:bg-[var(--color-surface-inset)] text-[var(--color-heading)] transition-colors btn-press" data-i18n="activity.system_actions">System Actions</button>
+            </div>
+          </div>
+          <a href="/chat?intent=compliance-check&from=activity&source=system" class="flex items-center gap-2 rounded-lg border border-[var(--color-primary)] px-3 py-2.5 text-sm font-medium text-[var(--color-primary)] hover:bg-[var(--color-primary)]/10 transition-colors btn-press no-underline">
+            <span class="material-symbols-outlined text-base">auto_awesome</span>
+            <span data-i18n="activity.audit_ai">Audit with AI</span>
+          </a>
+          <button id="activity-export-btn" class="flex items-center gap-2 rounded-lg border border-[var(--color-border)] px-3 py-2.5 text-sm font-medium text-[var(--color-text-muted)] hover:text-[var(--color-heading)] hover:border-[var(--color-text-muted)] transition-all focus:outline-none focus:ring-1 focus:ring-[var(--color-primary)]/30 btn-press">
+            <span class="material-symbols-outlined text-base">download</span>
+            <span data-i18n="activity.export">Export</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Stats row -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 stagger">
+        <div class="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4 fade-up stat-card">
+          <div class="flex items-center gap-2 mb-2">
+            <span class="material-symbols-outlined text-[var(--color-primary)] text-base">event_note</span>
+            <p class="text-xs text-[var(--color-text-muted)]" data-i18n="activity.total_events">Total Events</p>
+          </div>
+          <p id="act-stat-total" class="text-2xl font-bold text-[var(--color-heading)]">—</p>
+        </div>
+        <div class="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4 fade-up stat-card">
+          <div class="flex items-center gap-2 mb-2">
+            <span class="material-symbols-outlined text-[var(--color-primary)] text-base">person</span>
+            <p class="text-xs text-[var(--color-text-muted)]" data-i18n="activity.user_actions">User Actions</p>
+          </div>
+          <p id="act-stat-user" class="text-2xl font-bold text-[var(--color-heading)]">—</p>
+        </div>
+        <div class="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4 fade-up stat-card">
+          <div class="flex items-center gap-2 mb-2">
+            <span class="material-symbols-outlined text-[var(--color-warning)] text-base">auto_awesome</span>
+            <p class="text-xs text-[var(--color-text-muted)]" data-i18n="activity.ai_actions">AI Actions</p>
+          </div>
+          <p id="act-stat-ai" class="text-2xl font-bold text-[var(--color-heading)]">—</p>
+        </div>
+        <div class="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4 fade-up stat-card">
+          <div class="flex items-center gap-2 mb-2">
+            <span class="material-symbols-outlined text-[var(--color-secondary)] text-base">dns</span>
+            <p class="text-xs text-[var(--color-text-muted)]" data-i18n="activity.system_actions">System Actions</p>
+          </div>
+          <p id="act-stat-system" class="text-2xl font-bold text-[var(--color-heading)]">—</p>
+        </div>
+      </div>
+
+      <!-- Timeline (hydrated from API) -->
+      <div id="activity-timeline">
+        <div class="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] card-interactive">
+          <EmptyState icon="event_note" title="Loading activity..." description="Fetching recent events from the server." />
+        </div>
+      </div>
+      {Object.entries(eventsByDate).map(([date, events]) => (
+        <div>
+          <div class="flex items-center gap-3 mb-3">
+            <span class="text-xs font-medium text-[var(--color-text-muted)] bg-[var(--color-surface-inset)] px-3 py-1 rounded-full">{date}</span>
+            <div class="flex-1 h-px bg-[var(--color-border)]"></div>
+            <span class="text-[10px] text-[var(--color-text-muted)]">{events.length} <span data-i18n="common.events">events</span></span>
+          </div>
+          <div class="space-y-2 stagger">
+            {events.map((event, i) => (
+              <div class="flex gap-3 group row-hover fade-up" data-actor={event.actor_type}>
+                <!-- Timeline connector -->
+                <div class="flex flex-col items-center pt-1">
+                  <div class="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0" style={`background: ${actorColor[event.actor_type]}15`}>
+                    <span class="material-symbols-outlined text-sm" style={`color: ${actorColor[event.actor_type]}`}>{actorIcon[event.actor_type]}</span>
+                  </div>
+                  {i < events.length - 1 && <div class="w-0.5 flex-1 bg-[var(--color-border)] mt-1"></div>}
+                </div>
+                <!-- Event card -->
+                <div class="flex-1 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] p-3 mb-2">
+                  <div class="flex items-center gap-2">
+                    <div class="w-6 h-6 rounded flex items-center justify-center" style={`background: ${moduleColor[event.module] ?? 'var(--color-primary)'}15`}>
+                      <span class="material-symbols-outlined text-xs" style={`color: ${moduleColor[event.module] ?? 'var(--color-primary)'}`}>{moduleIcon[event.module] ?? 'info'}</span>
+                    </div>
+                    <span class="text-xs font-medium text-[var(--color-heading)]">{event.action.replace(/_/g, ' ')}</span>
+                    <span class="text-[10px] text-[var(--color-text-muted)] bg-[var(--color-surface-inset)] px-1.5 py-0.5 rounded">{event.module}</span>
+                    <span class="text-[10px] text-[var(--color-text-muted)] ml-auto">
+                      {new Date(event.created_at).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', second: '2-digit' })}
+                    </span>
+                  </div>
+                  <div class="flex items-center gap-2 mt-1.5">
+                    <span class="text-[10px] font-medium px-1.5 py-0.5 rounded capitalize" style={`color: ${actorColor[event.actor_type]}; background: ${actorColor[event.actor_type]}15`}>
+                      {event.actor_type}
+                    </span>
+                    <span class="text-[10px] text-[var(--color-text-muted)]">{event.entity_type.replace(/_/g, ' ')}</span>
+                    <span class="text-[10px] text-[var(--color-primary)] font-mono">{event.entity_id}</span>
+                  </div>
+                  {event.metadata && (
+                    <div class="mt-2 flex flex-wrap gap-1.5">
+                      {Object.entries(event.metadata).map(([key, val]) => (
+                        <span class="text-[10px] text-[var(--color-text-muted)] bg-[var(--color-surface-inset)] px-1.5 py-0.5 rounded">
+                          {key}: <span class="text-[var(--color-heading)]">{String(val)}</span>
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                  <div class="text-[10px] text-[var(--color-text-muted)] mt-1.5 font-mono opacity-0 group-hover:opacity-100 transition-all cursor-pointer hover:text-[var(--color-primary)] trace-copy" data-trace={event.trace_id}>
+                    trace: {event.trace_id}
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      ))}
+    </div>
+
+    <!-- Right Sidebar -->
+    <aside class="w-full lg:w-80 flex-shrink-0 flex flex-col gap-6">
+      <AiRecommendation page="activity" />
+    </aside>
+  </div>
+  </div>
+<script>
+  const urlFilter = new URLSearchParams(window.location.search).get('filter');
+  if (urlFilter && ['user', 'ai', 'system'].includes(urlFilter)) {
+    document.querySelectorAll('[data-actor]').forEach((el) => {
+      (el as HTMLElement).style.display = (el as HTMLElement).dataset.actor === urlFilter ? '' : 'none';
+    });
+    const filterKey = urlFilter === 'user' ? 'activity.filtered_user' : urlFilter === 'ai' ? 'activity.filtered_ai' : 'activity.filtered_system';
+    window.showToast?.((window as any).__t__?.(filterKey) ?? `Filtered: ${urlFilter.charAt(0).toUpperCase() + urlFilter.slice(1)} actions`, 'info');
+  }
+
+  const filterBtn = document.getElementById('activity-filter-btn');
+  const filterDd = document.getElementById('activity-filter-dd');
+
+  filterBtn?.addEventListener('click', () => {
+    const isHidden = filterDd?.classList.toggle('hidden');
+    filterBtn.setAttribute('aria-expanded', String(!isHidden));
+  });
+
+  filterDd?.addEventListener('keydown', (e) => {
+    if ((e as KeyboardEvent).key === 'Escape') {
+      filterDd.classList.add('hidden');
+      filterBtn?.setAttribute('aria-expanded', 'false');
+      filterBtn?.focus();
+    }
+  });
+
+  document.querySelectorAll('[data-filter-actor]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const actor = (btn as HTMLElement).dataset.filterActor || 'all';
+      document.querySelectorAll('[data-actor]').forEach((el) => {
+        (el as HTMLElement).style.display = actor === 'all' || (el as HTMLElement).dataset.actor === actor ? '' : 'none';
+      });
+      filterDd?.classList.add('hidden');
+      filterBtn?.setAttribute('aria-expanded', 'false');
+      const label = actor === 'all' ? 'Showing all events' : `Filtered: ${actor.charAt(0).toUpperCase() + actor.slice(1)} actions`;
+      window.showToast?.(label, 'info');
+    });
+  });
+
+  document.addEventListener('click', (e) => {
+    const wrap = document.getElementById('activity-filter-wrap');
+    if (wrap && filterDd && !wrap.contains(e.target as Node)) {
+      filterDd.classList.add('hidden');
+      filterBtn?.setAttribute('aria-expanded', 'false');
+    }
+  });
+
+  document.querySelectorAll('.trace-copy').forEach((el) => {
+    (el as HTMLElement).setAttribute('role', 'button');
+    (el as HTMLElement).setAttribute('tabindex', '0');
+    el.addEventListener('keydown', (e) => {
+      if ((e as KeyboardEvent).key === 'Enter' || (e as KeyboardEvent).key === ' ') { e.preventDefault(); (el as HTMLElement).click(); }
+    });
+    el.addEventListener('click', () => {
+      const traceId = (el as HTMLElement).dataset.trace || '';
+      try {
+        navigator.clipboard.writeText(traceId);
+        window.showToast?.((window as any).__t__?.('activity.trace_copied') || 'Trace ID copied!', 'success');
+      } catch {
+        window.showToast?.('Failed to copy trace ID', 'error');
+      }
+    });
+  });
+
+  document.getElementById('activity-export-btn')?.addEventListener('click', () => {
+    try {
+      const rows = ['Timestamp,Actor,Module,Action,Entity,Trace ID'];
+      document.querySelectorAll('[data-actor]').forEach((el) => {
+        const actor = (el as HTMLElement).dataset.actor || '';
+        const time = el.querySelector('[class*="ml-auto"]')?.textContent?.trim() || '';
+        const action = el.querySelector('.font-medium')?.textContent?.trim() || '';
+        const module = el.querySelectorAll('.rounded')[1]?.textContent?.trim() || '';
+        const entity = el.querySelector('.font-mono:not(.trace-copy)')?.textContent?.trim() || '';
+        const trace = (el.querySelector('.trace-copy') as HTMLElement)?.dataset?.trace || '';
+        rows.push(`"${time}","${actor}","${module}","${action}","${entity}","${trace}"`);
+      });
+      const csv = rows.join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = `activity-log-${new Date().toISOString().slice(0, 10)}.csv`; a.click();
+      URL.revokeObjectURL(url);
+      window.showToast?.((window as any).__t__?.('activity.csv_exported') ?? 'Activity log exported as CSV', 'success');
+    } catch {
+      window.showToast?.('Failed to export activity log', 'error');
+    }
+  });
+
+  // ─── Hydrate activity stats and timeline from API ───
+  (async () => {
+    const base = document.querySelector('meta[name="api-base-url"]')?.getAttribute('content') ?? 'http://localhost:3001';
+    try {
+      const res = await fetch(`${base}/v3/execution?page=1&page_size=50`, { credentials: 'include' });
+      if (!res.ok) return;
+      const json = await res.json();
+      const events = json.data?.intents ?? json.data?.events ?? [];
+      const total = events.length;
+      const user = events.filter((e: any) => (e.actor_type ?? 'user') === 'user').length;
+      const ai = events.filter((e: any) => (e.actor_type) === 'ai').length;
+      const system = total - user - ai;
+
+      const setText = (id: string, v: string) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+      setText('act-stat-total', String(total));
+      setText('act-stat-user', String(user));
+      setText('act-stat-ai', String(ai));
+      setText('act-stat-system', String(system));
+
+      const timeline = document.getElementById('activity-timeline');
+      if (timeline && total === 0) {
+        timeline.innerHTML = '<div class="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-8 text-center"><span class="material-symbols-outlined text-3xl text-[var(--color-text-muted)]">event_note</span><p class="text-sm text-[var(--color-text-muted)] mt-2">No activity recorded yet.</p></div>';
+      } else if (timeline && total > 0) {
+        timeline.innerHTML = events.slice(0, 20).map((e: any) => {
+          const icon = e.actor_type === 'ai' ? 'auto_awesome' : e.actor_type === 'system' ? 'dns' : 'person';
+          const color = e.actor_type === 'ai' ? 'var(--color-warning)' : e.actor_type === 'system' ? 'var(--color-secondary)' : 'var(--color-primary)';
+          const title = e.event_type ?? e.intent_type ?? 'Event';
+          const time = e.created_at ? new Date(e.created_at).toLocaleString() : '';
+          return `<div class="flex gap-3 p-3 rounded-lg bg-[var(--color-surface-inset)] border border-[var(--color-border)] mb-2">
+            <div class="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0" style="background:${color}15">
+              <span class="material-symbols-outlined text-sm" style="color:${color}">${icon}</span>
+            </div>
+            <div class="flex-1 min-w-0">
+              <p class="text-sm font-medium text-[var(--color-heading)]">${title}</p>
+              <p class="text-[10px] text-[var(--color-text-muted)]">${time}</p>
+            </div>
+          </div>`;
+        }).join('');
+      }
+    } catch { /* API unavailable */ }
+  })();
+</script>
+  )}
+</ProdLayout>

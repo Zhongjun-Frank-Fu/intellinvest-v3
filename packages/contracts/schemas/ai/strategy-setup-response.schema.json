@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "ai/strategy-setup-response.schema.json",
+  "title": "StrategySetupResponse",
+  "description": "AI output for strategy parameter extraction from natural language. Used by strategy.setup PromptSpec.",
+  "type": "object",
+  "required": ["ready", "parameters", "missing", "confidence"],
+  "additionalProperties": false,
+  "properties": {
+    "ready": {
+      "type": "boolean",
+      "description": "True when minimum required parameters (goal_title + risk_tolerance) are both present and non-null"
+    },
+    "parameters": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "goal_title": {
+          "type": ["string", "null"],
+          "description": "Investment goal name, e.g., 'Retirement Fund', '退休基金'"
+        },
+        "target_amount": {
+          "type": ["string", "null"],
+          "description": "Raw numeric string after unit conversion, e.g., '500000'"
+        },
+        "target_date": {
+          "type": ["string", "null"],
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "description": "Target date in YYYY-MM-DD format"
+        },
+        "risk_tolerance": {
+          "enum": ["conservative", "moderate", "aggressive", null],
+          "description": "Investment risk tolerance level"
+        },
+        "investment_horizon": {
+          "enum": ["short", "medium", "long", null],
+          "description": "Investment time horizon: short (<2y), medium (2-7y), long (>7y)"
+        },
+        "monthly_budget": {
+          "type": ["string", "null"],
+          "description": "Monthly investment budget as raw numeric string"
+        },
+        "experience_level": {
+          "enum": ["beginner", "intermediate", "advanced", null],
+          "description": "Investor experience level"
+        },
+        "preferred_assets": {
+          "type": ["array", "null"],
+          "items": { "type": "string" },
+          "description": "Preferred asset classes or specific tickers, e.g., ['ETF', 'AAPL', 'Tech stocks']"
+        },
+        "existing_goal_name": {
+          "type": ["string", "null"],
+          "description": "Name of an existing user goal to attach strategy to"
+        }
+      }
+    },
+    "missing": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "List of parameter key names that are still null or missing"
+    },
+    "clarification_question": {
+      "type": ["string", "null"],
+      "description": "Follow-up question for missing required parameters, in the user's language. Null when ready=true."
+    },
+    "confidence": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1,
+      "description": "Extraction confidence: 0.5 = minimum ready, 1.0 = all fields present"
+    }
+  }
+}

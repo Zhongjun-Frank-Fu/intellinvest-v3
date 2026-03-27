@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://intellinvest.dev/schemas/events/execution-approved.schema.json",
+  "title": "Execution Order Approved Event Payload",
+  "description": "execution.order.approved 事件 payload — Portfolio Module 触发",
+  "type": "object",
+  "properties": {
+    "order_request_id": { "type": "string", "format": "uuid" },
+    "intent_id": { "type": "string", "format": "uuid" },
+    "user_id": { "type": "string", "format": "uuid" },
+    "approved_by": { "type": "string", "format": "uuid", "description": "审批人 user_id" },
+    "symbol": { "type": "string" },
+    "quantity": { "type": "string" },
+    "side": { "type": "string", "enum": ["buy", "sell"] },
+    "order_type": { "type": "string", "enum": ["market", "limit", "stop"] }
+  },
+  "required": ["order_request_id", "intent_id", "user_id", "approved_by", "symbol", "quantity", "side", "order_type"],
+  "additionalProperties": false
+}

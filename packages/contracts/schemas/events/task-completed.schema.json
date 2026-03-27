@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://intellinvest.dev/schemas/events/task-completed.schema.json",
+  "title": "Daily Task Status Changed Event Payload",
+  "description": "daily-task.status.changed 事件 payload — Tactic & Task Module 触发",
+  "type": "object",
+  "properties": {
+    "daily_task_id": { "type": "string", "format": "uuid" },
+    "task_id": { "type": "string", "format": "uuid" },
+    "user_id": { "type": "string", "format": "uuid" },
+    "scheduled_date": { "type": "string", "format": "date" },
+    "previous_status": {
+      "type": "string",
+      "enum": ["pending", "in_progress", "completed", "skipped", "deferred"]
+    },
+    "new_status": {
+      "type": "string",
+      "enum": ["pending", "in_progress", "completed", "skipped", "deferred"]
+    },
+    "completion_note": { "type": ["string", "null"] }
+  },
+  "required": ["daily_task_id", "task_id", "user_id", "scheduled_date", "previous_status", "new_status"],
+  "additionalProperties": false
+}

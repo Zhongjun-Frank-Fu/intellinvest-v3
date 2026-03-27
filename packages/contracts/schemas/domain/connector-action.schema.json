@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://intellinvest.dev/schemas/domain/connector-action.schema.json",
+  "title": "ConnectorAction",
+  "description": "连接器动作记录 — Connector Hub Module canonical owner",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "connector_account_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "action_type": {
+      "type": "string",
+      "enum": ["send_order", "send_email", "send_message", "sync_data"]
+    },
+    "payload": {
+      "type": "object",
+      "description": "动作参数",
+      "additionalProperties": true
+    },
+    "status": {
+      "type": "string",
+      "enum": ["pending", "submitted", "success", "failed"],
+      "default": "pending"
+    },
+    "result": {
+      "type": ["object", "null"],
+      "description": "执行结果",
+      "additionalProperties": true
+    },
+    "error_message": {
+      "type": ["string", "null"]
+    },
+    "idempotency_key": {
+      "type": "string",
+      "format": "uuid",
+      "description": "幂等键（唯一）"
+    },
+    "trace_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "required": ["id", "connector_account_id", "action_type", "payload", "status", "idempotency_key", "trace_id", "created_at", "updated_at"],
+  "additionalProperties": false
+}

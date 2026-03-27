@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://intellinvest.dev/schemas/domain/position.schema.json",
+  "title": "Position",
+  "description": "持仓记录 — Portfolio Module canonical owner",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "portfolio_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "symbol": {
+      "type": "string",
+      "minLength": 1,
+      "description": "资产代码"
+    },
+    "asset_type": {
+      "type": "string",
+      "enum": ["stock", "etf", "bond", "crypto", "cash"]
+    },
+    "quantity": {
+      "type": "string",
+      "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
+      "description": "持有数量（decimal as string）"
+    },
+    "cost_basis": {
+      "type": "string",
+      "pattern": "^[0-9]+(\\.[0-9]+)?$",
+      "description": "成本基准（decimal as string）"
+    },
+    "current_price": {
+      "type": ["string", "null"],
+      "pattern": "^[0-9]+(\\.[0-9]+)?$",
+      "description": "最新价格快照"
+    },
+    "market_value": {
+      "type": ["string", "null"],
+      "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
+      "description": "当前市值（计算值）"
+    },
+    "unrealized_pnl": {
+      "type": ["string", "null"],
+      "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
+      "description": "未实现盈亏（计算值）"
+    },
+    "last_synced_at": {
+      "type": ["string", "null"],
+      "format": "date-time"
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "required": ["id", "portfolio_id", "symbol", "asset_type", "quantity", "cost_basis", "updated_at"],
+  "additionalProperties": false
+}

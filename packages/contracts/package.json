@@ -1,0 +1,41 @@
+{
+  "name": "@intellinvest/contracts",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "IntelliInvestment v3 — JSON Schema 注册中心、TypeScript 类型与运行时校验器",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": "./dist/index.js",
+    "./schemas/*": "./schemas/*",
+    "./validators": "./dist/validators/index.js",
+    "./types": "./dist/types/index.js",
+    "./schema-ids": "./dist/schema-ids.js"
+  },
+  "files": [
+    "dist",
+    "schemas"
+  ],
+  "scripts": {
+    "build": "pnpm run generate:types && pnpm run compile:validators && tsc",
+    "build:only": "tsc",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --passWithNoTests",
+    "test:watch": "vitest",
+    "generate:types": "node scripts/generate-types.mjs",
+    "compile:validators": "node scripts/compile-validators.mjs",
+    "validate:schemas": "node scripts/validate-schemas.mjs",
+    "clean": "rimraf dist src/types/generated src/validators"
+  },
+  "dependencies": {
+    "ajv": "^8.17.0",
+    "ajv-formats": "^3.0.0"
+  },
+  "devDependencies": {
+    "json-schema-to-typescript": "^15.0.0",
+    "rimraf": "^6.0.0",
+    "typescript": "^5.7.0",
+    "vitest": "^3.0.0"
+  }
+}

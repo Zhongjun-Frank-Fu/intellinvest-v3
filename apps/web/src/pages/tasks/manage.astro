@@ -1,0 +1,67 @@
+---
+import ProdLayout from '../../layouts/ProdLayout.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import AiRecommendation from '../../components/AiRecommendation.astro';
+import TaskManager from '../../islands/TaskManager';
+---
+
+<ProdLayout title="Task Management" activeTab="cabin" activeNav="tasks">
+<div class="p-4 lg:p-8 page-enter">
+  <div class="flex flex-col lg:flex-row gap-6 max-w-7xl mx-auto">
+    <!-- Main Content -->
+    <div class="flex-1 flex flex-col gap-5">
+      <Breadcrumb items={[{ label: 'Tasks', href: '/tasks' }, { label: 'Management' }]} />
+
+      <div class="flex items-center justify-between fade-up">
+        <div>
+          <h1 class="text-xl font-bold text-[var(--color-heading)]">Task Management</h1>
+          <p class="text-sm text-[var(--color-text-muted)] mt-0.5">Full task view with strategy filters and refinement</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <a href="/tasks" class="flex items-center gap-1.5 rounded-lg border border-[var(--color-border)] px-3 py-2 text-xs font-medium text-[var(--color-text-muted)] hover:text-[var(--color-heading)] hover:border-[var(--color-border-hover)] transition-colors no-underline">
+            <span class="material-symbols-outlined text-sm">dashboard</span>
+            Dashboard
+          </a>
+          <button id="btn-generate" class="flex items-center gap-2 rounded-lg bg-[var(--color-primary)] px-4 py-2 text-xs font-medium text-white hover:bg-[var(--color-primary-dark)] transition-colors btn-press btn-glow">
+            <span class="material-symbols-outlined text-base">auto_awesome</span>
+            Generate Tasks
+          </button>
+        </div>
+      </div>
+
+      <!-- TaskManager with full features -->
+      <TaskManager client:load showStrategySelector />
+    </div>
+
+    <!-- Right Sidebar -->
+    <aside class="w-full lg:w-80 flex-shrink-0 flex flex-col gap-5 slide-in-right">
+      <AiRecommendation page="tasks" />
+    </aside>
+  </div>
+</div>
+<script>
+  document.getElementById('btn-generate')?.addEventListener('click', async () => {
+    const btn = document.getElementById('btn-generate') as HTMLButtonElement | null;
+    if (!btn || btn.disabled) return;
+    btn.disabled = true;
+    const orig = btn.innerHTML;
+    btn.innerHTML = '<span class="material-symbols-outlined text-base animate-spin">progress_activity</span>Generating...';
+    const base = document.querySelector('meta[name="api-base-url"]')?.getAttribute('content') ?? 'http://localhost:3001';
+    try {
+      const res = await fetch(`${base}/v3/tasks/daily/generate-v2`, {
+        method: 'POST', credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ trigger: 'manual_recompute', enable_llm: false }),
+      });
+      if (res.ok) {
+        const json = await res.json();
+        (window as any).showToast?.(`${json.data?.total_tasks_created ?? 0} task(s) generated`, 'success');
+        setTimeout(() => window.location.reload(), 800);
+      } else {
+        (window as any).showToast?.('Failed to generate', 'error');
+      }
+    } catch { (window as any).showToast?.('Network error', 'error'); }
+    finally { btn.disabled = false; btn.innerHTML = orig; }
+  });
+</script>
+</ProdLayout>

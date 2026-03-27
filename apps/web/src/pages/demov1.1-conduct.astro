@@ -1,0 +1,30 @@
+---
+import DemoV1Layout from '../layouts/DemoV1Layout.astro';
+import ConductDashboard from '../islands/ConductDashboard';
+---
+
+<DemoV1Layout title="Execution Center" activeTab="conduct" activeNav="execution">
+  <ConductDashboard demo={true} client:load />
+
+  <!-- Footer Status Bar -->
+  <div class="border-t border-[var(--color-border)] bg-[var(--color-surface-alt)] px-4 lg:px-8 py-2 flex items-center justify-between text-[10px] text-[var(--color-text-muted)]">
+    <div class="flex items-center gap-3">
+      <span>NYSE · NASDAQ</span>
+      <span class="text-[var(--color-border)]">|</span>
+      <span>Latency: 14ms</span>
+    </div>
+    <div class="flex items-center gap-3">
+      <a href="/demov1.1-settings?tab=trading" class="hover:text-[var(--color-heading)] transition-colors no-underline text-[var(--color-text-muted)]">Execution Terms</a>
+      <span class="text-[9px] font-mono" id="conduct-clock"></span>
+    </div>
+  </div>
+
+  <script>
+    const clock = document.getElementById('conduct-clock');
+    if (clock) {
+      const update = () => { clock.textContent = new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', second: '2-digit' }); };
+      update();
+      setInterval(update, 1000);
+    }
+  </script>
+</DemoV1Layout>

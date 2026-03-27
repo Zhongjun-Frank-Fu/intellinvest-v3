@@ -1,0 +1,256 @@
+{
+  "_version": "1.0.0",
+  "_description": "Single source of truth for intent detection patterns. Used by both client (chat-intents.ts) and server (semantic-evaluator.ts).",
+  "_updated": "2026-03-23",
+
+  "intents": {
+    "greeting": {
+      "patterns_en": ["^(hi|hello|hey|yo|sup|good morning|good evening|good afternoon)\\b"],
+      "patterns_zh": ["^(你好|嗨|哈喽|早上好|晚上好|下午好)"],
+      "confidence": 0.95,
+      "category": "meta",
+      "target_module": null,
+      "use_ai": false
+    },
+    "general-help": {
+      "patterns_en": ["what can you do", "how to start", "help me get started", "how do i use", "what features"],
+      "patterns_zh": ["你能做什么", "怎么开始", "帮帮我", "怎么用", "有什么功能"],
+      "confidence": 0.9,
+      "category": "meta",
+      "target_module": null,
+      "use_ai": false
+    },
+    "thanks": {
+      "patterns_en": ["thank", "thanks", "appreciate", "great job", "well done"],
+      "patterns_zh": ["谢谢", "感谢", "太好了", "做得好"],
+      "confidence": 0.95,
+      "category": "meta",
+      "target_module": null,
+      "use_ai": false
+    },
+    "education": {
+      "patterns_en": ["what is", "what are", "explain", "teach me", "how does", "how do", "tell me about", "define", "meaning of", "difference between"],
+      "patterns_zh": ["什么是", "解释", "教我", "是什么意思", "区别是什么"],
+      "confidence": 0.85,
+      "category": "query",
+      "target_module": null,
+      "use_ai": true,
+      "notes": "Requires negative check: no ticker, no domain keyword with possessive"
+    },
+    "analyze-stock": {
+      "patterns_en": ["analyze .* stock", "analyse", "look at .* stock", "tell me about .* stock", "show me .* stock", "\\$[A-Z]{1,5}", "overvalued", "undervalued", "valuation", "fair value", "support.*resistance", "technical analysis"],
+      "patterns_zh": ["分析.*股票", "帮我看看", "股票怎么样"],
+      "confidence": 0.85,
+      "category": "query",
+      "target_module": "market",
+      "use_ai": true,
+      "notes": "Higher confidence when ticker is present"
+    },
+    "market-analysis": {
+      "patterns_en": ["market", "sector", "index", "economy", "macro", "industry", "sentiment", "vix", "good time to (invest|buy)", "top performing", "market update", "market trend"],
+      "patterns_zh": ["市场", "行业", "板块", "经济", "情绪", "指数", "大盘"],
+      "confidence": 0.75,
+      "category": "query",
+      "target_module": "market",
+      "use_ai": true
+    },
+    "analyze-news": {
+      "patterns_en": ["news", "headline", "latest news", "breaking", "what happened"],
+      "patterns_zh": ["新闻", "头条", "发生了什么", "最新消息"],
+      "confidence": 0.85,
+      "category": "query",
+      "target_module": "market",
+      "use_ai": true
+    },
+    "earnings-analysis": {
+      "patterns_en": ["earnings?", "revenue", "eps", "quarterly", "income statement", "beat estimates", "miss estimates"],
+      "patterns_zh": ["财报", "收入", "营收", "季度", "利润"],
+      "confidence": 0.85,
+      "category": "query",
+      "target_module": "market",
+      "use_ai": true
+    },
+    "generate-strategy": {
+      "patterns_en": ["(generate|create|build|make) .* strategy", "investment plan", "build a portfolio", "make me a plan", "new strategy", "backtest", "asset allocation"],
+      "patterns_zh": ["生成策略", "创建策略", "制定策略", "投资计划", "资产配置方案", "投资方案", "帮我规划投资", "回测"],
+      "confidence": 0.9,
+      "category": "command",
+      "target_module": "strategy",
+      "use_ai": true
+    },
+    "strategy-refine": {
+      "patterns_en": ["(refine|optimize|improve|adjust|tune) .* strategy", "reduce drawdown", "reduce risk", "reduce exposure", "strategy underperforming"],
+      "patterns_zh": ["优化策略", "改进策略", "调整策略", "减少回撤", "减少风险"],
+      "confidence": 0.9,
+      "category": "command",
+      "target_module": "strategy",
+      "use_ai": true
+    },
+    "goal-setting": {
+      "patterns_en": ["(set|create|establish|define) .* goal", "my goals", "list goals", "show goals", "retirement", "save for", "saving for", "emergency fund", "house", "education fund", "goal progress", "on track"],
+      "patterns_zh": ["设定目标", "创建目标", "设个目标", "我的目标", "退休", "存钱", "买房", "应急", "紧急储备", "教育基金", "目标进度"],
+      "confidence": 0.9,
+      "category": "command",
+      "target_module": "goal",
+      "use_ai": true
+    },
+    "portfolio-review": {
+      "patterns_en": ["(review|check|analyze|assess|examine) .* (portfolio|holdings)", "portfolio .* (doing|health|status)", "how .* (portfolio|holdings)", "my holdings", "show me my portfolio", "diversif", "concentrated", "concentration", "allocation", "portfolio compare"],
+      "patterns_zh": ["审查投资组合", "检查持仓", "我的组合", "投资组合怎么样", "持仓", "分散", "集中", "配置"],
+      "confidence": 0.85,
+      "category": "query",
+      "target_module": "portfolio",
+      "use_ai": true
+    },
+    "rebalance": {
+      "patterns_en": ["rebalance", "reallocate", "redistribute", "drift", "portfolio drifted"],
+      "patterns_zh": ["再平衡", "重新配置", "偏离", "调仓"],
+      "confidence": 0.9,
+      "category": "command",
+      "target_module": "portfolio",
+      "use_ai": true
+    },
+    "risk-analysis": {
+      "patterns_en": ["risk", "value at risk", "var", "stress test", "drawdown", "volatility", "rate hike", "interest rate", "rate sensitive", "rate exposure", "beta"],
+      "patterns_zh": ["风险", "压力测试", "回撤", "波动", "利率"],
+      "confidence": 0.85,
+      "category": "query",
+      "target_module": "risk",
+      "use_ai": true
+    },
+    "generate-tasks": {
+      "patterns_en": ["task", "todo", "action item", "what should i do", "what to do today", "action plan", "daily tasks"],
+      "patterns_zh": ["任务", "待办", "今天做什么", "该做什么", "计划", "行动项"],
+      "confidence": 0.85,
+      "category": "command",
+      "target_module": "task",
+      "use_ai": true
+    },
+    "generate-report": {
+      "patterns_en": ["report", "performance", "attribution", "summary", "weekly report", "monthly report"],
+      "patterns_zh": ["报告", "业绩", "绩效", "周报", "月报", "日报"],
+      "confidence": 0.8,
+      "category": "command",
+      "target_module": "report",
+      "use_ai": true
+    },
+    "compliance-check": {
+      "patterns_en": ["compliance", "audit", "regulation", "wash sale", "rule violation"],
+      "patterns_zh": ["合规", "审计", "监管", "法规"],
+      "confidence": 0.85,
+      "category": "command",
+      "target_module": null,
+      "use_ai": true
+    },
+    "comparison": {
+      "patterns_en": ["vs\\.?", "versus", "which is better", "compare .* (with|to|and|against|or)", "benchmark"],
+      "patterns_zh": ["对比", "比较", "哪个好", "对比.*和"],
+      "confidence": 0.85,
+      "category": "query",
+      "target_module": "market",
+      "use_ai": true
+    },
+    "fear-concern": {
+      "patterns_en": ["worried", "crash", "recession", "bear market", "losing money", "lost money", "scared", "afraid", "down 20", "down 30", "lost 20", "lost 30"],
+      "patterns_zh": ["担心", "崩盘", "熊市", "亏钱", "害怕", "恐慌"],
+      "confidence": 0.85,
+      "category": "emotion",
+      "target_module": null,
+      "use_ai": true
+    },
+    "momentum-scan": {
+      "patterns_en": ["momentum", "scanner", "\\brsi\\b", "\\bmacd\\b", "signal", "overbought", "oversold"],
+      "patterns_zh": ["动量", "信号", "超买", "超卖"],
+      "confidence": 0.8,
+      "category": "query",
+      "target_module": "market",
+      "use_ai": true
+    },
+    "sector-analysis": {
+      "patterns_en": ["sector", "heatmap", "rotation", "fund flow", "industry breakdown"],
+      "patterns_zh": ["板块", "行业", "热力图", "轮动", "资金流向"],
+      "confidence": 0.8,
+      "category": "query",
+      "target_module": "market",
+      "use_ai": true
+    },
+    "chart-candlestick": {
+      "patterns_en": ["candlestick"],
+      "patterns_zh": ["k线", "蜡烛"],
+      "confidence": 0.9,
+      "category": "chart",
+      "target_module": null,
+      "use_ai": true
+    },
+    "chart-ohlc": {
+      "patterns_en": ["ohlc", "open high low"],
+      "patterns_zh": ["柱状图"],
+      "confidence": 0.9,
+      "category": "chart",
+      "target_module": null,
+      "use_ai": true
+    },
+    "chart-renko": {
+      "patterns_en": ["renko", "brick"],
+      "patterns_zh": ["砖型"],
+      "confidence": 0.9,
+      "category": "chart",
+      "target_module": null,
+      "use_ai": true
+    },
+    "chart-heikin-ashi": {
+      "patterns_en": ["heikin"],
+      "patterns_zh": ["平均k", "平均线"],
+      "confidence": 0.9,
+      "category": "chart",
+      "target_module": null,
+      "use_ai": true
+    },
+    "chart-footprint": {
+      "patterns_en": ["footprint", "order flow"],
+      "patterns_zh": ["足迹", "订单流"],
+      "confidence": 0.9,
+      "category": "chart",
+      "target_module": null,
+      "use_ai": true
+    },
+    "chart-kagi": {
+      "patterns_en": ["kagi"],
+      "patterns_zh": ["卡吉", "阴阳线"],
+      "confidence": 0.9,
+      "category": "chart",
+      "target_module": null,
+      "use_ai": true
+    }
+  },
+
+  "catch_all": [
+    {
+      "id": "invest-advice",
+      "patterns_en": ["invest", "should i", "recommend", "best", "suggest", "advice", "opinion"],
+      "patterns_zh": ["投资", "建议", "推荐", "该买什么"],
+      "confidence": 0.5,
+      "maps_to": "education"
+    },
+    {
+      "id": "financial-concepts",
+      "patterns_en": ["stock", "bond", "fund", "etf", "dividend", "interest", "inflation", "recession", "bull", "bear", "growth", "income", "capital", "asset", "return", "yield", "index", "s&p", "nasdaq", "dow", "profit", "loss", "gain", "trade", "money", "wealth", "savings", "pension"],
+      "patterns_zh": ["股票", "债券", "基金", "通胀", "利息"],
+      "confidence": 0.4,
+      "maps_to": "market-analysis"
+    }
+  ],
+
+  "tickers": {
+    "list": ["AAPL","MSFT","GOOGL","GOOG","AMZN","TSLA","META","NVDA","AMD","NFLX","SPY","QQQ","VOO","VTI","JPM","BAC","WMT","DIS","COST","V","MA","UNH","JNJ","PG","KO","PEP","INTC","CSCO","ORCL","CRM","ADBE","PYPL","SQ","SHOP","COIN","PLTR","SOFI","RIVN","LCID","NIO","BTC","ETH","XRP","SOL","DOGE"],
+    "ambiguous": ["META","AMD","COST","V","MA","DIS","PG","KO","SQ","SHOP","COIN","NIO","SOL"],
+    "company_names": {
+      "google": "GOOGL", "alphabet": "GOOGL", "amazon": "AMZN", "apple": "AAPL",
+      "microsoft": "MSFT", "tesla": "TSLA", "nvidia": "NVDA", "netflix": "NFLX",
+      "facebook": "META", "paypal": "PYPL", "palantir": "PLTR", "coinbase": "COIN",
+      "shopify": "SHOP", "walmart": "WMT", "disney": "DIS", "intel": "INTC",
+      "oracle": "ORCL", "salesforce": "CRM", "adobe": "ADBE", "rivian": "RIVN",
+      "bitcoin": "BTC", "ethereum": "ETH", "ripple": "XRP", "dogecoin": "DOGE"
+    }
+  }
+}

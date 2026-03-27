@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://intellinvest.dev/schemas/events/connector-action-sent.schema.json",
+  "title": "Connector Action Sent Event Payload",
+  "description": "connector.action.completed 事件 payload — Connector Hub 触发",
+  "type": "object",
+  "properties": {
+    "connector_action_id": { "type": "string", "format": "uuid" },
+    "connector_account_id": { "type": "string", "format": "uuid" },
+    "user_id": { "type": "string", "format": "uuid" },
+    "action_type": { "type": "string", "enum": ["send_order", "send_email", "send_message", "sync_data"] },
+    "status": { "type": "string", "enum": ["success", "failed"] },
+    "idempotency_key": { "type": "string", "format": "uuid" },
+    "error_message": { "type": ["string", "null"] }
+  },
+  "required": ["connector_action_id", "connector_account_id", "user_id", "action_type", "status", "idempotency_key"],
+  "additionalProperties": false
+}

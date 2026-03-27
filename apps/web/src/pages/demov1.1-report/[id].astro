@@ -1,0 +1,328 @@
+---
+import DemoV1Layout from '../../layouts/DemoV1Layout.astro';
+import AiRecommendation from '../../components/AiRecommendation.astro';
+import { mockReports, mockReportDetails, mockPerformanceHistory } from '../../lib/mock-data';
+
+export function getStaticPaths() {
+  return mockReports.map((r) => ({
+    params: { id: r.id },
+    props: { report: r },
+  }));
+}
+
+const { report } = Astro.props;
+const details = mockReportDetails[report.id];
+const typeColor: Record<string, string> = {
+  performance: 'var(--color-accent)',
+  risk: 'var(--color-warning)',
+  tax: 'var(--color-primary)',
+  backtest: 'var(--color-secondary)',
+};
+---
+
+<DemoV1Layout title={report.title} activeTab="cabin" activeNav="reports">
+  <div class="p-4 lg:p-8">
+    <div class="flex flex-col lg:flex-row gap-6 max-w-7xl mx-auto">
+      <!-- Main Content -->
+      <div class="flex-1 flex flex-col gap-6">
+        <!-- Breadcrumb -->
+        <div class="flex items-center gap-2">
+          <a href="/demov1.1-reports" class="text-xs text-[var(--color-text-muted)] hover:text-[var(--color-primary)] transition-colors flex items-center gap-1 no-underline">
+            <span class="material-symbols-outlined text-sm">arrow_back</span> Reports
+          </a>
+          <span class="text-xs text-[var(--color-text-muted)]">/</span>
+          <span class="text-xs text-[var(--color-heading)]">{report.title}</span>
+        </div>
+
+        <!-- Header -->
+        <div class="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-6">
+          <div class="flex flex-col sm:flex-row items-start justify-between gap-4 mb-4">
+            <div class="flex items-center gap-4">
+              <div class="w-12 h-12 rounded-lg flex items-center justify-center" style={`background: ${typeColor[report.type]}15`}>
+                <span class="material-symbols-outlined text-2xl" style={`color: ${typeColor[report.type]}`}>{report.icon}</span>
+              </div>
+              <div>
+                <h1 class="text-xl font-bold text-[var(--color-heading)]">{report.title}</h1>
+                <p class="text-sm text-[var(--color-text-muted)] mt-0.5">{report.subtitle}</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 text-xs text-[var(--color-text-muted)]">
+              <span class="material-symbols-outlined text-sm">calendar_today</span>
+              Generated {new Date(report.generated_at).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}
+            </div>
+          </div>
+          <span class="text-xs font-medium px-2.5 py-1 rounded-full" style={`color: ${typeColor[report.type]}; background: ${typeColor[report.type]}15`}>{report.type}</span>
+        </div>
+
+        <!-- Metrics grid -->
+        {details?.metrics && (
+        <div class="grid grid-cols-2 md:grid-cols-3 gap-3 stagger">
+          {details.metrics.map((m) => (
+            <div class="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4">
+              <p class="text-[10px] text-[var(--color-text-muted)] uppercase tracking-wider mb-1">{m.label}</p>
+              <div class="flex items-center gap-2">
+                <p class={`text-lg font-bold ${m.trend === 'up' ? 'text-[var(--color-accent)]' : m.trend === 'down' ? 'text-[var(--color-danger)]' : 'text-[var(--color-heading)]'}`}>{m.value}</p>
+                {m.trend === 'up' && <span class="material-symbols-outlined text-sm text-[var(--color-accent)]">trending_up</span>}
+                {m.trend === 'down' && <span class="material-symbols-outlined text-sm text-[var(--color-danger)]">trending_down</span>}
+              </div>
+              {m.trend && (
+                <div class="mt-2 w-full h-1 rounded-full bg-[var(--color-surface-inset)] overflow-hidden">
+                  <div class={`h-full rounded-full progress-bar bar-animate ${m.trend === 'up' ? 'bg-[var(--color-accent)]' : m.trend === 'down' ? 'bg-[var(--color-danger)]' : 'bg-[var(--color-text-muted)]'}`} style={`width: ${m.trend === 'up' ? '75%' : m.trend === 'down' ? '35%' : '50%'}`}></div>
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+        )}
+
+        <!-- Performance Chart -->
+        <div class="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-6">
+          <div class="flex items-center justify-between mb-6">
+            <h2 class="text-base font-semibold text-[var(--color-heading)] flex items-center gap-2">
+              <span class="material-symbols-outlined text-[var(--color-primary)]">bar_chart</span>
+              Performance vs Benchmark
+            </h2>
+            <div class="flex items-center gap-4 text-xs">
+              <span class="flex items-center gap-1.5">
+                <span class="w-3 h-0.5 bg-[var(--color-primary)] rounded"></span>
+                Portfolio
+              </span>
+              <span class="flex items-center gap-1.5">
+                <span class="w-3 h-0.5 bg-[var(--color-text-muted)] rounded"></span>
+                S&P 500
+              </span>
+            </div>
+          </div>
+          <!-- Bar chart -->
+          <div class="flex items-end gap-3 h-48">
+            {mockPerformanceHistory.map((m) => (
+              <div class="flex-1 flex flex-col items-center gap-1">
+                <div class="w-full flex items-end justify-center gap-1 h-40">
+                  <div
+                    class={`w-5 rounded-t transition-all bar-animate ${m.portfolio >= 0 ? 'bg-[var(--color-primary)]' : 'bg-[var(--color-danger)]'}`}
+                    style={`height: ${Math.abs(m.portfolio) * 20}px`}
+                    title={`Portfolio: ${m.portfolio > 0 ? '+' : ''}${m.portfolio}%`}
+                  ></div>
+                  <div
+                    class={`w-5 rounded-t transition-all bar-animate ${m.benchmark >= 0 ? 'bg-[var(--color-border-hover)]' : 'bg-[var(--color-danger)]/50'}`}
+                    style={`height: ${Math.abs(m.benchmark) * 20}px`}
+                    title={`Benchmark: ${m.benchmark > 0 ? '+' : ''}${m.benchmark}%`}
+                  ></div>
+                </div>
+                <span class="text-xs text-[var(--color-text-muted)]">{m.month}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <!-- Executive Summary -->
+        {details?.summary && (
+        <div class="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-6">
+          <h2 class="text-base font-semibold text-[var(--color-heading)] mb-3 flex items-center gap-2">
+            <span class="material-symbols-outlined text-[var(--color-primary)]">summarize</span>
+            Executive Summary
+          </h2>
+          <p class="text-sm text-[var(--color-text-muted)] leading-relaxed">{details.summary}</p>
+        </div>
+        )}
+
+        <!-- Detailed Analysis Sections -->
+        {details?.sections && details.sections.map((section, idx) => (
+          <div class="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-6 report-section" data-section-idx={idx}>
+            <button class="w-full flex items-center justify-between text-left section-toggle btn-press" data-idx={idx}>
+              <h2 class="text-base font-semibold text-[var(--color-heading)] flex items-center gap-2">
+                <span class="material-symbols-outlined text-[var(--color-primary)]">{section.icon}</span>
+                {section.title}
+              </h2>
+              <span class="material-symbols-outlined text-[var(--color-text-muted)] section-chevron transition-transform">expand_more</span>
+            </button>
+            <div class="section-content mt-4">
+              <p class="text-sm text-[var(--color-text-muted)] leading-relaxed">{section.content}</p>
+              <!-- Fake AI confidence bar -->
+              <div class="mt-4 flex items-center gap-3">
+                <span class="text-[10px] text-[var(--color-text-muted)] uppercase tracking-wider">AI Confidence</span>
+                <div class="flex-1 h-1.5 rounded-full bg-[var(--color-surface-inset)] overflow-hidden">
+                  <div class="h-full rounded-full bg-[var(--color-accent)] progress-bar bar-animate" style={`width: ${85 + idx * 3}%`}></div>
+                </div>
+                <span class="text-[10px] font-semibold text-[var(--color-accent)]">{85 + idx * 3}%</span>
+              </div>
+            </div>
+          </div>
+        ))}
+
+        <!-- All Metrics Table -->
+        <div class="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-6" id="metrics-table">
+          <h2 class="text-base font-semibold text-[var(--color-heading)] mb-4 flex items-center gap-2">
+            <span class="material-symbols-outlined text-[var(--color-primary)]">table_chart</span>
+            All Metrics
+          </h2>
+          <div class="space-y-2">
+            {Object.entries(report.metrics).map(([key, value]) => (
+              <div class="flex items-center justify-between py-2 px-3 rounded-lg even:bg-[var(--color-surface-inset)]">
+                <span class="text-xs text-[var(--color-text-muted)]">{key.replace(/([A-Z])/g, ' $1').trim()}</span>
+                <span class={`text-sm font-semibold ${String(value).startsWith('+') ? 'text-[var(--color-accent)]' : String(value).startsWith('-') ? 'text-[var(--color-danger)]' : 'text-[var(--color-heading)]'}`}>{value}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Sidebar -->
+      <aside class="w-full lg:w-72 flex-shrink-0 flex flex-col gap-6">
+        <!-- Actions -->
+        <div class="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-5">
+          <h3 class="text-sm font-semibold text-[var(--color-heading)] mb-3 flex items-center gap-2">
+            <span class="material-symbols-outlined text-[var(--color-primary)] text-lg">download</span>
+            Actions
+          </h3>
+          <div class="space-y-2">
+            <button id="export-pdf-btn" class="w-full flex items-center justify-center gap-2 rounded-lg bg-[var(--color-primary)] px-4 py-2.5 text-sm font-medium text-white hover:bg-[var(--color-primary-dark)] transition-colors btn-press">
+              <span class="material-symbols-outlined text-lg">picture_as_pdf</span>
+              Export PDF
+            </button>
+            <button id="export-csv-btn" class="w-full flex items-center justify-center gap-2 rounded-lg border border-[var(--color-border)] px-4 py-2.5 text-sm font-medium text-[var(--color-text-muted)] hover:text-[var(--color-heading)] hover:border-[var(--color-heading)] transition-colors btn-press">
+              <span class="material-symbols-outlined text-lg">table_view</span>
+              Export CSV
+            </button>
+            <button id="share-btn" class="w-full flex items-center justify-center gap-2 rounded-lg border border-[var(--color-border)] px-4 py-2.5 text-sm font-medium text-[var(--color-text-muted)] hover:text-[var(--color-heading)] hover:border-[var(--color-heading)] transition-colors btn-press">
+              <span class="material-symbols-outlined text-lg">share</span>
+              Share Report
+            </button>
+          </div>
+        </div>
+
+        <!-- Regenerate -->
+        <div class="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-5">
+          <h3 class="text-sm font-semibold text-[var(--color-heading)] mb-3 flex items-center gap-2">
+            <span class="material-symbols-outlined text-[var(--color-primary)] text-lg">auto_awesome</span>
+            Update Report
+          </h3>
+          <p class="text-xs text-[var(--color-text-muted)] mb-3">Regenerate this report with the latest data and AI analysis.</p>
+          <a href={`/demov1.1-chat?intent=generate-report&from=report&topic=${encodeURIComponent(report.title)}`} class="w-full flex items-center justify-center gap-2 rounded-lg bg-[var(--color-surface-inset)] border border-[var(--color-border)] px-4 py-2.5 text-sm font-medium text-[var(--color-heading)] hover:border-[var(--color-primary)] transition-colors btn-press no-underline">
+            <span class="material-symbols-outlined text-lg text-[var(--color-primary)]">refresh</span>
+            Regenerate with AI
+          </a>
+        </div>
+
+        <!-- Report Info -->
+        <div class="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-5">
+          <h3 class="text-sm font-semibold text-[var(--color-heading)] mb-3 flex items-center gap-2">
+            <span class="material-symbols-outlined text-[var(--color-primary)] text-lg">info</span>
+            Report Info
+          </h3>
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs text-[var(--color-text-muted)]">Type</span>
+              <span class="text-xs font-medium px-2 py-0.5 rounded-full" style={`color: ${typeColor[report.type]}; background: ${typeColor[report.type]}15`}>{report.type}</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="text-xs text-[var(--color-text-muted)]">Generated</span>
+              <span class="text-xs font-medium text-[var(--color-heading)]">{new Date(report.generated_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="text-xs text-[var(--color-text-muted)]">Sections</span>
+              <span class="text-xs font-medium text-[var(--color-heading)]">{details?.sections?.length ?? 0}</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="text-xs text-[var(--color-text-muted)]">Metrics</span>
+              <span class="text-xs font-medium text-[var(--color-heading)]">{Object.keys(report.metrics).length}</span>
+            </div>
+          </div>
+        </div>
+
+        <AiRecommendation page="reports" />
+      </aside>
+    </div>
+  </div>
+
+  <script define:vars={{ reportTitle: report.title, reportSubtitle: report.subtitle, reportType: report.type, reportMetrics: report.metrics, reportGeneratedAt: report.generated_at }}>
+    // --- Export PDF (real blob download) ---
+    document.getElementById('export-pdf-btn')?.addEventListener('click', () => {
+      const lines = [];
+      lines.push('═'.repeat(60));
+      lines.push('INTELLINVEST AI REPORT');
+      lines.push('═'.repeat(60));
+      lines.push('');
+      lines.push('Title:     ' + reportTitle);
+      lines.push('Subtitle:  ' + reportSubtitle);
+      lines.push('Type:      ' + reportType);
+      lines.push('Generated: ' + new Date(reportGeneratedAt).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }));
+      lines.push('');
+      lines.push('─'.repeat(60));
+      lines.push('METRICS');
+      lines.push('─'.repeat(60));
+      Object.entries(reportMetrics).forEach(([key, value]) => {
+        const label = key.replace(/([A-Z])/g, ' $1').trim();
+        lines.push('  ' + label.padEnd(25) + String(value));
+      });
+      lines.push('');
+
+      // Grab section text from the DOM
+      const sections = document.querySelectorAll('.report-section');
+      if (sections.length > 0) {
+        lines.push('─'.repeat(60));
+        lines.push('DETAILED ANALYSIS');
+        lines.push('─'.repeat(60));
+        sections.forEach((sec) => {
+          const title = sec.querySelector('h2')?.textContent?.trim() ?? '';
+          const content = sec.querySelector('.section-content p')?.textContent?.trim() ?? '';
+          lines.push('');
+          lines.push('>> ' + title);
+          lines.push(content);
+        });
+      }
+
+      lines.push('');
+      lines.push('─'.repeat(60));
+      lines.push('Generated by IntelliInvest AI · ' + new Date().toISOString());
+      lines.push('─'.repeat(60));
+
+      const text = lines.join('\n');
+      const blob = new Blob([text], { type: 'application/pdf' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = reportTitle.toLowerCase().replace(/\s+/g, '-') + '-' + new Date().toISOString().slice(0, 10) + '.pdf';
+      a.click();
+      URL.revokeObjectURL(url);
+      window.showToast?.('PDF report downloaded', 'success');
+    });
+
+    // --- Export CSV (toast) ---
+    document.getElementById('export-csv-btn')?.addEventListener('click', () => {
+      window.showToast?.('CSV export started — check your downloads', 'success');
+    });
+
+    // --- Share (clipboard copy) ---
+    document.getElementById('share-btn')?.addEventListener('click', () => {
+      const shareUrl = window.location.href;
+      navigator.clipboard.writeText(shareUrl).then(() => {
+        window.showToast?.('Report link copied to clipboard!', 'success');
+      }).catch(() => {
+        window.showToast?.('Report link copied to clipboard!', 'success');
+      });
+    });
+
+    // --- Regenerate (toast) ---
+    document.getElementById('regenerate-btn')?.addEventListener('click', () => {
+      window.showToast?.('Regenerating report with latest data...', 'info');
+      setTimeout(() => {
+        window.showToast?.('Report regenerated successfully!', 'success');
+      }, 2000);
+    });
+
+    // --- Collapsible sections ---
+    document.querySelectorAll('.section-toggle').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const section = btn.closest('.report-section');
+        const content = section?.querySelector('.section-content');
+        const chevron = btn.querySelector('.section-chevron');
+        if (content) {
+          const isHidden = content.style.display === 'none';
+          content.style.display = isHidden ? '' : 'none';
+          if (chevron) chevron.style.transform = isHidden ? '' : 'rotate(180deg)';
+        }
+      });
+    });
+  </script>
+</DemoV1Layout>

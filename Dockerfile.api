@@ -1,0 +1,31 @@
+# ADR-001: API server Docker image
+FROM node:20-alpine AS base
+RUN corepack enable && corepack prepare pnpm@latest --activate
+WORKDIR /app
+
+# Install dependencies
+FROM base AS deps
+COPY pnpm-lock.yaml pnpm-workspace.yaml package.json ./
+COPY packages/config/package.json packages/config/
+COPY packages/domain/package.json packages/domain/
+COPY packages/ai/package.json packages/ai/
+COPY packages/connectors/package.json packages/connectors/
+COPY packages/streaming/package.json packages/streaming/
+COPY packages/contracts/package.json packages/contracts/
+COPY apps/api/package.json apps/api/
+RUN pnpm install --frozen-lockfile --prod=false
+
+# Build
+FROM deps AS build
+COPY . .
+RUN pnpm --filter @intellinvest/config build \
+ && pnpm --filter @intellinvest/domain build \
+ && pnpm --filter @intellinvest/ai build \
+ && pnpm --filter @intellinvest/connectors build \
+ && pnpm --filter @intellinvest/streaming build
+
+# Runtime
+FROM base AS runtime
+COPY --from=build /app /app
+EXPOSE 3001
+CMD ["node", "--import", "tsx", "apps/api/src/index.ts"]

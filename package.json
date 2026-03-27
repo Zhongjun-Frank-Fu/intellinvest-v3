@@ -1,0 +1,39 @@
+{
+  "name": "intellinvest-v3",
+  "version": "0.1.0",
+  "private": true,
+  "description": "AI-driven investment advisory platform — monorepo",
+  "type": "module",
+  "scripts": {
+    "dev": "turbo dev",
+    "build": "turbo build",
+    "test": "turbo test",
+    "lint": "eslint 'packages/*/src/**/*.ts' 'apps/*/src/**/*.ts'",
+    "typecheck": "turbo typecheck",
+    "clean": "turbo clean",
+    "format": "prettier --write .",
+    "test:integration": "echo 'Integration tests not yet implemented (Sprint 9)' && exit 0",
+    "test:e2e": "echo 'E2E tests not yet implemented (Sprint 9)' && exit 0",
+    "test:a11y": "echo 'Accessibility tests not yet implemented (Sprint 9)' && exit 0",
+    "seed:demo": "tsx packages/domain/src/seed/seed-demo.ts",
+    "snapshot:portfolios": "tsx scripts/snapshot-portfolios.ts",
+    "seed:prompts": "tsx scripts/seed-prompts.ts"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.0.3",
+    "globals": "^17.4.0",
+    "prettier": "^3.5.0",
+    "turbo": "^2.4.0",
+    "typescript": "^5.7.0",
+    "typescript-eslint": "^8.57.0"
+  },
+  "packageManager": "pnpm@9.15.0",
+  "engines": {
+    "node": ">=20.0.0",
+    "pnpm": ">=9.0.0"
+  },
+  "dependencies": {
+    "tsx": "^4.19.0"
+  }
+}

@@ -1,0 +1,10 @@
+---
+import DemoV1Layout from '../layouts/DemoV1Layout.astro';
+import GoalManager from '../islands/GoalManager';
+---
+
+<DemoV1Layout title="Investment Goals" activeTab="cabin" activeNav="goals">
+  <div class="p-4 lg:p-8 max-w-5xl mx-auto">
+    <GoalManager demo={true} client:load />
+  </div>
+</DemoV1Layout>

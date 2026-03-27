@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "ai/goal-setup-response.schema.json",
+  "title": "GoalSetupResponse",
+  "description": "AI output for goal parameter extraction + sub-intent classification. Used by goal.setup PromptSpec (FEAT-8).",
+  "type": "object",
+  "required": ["ready", "parameters", "missing", "intent_subtype", "confidence"],
+  "additionalProperties": false,
+  "properties": {
+    "ready": {
+      "type": "boolean",
+      "description": "True when title is non-null (for create intent) or always true for list/progress/update intents"
+    },
+    "parameters": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "title": {
+          "type": ["string", "null"],
+          "description": "Goal name, e.g., 'Retirement Fund', '退休基金'"
+        },
+        "target_amount": {
+          "type": ["string", "null"],
+          "description": "Raw numeric string after unit conversion, e.g., '500000'"
+        },
+        "target_date": {
+          "type": ["string", "null"],
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "description": "Target date in YYYY-MM-DD format"
+        },
+        "description": {
+          "type": ["string", "null"],
+          "description": "Optional goal description"
+        },
+        "priority": {
+          "type": ["integer", "null"],
+          "minimum": 1,
+          "maximum": 5,
+          "description": "Goal priority: 1=highest, 5=lowest"
+        }
+      }
+    },
+    "missing": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Parameter key names that are still null or missing"
+    },
+    "intent_subtype": {
+      "type": "string",
+      "enum": ["create", "list", "progress", "update", "advise"],
+      "description": "Sub-intent classification: what the user wants to do with goals"
+    },
+    "clarification_question": {
+      "type": ["string", "null"],
+      "description": "Follow-up question in user's language for missing required fields. Null when ready=true."
+    },
+    "confidence": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1,
+      "description": "Extraction confidence: 0.5 (title only) to 1.0 (all fields)"
+    },
+    "existing_goal_match": {
+      "type": ["string", "null"],
+      "description": "Name of matched existing goal, if user references one"
+    },
+    "update_fields": {
+      "type": ["object", "null"],
+      "description": "Fields to update when intent_subtype='update' (e.g., { target_amount: '600000' } or { status: 'achieved' })",
+      "additionalProperties": true
+    }
+  }
+}

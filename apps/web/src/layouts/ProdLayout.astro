@@ -1,0 +1,1443 @@
+---
+/**
+ * Production Layout — Claude-style tab switcher in header
+ *
+ * Tabs:
+ *   Overview  → Dashboard, Strategy, Tasks, Portfolio, Reports, Market
+ *   Chat      → Chat
+ *   Execution → Execution, Activity
+ *   Community → Community
+ */
+import BaseLayout from './BaseLayout.astro';
+import Toast from '../islands/Toast.tsx';
+import SidebarToggle from '../islands/SidebarToggle.tsx';
+import ThemeToggle from '../islands/ThemeToggle.tsx';
+import ChatSidebar from '../islands/ChatSidebar.tsx';
+import { IS_NEW_USER } from '../lib/auth-state';
+// SSR placeholders — hydrated client-side via resolveAuthState()
+const activeUser = { display_name: 'New User', email: '' };
+const activeStats = { unreadNotifications: 0 };
+// i18n translations loaded via /api/i18n.js (cached static endpoint)
+
+interface Props {
+  title?: string;
+  activeTab: 'cabin' | 'chat' | 'conduct' | 'community' | 'settings';
+  activeNav: string;
+  hideSidebar?: boolean;
+}
+
+const { title = 'Dashboard', activeTab, activeNav, hideSidebar = false } = Astro.props;
+
+const tabs = [
+  { id: 'cabin',     label: 'Overview',   icon: 'home',        href: '/dashboard',      i18nKey: 'tab.overview' },
+  { id: 'chat',      label: 'Chat',       icon: 'chat_bubble', href: '/chat',           i18nKey: 'tab.chat' },
+  { id: 'conduct',   label: 'Execution',  icon: 'gavel',       href: '/execution',      i18nKey: 'tab.execution' },
+  { id: 'community', label: 'Community',  icon: 'group',       href: '/community',      i18nKey: 'tab.community' },
+];
+
+const sidebarGroups: Record<string, { id: string; label: string; href: string; icon: string; i18nKey: string }[]> = {
+  cabin: [
+    { id: 'dashboard',  label: 'Dashboard',  href: '/dashboard',           icon: 'dashboard',         i18nKey: 'nav.dashboard' },
+    { id: 'goals',      label: 'Goals',      href: '/goals',               icon: 'flag',              i18nKey: 'nav.goals' },
+    { id: 'strategies', label: 'Strategy',   href: '/strategies',          icon: 'trending_up',       i18nKey: 'nav.strategy' },
+    { id: 'tasks',      label: 'Tasks',      href: '/tasks',               icon: 'checklist',         i18nKey: 'nav.tasks' },
+    { id: 'portfolio',  label: 'Portfolio',  href: '/portfolio',           icon: 'cases',             i18nKey: 'nav.portfolio' },
+    { id: 'reports',    label: 'Reports',    href: '/reports',             icon: 'bar_chart',         i18nKey: 'nav.reports' },
+    { id: 'market',     label: 'Market',     href: '/market',              icon: 'candlestick_chart', i18nKey: 'nav.market' },
+  ],
+  chat: [],
+  conduct: [
+    { id: 'execution', label: 'Execution', href: '/execution',  icon: 'swap_horiz', i18nKey: 'nav.execution' },
+    { id: 'activity',  label: 'Activity',  href: '/activity',   icon: 'history',    i18nKey: 'nav.activity' },
+  ],
+  community: [
+    { id: 'community', label: 'Community', href: '/community', icon: 'group', i18nKey: 'nav.community' },
+  ],
+  settings: [],
+};
+
+const settingsNavItems = [
+  { id: 'general',       label: 'General',        icon: 'tune',          i18nKey: 'settings.nav.general' },
+  { id: 'notifications', label: 'Notifications',  icon: 'notifications', i18nKey: 'settings.nav.notifications' },
+  { id: 'connections',   label: 'Connections',     icon: 'link',          i18nKey: 'settings.nav.connections' },
+  { id: 'orders',        label: 'Orders',          icon: 'swap_horiz',    i18nKey: 'settings.nav.orders' },
+  { id: 'data',          label: 'Data Controls',   icon: 'database',      i18nKey: 'settings.nav.data' },
+  { id: 'security',      label: 'Security',        icon: 'shield',        i18nKey: 'settings.nav.security' },
+  { id: 'account',       label: 'Account',         icon: 'person',        i18nKey: 'settings.nav.account' },
+];
+
+const navItems = sidebarGroups[activeTab];
+
+const currentPath = Astro.url.pathname.replace(/\/$/, '') || '/';
+
+// Chat sessions sidebar is now handled by React ChatSidebar island (client:load)
+---
+
+<BaseLayout title={`${title} — IntelliInvest`}>
+  <!-- Skip navigation link -->
+  <a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[9999] focus:px-4 focus:py-2 focus:bg-[var(--color-primary)] focus:text-white focus:rounded-lg focus:text-sm focus:font-bold">Skip to main content</a>
+  <div class="flex w-full overflow-hidden" style="height: 100dvh">
+
+    <!-- Sidebar overlay for mobile -->
+    <div id="sidebar-overlay" class="fixed inset-0 bg-black/50 z-40 lg:hidden" style="visibility:hidden;opacity:0;transition:opacity .3s ease"></div>
+
+    <!-- ═══ Sidebar ═══ -->
+    <aside id="app-sidebar" aria-label="Navigation sidebar" class:list={["w-64 flex-shrink-0 flex flex-col bg-[var(--color-surface-alt)] border-r border-[var(--color-border)] max-lg:fixed max-lg:inset-y-0 max-lg:left-0 max-lg:z-50 max-lg:shadow-2xl max-lg:invisible max-lg:-translate-x-full lg:visible lg:translate-x-0", hideSidebar && "lg:hidden"]} style="transition:transform .3s cubic-bezier(.4,0,.2,1)" data-sidebar-mobile>
+      <!-- Fixed top: Logo + Button -->
+      <div class="shrink-0 p-6 pb-3">
+        <div class="flex flex-col mb-5">
+          <a href="/dashboard" class="text-[var(--color-heading)] text-xl font-bold leading-normal tracking-tight logo-hover" data-i18n="brand.name">
+            IntelliInvest
+          </a>
+          <p class="text-[var(--color-primary)] text-xs font-medium uppercase tracking-wider mt-1" data-i18n="brand.subtitle">AI Advisor</p>
+        </div>
+
+        {activeTab === 'chat' && (
+          <button id="new-chat-btn" class="w-full flex items-center justify-center gap-2 bg-[var(--color-primary)] hover:bg-[var(--color-primary-dark)] text-white rounded-lg py-2.5 text-sm font-semibold transition-all shadow-sm shadow-[var(--color-primary)]/20 btn-icon-hover cursor-pointer border-0">
+            <span class="material-symbols-outlined text-sm">add</span>
+            <span>New AI Conversation</span>
+          </button>
+        )}
+      </div>
+
+      <!-- Scrollable middle: Nav / Sessions -->
+      <div class="flex-1 min-h-0 overflow-y-auto px-6 pb-3">
+        {activeTab === 'chat' ? (
+          <ChatSidebar client:load />
+        ) : activeTab === 'settings' ? (
+          <div class="flex flex-col gap-0.5 list-stagger">
+            {settingsNavItems.map((item) => (
+              <button
+                data-settings-tab={item.id}
+                class:list={[
+                  'relative flex items-center gap-3 px-3 py-2.5 min-h-[44px] rounded-xl text-sm font-medium nav-item-unified text-left w-full group focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] focus-visible:outline-none',
+                  item.id === 'general' && 'nav-item-active',
+                  item.id !== 'general' ? 'text-[var(--color-text-muted)]' : '',
+                ]}
+              >
+                {item.id === 'general' && <span class="active-indicator-bar" />}
+                <span class:list={[
+                  'material-symbols-outlined text-xl transition-all duration-200',
+                  item.id !== 'general' && 'group-hover:text-[var(--color-primary)]',
+                ]}>{item.icon}</span>
+                <span class:list={[item.id === 'general' ? 'font-semibold' : '']} data-i18n={item.i18nKey}>{item.label}</span>
+              </button>
+            ))}
+          </div>
+        ) : (
+          <nav aria-label="Main navigation" class="flex flex-col gap-0.5 list-stagger">
+            {navItems.map((item) => (
+              <a
+                href={item.href}
+                aria-current={activeNav === item.id ? 'page' : undefined}
+                class:list={[
+                  'relative flex items-center gap-3 px-3 py-2.5 min-h-[44px] rounded-xl text-sm font-medium nav-item-unified group focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] focus-visible:outline-none',
+                  activeNav === item.id && 'nav-item-active',
+                  !activeNav || activeNav !== item.id ? 'text-[var(--color-text-muted)]' : '',
+                ]}
+              >
+                {activeNav === item.id && <span class="active-indicator-bar" />}
+                <span class:list={[
+                  'material-symbols-outlined text-xl transition-all duration-200',
+                  activeNav === item.id ? '' : 'group-hover:text-[var(--color-primary)]',
+                ]}>{item.icon}</span>
+                <span class:list={[activeNav === item.id ? 'font-semibold' : '']} data-i18n={item.i18nKey}>{item.label}</span>
+              </a>
+            ))}
+          </nav>
+        )}
+      </div>
+
+      <div class="mt-auto">
+        <div class="p-6 border-t border-[var(--color-border)]">
+          <div class="relative" id="sidebar-user-wrapper">
+            <button id="sidebar-user-btn" aria-expanded="false" aria-controls="sidebar-user-popup" class="flex items-center gap-3 w-full text-left rounded-lg p-1 -m-1 transition-colors hover:bg-[var(--color-surface)] focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] focus-visible:outline-none" aria-label="User menu">
+              <div class="h-10 w-10 rounded-full bg-gradient-to-br from-[var(--color-primary)] to-[var(--color-secondary)] flex items-center justify-center text-white font-bold text-sm flex-shrink-0">
+                <span id="user-initials">{activeUser.display_name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase()}</span>
+              </div>
+              <div class="flex flex-col flex-1 min-w-0">
+                <p id="user-display-name" class="text-sm font-medium text-[var(--color-heading)] truncate">{activeUser.display_name}</p>
+                <p class="text-xs text-[var(--color-text-muted)]">{IS_NEW_USER ? 'Free Plan' : 'Pro Plan'}</p>
+              </div>
+              <span class="material-symbols-outlined text-base text-[var(--color-text-muted)]" id="sidebar-user-chevron" style="transition: transform 300ms cubic-bezier(0.4, 0, 0.2, 1)">expand_more</span>
+            </button>
+            <!-- Hover/click popup above avatar -->
+            <div id="sidebar-user-popup" role="menu" class="hidden absolute bottom-full left-0 right-0 mb-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] shadow-2xl z-60 overflow-hidden dropdown-enter">
+              <!-- User info header -->
+              <div class="px-4 py-3 border-b border-[var(--color-border)] bg-[var(--color-surface-inset)]/50">
+                <p id="popup-user-name" class="text-sm font-semibold text-[var(--color-heading)] truncate">{activeUser.display_name}</p>
+                <p id="popup-user-email" class="text-[10px] text-[var(--color-text-muted)] truncate mt-0.5">{activeUser.email || 'demo@intellinvest.dev'}</p>
+                <span id="popup-plan-badge" class="inline-flex items-center gap-1 mt-1.5 px-2 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wider bg-[var(--color-primary)]/10 text-[var(--color-primary)]">
+                  <span class="material-symbols-outlined text-xs">diamond</span>
+                  {IS_NEW_USER ? 'Free' : 'Pro'}
+                </span>
+              </div>
+              <div class="py-1">
+                <a href="/settings" role="menuitem" class="flex items-center gap-3 px-4 py-2.5 text-sm font-medium text-[var(--color-text-muted)] hover:bg-[var(--color-surface-inset)] hover:text-[var(--color-heading)] transition-colors no-underline">
+                  <span class="material-symbols-outlined text-lg icon-spin-hover">settings</span>
+                  <span data-i18n="user.settings">Settings</span>
+                </a>
+                <a href="/activity" role="menuitem" class="flex items-center gap-3 px-4 py-2.5 text-sm font-medium text-[var(--color-text-muted)] hover:bg-[var(--color-surface-inset)] hover:text-[var(--color-heading)] transition-colors no-underline">
+                  <span class="material-symbols-outlined text-lg">history</span>
+                  <span data-i18n="user.activity">Activity</span>
+                </a>
+                <button id="popup-theme-toggle" role="menuitem" class="flex items-center gap-3 px-4 py-2.5 text-sm font-medium text-[var(--color-text-muted)] hover:bg-[var(--color-surface-inset)] hover:text-[var(--color-heading)] transition-colors w-full text-left">
+                  <span class="material-symbols-outlined text-lg" id="popup-theme-icon">dark_mode</span>
+                  <span id="popup-theme-label" data-i18n="user.dark_mode">Dark Mode</span>
+                </button>
+                <div class="my-1 border-t border-[var(--color-border)]"></div>
+                <button role="menuitem" onclick="var b=(document.querySelector('meta[name=api-base-url]')||{}).content||'http://localhost:3001';fetch(b+'/v3/identity/logout',{method:'POST',credentials:'include'}).then(function(){window.showToast&&window.showToast(window.__t__?.('toast.logged_out')||'Logged out','info');setTimeout(function(){window.location.href='/login'},500)}).catch(function(){window.location.href='/login'})" class="flex items-center gap-3 px-4 py-2.5 text-sm font-medium text-[var(--color-danger)] hover:bg-[var(--color-danger)]/10 transition-colors w-full text-left btn-press">
+                  <span class="material-symbols-outlined text-lg">logout</span>
+                  <span data-i18n="user.logout">Log Out</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ═══ Main Area ═══ -->
+    <main id="main-content" class="flex flex-1 flex-col overflow-hidden" style="height: 100dvh">
+      <header class="flex items-center justify-between px-4 lg:px-8 py-3 border-b border-[var(--color-border)] bg-[var(--color-surface-alt)]/95 backdrop-blur-sm sticky top-0 z-10 gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <SidebarToggle client:idle />
+          <div class="flex flex-col gap-0.5 min-w-0 hidden sm:flex">
+          <h2 class="text-lg font-bold text-[var(--color-heading)] tracking-tight">{title}</h2>
+          <div id="header-status-bar" class="flex items-center gap-2 text-xs text-[var(--color-text-muted)]">
+            <span class="flex items-center gap-1">
+              <span class="w-1.5 h-1.5 rounded-full bg-[var(--color-accent)] live-dot"></span>
+              <span id="live-clock" style="font-variant-numeric: tabular-nums; min-width: 5.5em; display: inline-block;"></span>
+            </span>
+            <span class="w-1 h-1 rounded-full bg-[var(--color-border-muted)]"></span>
+            <span class="flex items-center gap-1 text-[var(--color-accent)]">
+              <span class="material-symbols-outlined text-sm">check_circle</span>
+              <span data-i18n="header.synced">Synced</span>
+            </span>
+            <span id="pending-intents-indicator" style="display:none" class="contents">
+              <span class="w-1 h-1 rounded-full bg-[var(--color-border-muted)]"></span>
+              <a href="/execution" class="flex items-center gap-1 text-[var(--color-warning)] hover:underline no-underline">
+                <span class="material-symbols-outlined text-sm">gavel</span>
+                <span id="pending-intents-count">0</span> <span data-i18n="common.pending">pending</span>
+              </a>
+            </span>
+          </div>
+          </div>
+        </div>
+
+        <!-- Center: Tab Switcher -->
+        <div class="flex items-center gap-0.5 p-1 rounded-2xl bg-[var(--color-surface)] border border-[var(--color-border)] overflow-x-auto shrink-0" role="tablist">
+          {tabs.map((tab) => (
+            <a
+              href={tab.href}
+              role="tab"
+              aria-selected={activeTab !== 'settings' && activeTab === tab.id}
+              class:list={[
+                'flex items-center justify-center gap-1.5 px-3 lg:px-4 py-1.5 min-h-[44px] rounded-xl text-xs font-semibold no-underline transition-all duration-200 group active:scale-[0.95]',
+                activeTab !== 'settings' && activeTab === tab.id
+                  ? 'bg-[var(--color-primary)] text-white shadow-sm shadow-[var(--color-primary)]/20'
+                  : 'text-[var(--color-text-muted)] hover:text-[var(--color-heading)] hover:bg-[var(--color-surface-inset)]',
+              ]}
+            >
+              <span class:list={['material-symbols-outlined text-base transition-transform duration-300', activeTab !== 'settings' && activeTab === tab.id ? 'tab-icon-active' : 'group-hover:scale-110 group-hover:rotate-[-6deg]']}>{tab.icon}</span>
+              <span class="hidden sm:inline" data-i18n={tab.i18nKey}>{tab.label}</span>
+            </a>
+          ))}
+        </div>
+
+        <div class="flex items-center gap-3">
+          <div class="relative hidden md:flex items-center justify-end w-48 overflow-visible" id="search-wrapper">
+            <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-[var(--color-text-muted)] text-lg pointer-events-none z-[3]" id="search-icon" style="transition: left 250ms cubic-bezier(0.4,0,0.2,1), color 200ms ease">search</span>
+            <input id="search-input" type="search" placeholder="Search…" aria-label="Search pages and actions" data-i18n-placeholder="header.search" data-i18n-aria="header.search_aria" autocomplete="off" class="w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] pl-9 pr-14 py-1.5 text-sm text-[var(--color-text)] placeholder:text-[var(--color-text-muted)] focus:border-[var(--color-primary)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]" style="transition: min-width 250ms cubic-bezier(0.4, 0, 0.2, 1), border-color 200ms ease, box-shadow 200ms ease" />
+            <kbd class="absolute right-2.5 top-1/2 -translate-y-1/2 text-[9px] font-mono text-[var(--color-text-muted)] bg-[var(--color-surface-inset)] border border-[var(--color-border)] rounded px-1.5 py-0.5 pointer-events-none" id="search-kbd" style="transition: opacity 150ms ease">⌘K</kbd>
+            <!-- Search results dropdown -->
+            <div id="search-dropdown" class="hidden absolute right-0 top-full mt-1.5 w-80 max-h-96 overflow-y-auto rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] shadow-2xl z-60" style="opacity:0; transform: translateY(-4px) scale(0.98); transition: opacity 180ms ease-out, transform 180ms ease-out">
+              <div id="search-results" class="py-1"></div>
+              <div id="search-empty" class="hidden px-4 py-6 text-center">
+                <span class="material-symbols-outlined text-2xl text-[var(--color-text-muted)] mb-1">search_off</span>
+                <p class="text-xs text-[var(--color-text-muted)]" data-i18n="common.search_no_results">No results found</p>
+              </div>
+            </div>
+          </div>
+          <ThemeToggle client:idle />
+          <!-- Notification bell with dropdown -->
+          <div class="relative" id="notif-wrapper">
+            <button aria-label={`Notifications — ${activeStats.unreadNotifications} unread`} aria-expanded="false" aria-controls="notif-dropdown" id="notif-btn" data-tooltip="Notifications" class="relative rounded-lg p-2 text-[var(--color-text-muted)] hover:bg-[var(--color-surface)] hover:text-[var(--color-heading)] transition-colors focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] focus-visible:outline-none btn-press">
+              <span class="material-symbols-outlined text-xl" id="notif-bell-icon">notifications</span>
+              <span id="notif-badge" class="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] flex items-center justify-center rounded-full bg-[var(--color-danger)] text-white text-[9px] font-bold px-1 notif-badge" style="display:none">0</span>
+            </button>
+            <div id="notif-dropdown" role="region" aria-label="Notifications" class="hidden absolute right-0 top-full mt-2 w-80 max-w-[calc(100vw-2rem)] rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] shadow-2xl z-60 overflow-hidden">
+              <div class="px-4 py-3 border-b border-[var(--color-border)] flex items-center justify-between">
+                <p class="text-sm font-semibold text-[var(--color-heading)]" data-i18n="notif.title">Notifications</p>
+                <button id="notif-mark-read-btn" style="display:none" onclick="document.querySelectorAll('.notif-unread-dot').forEach(d=>d.remove());this.style.display='none';window.showToast&&window.showToast(window.__t__?.('notif.all_read')||'All marked as read','info')" class="text-[10px] font-medium text-[var(--color-primary)] hover:underline" data-i18n="notif.mark_read">Mark all read</button>
+              </div>
+              <div class="max-h-72 overflow-y-auto divide-y divide-[var(--color-border)] notif-stagger" id="notif-list">
+                <div class="px-4 py-8 text-center">
+                  <span class="material-symbols-outlined text-2xl text-[var(--color-text-muted)] mb-2">notifications_off</span>
+                  <p class="text-xs text-[var(--color-text-muted)]">No notifications yet</p>
+                </div>
+              </div>
+              <div class="px-4 py-2.5 border-t border-[var(--color-border)] text-center">
+                <a href="/activity" class="text-[10px] font-medium text-[var(--color-primary)] hover:underline no-underline" data-i18n="notif.view_all">View all activity</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <div class="flex-1 overflow-y-scroll scroll-smooth">
+        <slot />
+      </div>
+    </main>
+  </div>
+  <Toast client:idle />
+  <!-- i18n dict: loaded once, cached by browser (instead of ~60KB inlined per page).
+       defer: non-blocking download; runs before DOMContentLoaded, before Astro module scripts. -->
+  <script is:inline src="/api/i18n.js" defer></script>
+  <style is:global>
+    @keyframes toast-in {
+      from { opacity: 0; transform: translateY(12px) scale(0.95); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes toast-out {
+      from { opacity: 1; transform: translateX(0); }
+      to { opacity: 0; transform: translateX(24px); }
+    }
+    @keyframes toast-progress {
+      from { width: 100%; }
+      to { width: 0%; }
+    }
+    /* Desktop: override inline mobile styles */
+    @media (min-width: 1024px) {
+      #app-sidebar {
+        transform: none !important;
+        visibility: visible !important;
+        position: static !important;
+      }
+      #sidebar-overlay {
+        display: none !important;
+      }
+    }
+  </style>
+  <script is:inline>
+    // ═══ All UI handlers wrapped in astro:page-load ═══
+    // ClientRouter (View Transitions) replaces the DOM on navigation & HMR.
+    // <script is:inline> only runs ONCE on first load.
+    // astro:page-load fires on first load AND after every swap → handlers re-attach.
+    function __initProdLayoutHandlers() {
+    // Guard: remove previous document-level listeners to avoid stacking
+    if (window.__prodLayoutCleanup) {
+      window.__prodLayoutCleanup.forEach(function(fn) { fn(); });
+    }
+    window.__prodLayoutCleanup = [];
+
+    // Helper to track document/window listeners for cleanup on re-init
+    function addDocListener(event, handler, options) {
+      document.addEventListener(event, handler, options);
+      window.__prodLayoutCleanup.push(function() {
+        document.removeEventListener(event, handler, options);
+      });
+    }
+    function addWinListener(event, handler) {
+      window.addEventListener(event, handler);
+      window.__prodLayoutCleanup.push(function() {
+        window.removeEventListener(event, handler);
+      });
+    }
+
+    function setupDropdown(btnId, dropdownId, _wrapperId) {
+      const btn = document.getElementById(btnId);
+      const dropdown = document.getElementById(dropdownId);
+      if (!btn || !dropdown) return;
+      function openDropdown() {
+        dropdown.classList.remove('hidden', 'dropdown-exit');
+        dropdown.classList.add('dropdown-enter');
+        btn.setAttribute('aria-expanded', 'true');
+      }
+      function closeDropdown() {
+        if (dropdown.classList.contains('hidden')) return;
+        dropdown.classList.remove('dropdown-enter');
+        dropdown.classList.add('dropdown-exit');
+        btn.setAttribute('aria-expanded', 'false');
+        dropdown.addEventListener('animationend', () => {
+          if (dropdown.classList.contains('dropdown-exit')) {
+            dropdown.classList.add('hidden');
+            dropdown.classList.remove('dropdown-exit');
+          }
+        }, { once: true });
+      }
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        dropdown.classList.contains('hidden') ? openDropdown() : closeDropdown();
+      });
+      // Close on Escape
+      addDocListener('keydown', (e) => {
+        if (e.key === 'Escape' && !dropdown.classList.contains('hidden')) {
+          closeDropdown();
+          btn.focus();
+        }
+      });
+      return { close: closeDropdown };
+    }
+    const notifDropdown = setupDropdown('notif-btn', 'notif-dropdown', 'notif-wrapper');
+    // Bell ring animation + stagger re-trigger on open
+    (() => {
+      const bellIcon = document.getElementById('notif-bell-icon');
+      const notifBtn = document.getElementById('notif-btn');
+      const notifList = document.getElementById('notif-list');
+      if (!bellIcon || !notifBtn) return;
+      notifBtn.addEventListener('click', () => {
+        // Bell shake
+        bellIcon.classList.remove('bell-ring');
+        void bellIcon.offsetWidth;
+        bellIcon.classList.add('bell-ring');
+        // Re-trigger stagger on notification items
+        if (notifList) {
+          notifList.querySelectorAll(':scope > *').forEach((item) => {
+            item.style.animation = 'none';
+            void item.offsetWidth;
+            item.style.animation = '';
+          });
+        }
+      });
+    })();
+    addDocListener('click', () => {
+      notifDropdown?.close();
+    });
+
+    // Sidebar user popup (hover + click)
+    (() => {
+      const wrapper = document.getElementById('sidebar-user-wrapper');
+      const btn = document.getElementById('sidebar-user-btn');
+      const popup = document.getElementById('sidebar-user-popup');
+      const chevron = document.getElementById('sidebar-user-chevron');
+      if (!wrapper || !btn || !popup || !chevron) return;
+
+      let hoverTimer;
+      let isOpen = false;
+
+      function show() {
+        clearTimeout(hoverTimer);
+        popup.classList.remove('hidden', 'dropdown-exit');
+        popup.classList.add('dropdown-enter');
+        chevron.style.transform = 'rotate(180deg)';
+        btn.setAttribute('aria-expanded', 'true');
+        isOpen = true;
+      }
+      function hide() {
+        popup.classList.remove('dropdown-enter');
+        popup.classList.add('dropdown-exit');
+        chevron.style.transform = '';
+        btn.setAttribute('aria-expanded', 'false');
+        isOpen = false;
+        popup.addEventListener('animationend', () => {
+          if (popup.classList.contains('dropdown-exit')) {
+            popup.classList.add('hidden');
+            popup.classList.remove('dropdown-exit');
+          }
+        }, { once: true });
+      }
+
+      // Click toggle
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        isOpen ? hide() : show();
+      });
+
+      // Hover open/close with delay
+      wrapper.addEventListener('mouseenter', () => {
+        clearTimeout(hoverTimer);
+        hoverTimer = window.setTimeout(show, 200);
+      });
+      wrapper.addEventListener('mouseleave', () => {
+        clearTimeout(hoverTimer);
+        hoverTimer = window.setTimeout(hide, 300);
+      });
+
+      // Close on outside click
+      addDocListener('click', (e) => {
+        if (!wrapper.contains(e.target)) hide();
+      });
+
+      // Close on Escape
+      addDocListener('keydown', (e) => {
+        if (e.key === 'Escape' && isOpen) hide();
+      });
+    })();
+
+    // ─── Theme toggle inside user popup ───
+    (function() {
+      var themeBtn = document.getElementById('popup-theme-toggle');
+      var themeIcon = document.getElementById('popup-theme-icon');
+      var themeLabel = document.getElementById('popup-theme-label');
+      if (!themeBtn) return;
+
+      function updateThemeUI() {
+        var isDark = document.documentElement.classList.contains('dark');
+        if (themeIcon) themeIcon.textContent = isDark ? 'light_mode' : 'dark_mode';
+        if (themeLabel) themeLabel.textContent = isDark
+          ? (window.__t__?.('user.light_mode') || 'Light Mode')
+          : (window.__t__?.('user.dark_mode') || 'Dark Mode');
+      }
+      updateThemeUI();
+
+      themeBtn.addEventListener('click', function(e) {
+        e.stopPropagation();
+        // Dispatch the same event the ThemeToggle island uses
+        var isDark = document.documentElement.classList.contains('dark');
+        if (isDark) {
+          document.documentElement.classList.remove('dark');
+          localStorage.setItem('theme', 'light');
+        } else {
+          document.documentElement.classList.add('dark');
+          localStorage.setItem('theme', 'dark');
+        }
+        // Sync with ThemeToggle island (nanostores)
+        window.dispatchEvent(new CustomEvent('theme-changed'));
+        updateThemeUI();
+      });
+
+      // Listen for external theme changes
+      addWinListener('theme-changed', updateThemeUI);
+    })();
+
+    // Live clock
+    function updateClock() {
+      const el = document.getElementById('live-clock');
+      if (el) {
+        el.textContent = new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', second: '2-digit' });
+      }
+    }
+    updateClock();
+    var clockInterval = setInterval(updateClock, 1000);
+    window.__prodLayoutCleanup.push(function() { clearInterval(clockInterval); });
+
+    // ─── Conversation Navigation Manager ───
+    // Chat conversations are now persisted via the API and rendered by the ChatPanel React island.
+    // This manager handles sidebar navigation: "New Chat" → /chat, click history → /chat?conv=ID.
+    // NOTE: This is <script is:inline> — NO TypeScript syntax allowed
+    (function() {
+      var newChatBtn = document.getElementById('new-chat-btn');
+      if (!newChatBtn) return;
+
+      // ── DOM helpers ──
+      function getScrollArea() {
+        var btn = document.getElementById('new-chat-btn');
+        if (!btn) return null;
+        var sb = btn.closest('[data-sidebar-mobile]') || btn.closest('aside');
+        return sb ? sb.querySelector('.flex-1.min-h-0') : null;
+      }
+
+      // ── ensureSessionsList / CSS classes removed — React ChatSidebar handles UI ──
+
+      // ── Auth check + sidebar user hydration ──
+      var _authReady = false;
+      var _currentUser = null;
+      function _hydrateUser(json) {
+        _authReady = true;
+        _currentUser = json.data?.user || json.data || null;
+        if (_currentUser) {
+          var displayName = _currentUser.displayName || _currentUser.display_name || 'User';
+          var email = _currentUser.email || '';
+          var nameEl = document.querySelector('#sidebar-user-btn p.text-sm');
+          var initEl = document.querySelector('#sidebar-user-btn .rounded-full');
+          if (nameEl) nameEl.textContent = displayName;
+          if (initEl) initEl.textContent = displayName.split(' ').map(function(w){return w[0]}).join('').slice(0,2).toUpperCase();
+          // Hydrate popup user info
+          var popupName = document.getElementById('popup-user-name');
+          var popupEmail = document.getElementById('popup-user-email');
+          if (popupName) popupName.textContent = displayName;
+          if (popupEmail) popupEmail.textContent = email;
+          console.log('[auth] Sidebar hydrated:', displayName);
+        }
+        return true;
+      }
+
+      function _autoLogin(apiBase) {
+        // Dev auto-login: try demo account when no session exists
+        return fetch(apiBase + '/v3/identity/login', {
+          method: 'POST', credentials: 'include',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email: 'demo@intellinvest.dev', password: 'DemoUser2026!secure' }),
+        })
+          .then(function(res) {
+            if (!res.ok) return false;
+            return res.json().then(function(json) {
+              if (!json.success) return false;
+              console.log('[auth] Auto-login succeeded');
+              // Now re-fetch /me to hydrate user
+              return fetch(apiBase + '/v3/identity/me', { credentials: 'include' })
+                .then(function(r) { return r.ok ? r.json() : null; })
+                .then(function(j) { return j ? _hydrateUser(j) : true; });
+            });
+          })
+          .catch(function() { return false; });
+      }
+
+      function ensureAuth() {
+        if (_authReady) return Promise.resolve(true);
+        var apiBase = getApiBase();
+        return fetch(apiBase + '/v3/identity/me', {
+          credentials: 'include',
+          signal: AbortSignal.timeout(3000),
+        })
+          .then(function(res) {
+            if (!res.ok) {
+              console.warn('[auth] ensureAuth: not authenticated, status=' + res.status + ' — attempting auto-login');
+              return _autoLogin(apiBase);
+            }
+            return res.json().then(_hydrateUser);
+          })
+          .catch(function(err) { console.warn('[auth] ensureAuth failed:', err); return _autoLogin(getApiBase()); });
+      }
+
+      // ── Conversation sidebar is now managed by React ChatSidebar island ──
+      // This function just dispatches an event for the React island to refresh
+      function loadAndRenderConversations() {
+        window.dispatchEvent(new CustomEvent('chat:conversations-changed'));
+      }
+
+      // ── API base URL helper ──
+      function getApiBase() {
+        var el = document.querySelector('meta[name="api-base-url"]');
+        return el ? el.getAttribute('content') : 'http://localhost:3001';
+      }
+
+      // ── Expose simplified manager ──
+      window.__convManager = {
+        create: function() { window.location.href = '/chat'; },
+        getActiveId: function() {
+          var params = new URLSearchParams(window.location.search);
+          return params.get('conv') || null;
+        },
+        loadConversations: function() { return []; },
+      };
+
+      // ── Button handler ──
+      newChatBtn.dataset.bound = '1';
+      newChatBtn.addEventListener('click', function() {
+        // Create a new conversation via API, then navigate to it
+        var apiBase = getApiBase();
+        fetch(apiBase + '/v3/conversations', {
+          method: 'POST', credentials: 'include',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ title: 'New Chat' })
+        })
+          .then(function(r) { return r.json(); })
+          .then(function(json) {
+            var convId = json && json.data && json.data.id;
+            if (convId) {
+              // Navigate to the new conversation
+              if (window.location.pathname === '/chat') {
+                window.history.replaceState({}, '', '/chat?conv=' + convId);
+                window.dispatchEvent(new CustomEvent('chat:new-conversation', { detail: { convId: convId } }));
+              } else {
+                window.location.href = '/chat?conv=' + convId;
+              }
+              loadAndRenderConversations();
+            } else {
+              // Fallback: just clear chat
+              if (window.location.pathname === '/chat') {
+                window.history.replaceState({}, '', '/chat');
+                window.dispatchEvent(new CustomEvent('chat:new-conversation'));
+              } else {
+                window.location.href = '/chat';
+              }
+            }
+          })
+          .catch(function() {
+            // API unavailable — just navigate to chat
+            if (window.location.pathname === '/chat') {
+              window.history.replaceState({}, '', '/chat');
+              window.dispatchEvent(new CustomEvent('chat:new-conversation'));
+            } else {
+              window.location.href = '/chat';
+            }
+          });
+      });
+
+      // Expose for SPA re-init
+      window.__loadChatConversations = loadAndRenderConversations;
+
+      // ── Auto-login then load conversations (all pages) ──
+      window.__authPromise = ensureAuth().then(function(ok) {
+        if (ok) {
+          loadAndRenderConversations();
+          window.dispatchEvent(new CustomEvent('chat:api-ready'));
+        }
+        return ok;
+      });
+      addWinListener('chat:api-ready', function() {
+        loadAndRenderConversations();
+      });
+    })();
+
+    // ─── Re-init conversation sidebar on SPA navigation ───
+    addDocListener('astro:page-load', function() {
+      if (window.location.pathname !== '/chat') return;
+
+      // Re-attach new-chat-btn handler only if button is new DOM (SPA swap)
+      var newBtn = document.getElementById('new-chat-btn');
+      if (newBtn && !newBtn.dataset.bound) {
+        newBtn.dataset.bound = '1';
+        newBtn.addEventListener('click', function() {
+          var apiBase = getApiBase();
+          fetch(apiBase + '/v3/conversations', {
+            method: 'POST', credentials: 'include',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ title: 'New Chat' })
+          })
+            .then(function(r) { return r.json(); })
+            .then(function(json) {
+              var convId = json && json.data && json.data.id;
+              if (convId) {
+                window.history.replaceState({}, '', '/chat?conv=' + convId);
+                window.dispatchEvent(new CustomEvent('chat:new-conversation', { detail: { convId: convId } }));
+                loadAndRenderConversations();
+              } else {
+                window.history.replaceState({}, '', '/chat');
+                window.dispatchEvent(new CustomEvent('chat:new-conversation'));
+              }
+            })
+            .catch(function() {
+              window.history.replaceState({}, '', '/chat');
+              window.dispatchEvent(new CustomEvent('chat:new-conversation'));
+            });
+        });
+      }
+
+      // Load conversation list from API
+      if (window.__loadChatConversations) {
+        window.__loadChatConversations();
+      }
+    });
+
+    // ─── Notification system: wire to real API ───
+    (function() {
+      var badge = document.getElementById('notif-badge');
+      var list = document.getElementById('notif-list');
+      var markReadBtn = document.getElementById('notif-mark-read-btn');
+      if (!badge || !list) return;
+
+      function getApiBase() {
+        var el = document.querySelector('meta[name="api-base-url"]');
+        return el ? el.getAttribute('content') : 'http://localhost:3001';
+      }
+
+      function timeAgo(dateStr) {
+        var diff = Date.now() - new Date(dateStr).getTime();
+        var mins = Math.floor(diff / 60000);
+        if (mins < 1) return 'just now';
+        if (mins < 60) return mins + 'm ago';
+        var hours = Math.floor(mins / 60);
+        if (hours < 24) return hours + 'h ago';
+        var days = Math.floor(hours / 24);
+        return days + 'd ago';
+      }
+
+      var iconColors = {
+        execution: '#f59e0b',
+        task: '#3b82f6',
+        market: '#10b981',
+        portfolio: '#8b5cf6',
+        system: '#6b7280',
+      };
+
+      function renderNotifications(notifications) {
+        if (!notifications || notifications.length === 0) {
+          list.innerHTML = '<div class="px-4 py-8 text-center"><span class="material-symbols-outlined text-2xl text-[var(--color-text-muted)] mb-2">notifications_off</span><p class="text-xs text-[var(--color-text-muted)]">No notifications yet</p></div>';
+          return;
+        }
+        list.innerHTML = notifications.map(function(n, i) {
+          var color = iconColors[n.type] || '#6b7280';
+          var unreadDot = !n.read ? '<span class="notif-unread-dot absolute top-3 right-3 w-2 h-2 rounded-full bg-[var(--color-primary)]"></span>' : '';
+          return '<a href="' + (n.href || '/activity') + '" class="relative flex items-start gap-3 px-4 py-3 hover:bg-[var(--color-surface-inset)] transition-colors no-underline notif-item" style="animation-delay:' + (i * 40) + 'ms" data-notif-id="' + n.id + '">'
+            + '<span class="material-symbols-outlined text-lg mt-0.5 flex-shrink-0" style="color:' + color + '">' + (n.icon || 'info') + '</span>'
+            + '<div class="flex-1 min-w-0">'
+            + '<p class="text-xs font-semibold text-[var(--color-heading)] truncate">' + (n.title || '') + '</p>'
+            + '<p class="text-[10px] text-[var(--color-text-muted)] truncate mt-0.5">' + (n.description || '') + '</p>'
+            + '</div>'
+            + '<span class="text-[9px] text-[var(--color-text-muted)] whitespace-nowrap flex-shrink-0 mt-0.5">' + timeAgo(n.createdAt || n.created_at) + '</span>'
+            + unreadDot
+            + '</a>';
+        }).join('');
+      }
+
+      function updateBadge(count) {
+        if (count > 0) {
+          badge.textContent = count > 99 ? '99+' : String(count);
+          badge.style.display = '';
+          if (markReadBtn) markReadBtn.style.display = '';
+        } else {
+          badge.style.display = 'none';
+          if (markReadBtn) markReadBtn.style.display = 'none';
+        }
+      }
+
+      function fetchNotifications() {
+        var apiBase = getApiBase();
+        Promise.all([
+          fetch(apiBase + '/v3/notifications?page=1&page_size=10', { credentials: 'include' }).then(function(r) { return r.ok ? r.json() : null; }),
+          fetch(apiBase + '/v3/notifications/unread-count', { credentials: 'include' }).then(function(r) { return r.ok ? r.json() : null; }),
+        ]).then(function(results) {
+          var listData = results[0];
+          var countData = results[1];
+          if (listData && listData.success) {
+            renderNotifications(listData.data.notifications || []);
+          }
+          if (countData && countData.success) {
+            updateBadge(countData.data.unread_count || 0);
+          }
+        }).catch(function(err) {
+          console.warn('[notifications] Failed to fetch:', err);
+        });
+      }
+
+      // Wire "Mark all read" button to real API
+      if (markReadBtn) {
+        // Remove the inline onclick handler
+        markReadBtn.removeAttribute('onclick');
+        markReadBtn.addEventListener('click', function(e) {
+          e.preventDefault();
+          e.stopPropagation();
+          var apiBase = getApiBase();
+          fetch(apiBase + '/v3/notifications/read-all', {
+            method: 'POST', credentials: 'include',
+          }).then(function(res) {
+            if (res.ok) {
+              document.querySelectorAll('.notif-unread-dot').forEach(function(d) { d.remove(); });
+              updateBadge(0);
+              window.showToast && window.showToast(window.__t__?.('notif.all_read') || 'All marked as read', 'info');
+            }
+          }).catch(function() {
+            window.showToast && window.showToast('Failed to mark as read', 'error');
+          });
+        });
+      }
+
+      // Connect SSE for real-time notification updates
+      var _notifSSE = null;
+      var _notifSSEBackoff = 10000; // start at 10s, exponential backoff
+      var _notifSSEMaxBackoff = 300000; // cap at 5 minutes
+      var _notifSSERetryTimer = null;
+
+      function closeNotifSSE() {
+        if (_notifSSERetryTimer) { clearTimeout(_notifSSERetryTimer); _notifSSERetryTimer = null; }
+        if (_notifSSE) { _notifSSE.close(); _notifSSE = null; }
+      }
+
+      function connectNotifSSE() {
+        closeNotifSSE(); // always close previous connection first
+        var apiBase = getApiBase();
+        try {
+          _notifSSE = new EventSource(apiBase + '/v3/notifications/stream', { withCredentials: true });
+        } catch(e) { return; }
+
+        _notifSSE.addEventListener('unread', function(e) {
+          try {
+            var data = JSON.parse(e.data);
+            updateBadge(data.unread_count || 0);
+            _notifSSEBackoff = 10000; // reset backoff on success
+          } catch(err) { /* ignore */ }
+        });
+
+        _notifSSE.addEventListener('notification', function(e) {
+          try {
+            var data = JSON.parse(e.data);
+            updateBadge(data.unread_count || 0);
+            fetchNotifications();
+            _notifSSEBackoff = 10000; // reset backoff on success
+          } catch(err) { /* ignore */ }
+        });
+
+        _notifSSE.onerror = function() {
+          closeNotifSSE();
+          // Exponential backoff: 10s → 20s → 40s → ... → 5min max
+          console.warn('[notifications] SSE error, reconnecting in ' + (_notifSSEBackoff / 1000) + 's');
+          _notifSSERetryTimer = setTimeout(connectNotifSSE, _notifSSEBackoff);
+          _notifSSEBackoff = Math.min(_notifSSEBackoff * 2, _notifSSEMaxBackoff);
+        };
+
+        // Register for cleanup on re-init
+        window.__prodLayoutCleanup.push(closeNotifSSE);
+      }
+
+      // Load notifications after auth is ready
+      function initNotifications() {
+        fetchNotifications();
+        connectNotifSSE();
+        // Refresh every 60 seconds as fallback
+        var notifPollInterval = setInterval(fetchNotifications, 60000);
+        window.__prodLayoutCleanup.push(function() { clearInterval(notifPollInterval); });
+      }
+
+      // Wait for auth to be ready before fetching
+      if (window.__authPromise) {
+        window.__authPromise.then(function(ok) {
+          if (ok) initNotifications();
+        });
+      } else {
+        // Fallback: try after a short delay
+        setTimeout(initNotifications, 2000);
+      }
+
+      // Re-fetch when dropdown opens (ensure fresh data)
+      var notifBtn = document.getElementById('notif-btn');
+      if (notifBtn) {
+        notifBtn.addEventListener('click', function() {
+          fetchNotifications();
+        });
+      }
+    })();
+
+    // ─── Search command palette ───
+    const _t = window.__t__;
+    const searchIndex = [
+      { label: 'Dashboard',    desc: _t?.('search.desc_dashboard')  ?? 'Overview & daily tasks',           icon: 'dashboard',         href: '/dashboard',       tags: 'home overview summary' },
+      { label: 'Strategies',   desc: _t?.('search.desc_strategies') ?? 'AI-generated investment plans',    icon: 'trending_up',       href: '/strategies',      tags: 'strategy plan allocation' },
+      { label: 'Tasks',        desc: _t?.('search.desc_tasks')      ?? 'Daily investment tasks',           icon: 'checklist',         href: '/tasks',           tags: 'todo action daily' },
+      { label: 'Portfolio',    desc: _t?.('search.desc_portfolio')  ?? 'Holdings & asset allocation',      icon: 'cases',             href: '/portfolio',       tags: 'holdings positions assets stocks' },
+      { label: 'Reports',      desc: _t?.('search.desc_reports')   ?? 'Performance & analytics',          icon: 'bar_chart',         href: '/reports',         tags: 'analytics performance chart report' },
+      { label: 'Market',       desc: _t?.('search.desc_market')    ?? 'Market data & sentiment',          icon: 'candlestick_chart', href: '/market',          tags: 'news sentiment indices stocks sector' },
+      { label: 'Chat',         desc: _t?.('search.desc_chat')      ?? 'AI strategy assistant',            icon: 'chat_bubble',       href: '/chat',            tags: 'ai assistant conversation ask' },
+      { label: 'Execution',    desc: _t?.('search.desc_execution') ?? 'Trade approval & conduct',         icon: 'gavel',             href: '/execution',       tags: 'trade order approve reject execute' },
+      { label: 'Activity',     desc: _t?.('search.desc_activity')  ?? 'Audit trail & history',            icon: 'history',           href: '/activity',        tags: 'audit log history trace events' },
+      { label: 'Community',    desc: _t?.('search.desc_community') ?? 'Shared strategies & discussions',  icon: 'group',             href: '/community',       tags: 'social leaderboard discuss share' },
+      { label: 'Settings',     desc: _t?.('search.desc_settings')  ?? 'Account & preferences',            icon: 'settings',          href: '/settings',        tags: 'profile preferences notification theme account' },
+    ];
+
+    // Quick actions — commands that navigate to a page with intent
+    const quickActions = [
+      { label: 'New AI Conversation',      desc: 'Start a fresh chat',                     icon: 'add_comment',       href: '/chat',                            tags: 'new chat conversation' },
+      { label: 'Set a Goal',               desc: 'Define an investment goal',               icon: 'flag',              href: '/chat?intent=goal',                tags: 'goal target objective set create' },
+      { label: 'Create Strategy',          desc: 'Build an AI-powered strategy',            icon: 'auto_awesome',      href: '/chat?intent=strategy',            tags: 'strategy create generate build new' },
+      { label: 'Generate Report',          desc: 'Create a performance report',             icon: 'summarize',         href: '/chat?intent=report',              tags: 'report generate performance analytics' },
+      { label: 'Generate Tasks',           desc: 'Run daily AI task generation',            icon: 'bolt',              href: '/tasks',                           tags: 'task generate daily run' },
+      { label: 'Review Portfolio',         desc: 'Analyze your holdings',                   icon: 'query_stats',       href: '/chat?intent=portfolio',           tags: 'portfolio review analyze rebalance holdings' },
+      { label: 'Analyze Stock',            desc: 'Get AI analysis on a ticker',             icon: 'analytics',         href: '/chat?intent=analyze',             tags: 'stock analyze ticker quote price aapl msft' },
+    ];
+
+    const searchInput = document.getElementById('search-input');
+    const searchDropdown = document.getElementById('search-dropdown');
+    const searchResults = document.getElementById('search-results');
+    const searchEmpty = document.getElementById('search-empty');
+    const searchKbd = document.getElementById('search-kbd');
+    let searchHighlight = -1;
+    let convSearchTimer;
+    let cachedConversations = null;
+
+    // Show ⌘K on Mac, Ctrl+K elsewhere
+    if (searchKbd && !/Mac|iPod|iPhone|iPad/.test(navigator.platform)) {
+      searchKbd.textContent = 'Ctrl K';
+    }
+
+    function _searchApiBase() {
+      const el = document.querySelector('meta[name="api-base-url"]');
+      return el ? el.getAttribute('content') : 'http://localhost:3001';
+    }
+
+    function _appendGroup(container, label) {
+      const g = document.createElement('div');
+      g.className = 'px-3 pt-2.5 pb-1 text-[10px] font-bold text-[var(--color-text-muted)] uppercase tracking-wider';
+      g.textContent = label;
+      container.appendChild(g);
+    }
+
+    function _appendItem(container, item, globalIdx) {
+      const a = document.createElement('a');
+      a.href = item.href;
+      a.className = 'flex items-center gap-3 px-3 py-2.5 hover:bg-[var(--color-surface-inset)] transition-colors no-underline search-result search-result-animate';
+      a.style.animationDelay = `${globalIdx * 25}ms`;
+      a.dataset.idx = String(globalIdx);
+      const rightIcon = item.action ? 'keyboard_return' : 'arrow_forward';
+      const labelStyle = item.action ? 'text-[var(--color-primary)]' : 'text-[var(--color-heading)]';
+      a.innerHTML = `
+        <span class="material-symbols-outlined text-lg text-[var(--color-text-muted)] transition-all">${item.icon}</span>
+        <div class="flex-1 min-w-0">
+          <p class="text-sm font-medium ${labelStyle} truncate">${item.label}</p>
+          <p class="text-[10px] text-[var(--color-text-muted)] truncate">${item.desc}</p>
+        </div>
+        <span class="material-symbols-outlined text-sm text-[var(--color-text-muted)] opacity-0">${rightIcon}</span>
+      `;
+      container.appendChild(a);
+    }
+
+    function renderSearchResults(query) {
+      if (!searchResults || !searchDropdown || !searchEmpty) return;
+      const q = query.toLowerCase().trim();
+
+      // Filter pages
+      const pageMatches = q
+        ? searchIndex.filter(item =>
+            item.label.toLowerCase().includes(q) ||
+            item.desc.toLowerCase().includes(q) ||
+            item.tags.includes(q))
+        : searchIndex;
+
+      // Filter quick actions (only when typing)
+      const actionMatches = q
+        ? quickActions.filter(item =>
+            item.label.toLowerCase().includes(q) ||
+            item.desc.toLowerCase().includes(q) ||
+            item.tags.includes(q))
+        : [];
+
+      searchResults.innerHTML = '';
+      searchHighlight = -1;
+      let idx = 0;
+
+      // Show actions first when query matches
+      if (actionMatches.length > 0) {
+        _appendGroup(searchResults, window.__t__?.('search.actions') ?? 'Actions');
+        actionMatches.forEach(item => {
+          _appendItem(searchResults, { ...item, action: true }, idx++);
+        });
+      }
+
+      // Pages section
+      if (pageMatches.length > 0) {
+        _appendGroup(searchResults, window.__t__?.('search.pages') ?? 'Pages');
+        pageMatches.forEach(item => {
+          _appendItem(searchResults, item, idx++);
+        });
+      }
+
+      // If there's a query, also search conversations asynchronously
+      if (q && q.length >= 2) {
+        clearTimeout(convSearchTimer);
+        convSearchTimer = setTimeout(() => searchConversations(q, idx), 250);
+      }
+
+      if (idx === 0 && (!q || q.length < 2)) {
+        // Show all pages when empty
+        _appendGroup(searchResults, window.__t__?.('search.pages') ?? 'Pages');
+        searchIndex.forEach(item => {
+          _appendItem(searchResults, item, idx++);
+        });
+      }
+
+      searchEmpty.classList.toggle('hidden', idx > 0);
+    }
+
+    function searchConversations(query, startIdx) {
+      if (!searchResults) return;
+      const apiBase = _searchApiBase();
+
+      // Use cached conversations or fetch fresh
+      const promise = cachedConversations
+        ? Promise.resolve(cachedConversations)
+        : fetch(apiBase + '/v3/conversations?page=1&page_size=50', { credentials: 'include' })
+            .then(r => r.ok ? r.json() : null)
+            .then(json => {
+              if (json?.success) {
+                // API returns data as array directly or data.conversations
+                cachedConversations = Array.isArray(json.data) ? json.data : (json.data?.conversations || []);
+                // Cache expires after 30 seconds
+                setTimeout(() => { cachedConversations = null; }, 30000);
+                return cachedConversations;
+              }
+              return [];
+            })
+            .catch(() => []);
+
+      promise.then(conversations => {
+        if (!conversations || conversations.length === 0) return;
+        const q = query.toLowerCase();
+        const matches = conversations.filter(c =>
+          (c.title || '').toLowerCase().includes(q)
+        ).slice(0, 5);
+
+        if (matches.length === 0) return;
+
+        // Don't overwrite if user already typed something different
+        if (searchInput?.value.toLowerCase().trim() !== query) return;
+
+        _appendGroup(searchResults, window.__t__?.('search.conversations') ?? 'Conversations');
+        let idx = startIdx;
+        matches.forEach(c => {
+          _appendItem(searchResults, {
+            label: c.title || 'Untitled',
+            desc: _convTimeAgo(c.updatedAt || c.updated_at || c.createdAt || c.created_at),
+            icon: 'chat_bubble_outline',
+            href: '/chat?conv=' + c.id,
+          }, idx++);
+        });
+
+        searchEmpty?.classList.add('hidden');
+      });
+    }
+
+    function _convTimeAgo(dateStr) {
+      if (!dateStr) return '';
+      const diff = Date.now() - new Date(dateStr).getTime();
+      const mins = Math.floor(diff / 60000);
+      if (mins < 60) return mins + 'm ago';
+      const hours = Math.floor(mins / 60);
+      if (hours < 24) return hours + 'h ago';
+      return Math.floor(hours / 24) + 'd ago';
+    }
+
+    let searchOpenTimer;
+    const searchWrapper = document.getElementById('search-wrapper');
+
+    function expandSearchInput() {
+      if (!searchInput || !searchWrapper) return;
+      const wrapperW = searchWrapper.offsetWidth;   // ~192px
+      const expandedW = 320;
+      // Input stays in flow (flex justify-end grows it leftward)
+      // Use minWidth to override flex shrinking
+      searchInput.style.minWidth = expandedW + 'px';
+      searchInput.style.flexShrink = '0';
+      // Move search icon to track input's left padding area
+      // Input left edge = wrapperRight - expandedW, icon should be 12px from that
+      if (searchIconEl) {
+        searchIconEl.style.left = (wrapperW - expandedW + 12) + 'px';
+      }
+      // Fade out ⌘K badge
+      if (searchKbd) {
+        searchKbd.style.opacity = '0';
+      }
+    }
+
+    function collapseSearchInput() {
+      if (!searchInput) return;
+      searchInput.style.minWidth = '';
+      searchInput.style.flexShrink = '';
+      // Reset search icon position
+      if (searchIconEl) {
+        searchIconEl.style.left = '';
+      }
+      // Restore ⌘K badge
+      if (searchKbd) {
+        searchKbd.style.opacity = '';
+      }
+    }
+
+    function openSearch() {
+      if (!searchDropdown || !searchInput) return;
+      // Phase 1: expand input (250ms)
+      expandSearchInput();
+      renderSearchResults(searchInput.value);
+      // Phase 2: after input expansion, fade in dropdown
+      clearTimeout(searchOpenTimer);
+      searchOpenTimer = window.setTimeout(() => {
+        searchDropdown.classList.remove('hidden');
+        // trigger reflow then animate in
+        void searchDropdown.offsetWidth;
+        searchDropdown.style.opacity = '1';
+        searchDropdown.style.transform = 'translateY(0) scale(1)';
+      }, 200);
+    }
+
+    function closeSearch() {
+      if (!searchDropdown) return;
+      clearTimeout(searchOpenTimer);
+      // Fade out dropdown first
+      searchDropdown.style.opacity = '0';
+      searchDropdown.style.transform = 'translateY(-4px) scale(0.98)';
+      // After dropdown fade (180ms), collapse input and hide
+      setTimeout(() => {
+        searchDropdown.classList.add('hidden');
+        collapseSearchInput();
+      }, 180);
+      searchHighlight = -1;
+    }
+
+    const searchIconEl = document.getElementById('search-icon');
+    searchInput?.addEventListener('focus', () => {
+      openSearch();
+      // Search icon pulse animation
+      if (searchIconEl) {
+        searchIconEl.classList.remove('search-icon-active');
+        void searchIconEl.offsetWidth;
+        searchIconEl.classList.add('search-icon-active');
+      }
+    });
+    searchInput?.addEventListener('blur', () => {
+      // Reset search icon
+      if (searchIconEl) {
+        searchIconEl.classList.remove('search-icon-active');
+      }
+    });
+    searchInput?.addEventListener('input', () => {
+      renderSearchResults(searchInput.value);
+    });
+
+    // Keyboard nav within search
+    searchInput?.addEventListener('keydown', (e) => {
+      const items = searchResults?.querySelectorAll('.search-result') ?? [];
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        searchHighlight = Math.min(searchHighlight + 1, items.length - 1);
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        searchHighlight = Math.max(searchHighlight - 1, 0);
+      } else if (e.key === 'Enter' && searchHighlight >= 0 && items[searchHighlight]) {
+        e.preventDefault();
+        items[searchHighlight].click();
+        return;
+      } else if (e.key === 'Escape') {
+        closeSearch();
+        searchInput.blur();
+        return;
+      } else {
+        return;
+      }
+      items.forEach((el, i) => {
+        el.classList.toggle('bg-[var(--color-surface-inset)]', i === searchHighlight);
+        // Pop the icon of highlighted result
+        const icon = el.querySelector('.material-symbols-outlined');
+        if (icon) {
+          if (i === searchHighlight) {
+            icon.style.fontVariationSettings = "'FILL' 1";
+            icon.style.color = 'var(--color-primary)';
+          } else {
+            icon.style.fontVariationSettings = '';
+            icon.style.color = '';
+          }
+        }
+      });
+      items[searchHighlight]?.scrollIntoView({ block: 'nearest' });
+    });
+
+    // Ctrl+K / Cmd+K shortcut
+    addDocListener('keydown', (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
+        e.preventDefault();
+        searchInput?.focus();
+        searchInput?.select();
+      }
+    });
+
+    // Close search on outside click (also check input/dropdown since they may extend beyond wrapper)
+    addDocListener('click', (e) => {
+      const wrapper = document.getElementById('search-wrapper');
+      const target = e.target;
+      if (wrapper && !wrapper.contains(target) && !searchInput?.contains(target) && !searchDropdown?.contains(target)) {
+        closeSearch();
+      }
+    });
+
+    // G+key navigation shortcuts (vim-style: press G then a letter)
+    let gPressed = false;
+    let gTimer;
+    const gShortcuts = {
+      d: '/dashboard',       // Dashboard
+      c: '/chat',            // Chat
+      s: '/strategies',      // Strategies
+      p: '/portfolio',       // Portfolio
+      e: '/execution',       // Execution
+      m: '/market',          // Market
+    };
+    addDocListener('keydown', (e) => {
+      // Skip if user is typing in an input/textarea
+      const tag = e.target?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      if (e.key === 'g' && !e.metaKey && !e.ctrlKey) {
+        gPressed = true;
+        clearTimeout(gTimer);
+        gTimer = window.setTimeout(() => { gPressed = false; }, 800);
+        return;
+      }
+      if (gPressed) {
+        gPressed = false;
+        clearTimeout(gTimer);
+        if (e.key === 't') {
+          // Toggle theme
+          e.preventDefault();
+          const isDark = document.documentElement.classList.contains('dark');
+          document.documentElement.classList.toggle('dark', !isDark);
+          localStorage.setItem('theme', !isDark ? 'dark' : 'light');
+          const _tTheme = window.__t__;
+          window.showToast?.(!isDark ? (_tTheme?.('toast.theme_dark') ?? 'Switched to dark mode') : (_tTheme?.('toast.theme_light') ?? 'Switched to light mode'), 'info');
+          return;
+        }
+        const href = gShortcuts[e.key];
+        if (href) {
+          e.preventDefault();
+          window.location.href = href;
+        }
+      }
+    });
+
+    // ─── i18n runtime ───
+    (() => {
+      const TRANSLATIONS = window.__I18N_DICT__;
+      if (!TRANSLATIONS) return;
+
+      function getI18nLang() {
+        try {
+          const s = JSON.parse(localStorage.getItem('intellinvest-settings') || '{}');
+          const l = s['pref-language'] || 'en';
+          return ['en', 'zh', 'es'].includes(l) ? l : 'en';
+        } catch { return 'en'; }
+      }
+
+      function applyI18n(lang) {
+        const l = lang || getI18nLang();
+        document.querySelectorAll('[data-i18n]').forEach((el) => {
+          const val = TRANSLATIONS[el.dataset.i18n]?.[l] ?? TRANSLATIONS[el.dataset.i18n]?.['en'];
+          if (val) el.textContent = val;
+        });
+        document.querySelectorAll('[data-i18n-placeholder]').forEach((el) => {
+          const val = TRANSLATIONS[el.dataset.i18nPlaceholder]?.[l] ?? TRANSLATIONS[el.dataset.i18nPlaceholder]?.['en'];
+          if (val) el.placeholder = val;
+        });
+        document.querySelectorAll('[data-i18n-aria]').forEach((el) => {
+          const val = TRANSLATIONS[el.dataset.i18nAria]?.[l] ?? TRANSLATIONS[el.dataset.i18nAria]?.['en'];
+          if (val) el.setAttribute('aria-label', val);
+        });
+        document.documentElement.lang = l;
+      }
+
+      // Expose globally so pages and settings can call it
+      window.__applyI18n__ = applyI18n;
+
+      // Global translate helper for scripts (toast messages, dynamic text)
+      window.__t__ = function(key, fallback) {
+        const l = getI18nLang();
+        return TRANSLATIONS[key]?.[l] ?? TRANSLATIONS[key]?.['en'] ?? fallback ?? key;
+      };
+
+      // Apply on load
+      applyI18n();
+
+      // Listen for language changes from settings page
+      addWinListener('intellinvest:lang-change', (e) => {
+        applyI18n(e.detail?.lang);
+      });
+    })();
+
+    // Count-up animation for stat numbers
+    document.querySelectorAll('[data-count-target]').forEach((el) => {
+      const target = parseFloat(el.getAttribute('data-count-target') || '0');
+      const prefix = el.getAttribute('data-count-prefix') || '';
+      const suffix = el.getAttribute('data-count-suffix') || '';
+      const decimals = parseInt(el.getAttribute('data-count-decimals') || '0');
+      const duration = 800;
+      const start = performance.now();
+      function tick(now) {
+        const elapsed = now - start;
+        const progress = Math.min(elapsed / duration, 1);
+        const eased = 1 - Math.pow(1 - progress, 3); // ease-out cubic
+        const current = target * eased;
+        el.textContent = prefix + current.toLocaleString('en-US', { minimumFractionDigits: decimals, maximumFractionDigits: decimals }) + suffix;
+        if (progress < 1) requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    });
+
+    } // end __initProdLayoutHandlers
+
+    // Run immediately for initial page load (inline script runs synchronously)
+    __initProdLayoutHandlers();
+    // Re-run after every View Transition / HMR swap (DOM is replaced, listeners lost)
+    document.addEventListener('astro:after-swap', __initProdLayoutHandlers);
+  </script>
+  <script is:inline>
+  {
+    const PUBLIC_PATHS = ['/login', '/register', '/', '/index', '/onboarding'];
+    const path = window.location.pathname;
+    if (!PUBLIC_PATHS.includes(path) && !path.startsWith('/demov1')) {
+      // Wait for ensureAuth (which includes auto-login) before deciding to redirect
+      // The ensureAuth IIFE sets window.__authPromise so we can await it
+      (async () => {
+        try {
+          // Wait for ensureAuth + auto-login to complete first
+          if (window.__authPromise) {
+            var authOk = await window.__authPromise;
+            if (authOk) return; // Auth succeeded (possibly via auto-login)
+          }
+          // Double-check /me in case auth happened between ensureAuth and this check
+          var apiBase = (document.querySelector('meta[name=api-base-url]') || {}).content || 'http://localhost:3001';
+          const res = await fetch(apiBase + '/v3/identity/me', {
+            credentials: 'include',
+            signal: AbortSignal.timeout(3000),
+          });
+          if (!res.ok) {
+            const returnUrl = encodeURIComponent(window.location.pathname + window.location.search);
+            window.location.href = '/login?redirect=' + returnUrl;
+            return;
+          }
+          // Hydrate sidebar with real user info
+          var json = await res.json();
+          var user = json.data?.user || json.data;
+          if (user) {
+            var displayName = user.displayName || user.display_name || 'User';
+            var nameEl = document.querySelector('#sidebar-user-btn p.text-sm');
+            var initEl = document.querySelector('#sidebar-user-btn .rounded-full');
+            if (nameEl) nameEl.textContent = displayName;
+            if (initEl) initEl.textContent = displayName.split(' ').map(function(w){return w[0]}).join('').slice(0,2).toUpperCase();
+          }
+        } catch {
+          console.warn('[auth] API unavailable — skipping auth check');
+        }
+      })();
+    }
+  }
+  </script>
+  <script>
+    // ─── Layout: hydrate user name + notification badge from API ───
+    import { resolveAuthState } from '../lib/auth-state';
+    import { api } from '../lib/api-client';
+
+    document.addEventListener('astro:page-load', async () => {
+      try {
+        const user = await resolveAuthState();
+        if (user) {
+          const name = (user as any).display_name ?? (user as any).displayName ?? '';
+          const nameEl = document.getElementById('user-display-name');
+          const initialsEl = document.getElementById('user-initials');
+          if (nameEl && name) nameEl.textContent = name;
+          if (initialsEl && name) initialsEl.textContent = name.split(' ').map((w: string) => w[0]).join('').slice(0, 2).toUpperCase();
+        }
+      } catch { /* ignore */ }
+
+      try {
+        const notifs = await api.notifications.list(1, 10);
+        const items = (notifs as any).items ?? [];
+        const total = (notifs as any).total ?? items.length;
+        const badge = document.getElementById('notif-badge');
+        if (badge) {
+          if (total > 0) { badge.textContent = String(total); badge.style.display = ''; }
+          else { badge.style.display = 'none'; }
+        }
+        // Populate notification dropdown
+        const list = document.getElementById('notif-list');
+        const markBtn = document.getElementById('notif-mark-read-btn');
+        if (list && items.length > 0) {
+          if (markBtn) markBtn.style.display = '';
+          list.innerHTML = items.map((n: any) => {
+            const icon = n.icon ?? 'notifications';
+            const color = n.color ?? 'var(--color-primary)';
+            const unread = !n.read;
+            return `<div class="flex gap-3 px-4 py-3 hover:bg-[var(--color-surface-inset)] transition-colors">
+              <div class="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0" style="background:${color}15">
+                <span class="material-symbols-outlined text-sm" style="color:${color}">${icon}</span>
+              </div>
+              <div class="flex-1 min-w-0">
+                <div class="flex items-start gap-2">
+                  <p class="text-xs font-medium truncate ${unread ? 'text-[var(--color-heading)]' : 'text-[var(--color-text-muted)]'}">${n.title ?? 'Notification'}</p>
+                  ${unread ? '<span class="notif-unread-dot w-1.5 h-1.5 rounded-full bg-[var(--color-primary)] flex-shrink-0 mt-1.5"></span>' : ''}
+                </div>
+                <p class="text-[10px] text-[var(--color-text-muted)] truncate mt-0.5">${n.description ?? n.message ?? ''}</p>
+              </div>
+            </div>`;
+          }).join('');
+        }
+      } catch { /* ignore */ }
+
+      // Pending execution intents
+      try {
+        const exec = await api.execution.list(1, 1);
+        const pending = (exec as any).items?.filter((i: any) => i.status === 'proposed').length ?? 0;
+        const indicator = document.getElementById('pending-intents-indicator');
+        const countEl = document.getElementById('pending-intents-count');
+        if (indicator && countEl && pending > 0) {
+          countEl.textContent = String(pending);
+          indicator.style.display = '';
+        }
+      } catch { /* ignore */ }
+    });
+  </script>
+</BaseLayout>

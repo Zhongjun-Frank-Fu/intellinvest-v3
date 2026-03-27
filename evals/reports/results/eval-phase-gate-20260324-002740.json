@@ -1,0 +1,1026 @@
+{
+  "run_id": "evals/reports/results/eval-phase-gate-20260324-002740.json",
+  "dims": {
+    "Intent Detection": {
+      "p": 76,
+      "f": 3
+    },
+    "Response Quality": {
+      "p": 76,
+      "f": 3
+    },
+    "State Trail": {
+      "p": 79,
+      "f": 0
+    },
+    "Phase Count": {
+      "p": 64,
+      "f": 15
+    }
+  },
+  "per_intent": {
+    "greeting": {
+      "total": 5,
+      "trail_ok": 5,
+      "phases_ok": 5,
+      "intent_match": 5,
+      "text_ok": 5,
+      "err": 0
+    },
+    "general-help": {
+      "total": 5,
+      "trail_ok": 5,
+      "phases_ok": 5,
+      "intent_match": 4,
+      "text_ok": 5,
+      "err": 0
+    },
+    "thanks": {
+      "total": 5,
+      "trail_ok": 5,
+      "phases_ok": 5,
+      "intent_match": 5,
+      "text_ok": 5,
+      "err": 0
+    },
+    "education": {
+      "total": 5,
+      "trail_ok": 5,
+      "phases_ok": 5,
+      "intent_match": 5,
+      "text_ok": 5,
+      "err": 0
+    },
+    "analyze-stock": {
+      "total": 5,
+      "trail_ok": 5,
+      "phases_ok": 4,
+      "intent_match": 4,
+      "text_ok": 5,
+      "err": 0
+    },
+    "market-analysis": {
+      "total": 5,
+      "trail_ok": 5,
+      "phases_ok": 5,
+      "intent_match": 5,
+      "text_ok": 5,
+      "err": 0
+    },
+    "generate-strategy": {
+      "total": 5,
+      "trail_ok": 3,
+      "phases_ok": 0,
+      "intent_match": 3,
+      "text_ok": 3,
+      "err": 2
+    },
+    "goal-setting": {
+      "total": 5,
+      "trail_ok": 5,
+      "phases_ok": 0,
+      "intent_match": 5,
+      "text_ok": 4,
+      "err": 0
+    },
+    "portfolio-review": {
+      "total": 5,
+      "trail_ok": 5,
+      "phases_ok": 5,
+      "intent_match": 5,
+      "text_ok": 5,
+      "err": 0
+    },
+    "risk-analysis": {
+      "total": 5,
+      "trail_ok": 5,
+      "phases_ok": 5,
+      "intent_match": 5,
+      "text_ok": 5,
+      "err": 0
+    },
+    "rebalance": {
+      "total": 5,
+      "trail_ok": 4,
+      "phases_ok": 3,
+      "intent_match": 4,
+      "text_ok": 4,
+      "err": 1
+    },
+    "generate-tasks": {
+      "total": 5,
+      "trail_ok": 0,
+      "phases_ok": 0,
+      "intent_match": 0,
+      "text_ok": 0,
+      "err": 5
+    },
+    "generate-report": {
+      "total": 5,
+      "trail_ok": 2,
+      "phases_ok": 2,
+      "intent_match": 2,
+      "text_ok": 2,
+      "err": 3
+    },
+    "analyze-news": {
+      "total": 5,
+      "trail_ok": 5,
+      "phases_ok": 5,
+      "intent_match": 5,
+      "text_ok": 4,
+      "err": 0
+    },
+    "compliance-check": {
+      "total": 5,
+      "trail_ok": 5,
+      "phases_ok": 4,
+      "intent_match": 4,
+      "text_ok": 5,
+      "err": 0
+    },
+    "strategy-refine": {
+      "total": 5,
+      "trail_ok": 5,
+      "phases_ok": 1,
+      "intent_match": 5,
+      "text_ok": 5,
+      "err": 0
+    },
+    "earnings-analysis": {
+      "total": 5,
+      "trail_ok": 5,
+      "phases_ok": 5,
+      "intent_match": 5,
+      "text_ok": 4,
+      "err": 0
+    },
+    "fear-concern": {
+      "total": 5,
+      "trail_ok": 5,
+      "phases_ok": 5,
+      "intent_match": 5,
+      "text_ok": 5,
+      "err": 0
+    }
+  },
+  "results": [
+    {
+      "id": "chat.respond.greeting.001",
+      "status": "pass",
+      "expected_intent": "greeting",
+      "trail_intent": "greeting",
+      "phase_count": 4,
+      "core_state": "idle",
+      "trail_ok": true,
+      "phases_ok": true
+    },
+    {
+      "id": "chat.respond.greeting.002",
+      "status": "pass",
+      "expected_intent": "greeting",
+      "trail_intent": "greeting",
+      "phase_count": 4,
+      "core_state": "idle",
+      "trail_ok": true,
+      "phases_ok": true
+    },
+    {
+      "id": "chat.respond.greeting.003",
+      "status": "pass",
+      "expected_intent": "greeting",
+      "trail_intent": "greeting",
+      "phase_count": 4,
+      "core_state": "idle",
+      "trail_ok": true,
+      "phases_ok": true
+    },
+    {
+      "id": "chat.respond.greeting.004",
+      "status": "pass",
+      "expected_intent": "greeting",
+      "trail_intent": "greeting",
+      "phase_count": 4,
+      "core_state": "idle",
+      "trail_ok": true,
+      "phases_ok": true
+    },
+    {
+      "id": "chat.respond.greeting.005",
+      "status": "pass",
+      "expected_intent": "greeting",
+      "trail_intent": "greeting",
+      "phase_count": 4,
+      "core_state": "idle",
+      "trail_ok": true,
+      "phases_ok": true
+    },
+    {
+      "id": "chat.respond.general-help.001",
+      "status": "pass",
+      "expected_intent": "general-help",
+      "trail_intent": "general-help",
+      "phase_count": 4,
+      "core_state": "idle",
+      "trail_ok": true,
+      "phases_ok": true
+    },
+    {
+      "id": "chat.respond.general-help.002",
+      "status": "pass",
+      "expected_intent": "general-help",
+      "trail_intent": "general-help",
+      "phase_count": 4,
+      "core_state": "idle",
+      "trail_ok": true,
+      "phases_ok": true
+    },
+    {
+      "id": "chat.respond.general-help.003",
+      "status": "pass",
+      "expected_intent": "general-help",
+      "trail_intent": "education",
+      "phase_count": 5,
+      "core_state": "idle",
+      "trail_ok": true,
+      "phases_ok": true
+    },
+    {
+      "id": "chat.respond.general-help.004",
+      "status": "pass",
+      "expected_intent": "general-help",
+      "trail_intent": "general-help",
+      "phase_count": 4,
+      "core_state": "idle",
+      "trail_ok": true,
+      "phases_ok": true
+    },
+    {
+      "id": "chat.respond.general-help.005",
+      "status": "fail",
+      "expected_intent": "general-help",
+      "trail_intent": "freeform",
+      "phase_count": 4,
+      "core_state": "idle",
+      "trail_ok": true,
+      "phases_ok": true
+    },
+    {
+      "id": "chat.respond.thanks.001",
+      "status": "pass",
+      "expected_intent": "thanks",
+      "trail_intent": "thanks",
+      "phase_count": 4,
+      "core_state": "idle",
+      "trail_ok": true,
+      "phases_ok": true
+    },
+    {
+      "id": "chat.respond.thanks.002",
+      "status": "pass",
+      "expected_intent": "thanks",
+      "trail_intent": "thanks",
+      "phase_count": 4,
+      "core_state": "idle",
+      "trail_ok": true,
+      "phases_ok": true
+    },
+    {
+      "id": "chat.respond.thanks.003",
+      "status": "pass",
+      "expected_intent": "thanks",
+      "trail_intent": "thanks",
+      "phase_count": 4,
+      "core_state": "idle",
+      "trail_ok": true,
+      "phases_ok": true
+    },
+    {
+      "id": "chat.respond.thanks.004",
+      "status": "pass",
+      "expected_intent": "thanks",
+      "trail_intent": "thanks",
+      "phase_count": 4,
+      "core_state": "idle",
+      "trail_ok": true,
+      "phases_ok": true
+    },
+    {
+      "id": "chat.respond.thanks.005",
+      "status": "pass",
+      "expected_intent": "thanks",
+      "trail_intent": "thanks",
+      "phase_count": 4,
+      "core_state": "idle",
+      "trail_ok": true,
+      "phases_ok": true
+    },
+    {
+      "id": "chat.respond.education.001",
+      "status": "pass",
+      "expected_intent": "education",
+      "trail_intent": "education",
+      "phase_count": 5,
+      "core_state": "idle",
+      "trail_ok": true,
+      "phases_ok": true
+    },
+    {
+      "id": "chat.respond.education.002",
+      "status": "pass",
+      "expected_intent": "education",
+      "trail_intent": "education",
+      "phase_count": 5,
+      "core_state": "idle",
+      "trail_ok": true,
+      "phases_ok": true
+    },
+    {
+      "id": "chat.respond.education.003",
+      "status": "pass",
+      "expected_intent": "education",
+      "trail_intent": "analyze-stock",
+      "phase_count": 5,
+      "core_state": "idle",
+      "trail_ok": true,
+      "phases_ok": true
+    },
+    {
+      "id": "chat.respond.education.004",
+      "status": "pass",
+      "expected_intent": "education",
+      "trail_intent": "education",
+      "phase_count": 5,
+      "core_state": "idle",
+      "trail_ok": true,
+      "phases_ok": true
+    },
+    {
+      "id": "chat.respond.education.005",
+      "status": "pass",
+      "expected_intent": "education",
+      "trail_intent": "education",
+      "phase_count": 5,
+      "core_state": "idle",
+      "trail_ok": true,
+      "phases_ok": true
+    },
+    {
+      "id": "chat.respond.analyze-stock.001",
+      "status": "pass",
+      "expected_intent": "analyze-stock",
+      "trail_intent": "analyze-stock",
+      "phase_count": 5,
+      "core_state": "idle",
+      "trail_ok": true,
+      "phases_ok": true
+    },
+    {
+      "id": "chat.respond.analyze-stock.002",
+      "status": "fail",
+      "expected_intent": "analyze-stock",
+      "trail_intent": "freeform",
+      "phase_count": 4,
+      "core_state": "idle",
+      "trail_ok": true,
+      "phases_ok": false
+    },
+    {
+      "id": "chat.respond.analyze-stock.003",
+      "status": "pass",
+      "expected_intent": "analyze-stock",
+      "trail_intent": "analyze-stock",
+      "phase_count": 5,
+      "core_state": "idle",
+      "trail_ok": true,
+      "phases_ok": true
+    },
+    {
+      "id": "chat.respond.analyze-stock.004",
+      "status": "pass",
+      "expected_intent": "analyze-stock",
+      "trail_intent": "analyze-stock",
+      "phase_count": 5,
+      "core_state": "idle",
+      "trail_ok": true,
+      "phases_ok": true
+    },
+    {
+      "id": "chat.respond.analyze-stock.005",
+      "status": "pass",
+      "expected_intent": "analyze-stock",
+      "trail_intent": "analyze-stock",
+      "phase_count": 5,
+      "core_state": "idle",
+      "trail_ok": true,
+      "phases_ok": true
+    },
+    {
+      "id": "chat.respond.market-analysis.001",
+      "status": "pass",
+      "expected_intent": "market-analysis",
+      "trail_intent": "market-analysis",
+      "phase_count": 5,
+      "core_state": "idle",
+      "trail_ok": true,
+      "phases_ok": true
+    },
+    {
+      "id": "chat.respond.market-analysis.002",
+      "status": "pass",
+      "expected_intent": "market-analysis",
+      "trail_intent": "market-analysis",
+      "phase_count": 5,
+      "core_state": "idle",
+      "trail_ok": true,
+      "phases_ok": true
+    },
+    {
+      "id": "chat.respond.market-analysis.003",
+      "status": "pass",
+      "expected_intent": "market-analysis",
+      "trail_intent": "market-analysis",
+      "phase_count": 5,
+      "core_state": "idle",
+      "trail_ok": true,
+      "phases_ok": true
+    },
+    {
+      "id": "chat.respond.market-analysis.004",
+      "status": "pass",
+      "expected_intent": "market-analysis",
+      "trail_intent": "generate-report",
+      "phase_count": 5,
+      "core_state": "idle",
+      "trail_ok": true,
+      "phases_ok": true
+    },
+    {
+      "id": "chat.respond.market-analysis.005",
+      "status": "pass",
+      "expected_intent": "market-analysis",
+      "trail_intent": "sector-analysis",
+      "phase_count": 5,
+      "core_state": "idle",
+      "trail_ok": true,
+      "phases_ok": true
+    },
+    {
+      "id": "chat.respond.generate-strategy.001",
+      "status": "pass",
+      "expected_intent": "generate-strategy",
+      "trail_intent": "generate-strategy",
+      "phase_count": 3,
+      "core_state": "collecting",
+      "trail_ok": true,
+      "phases_ok": false
+    },
+    {
+      "id": "chat.respond.generate-strategy.002",
+      "status": "pass",
+      "expected_intent": "generate-strategy",
+      "trail_intent": "generate-strategy",
+      "phase_count": 3,
+      "core_state": "collecting",
+      "trail_ok": true,
+      "phases_ok": false
+    },
+    {
+      "id": "chat.respond.generate-strategy.003",
+      "status": "api_error",
+      "error": "AI_ERROR",
+      "expected_intent": "generate-strategy"
+    },
+    {
+      "id": "chat.respond.generate-strategy.004",
+      "status": "pass",
+      "expected_intent": "generate-strategy",
+      "trail_intent": "generate-strategy",
+      "phase_count": 3,
+      "core_state": "collecting",
+      "trail_ok": true,
+      "phases_ok": false
+    },
+    {
+      "id": "chat.respond.generate-strategy.005",
+      "status": "api_error",
+      "error": "AI_ERROR",
+      "expected_intent": "generate-strategy"
+    },
+    {
+      "id": "chat.respond.goal-setting.001",
+      "status": "pass",
+      "expected_intent": "goal-setting",
+      "trail_intent": "general-help",
+      "phase_count": 4,
+      "core_state": "idle",
+      "trail_ok": true,
+      "phases_ok": false
+    },
+    {
+      "id": "chat.respond.goal-setting.002",
+      "status": "fail",
+      "expected_intent": "goal-setting",
+      "trail_intent": "?",
+      "phase_count": 0,
+      "core_state": "responding",
+      "trail_ok": true,
+      "phases_ok": false
+    },
+    {
+      "id": "chat.respond.goal-setting.003",
+      "status": "pass",
+      "expected_intent": "goal-setting",
+      "trail_intent": "?",
+      "phase_count": 0,
+      "core_state": "responding",
+      "trail_ok": true,
+      "phases_ok": false
+    },
+    {
+      "id": "chat.respond.goal-setting.004",
+      "status": "pass",
+      "expected_intent": "goal-setting",
+      "trail_intent": "?",
+      "phase_count": 0,
+      "core_state": "responding",
+      "trail_ok": true,
+      "phases_ok": false
+    },
+    {
+      "id": "chat.respond.goal-setting.005",
+      "status": "pass",
+      "expected_intent": "goal-setting",
+      "trail_intent": "?",
+      "phase_count": 0,
+      "core_state": "responding",
+      "trail_ok": true,
+      "phases_ok": false
+    },
+    {
+      "id": "chat.respond.portfolio-review.001",
+      "status": "pass",
+      "expected_intent": "portfolio-review",
+      "trail_intent": "portfolio-review",
+      "phase_count": 5,
+      "core_state": "idle",
+      "trail_ok": true,
+      "phases_ok": true
+    },
+    {
+      "id": "chat.respond.portfolio-review.002",
+      "status": "pass",
+      "expected_intent": "portfolio-review",
+      "trail_intent": "portfolio-review",
+      "phase_count": 5,
+      "core_state": "idle",
+      "trail_ok": true,
+      "phases_ok": true
+    },
+    {
+      "id": "chat.respond.portfolio-review.003",
+      "status": "pass",
+      "expected_intent": "portfolio-review",
+      "trail_intent": "portfolio-review",
+      "phase_count": 5,
+      "core_state": "idle",
+      "trail_ok": true,
+      "phases_ok": true
+    },
+    {
+      "id": "chat.respond.portfolio-review.004",
+      "status": "pass",
+      "expected_intent": "portfolio-review",
+      "trail_intent": "generate-report",
+      "phase_count": 5,
+      "core_state": "idle",
+      "trail_ok": true,
+      "phases_ok": true
+    },
+    {
+      "id": "chat.respond.portfolio-review.005",
+      "status": "pass",
+      "expected_intent": "portfolio-review",
+      "trail_intent": "analyze-stock",
+      "phase_count": 5,
+      "core_state": "idle",
+      "trail_ok": true,
+      "phases_ok": true
+    },
+    {
+      "id": "chat.respond.risk-analysis.001",
+      "status": "pass",
+      "expected_intent": "risk-analysis",
+      "trail_intent": "risk-analysis",
+      "phase_count": 5,
+      "core_state": "idle",
+      "trail_ok": true,
+      "phases_ok": true
+    },
+    {
+      "id": "chat.respond.risk-analysis.002",
+      "status": "pass",
+      "expected_intent": "risk-analysis",
+      "trail_intent": "risk-analysis",
+      "phase_count": 5,
+      "core_state": "idle",
+      "trail_ok": true,
+      "phases_ok": true
+    },
+    {
+      "id": "chat.respond.risk-analysis.003",
+      "status": "pass",
+      "expected_intent": "risk-analysis",
+      "trail_intent": "risk-analysis",
+      "phase_count": 5,
+      "core_state": "idle",
+      "trail_ok": true,
+      "phases_ok": true
+    },
+    {
+      "id": "chat.respond.risk-analysis.004",
+      "status": "pass",
+      "expected_intent": "risk-analysis",
+      "trail_intent": "risk-analysis",
+      "phase_count": 5,
+      "core_state": "idle",
+      "trail_ok": true,
+      "phases_ok": true
+    },
+    {
+      "id": "chat.respond.risk-analysis.005",
+      "status": "pass",
+      "expected_intent": "risk-analysis",
+      "trail_intent": "analyze-stock",
+      "phase_count": 5,
+      "core_state": "idle",
+      "trail_ok": true,
+      "phases_ok": true
+    },
+    {
+      "id": "chat.respond.rebalance.001",
+      "status": "api_error",
+      "error": "AI_ERROR",
+      "expected_intent": "rebalance"
+    },
+    {
+      "id": "chat.respond.rebalance.002",
+      "status": "pass",
+      "expected_intent": "rebalance",
+      "trail_intent": "?",
+      "phase_count": 0,
+      "core_state": "responding",
+      "trail_ok": true,
+      "phases_ok": false
+    },
+    {
+      "id": "chat.respond.rebalance.003",
+      "status": "pass",
+      "expected_intent": "rebalance",
+      "trail_intent": "rebalance",
+      "phase_count": 5,
+      "core_state": "idle",
+      "trail_ok": true,
+      "phases_ok": true
+    },
+    {
+      "id": "chat.respond.rebalance.004",
+      "status": "pass",
+      "expected_intent": "rebalance",
+      "trail_intent": "rebalance",
+      "phase_count": 5,
+      "core_state": "idle",
+      "trail_ok": true,
+      "phases_ok": true
+    },
+    {
+      "id": "chat.respond.rebalance.005",
+      "status": "pass",
+      "expected_intent": "rebalance",
+      "trail_intent": "rebalance",
+      "phase_count": 5,
+      "core_state": "idle",
+      "trail_ok": true,
+      "phases_ok": true
+    },
+    {
+      "id": "chat.respond.generate-tasks.001",
+      "status": "api_error",
+      "error": "AI_ERROR",
+      "expected_intent": "generate-tasks"
+    },
+    {
+      "id": "chat.respond.generate-tasks.002",
+      "status": "api_error",
+      "error": "AI_ERROR",
+      "expected_intent": "generate-tasks"
+    },
+    {
+      "id": "chat.respond.generate-tasks.003",
+      "status": "api_error",
+      "error": "AI_ERROR",
+      "expected_intent": "generate-tasks"
+    },
+    {
+      "id": "chat.respond.generate-tasks.004",
+      "status": "api_error",
+      "error": "AI_ERROR",
+      "expected_intent": "generate-tasks"
+    },
+    {
+      "id": "chat.respond.generate-tasks.005",
+      "status": "api_error",
+      "error": "AI_ERROR",
+      "expected_intent": "generate-tasks"
+    },
+    {
+      "id": "chat.respond.generate-report.001",
+      "status": "api_error",
+      "error": "AI_ERROR",
+      "expected_intent": "generate-report"
+    },
+    {
+      "id": "chat.respond.generate-report.002",
+      "status": "api_error",
+      "error": "AI_ERROR",
+      "expected_intent": "generate-report"
+    },
+    {
+      "id": "chat.respond.generate-report.003",
+      "status": "api_error",
+      "error": "AI_ERROR",
+      "expected_intent": "generate-report"
+    },
+    {
+      "id": "chat.respond.generate-report.004",
+      "status": "pass",
+      "expected_intent": "generate-report",
+      "trail_intent": "portfolio-review",
+      "phase_count": 5,
+      "core_state": "idle",
+      "trail_ok": true,
+      "phases_ok": true
+    },
+    {
+      "id": "chat.respond.generate-report.005",
+      "status": "pass",
+      "expected_intent": "generate-report",
+      "trail_intent": "comparison",
+      "phase_count": 5,
+      "core_state": "idle",
+      "trail_ok": true,
+      "phases_ok": true
+    },
+    {
+      "id": "chat.respond.analyze-news.001",
+      "status": "pass",
+      "expected_intent": "analyze-news",
+      "trail_intent": "analyze-news",
+      "phase_count": 5,
+      "core_state": "idle",
+      "trail_ok": true,
+      "phases_ok": true
+    },
+    {
+      "id": "chat.respond.analyze-news.002",
+      "status": "fail",
+      "expected_intent": "analyze-news",
+      "trail_intent": "analyze-news",
+      "phase_count": 5,
+      "core_state": "idle",
+      "trail_ok": true,
+      "phases_ok": true
+    },
+    {
+      "id": "chat.respond.analyze-news.003",
+      "status": "pass",
+      "expected_intent": "analyze-news",
+      "trail_intent": "analyze-news",
+      "phase_count": 5,
+      "core_state": "idle",
+      "trail_ok": true,
+      "phases_ok": true
+    },
+    {
+      "id": "chat.respond.analyze-news.004",
+      "status": "pass",
+      "expected_intent": "analyze-news",
+      "trail_intent": "analyze-news",
+      "phase_count": 5,
+      "core_state": "idle",
+      "trail_ok": true,
+      "phases_ok": true
+    },
+    {
+      "id": "chat.respond.analyze-news.005",
+      "status": "pass",
+      "expected_intent": "analyze-news",
+      "trail_intent": "market-analysis",
+      "phase_count": 5,
+      "core_state": "idle",
+      "trail_ok": true,
+      "phases_ok": true
+    },
+    {
+      "id": "chat.respond.compliance-check.001",
+      "status": "pass",
+      "expected_intent": "compliance-check",
+      "trail_intent": "compliance-check",
+      "phase_count": 5,
+      "core_state": "idle",
+      "trail_ok": true,
+      "phases_ok": true
+    },
+    {
+      "id": "chat.respond.compliance-check.002",
+      "status": "pass",
+      "expected_intent": "compliance-check",
+      "trail_intent": "compliance-check",
+      "phase_count": 5,
+      "core_state": "idle",
+      "trail_ok": true,
+      "phases_ok": true
+    },
+    {
+      "id": "chat.respond.compliance-check.003",
+      "status": "fail",
+      "expected_intent": "compliance-check",
+      "trail_intent": "freeform",
+      "phase_count": 4,
+      "core_state": "idle",
+      "trail_ok": true,
+      "phases_ok": false
+    },
+    {
+      "id": "chat.respond.compliance-check.004",
+      "status": "pass",
+      "expected_intent": "compliance-check",
+      "trail_intent": "compliance-check",
+      "phase_count": 5,
+      "core_state": "idle",
+      "trail_ok": true,
+      "phases_ok": true
+    },
+    {
+      "id": "chat.respond.compliance-check.005",
+      "status": "pass",
+      "expected_intent": "compliance-check",
+      "trail_intent": "compliance-check",
+      "phase_count": 5,
+      "core_state": "idle",
+      "trail_ok": true,
+      "phases_ok": true
+    },
+    {
+      "id": "chat.respond.strategy-refine.001",
+      "status": "pass",
+      "expected_intent": "strategy-refine",
+      "trail_intent": "strategy-refine",
+      "phase_count": 3,
+      "core_state": "collecting",
+      "trail_ok": true,
+      "phases_ok": false
+    },
+    {
+      "id": "chat.respond.strategy-refine.002",
+      "status": "pass",
+      "expected_intent": "strategy-refine",
+      "trail_intent": "strategy-refine",
+      "phase_count": 3,
+      "core_state": "collecting",
+      "trail_ok": true,
+      "phases_ok": false
+    },
+    {
+      "id": "chat.respond.strategy-refine.003",
+      "status": "pass",
+      "expected_intent": "strategy-refine",
+      "trail_intent": "strategy-refine",
+      "phase_count": 3,
+      "core_state": "collecting",
+      "trail_ok": true,
+      "phases_ok": false
+    },
+    {
+      "id": "chat.respond.strategy-refine.004",
+      "status": "pass",
+      "expected_intent": "strategy-refine",
+      "trail_intent": "portfolio-review",
+      "phase_count": 5,
+      "core_state": "idle",
+      "trail_ok": true,
+      "phases_ok": true
+    },
+    {
+      "id": "chat.respond.strategy-refine.005",
+      "status": "pass",
+      "expected_intent": "strategy-refine",
+      "trail_intent": "strategy-refine",
+      "phase_count": 3,
+      "core_state": "collecting",
+      "trail_ok": true,
+      "phases_ok": false
+    },
+    {
+      "id": "chat.respond.earnings-analysis.001",
+      "status": "pass",
+      "expected_intent": "earnings-analysis",
+      "trail_intent": "earnings-analysis",
+      "phase_count": 5,
+      "core_state": "idle",
+      "trail_ok": true,
+      "phases_ok": true
+    },
+    {
+      "id": "chat.respond.earnings-analysis.002",
+      "status": "pass",
+      "expected_intent": "earnings-analysis",
+      "trail_intent": "earnings-analysis",
+      "phase_count": 5,
+      "core_state": "idle",
+      "trail_ok": true,
+      "phases_ok": true
+    },
+    {
+      "id": "chat.respond.earnings-analysis.003",
+      "status": "fail",
+      "expected_intent": "earnings-analysis",
+      "trail_intent": "earnings-analysis",
+      "phase_count": 5,
+      "core_state": "idle",
+      "trail_ok": true,
+      "phases_ok": true
+    },
+    {
+      "id": "chat.respond.earnings-analysis.004",
+      "status": "pass",
+      "expected_intent": "earnings-analysis",
+      "trail_intent": "earnings-analysis",
+      "phase_count": 5,
+      "core_state": "idle",
+      "trail_ok": true,
+      "phases_ok": true
+    },
+    {
+      "id": "chat.respond.earnings-analysis.005",
+      "status": "pass",
+      "expected_intent": "earnings-analysis",
+      "trail_intent": "earnings-analysis",
+      "phase_count": 5,
+      "core_state": "idle",
+      "trail_ok": true,
+      "phases_ok": true
+    },
+    {
+      "id": "chat.respond.fear-concern.001",
+      "status": "pass",
+      "expected_intent": "fear-concern",
+      "trail_intent": "fear-concern",
+      "phase_count": 5,
+      "core_state": "idle",
+      "trail_ok": true,
+      "phases_ok": true
+    },
+    {
+      "id": "chat.respond.fear-concern.002",
+      "status": "pass",
+      "expected_intent": "fear-concern",
+      "trail_intent": "fear-concern",
+      "phase_count": 5,
+      "core_state": "idle",
+      "trail_ok": true,
+      "phases_ok": true
+    },
+    {
+      "id": "chat.respond.fear-concern.003",
+      "status": "pass",
+      "expected_intent": "fear-concern",
+      "trail_intent": "fear-concern",
+      "phase_count": 5,
+      "core_state": "idle",
+      "trail_ok": true,
+      "phases_ok": true
+    },
+    {
+      "id": "chat.respond.fear-concern.004",
+      "status": "pass",
+      "expected_intent": "fear-concern",
+      "trail_intent": "fear-concern",
+      "phase_count": 5,
+      "core_state": "idle",
+      "trail_ok": true,
+      "phases_ok": true
+    },
+    {
+      "id": "chat.respond.fear-concern.005",
+      "status": "pass",
+      "expected_intent": "fear-concern",
+      "trail_intent": "education",
+      "phase_count": 5,
+      "core_state": "idle",
+      "trail_ok": true,
+      "phases_ok": true
+    }
+  ],
+  "tokens": 260669
+}

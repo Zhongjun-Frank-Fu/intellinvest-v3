@@ -1,0 +1,30 @@
+---
+/**
+ * /goals/detail?id=xxx — Goal detail page
+ *
+ * This is a single statically-generated page. The goal ID is read from the
+ * URL query parameter (?id=xxx) by the GoalDetail React island at runtime.
+ * This approach works with SSG (output: 'static') because we don't need a
+ * separate HTML file per goal — the island handles all data fetching.
+ */
+import ProdLayout from '../../layouts/ProdLayout.astro';
+import GoalDetail from '../../islands/GoalDetail';
+import { IS_NEW_USER } from '../../lib/auth-state';
+---
+
+<ProdLayout title="Goal Details" activeTab="cabin" activeNav="goals">
+  <div class="p-4 lg:p-8 max-w-5xl mx-auto page-enter">
+    <!-- Breadcrumb — title is static at build time, updated by island at runtime -->
+    <nav class="flex items-center gap-1.5 text-xs text-[var(--color-text-muted)] mb-5">
+      <a href="/goals" class="hover:text-[var(--color-heading)] transition-colors flex items-center gap-1">
+        <span class="material-symbols-outlined text-sm">flag</span>
+        Goals
+      </a>
+      <span class="material-symbols-outlined text-[10px]">chevron_right</span>
+      <span id="goal-breadcrumb-title" class="text-[var(--color-heading)] font-medium">Details</span>
+    </nav>
+
+    <!-- goalId="" tells the island to read from URL params -->
+    <GoalDetail goalId="" client:load />
+  </div>
+</ProdLayout>

@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://intellinvest.dev/schemas/ai/task-setup-response.schema.json",
+  "title": "Task Setup Response",
+  "description": "任务管理 sub-intent 分类 + 参数提取 — use_case: task.setup",
+  "type": "object",
+  "properties": {
+    "intent_subtype": {
+      "type": "string",
+      "enum": ["today", "generate", "complete", "summary"],
+      "description": "任务操作子意图"
+    },
+    "strategy_name": {
+      "type": ["string", "null"],
+      "description": "策略名称（用于 generate sub-intent）"
+    },
+    "task_identifier": {
+      "type": ["string", "null"],
+      "description": "任务标识片段（用于 complete sub-intent）"
+    },
+    "action": {
+      "type": ["string", "null"],
+      "enum": ["complete", "skip", null],
+      "default": "complete",
+      "description": "完成操作类型"
+    },
+    "note": {
+      "type": ["string", "null"],
+      "maxLength": 500,
+      "description": "完成/跳过备注"
+    },
+    "time_range": {
+      "type": ["string", "null"],
+      "enum": ["today", "this_week", "this_month", null],
+      "default": "today",
+      "description": "时间范围"
+    },
+    "date": {
+      "type": ["string", "null"],
+      "format": "date",
+      "description": "指定日期 (YYYY-MM-DD)"
+    },
+    "confidence": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1,
+      "description": "分类置信度"
+    }
+  },
+  "required": ["intent_subtype", "confidence"],
+  "additionalProperties": false
+}

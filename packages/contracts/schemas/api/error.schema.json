@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://intellinvest.dev/schemas/api/error.schema.json",
+  "title": "API Error",
+  "description": "统一 API 错误格式，包含错误码、描述与可选详情",
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string",
+      "pattern": "^E[0-9]{4}$",
+      "description": "错误码，格式 E{category}{module}{sequence}，如 E3010",
+      "examples": ["E1001", "E2050", "E3020", "E4030", "E5001", "E9001"]
+    },
+    "message": {
+      "type": "string",
+      "minLength": 1,
+      "description": "人类可读错误描述"
+    },
+    "details": {
+      "type": "object",
+      "description": "校验错误详情、上下文信息等",
+      "additionalProperties": true
+    }
+  },
+  "required": ["code", "message"],
+  "additionalProperties": false
+}

@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://intellinvest.dev/schemas/api/pagination.schema.json",
+  "title": "Pagination",
+  "description": "分页请求参数与响应元数据",
+
+  "$defs": {
+    "PaginationParams": {
+      "type": "object",
+      "title": "Pagination Request Parameters",
+      "description": "分页请求参数",
+      "properties": {
+        "page": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 1,
+          "description": "页码（从 1 开始）"
+        },
+        "page_size": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100,
+          "default": 20,
+          "description": "每页条数"
+        },
+        "sort_by": {
+          "type": "string",
+          "description": "排序字段"
+        },
+        "sort_order": {
+          "type": "string",
+          "enum": ["asc", "desc"],
+          "default": "desc",
+          "description": "排序方向"
+        }
+      },
+      "additionalProperties": false
+    },
+
+    "PaginationMeta": {
+      "type": "object",
+      "title": "Pagination Response Metadata",
+      "description": "分页响应元数据",
+      "properties": {
+        "total": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "总记录数"
+        },
+        "page": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "当前页码"
+        },
+        "page_size": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "每页条数"
+        }
+      },
+      "required": ["total", "page", "page_size"],
+      "additionalProperties": false
+    }
+  }
+}

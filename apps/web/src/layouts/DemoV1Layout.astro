@@ -1,0 +1,830 @@
+---
+/**
+ * Demo v1.1 Layout — Claude-style tab switcher in header
+ *
+ * Tabs:
+ *   Overview  → Dashboard, Strategy, Tasks, Portfolio, Reports, Market
+ *   Chat      → Chat
+ *   Execution → Execution, Activity
+ *   Community → Community
+ */
+import BaseLayout from './BaseLayout.astro';
+import Toast from '../islands/Toast.tsx';
+import SidebarToggle from '../islands/SidebarToggle.tsx';
+import ThemeToggle from '../islands/ThemeToggle.tsx';
+import { mockNotifications, mockStats } from '../lib/mock-data';
+// i18n translations loaded via /api/i18n.js (cached static endpoint)
+
+interface Props {
+  title?: string;
+  activeTab: 'cabin' | 'chat' | 'conduct' | 'community' | 'settings';
+  activeNav: string;
+  hideSidebar?: boolean;
+}
+
+const { title = 'Dashboard', activeTab, activeNav, hideSidebar = false } = Astro.props;
+
+const tabs = [
+  { id: 'cabin',     label: 'Overview',   icon: 'home',        href: '/demov1.1',           i18nKey: 'tab.overview' },
+  { id: 'chat',      label: 'Chat',       icon: 'chat_bubble', href: '/demov1.1-chat',      i18nKey: 'tab.chat' },
+  { id: 'conduct',   label: 'Execution',  icon: 'gavel',       href: '/demov1.1-conduct',   i18nKey: 'tab.execution' },
+  { id: 'community', label: 'Community',  icon: 'group',       href: '/demov1.1-community', i18nKey: 'tab.community' },
+];
+
+const sidebarGroups: Record<string, { id: string; label: string; href: string; icon: string; i18nKey: string }[]> = {
+  cabin: [
+    { id: 'dashboard',  label: 'Dashboard',  href: '/demov1.1',                icon: 'dashboard',         i18nKey: 'nav.dashboard' },
+    { id: 'goals',      label: 'Goals',      href: '/demov1.1-goals',          icon: 'flag',              i18nKey: 'nav.goals' },
+    { id: 'strategies', label: 'Strategy',   href: '/demov1.1-strategies',     icon: 'trending_up',       i18nKey: 'nav.strategy' },
+    { id: 'tasks',      label: 'Tasks',      href: '/demov1.1-tasks',          icon: 'checklist',         i18nKey: 'nav.tasks' },
+    { id: 'portfolio',  label: 'Portfolio',  href: '/demov1.1-portfolio',      icon: 'cases',             i18nKey: 'nav.portfolio' },
+    { id: 'reports',    label: 'Reports',    href: '/demov1.1-reports',        icon: 'bar_chart',         i18nKey: 'nav.reports' },
+    { id: 'market',     label: 'Market',     href: '/demov1.1-market',         icon: 'candlestick_chart', i18nKey: 'nav.market' },
+  ],
+  chat: [],
+  conduct: [
+    { id: 'execution', label: 'Execution', href: '/demov1.1-conduct',  icon: 'swap_horiz', i18nKey: 'nav.execution' },
+    { id: 'activity',  label: 'Activity',  href: '/demov1.1-activity', icon: 'history',    i18nKey: 'nav.activity' },
+  ],
+  community: [
+    { id: 'community', label: 'Community', href: '/demov1.1-community', icon: 'group', i18nKey: 'nav.community' },
+  ],
+  settings: [],
+};
+
+const settingsNavItems = [
+  { id: 'general',       label: 'General',        icon: 'tune',          i18nKey: 'settings.nav.general' },
+  { id: 'notifications', label: 'Notifications',  icon: 'notifications', i18nKey: 'settings.nav.notifications' },
+  { id: 'connections',   label: 'Connections',     icon: 'link',          i18nKey: 'settings.nav.connections' },
+  { id: 'orders',        label: 'Orders',          icon: 'swap_horiz',    i18nKey: 'settings.nav.orders' },
+  { id: 'data',          label: 'Data Controls',   icon: 'database',      i18nKey: 'settings.nav.data' },
+  { id: 'security',      label: 'Security',        icon: 'shield',        i18nKey: 'settings.nav.security' },
+  { id: 'account',       label: 'Account',         icon: 'person',        i18nKey: 'settings.nav.account' },
+];
+
+const navItems = sidebarGroups[activeTab];
+
+const currentPath = Astro.url.pathname.replace(/\/$/, '') || '/';
+
+const chatSessions = {
+  active: [
+    { id: 'chat',           label: 'Alpha Projections Q4',  sub: 'Strategy & compliance',    href: '/demov1.1-chat',           icon: 'analytics',  i18nKey: 'chat.sess.alpha',     i18nSub: 'chat.sess.alpha_sub' },
+    { id: 'chat-portfolio', label: 'Portfolio Deep Dive',    sub: 'Holdings & attribution',   href: '/demov1.1-chat-portfolio', icon: 'pie_chart',  i18nKey: 'chat.sess.portfolio', i18nSub: 'chat.sess.portfolio_sub' },
+    { id: 'chat-trade',     label: 'Trade Execution',       sub: 'AAPL buy, NVDA sell',      href: '/demov1.1-chat-trade',     icon: 'swap_vert',  i18nKey: 'chat.sess.trade',     i18nSub: 'chat.sess.trade_sub' },
+  ],
+  more: [
+    { id: 'chat-tasks',     label: 'Tasks & Goals',         sub: 'Daily plan & revision',    href: '/demov1.1-chat-tasks',     icon: 'checklist',  i18nKey: 'chat.sess.tasks',     i18nSub: 'chat.sess.tasks_sub' },
+    { id: 'chat-risk',      label: 'Risk Assessment',       sub: 'VaR & stress tests',       href: '/demov1.1-chat-risk',      icon: 'shield',     i18nKey: 'chat.sess.risk',      i18nSub: 'chat.sess.risk_sub' },
+    { id: 'chat-market',    label: 'Market Intelligence',   sub: 'Weekly outlook & earnings',href: '/demov1.1-chat-market',    icon: 'newspaper',  i18nKey: 'chat.sess.market',    i18nSub: 'chat.sess.market_sub' },
+    { id: 'chat-reports',   label: 'Report Analysis',       sub: 'Weekly performance',       href: '/demov1.1-chat-reports',   icon: 'summarize',  i18nKey: 'chat.sess.reports',   i18nSub: 'chat.sess.reports_sub' },
+    { id: 'chat-community', label: 'Community',             sub: 'Strategy workshop',        href: '/demov1.1-chat-community', icon: 'groups',     i18nKey: 'chat.sess.community', i18nSub: 'chat.sess.community_sub' },
+    { id: 'chat-help',      label: 'Getting Started',       sub: 'Platform guide',           href: '/demov1.1-chat-help',      icon: 'help',       i18nKey: 'chat.sess.help',      i18nSub: 'chat.sess.help_sub' },
+    { id: 'chat-emotion',   label: 'Emotion Adaptive',      sub: 'Market crash scenario',    href: '/demov1.1-chat-emotion',   icon: 'psychology', i18nKey: 'chat.sess.emotion',   i18nSub: 'chat.sess.emotion_sub' },
+  ],
+};
+---
+
+<BaseLayout title={`${title} — IntelliInvest v1.1`}>
+  <!-- Skip navigation link -->
+  <a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[9999] focus:px-4 focus:py-2 focus:bg-[var(--color-primary)] focus:text-white focus:rounded-lg focus:text-sm focus:font-bold">Skip to main content</a>
+  <div class="flex h-screen w-full overflow-hidden">
+
+    <!-- Sidebar overlay for mobile -->
+    <div id="sidebar-overlay" class="fixed inset-0 bg-black/50 z-40 lg:hidden" style="visibility:hidden;opacity:0;transition:opacity .3s ease"></div>
+
+    <!-- ═══ Sidebar ═══ -->
+    <aside id="app-sidebar" aria-label="Navigation sidebar" class:list={["w-64 flex-shrink-0 flex flex-col bg-[var(--color-surface-alt)] border-r border-[var(--color-border)] max-lg:fixed max-lg:inset-y-0 max-lg:left-0 max-lg:z-50 max-lg:shadow-2xl", hideSidebar && "lg:hidden"]} style="transition:transform .3s cubic-bezier(.4,0,.2,1);transform:translateX(-100%);visibility:hidden" data-sidebar-mobile>
+      <!-- Fixed top: Logo + Button -->
+      <div class="shrink-0 p-6 pb-3">
+        <div class="flex flex-col mb-5">
+          <a href="/demov1.1" class="text-[var(--color-heading)] text-xl font-bold leading-normal tracking-tight logo-hover" data-i18n="brand.name">
+            IntelliInvest
+          </a>
+          <p class="text-[var(--color-primary)] text-xs font-medium uppercase tracking-wider mt-1" data-i18n="brand.subtitle">AI Advisor</p>
+        </div>
+
+        {activeTab === 'chat' && (
+          <a href="/demov1.1-chat?intent=generate-strategy&from=chat" class="w-full flex items-center justify-center gap-2 bg-[var(--color-primary)] hover:bg-[var(--color-primary-dark)] text-white rounded-lg py-2.5 text-sm font-semibold transition-all shadow-sm shadow-[var(--color-primary)]/20 no-underline btn-icon-hover">
+            <span class="material-symbols-outlined text-sm">add</span>
+            <span data-i18n="chat.new_session">New Strategy Session</span>
+          </a>
+        )}
+      </div>
+
+      <!-- Scrollable middle: Nav / Sessions -->
+      <div class="flex-1 min-h-0 overflow-y-auto px-6 pb-3">
+        {activeTab === 'chat' ? (
+          <div class="flex flex-col gap-5">
+            <div>
+              <h3 class="px-1 text-[10px] font-bold text-[var(--color-text-muted)] uppercase tracking-widest mb-2" data-i18n="chat.active">Active Sessions</h3>
+              <div class="space-y-1">
+                {chatSessions.active.map((s) => {
+                  const isActive = currentPath === s.href;
+                  return (
+                    <a href={s.href} class:list={[
+                      'flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors',
+                      isActive
+                        ? 'bg-[var(--color-primary)]/10 text-[var(--color-primary)] border border-[var(--color-primary)]/15 chat-session-active'
+                        : 'text-[var(--color-text-muted)] hover:bg-[var(--color-surface-inset)] chat-session-hover',
+                    ]}>
+                      <span class="material-symbols-outlined text-lg">{s.icon}</span>
+                      <div class="flex-1 min-w-0">
+                        <span class:list={['text-sm truncate block', isActive ? 'font-semibold' : 'font-medium']} data-i18n={s.i18nKey}>{s.label}</span>
+                        <span class="text-[10px] text-[var(--color-text-muted)]" data-i18n={s.i18nSub}>{s.sub}</span>
+                      </div>
+                    </a>
+                  );
+                })}
+              </div>
+            </div>
+            <div>
+              <h3 class="px-1 text-[10px] font-bold text-[var(--color-text-muted)] uppercase tracking-widest mb-2" data-i18n="chat.more">More Sessions</h3>
+              <div class="space-y-1">
+                {chatSessions.more.map((s) => {
+                  const isActive = currentPath === s.href;
+                  return (
+                    <a href={s.href} class:list={[
+                      'flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors',
+                      isActive
+                        ? 'bg-[var(--color-primary)]/10 text-[var(--color-primary)] border border-[var(--color-primary)]/15 chat-session-active'
+                        : 'text-[var(--color-text-muted)] hover:bg-[var(--color-surface-inset)] chat-session-hover',
+                    ]}>
+                      <span class="material-symbols-outlined text-lg">{s.icon}</span>
+                      <div class="flex-1 min-w-0">
+                        <span class:list={['text-sm truncate block', isActive ? 'font-semibold' : 'font-medium']} data-i18n={s.i18nKey}>{s.label}</span>
+                        <span class="text-[10px] text-[var(--color-text-muted)]" data-i18n={s.i18nSub}>{s.sub}</span>
+                      </div>
+                    </a>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        ) : activeTab === 'settings' ? (
+          <div class="flex flex-col gap-1">
+            {settingsNavItems.map((item) => (
+              <button
+                data-settings-tab={item.id}
+                class:list={[
+                  'flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors text-left w-full btn-press group focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] focus-visible:outline-none',
+                  item.id === 'general'
+                    ? 'bg-[var(--color-primary)]/10 text-[var(--color-primary)] border-l-2 border-[var(--color-primary)]'
+                    : 'text-[var(--color-text-muted)] hover:bg-[var(--color-surface)] hover:text-[var(--color-heading)] nav-icon-hover',
+                ]}
+              >
+                <span class:list={[
+                  'material-symbols-outlined text-2xl transition-colors',
+                  item.id === 'general' ? 'nav-icon-active' : 'group-hover:text-[var(--color-primary)]',
+                ]}>{item.icon}</span>
+                <span class:list={[item.id === 'general' ? 'font-bold' : '']} data-i18n={item.i18nKey}>{item.label}</span>
+              </button>
+            ))}
+          </div>
+        ) : (
+          <nav aria-label="Main navigation" class="flex flex-col gap-1">
+            {navItems.map((item) => (
+              <a
+                href={item.href}
+                aria-current={activeNav === item.id ? 'page' : undefined}
+                class:list={[
+                  'flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors group focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] focus-visible:outline-none',
+                  activeNav === item.id
+                    ? 'bg-[var(--color-primary)]/10 text-[var(--color-primary)] border-l-2 border-[var(--color-primary)]'
+                    : 'text-[var(--color-text-muted)] hover:bg-[var(--color-surface)] hover:text-[var(--color-heading)] nav-icon-hover',
+                ]}
+              >
+                <span class:list={[
+                  'material-symbols-outlined text-2xl transition-colors',
+                  activeNav === item.id ? 'nav-icon-active' : 'group-hover:text-[var(--color-primary)]',
+                ]}>{item.icon}</span>
+                <span class:list={[activeNav === item.id ? 'font-bold' : '']} data-i18n={item.i18nKey}>{item.label}</span>
+              </a>
+            ))}
+          </nav>
+        )}
+      </div>
+
+      <div class="mt-auto">
+        <div class="p-6 border-t border-[var(--color-border)]">
+          <div class="relative" id="sidebar-user-wrapper">
+            <button id="sidebar-user-btn" aria-expanded="false" aria-controls="sidebar-user-popup" class="flex items-center gap-3 w-full text-left rounded-lg p-1 -m-1 transition-colors hover:bg-[var(--color-surface)] focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] focus-visible:outline-none" aria-label="User menu">
+              <div class="h-10 w-10 rounded-full bg-gradient-to-br from-[var(--color-primary)] to-[var(--color-secondary)] flex items-center justify-center text-white font-bold text-sm flex-shrink-0">
+                DU
+              </div>
+              <div class="flex flex-col flex-1 min-w-0">
+                <p class="text-sm font-medium text-[var(--color-heading)] truncate" data-i18n="common.demo_user">Demo User</p>
+                <p class="text-xs text-[var(--color-text-muted)]" data-i18n="user.pro_plan">Pro Plan</p>
+              </div>
+              <span class="material-symbols-outlined text-base text-[var(--color-text-muted)]" id="sidebar-user-chevron" style="transition: transform 300ms cubic-bezier(0.4, 0, 0.2, 1)">expand_more</span>
+            </button>
+            <!-- Hover/click popup above avatar -->
+            <div id="sidebar-user-popup" role="menu" class="hidden absolute bottom-full left-0 right-0 mb-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] shadow-2xl z-60 overflow-hidden dropdown-enter">
+              <div class="py-1">
+                <a href="/demov1.1-settings" role="menuitem" class="flex items-center gap-3 px-4 py-2.5 text-sm font-medium text-[var(--color-text-muted)] hover:bg-[var(--color-surface-inset)] hover:text-[var(--color-heading)] transition-colors no-underline">
+                  <span class="material-symbols-outlined text-lg icon-spin-hover">settings</span>
+                  <span data-i18n="user.settings">Settings</span>
+                </a>
+                <button role="menuitem" onclick="window.showToast&&window.showToast(window.__t__?.('toast.logged_out')||'Logged out — redirecting…','info');setTimeout(()=>window.location.href='/',800)" class="flex items-center gap-3 px-4 py-2.5 text-sm font-medium text-[var(--color-danger)] hover:bg-[var(--color-danger)]/10 transition-colors w-full text-left btn-press">
+                  <span class="material-symbols-outlined text-lg">logout</span>
+                  <span data-i18n="user.logout">Log Out</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ═══ Main Area ═══ -->
+    <main id="main-content" class="flex flex-1 flex-col h-screen overflow-hidden">
+      <header class="flex items-center justify-between px-4 lg:px-8 py-3 border-b border-[var(--color-border)] bg-[var(--color-surface-alt)]/95 backdrop-blur-sm sticky top-0 z-10 gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <SidebarToggle client:idle />
+          <div class="flex flex-col gap-0.5 min-w-0 hidden sm:flex">
+          <h2 class="text-lg font-bold text-[var(--color-heading)] tracking-tight">{title}</h2>
+          <div id="header-status-bar" class="flex items-center gap-2 text-xs text-[var(--color-text-muted)]">
+            <span class="flex items-center gap-1">
+              <span class="w-1.5 h-1.5 rounded-full bg-[var(--color-accent)] live-dot"></span>
+              <span id="live-clock"></span>
+            </span>
+            <span class="w-1 h-1 rounded-full bg-[var(--color-border-muted)]"></span>
+            <span class="flex items-center gap-1 text-[var(--color-accent)]">
+              <span class="material-symbols-outlined text-sm">check_circle</span>
+              <span data-i18n="header.synced">Synced</span>
+            </span>
+            {mockStats.pendingIntents > 0 && (
+              <span class="w-1 h-1 rounded-full bg-[var(--color-border-muted)]"></span>
+              <a href="/demov1.1-conduct" class="flex items-center gap-1 text-[var(--color-warning)] hover:underline no-underline">
+                <span class="material-symbols-outlined text-sm">gavel</span>
+                {mockStats.pendingIntents} <span data-i18n="common.pending">pending</span>
+              </a>
+            )}
+          </div>
+          </div>
+        </div>
+
+        <!-- Center: Tab Switcher -->
+        <div class="flex items-center gap-0.5 p-1 rounded-2xl bg-[var(--color-surface)] border border-[var(--color-border)] overflow-x-auto shrink-0" role="tablist">
+          {tabs.map((tab) => (
+            <a
+              href={tab.href}
+              role="tab"
+              aria-selected={activeTab !== 'settings' && activeTab === tab.id}
+              class:list={[
+                'flex items-center justify-center gap-1.5 px-3 lg:px-4 py-1.5 rounded-xl text-xs font-semibold no-underline transition-colors duration-200',
+                activeTab !== 'settings' && activeTab === tab.id
+                  ? 'bg-[var(--color-primary)] text-white shadow-sm shadow-[var(--color-primary)]/20'
+                  : 'text-[var(--color-text-muted)] hover:text-[var(--color-heading)] hover:bg-[var(--color-surface-inset)]',
+              ]}
+            >
+              <span class:list={['material-symbols-outlined text-base', activeTab !== 'settings' && activeTab === tab.id ? 'tab-icon-active' : '']}>{tab.icon}</span>
+              <span class="hidden sm:inline" data-i18n={tab.i18nKey}>{tab.label}</span>
+            </a>
+          ))}
+        </div>
+
+        <div class="flex items-center gap-3">
+          <div class="relative hidden md:flex items-center justify-end w-48 overflow-visible" id="search-wrapper">
+            <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-[var(--color-text-muted)] text-lg pointer-events-none z-[3]" id="search-icon" style="transition: left 250ms cubic-bezier(0.4,0,0.2,1), color 200ms ease">search</span>
+            <input id="search-input" type="search" placeholder="Search…" aria-label="Search pages and actions" data-i18n-placeholder="header.search" data-i18n-aria="header.search_aria" autocomplete="off" class="w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] pl-9 pr-14 py-1.5 text-sm text-[var(--color-text)] placeholder:text-[var(--color-text-muted)] focus:border-[var(--color-primary)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]" style="transition: min-width 250ms cubic-bezier(0.4, 0, 0.2, 1), border-color 200ms ease, box-shadow 200ms ease" />
+            <kbd class="absolute right-2.5 top-1/2 -translate-y-1/2 text-[9px] font-mono text-[var(--color-text-muted)] bg-[var(--color-surface-inset)] border border-[var(--color-border)] rounded px-1.5 py-0.5 pointer-events-none" id="search-kbd" style="transition: opacity 150ms ease">⌘K</kbd>
+            <!-- Search results dropdown -->
+            <div id="search-dropdown" class="hidden absolute right-0 top-full mt-1.5 w-80 max-h-96 overflow-y-auto rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] shadow-2xl z-60" style="opacity:0; transform: translateY(-4px) scale(0.98); transition: opacity 180ms ease-out, transform 180ms ease-out">
+              <div id="search-results" class="py-1"></div>
+              <div id="search-empty" class="hidden px-4 py-6 text-center">
+                <span class="material-symbols-outlined text-2xl text-[var(--color-text-muted)] mb-1">search_off</span>
+                <p class="text-xs text-[var(--color-text-muted)]" data-i18n="common.search_no_results">No results found</p>
+              </div>
+            </div>
+          </div>
+          <ThemeToggle client:idle />
+          <!-- Notification bell with dropdown -->
+          <div class="relative" id="notif-wrapper">
+            <button aria-label={`Notifications — ${mockStats.unreadNotifications} unread`} aria-expanded="false" aria-controls="notif-dropdown" id="notif-btn" data-tooltip="Notifications" class="relative rounded-lg p-2 text-[var(--color-text-muted)] hover:bg-[var(--color-surface)] hover:text-[var(--color-heading)] transition-colors focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] focus-visible:outline-none btn-press">
+              <span class="material-symbols-outlined text-xl" id="notif-bell-icon">notifications</span>
+              {mockStats.unreadNotifications > 0 && (
+                <span class="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] flex items-center justify-center rounded-full bg-[var(--color-danger)] text-white text-[9px] font-bold px-1 notif-badge">{mockStats.unreadNotifications}</span>
+              )}
+            </button>
+            <div id="notif-dropdown" role="region" aria-label="Notifications" class="hidden absolute right-0 top-full mt-2 w-80 max-w-[calc(100vw-2rem)] rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] shadow-2xl z-60 overflow-hidden">
+              <div class="px-4 py-3 border-b border-[var(--color-border)] flex items-center justify-between">
+                <p class="text-sm font-semibold text-[var(--color-heading)]" data-i18n="notif.title">Notifications</p>
+                <button onclick="document.querySelectorAll('.notif-unread-dot').forEach(d=>d.remove());this.remove();window.showToast&&window.showToast(window.__t__?.('notif.all_read')||'All marked as read','info')" class="text-[10px] font-medium text-[var(--color-primary)] hover:underline" data-i18n="notif.mark_read">Mark all read</button>
+              </div>
+              <div class="max-h-72 overflow-y-auto divide-y divide-[var(--color-border)] notif-stagger" id="notif-list">
+                {mockNotifications.map((n) => (
+                  <a href={n.href} class="flex gap-3 px-4 py-3 hover:bg-[var(--color-surface-inset)] transition-colors no-underline group">
+                    <div class="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0" style={`background: ${n.color}15`}>
+                      <span class="material-symbols-outlined text-sm" style={`color: ${n.color}`}>{n.icon}</span>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                      <div class="flex items-start gap-2">
+                        <p class:list={['text-xs font-medium truncate', !n.read ? 'text-[var(--color-heading)]' : 'text-[var(--color-text-muted)]']} data-i18n={n.i18nTitle}>{n.title}</p>
+                        {!n.read && <span class="notif-unread-dot w-1.5 h-1.5 rounded-full bg-[var(--color-primary)] flex-shrink-0 mt-1.5"></span>}
+                      </div>
+                      <p class="text-[10px] text-[var(--color-text-muted)] truncate mt-0.5" data-i18n={n.i18nDesc}>{n.description}</p>
+                      <p class="text-[9px] text-[var(--color-text-faint,var(--color-text-muted))] mt-0.5">{n.time}</p>
+                    </div>
+                  </a>
+                ))}
+              </div>
+              <div class="px-4 py-2.5 border-t border-[var(--color-border)] text-center">
+                <a href="/demov1.1-activity" class="text-[10px] font-medium text-[var(--color-primary)] hover:underline no-underline" data-i18n="notif.view_all">View all activity</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <div class="flex-1 overflow-y-scroll scroll-smooth">
+        <slot />
+      </div>
+    </main>
+  </div>
+  <Toast client:idle />
+  <!-- i18n dict: loaded once, cached by browser (instead of ~60KB inlined per page).
+       defer: non-blocking download; runs before DOMContentLoaded, before Astro module scripts. -->
+  <script is:inline src="/api/i18n.js" defer></script>
+  <style is:global>
+    @keyframes toast-in {
+      from { opacity: 0; transform: translateY(12px) scale(0.95); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes toast-out {
+      from { opacity: 1; transform: translateX(0); }
+      to { opacity: 0; transform: translateX(24px); }
+    }
+    @keyframes toast-progress {
+      from { width: 100%; }
+      to { width: 0%; }
+    }
+    /* Desktop: override inline mobile styles */
+    @media (min-width: 1024px) {
+      #app-sidebar {
+        transform: none !important;
+        visibility: visible !important;
+        position: static !important;
+      }
+      #sidebar-overlay {
+        display: none !important;
+      }
+    }
+  </style>
+  <script>
+    function setupDropdown(btnId: string, dropdownId: string, _wrapperId: string) {
+      const btn = document.getElementById(btnId);
+      const dropdown = document.getElementById(dropdownId);
+      if (!btn || !dropdown) return;
+      function openDropdown() {
+        dropdown!.classList.remove('hidden', 'dropdown-exit');
+        dropdown!.classList.add('dropdown-enter');
+        btn!.setAttribute('aria-expanded', 'true');
+      }
+      function closeDropdown() {
+        if (dropdown!.classList.contains('hidden')) return;
+        dropdown!.classList.remove('dropdown-enter');
+        dropdown!.classList.add('dropdown-exit');
+        btn!.setAttribute('aria-expanded', 'false');
+        dropdown!.addEventListener('animationend', () => {
+          if (dropdown!.classList.contains('dropdown-exit')) {
+            dropdown!.classList.add('hidden');
+            dropdown!.classList.remove('dropdown-exit');
+          }
+        }, { once: true });
+      }
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        dropdown!.classList.contains('hidden') ? openDropdown() : closeDropdown();
+      });
+      // Close on Escape
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !dropdown!.classList.contains('hidden')) {
+          closeDropdown();
+          btn!.focus();
+        }
+      });
+      return { close: closeDropdown };
+    }
+    const notifDropdown = setupDropdown('notif-btn', 'notif-dropdown', 'notif-wrapper');
+    // Bell ring animation + stagger re-trigger on open
+    (() => {
+      const bellIcon = document.getElementById('notif-bell-icon');
+      const notifBtn = document.getElementById('notif-btn');
+      const notifList = document.getElementById('notif-list');
+      if (!bellIcon || !notifBtn) return;
+      notifBtn.addEventListener('click', () => {
+        // Bell shake
+        bellIcon.classList.remove('bell-ring');
+        void bellIcon.offsetWidth;
+        bellIcon.classList.add('bell-ring');
+        // Re-trigger stagger on notification items
+        if (notifList) {
+          notifList.querySelectorAll(':scope > *').forEach((item) => {
+            (item as HTMLElement).style.animation = 'none';
+            void (item as HTMLElement).offsetWidth;
+            (item as HTMLElement).style.animation = '';
+          });
+        }
+      });
+    })();
+    document.addEventListener('click', () => {
+      notifDropdown?.close();
+    });
+
+    // Sidebar user popup (hover + click)
+    (() => {
+      const wrapper = document.getElementById('sidebar-user-wrapper');
+      const btn = document.getElementById('sidebar-user-btn');
+      const popup = document.getElementById('sidebar-user-popup');
+      const chevron = document.getElementById('sidebar-user-chevron');
+      if (!wrapper || !btn || !popup || !chevron) return;
+
+      let hoverTimer: number | undefined;
+      let isOpen = false;
+
+      function show() {
+        clearTimeout(hoverTimer);
+        popup.classList.remove('hidden', 'dropdown-exit');
+        popup.classList.add('dropdown-enter');
+        chevron.style.transform = 'rotate(180deg)';
+        btn.setAttribute('aria-expanded', 'true');
+        isOpen = true;
+      }
+      function hide() {
+        popup.classList.remove('dropdown-enter');
+        popup.classList.add('dropdown-exit');
+        chevron.style.transform = '';
+        btn.setAttribute('aria-expanded', 'false');
+        isOpen = false;
+        popup.addEventListener('animationend', () => {
+          if (popup.classList.contains('dropdown-exit')) {
+            popup.classList.add('hidden');
+            popup.classList.remove('dropdown-exit');
+          }
+        }, { once: true });
+      }
+
+      // Click toggle
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        isOpen ? hide() : show();
+      });
+
+      // Hover open/close with delay
+      wrapper.addEventListener('mouseenter', () => {
+        clearTimeout(hoverTimer);
+        hoverTimer = window.setTimeout(show, 200);
+      });
+      wrapper.addEventListener('mouseleave', () => {
+        clearTimeout(hoverTimer);
+        hoverTimer = window.setTimeout(hide, 300);
+      });
+
+      // Close on outside click
+      document.addEventListener('click', (e) => {
+        if (!wrapper.contains(e.target as Node)) hide();
+      });
+
+      // Close on Escape
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && isOpen) hide();
+      });
+    })();
+
+    // Live clock
+    function updateClock() {
+      const el = document.getElementById('live-clock');
+      if (el) {
+        el.textContent = new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', second: '2-digit' });
+      }
+    }
+    updateClock();
+    setInterval(updateClock, 1000);
+
+    // ─── Search command palette ───
+    const _t = (window as any).__t__;
+    const searchIndex = [
+      { label: 'Dashboard',    desc: _t?.('search.desc_dashboard')  ?? 'Overview & daily tasks',           icon: 'dashboard',         href: '/demov1.1',              tags: 'home overview summary' },
+      { label: 'Strategies',   desc: _t?.('search.desc_strategies') ?? 'AI-generated investment plans',    icon: 'trending_up',       href: '/demov1.1-strategies',   tags: 'strategy plan allocation' },
+      { label: 'Tasks',        desc: _t?.('search.desc_tasks')      ?? 'Daily investment tasks',           icon: 'checklist',         href: '/demov1.1-tasks',        tags: 'todo action daily' },
+      { label: 'Portfolio',    desc: _t?.('search.desc_portfolio')  ?? 'Holdings & asset allocation',      icon: 'cases',             href: '/demov1.1-portfolio',    tags: 'holdings positions assets stocks' },
+      { label: 'Reports',      desc: _t?.('search.desc_reports')   ?? 'Performance & analytics',          icon: 'bar_chart',         href: '/demov1.1-reports',      tags: 'analytics performance chart report' },
+      { label: 'Market',       desc: _t?.('search.desc_market')    ?? 'Market data & sentiment',          icon: 'candlestick_chart', href: '/demov1.1-market',       tags: 'news sentiment indices stocks sector' },
+      { label: 'Chat',         desc: _t?.('search.desc_chat')      ?? 'AI strategy assistant',            icon: 'chat_bubble',       href: '/demov1.1-chat',         tags: 'ai assistant conversation ask' },
+      { label: 'Execution',    desc: _t?.('search.desc_execution') ?? 'Trade approval & conduct',         icon: 'gavel',             href: '/demov1.1-conduct',      tags: 'trade order approve reject execute' },
+      { label: 'Activity',     desc: _t?.('search.desc_activity')  ?? 'Audit trail & history',            icon: 'history',           href: '/demov1.1-activity',     tags: 'audit log history trace events' },
+      { label: 'Community',    desc: _t?.('search.desc_community') ?? 'Shared strategies & discussions',  icon: 'group',             href: '/demov1.1-community',    tags: 'social leaderboard discuss share' },
+      { label: 'Settings',     desc: _t?.('search.desc_settings')  ?? 'Account & preferences',            icon: 'settings',          href: '/demov1.1-settings',     tags: 'profile preferences notification theme account' },
+    ];
+
+    const searchInput = document.getElementById('search-input') as HTMLInputElement | null;
+    const searchDropdown = document.getElementById('search-dropdown');
+    const searchResults = document.getElementById('search-results');
+    const searchEmpty = document.getElementById('search-empty');
+    const searchKbd = document.getElementById('search-kbd');
+    let searchHighlight = -1;
+
+    // Show ⌘K on Mac, Ctrl+K elsewhere
+    if (searchKbd && !/Mac|iPod|iPhone|iPad/.test(navigator.platform)) {
+      searchKbd.textContent = 'Ctrl K';
+    }
+
+    function renderSearchResults(query: string) {
+      if (!searchResults || !searchDropdown || !searchEmpty) return;
+      const q = query.toLowerCase().trim();
+      const matches = q
+        ? searchIndex.filter(
+            (item) =>
+              item.label.toLowerCase().includes(q) ||
+              item.desc.toLowerCase().includes(q) ||
+              item.tags.includes(q)
+          )
+        : searchIndex;
+
+      searchResults.innerHTML = '';
+      searchHighlight = -1;
+
+      if (matches.length === 0) {
+        searchEmpty.classList.remove('hidden');
+        return;
+      }
+      searchEmpty.classList.add('hidden');
+
+      // Group label
+      if (!q) {
+        const groupLabel = document.createElement('div');
+        groupLabel.className = 'px-3 pt-2 pb-1 text-[10px] font-bold text-[var(--color-text-muted)] uppercase tracking-wider';
+        groupLabel.textContent = (window as any).__t__?.('search.pages', 'Pages') ?? 'Pages';
+        searchResults.appendChild(groupLabel);
+      }
+
+      matches.forEach((item, idx) => {
+        const a = document.createElement('a');
+        a.href = item.href;
+        a.className = 'flex items-center gap-3 px-3 py-2.5 hover:bg-[var(--color-surface-inset)] transition-colors no-underline search-result search-result-animate';
+        a.style.animationDelay = `${idx * 30}ms`;
+        a.dataset.idx = String(idx);
+        a.innerHTML = `
+          <span class="material-symbols-outlined text-lg text-[var(--color-text-muted)] transition-all">${item.icon}</span>
+          <div class="flex-1 min-w-0">
+            <p class="text-sm font-medium text-[var(--color-heading)] truncate">${item.label}</p>
+            <p class="text-[10px] text-[var(--color-text-muted)] truncate">${item.desc}</p>
+          </div>
+          <span class="material-symbols-outlined text-sm text-[var(--color-text-muted)] opacity-0 group-hover:opacity-100">arrow_forward</span>
+        `;
+        // Highlight icon on keyboard selection
+        searchResults.appendChild(a);
+      });
+    }
+
+    let searchOpenTimer: number | undefined;
+    const searchWrapper = document.getElementById('search-wrapper');
+
+    function expandSearchInput() {
+      if (!searchInput || !searchWrapper) return;
+      const wrapperW = searchWrapper.offsetWidth;   // ~192px
+      const expandedW = 320;
+      // Input stays in flow (flex justify-end grows it leftward)
+      // Use minWidth to override flex shrinking
+      searchInput.style.minWidth = expandedW + 'px';
+      searchInput.style.flexShrink = '0';
+      // Move search icon to track input's left padding area
+      // Input left edge = wrapperRight - expandedW, icon should be 12px from that
+      if (searchIconEl) {
+        searchIconEl.style.left = (wrapperW - expandedW + 12) + 'px';
+      }
+      // Fade out ⌘K badge
+      if (searchKbd) {
+        searchKbd.style.opacity = '0';
+      }
+    }
+
+    function collapseSearchInput() {
+      if (!searchInput) return;
+      searchInput.style.minWidth = '';
+      searchInput.style.flexShrink = '';
+      // Reset search icon position
+      if (searchIconEl) {
+        searchIconEl.style.left = '';
+      }
+      // Restore ⌘K badge
+      if (searchKbd) {
+        searchKbd.style.opacity = '';
+      }
+    }
+
+    function openSearch() {
+      if (!searchDropdown || !searchInput) return;
+      // Phase 1: expand input (250ms)
+      expandSearchInput();
+      renderSearchResults(searchInput.value);
+      // Phase 2: after input expansion, fade in dropdown
+      clearTimeout(searchOpenTimer);
+      searchOpenTimer = window.setTimeout(() => {
+        searchDropdown!.classList.remove('hidden');
+        // trigger reflow then animate in
+        void searchDropdown!.offsetWidth;
+        searchDropdown!.style.opacity = '1';
+        searchDropdown!.style.transform = 'translateY(0) scale(1)';
+      }, 200);
+    }
+
+    function closeSearch() {
+      if (!searchDropdown) return;
+      clearTimeout(searchOpenTimer);
+      // Fade out dropdown first
+      searchDropdown.style.opacity = '0';
+      searchDropdown.style.transform = 'translateY(-4px) scale(0.98)';
+      // After dropdown fade (180ms), collapse input and hide
+      setTimeout(() => {
+        searchDropdown!.classList.add('hidden');
+        collapseSearchInput();
+      }, 180);
+      searchHighlight = -1;
+    }
+
+    const searchIconEl = document.getElementById('search-icon');
+    searchInput?.addEventListener('focus', () => {
+      openSearch();
+      // Search icon pulse animation
+      if (searchIconEl) {
+        searchIconEl.classList.remove('search-icon-active');
+        void searchIconEl.offsetWidth;
+        searchIconEl.classList.add('search-icon-active');
+      }
+    });
+    searchInput?.addEventListener('blur', () => {
+      // Reset search icon
+      if (searchIconEl) {
+        searchIconEl.classList.remove('search-icon-active');
+      }
+    });
+    searchInput?.addEventListener('input', () => {
+      renderSearchResults(searchInput!.value);
+    });
+
+    // Keyboard nav within search
+    searchInput?.addEventListener('keydown', (e: KeyboardEvent) => {
+      const items = searchResults?.querySelectorAll<HTMLAnchorElement>('.search-result') ?? [];
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        searchHighlight = Math.min(searchHighlight + 1, items.length - 1);
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        searchHighlight = Math.max(searchHighlight - 1, 0);
+      } else if (e.key === 'Enter' && searchHighlight >= 0 && items[searchHighlight]) {
+        e.preventDefault();
+        items[searchHighlight].click();
+        return;
+      } else if (e.key === 'Escape') {
+        closeSearch();
+        searchInput!.blur();
+        return;
+      } else {
+        return;
+      }
+      items.forEach((el, i) => {
+        el.classList.toggle('bg-[var(--color-surface-inset)]', i === searchHighlight);
+        // Pop the icon of highlighted result
+        const icon = el.querySelector('.material-symbols-outlined');
+        if (icon) {
+          if (i === searchHighlight) {
+            (icon as HTMLElement).style.fontVariationSettings = "'FILL' 1";
+            (icon as HTMLElement).style.color = 'var(--color-primary)';
+          } else {
+            (icon as HTMLElement).style.fontVariationSettings = '';
+            (icon as HTMLElement).style.color = '';
+          }
+        }
+      });
+      items[searchHighlight]?.scrollIntoView({ block: 'nearest' });
+    });
+
+    // Ctrl+K / Cmd+K shortcut
+    document.addEventListener('keydown', (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
+        e.preventDefault();
+        searchInput?.focus();
+        searchInput?.select();
+      }
+    });
+
+    // Close search on outside click (also check input/dropdown since they may extend beyond wrapper)
+    document.addEventListener('click', (e) => {
+      const wrapper = document.getElementById('search-wrapper');
+      const target = e.target as Node;
+      if (wrapper && !wrapper.contains(target) && !searchInput?.contains(target) && !searchDropdown?.contains(target)) {
+        closeSearch();
+      }
+    });
+
+    // G+key navigation shortcuts (vim-style: press G then a letter)
+    let gPressed = false;
+    let gTimer: number | undefined;
+    const gShortcuts: Record<string, string> = {
+      d: '/demov1.1',           // Dashboard
+      c: '/demov1.1-chat',      // Chat
+      s: '/demov1.1-strategies', // Strategies
+      p: '/demov1.1-portfolio', // Portfolio
+      e: '/demov1.1-conduct',   // Execution
+      m: '/demov1.1-market',    // Market
+    };
+    document.addEventListener('keydown', (e: KeyboardEvent) => {
+      // Skip if user is typing in an input/textarea
+      const tag = (e.target as HTMLElement)?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      if (e.key === 'g' && !e.metaKey && !e.ctrlKey) {
+        gPressed = true;
+        clearTimeout(gTimer);
+        gTimer = window.setTimeout(() => { gPressed = false; }, 800);
+        return;
+      }
+      if (gPressed) {
+        gPressed = false;
+        clearTimeout(gTimer);
+        if (e.key === 't') {
+          // Toggle theme
+          e.preventDefault();
+          const isDark = document.documentElement.classList.contains('dark');
+          document.documentElement.classList.toggle('dark', !isDark);
+          localStorage.setItem('theme', !isDark ? 'dark' : 'light');
+          const _tTheme = (window as any).__t__;
+          (window as any).showToast?.(!isDark ? (_tTheme?.('toast.theme_dark') ?? 'Switched to dark mode') : (_tTheme?.('toast.theme_light') ?? 'Switched to light mode'), 'info');
+          return;
+        }
+        const href = gShortcuts[e.key];
+        if (href) {
+          e.preventDefault();
+          window.location.href = href;
+        }
+      }
+    });
+
+    // ─── i18n runtime ───
+    (() => {
+      const TRANSLATIONS: Record<string, Record<string, string>> = (window as any).__I18N_DICT__;
+      if (!TRANSLATIONS) return;
+
+      function getI18nLang(): string {
+        try {
+          const s = JSON.parse(localStorage.getItem('intellinvest-settings') || '{}');
+          const l = s['pref-language'] || 'en';
+          return ['en', 'zh', 'es'].includes(l) ? l : 'en';
+        } catch { return 'en'; }
+      }
+
+      function applyI18n(lang?: string) {
+        const l = lang || getI18nLang();
+        document.querySelectorAll<HTMLElement>('[data-i18n]').forEach((el) => {
+          const val = TRANSLATIONS[el.dataset.i18n!]?.[l] ?? TRANSLATIONS[el.dataset.i18n!]?.['en'];
+          if (val) el.textContent = val;
+        });
+        document.querySelectorAll<HTMLElement>('[data-i18n-placeholder]').forEach((el) => {
+          const val = TRANSLATIONS[el.dataset.i18nPlaceholder!]?.[l] ?? TRANSLATIONS[el.dataset.i18nPlaceholder!]?.['en'];
+          if (val) (el as HTMLInputElement).placeholder = val;
+        });
+        document.querySelectorAll<HTMLElement>('[data-i18n-aria]').forEach((el) => {
+          const val = TRANSLATIONS[el.dataset.i18nAria!]?.[l] ?? TRANSLATIONS[el.dataset.i18nAria!]?.['en'];
+          if (val) el.setAttribute('aria-label', val);
+        });
+        document.documentElement.lang = l;
+      }
+
+      // Expose globally so pages and settings can call it
+      (window as any).__applyI18n__ = applyI18n;
+
+      // Global translate helper for scripts (toast messages, dynamic text)
+      (window as any).__t__ = function(key: string, fallback?: string): string {
+        const l = getI18nLang();
+        return TRANSLATIONS[key]?.[l] ?? TRANSLATIONS[key]?.['en'] ?? fallback ?? key;
+      };
+
+      // Apply on load
+      applyI18n();
+
+      // Listen for language changes from settings page
+      window.addEventListener('intellinvest:lang-change', ((e: CustomEvent) => {
+        applyI18n(e.detail?.lang);
+      }) as EventListener);
+    })();
+
+    // Count-up animation for stat numbers
+    document.querySelectorAll('[data-count-target]').forEach((el) => {
+      const target = parseFloat(el.getAttribute('data-count-target') || '0');
+      const prefix = el.getAttribute('data-count-prefix') || '';
+      const suffix = el.getAttribute('data-count-suffix') || '';
+      const decimals = parseInt(el.getAttribute('data-count-decimals') || '0');
+      const duration = 800;
+      const start = performance.now();
+      function tick(now: number) {
+        const elapsed = now - start;
+        const progress = Math.min(elapsed / duration, 1);
+        const eased = 1 - Math.pow(1 - progress, 3); // ease-out cubic
+        const current = target * eased;
+        (el as HTMLElement).textContent = prefix + current.toLocaleString('en-US', { minimumFractionDigits: decimals, maximumFractionDigits: decimals }) + suffix;
+        if (progress < 1) requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    });
+  </script>
+</BaseLayout>

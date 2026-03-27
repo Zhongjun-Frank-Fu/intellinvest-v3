@@ -1,0 +1,685 @@
+---
+import DemoV1Layout from '../layouts/DemoV1Layout.astro';
+---
+
+<DemoV1Layout title="AI Chat — Trade Execution" activeTab="chat" activeNav="chat">
+  <div class="flex flex-col h-full">
+    <!-- Chat sub-header -->
+    <div class="flex items-center justify-between px-6 py-2 border-b border-[var(--color-border)] bg-[var(--color-surface)]/50">
+      <div class="flex items-center gap-3">
+        <span class="text-sm font-semibold text-[var(--color-heading)]">Trade Execution</span>
+        <span class="bg-[var(--color-accent)]/15 text-[var(--color-accent)] text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wide">Execution Engine</span>
+      </div>
+      <div class="flex items-center gap-4">
+        <div class="flex items-center gap-1.5">
+          <div class="w-1.5 h-1.5 rounded-full bg-[var(--color-accent)] animate-pulse"></div>
+          <span class="text-[10px] font-bold text-[var(--color-text-muted)] uppercase tracking-tight">Market Open</span>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <span class="material-symbols-outlined text-xs text-[var(--color-text-muted)]">bolt</span>
+          <span class="text-[10px] font-bold text-[var(--color-text-muted)] uppercase tracking-tight">8ms</span>
+        </div>
+        <button onclick="window.showToast && window.showToast('Share link copied!', 'success')" class="text-[var(--color-text-muted)] hover:text-[var(--color-heading)] transition-colors btn-press">
+          <span class="material-symbols-outlined text-lg">ios_share</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Messages -->
+    <div class="flex-1 overflow-y-auto scroll-smooth p-6 space-y-8">
+
+      <!-- User Message 1 -->
+      <div class="flex items-start gap-4 max-w-4xl mx-auto msg-enter">
+        <div class="w-10 h-10 rounded-full bg-gradient-to-br from-[var(--color-primary)] to-[var(--color-secondary)] flex items-center justify-center shrink-0 text-white font-bold text-xs shadow-sm">DU</div>
+        <div class="bg-[var(--color-surface)] p-4 rounded-xl rounded-tl-none border border-[var(--color-border)] shadow-sm max-w-2xl">
+          <p class="text-[var(--color-text)] text-sm leading-relaxed">I want to buy 50 shares of AAPL and sell 20 shares of NVDA. Show me the execution plan with cost analysis.</p>
+          <span class="text-[10px] text-[var(--color-text-muted)] mt-2 block">10:31 AM</span>
+        </div>
+      </div>
+
+      <!-- AI Response 1 — Order Preview Cards -->
+      <div class="flex items-start gap-4 max-w-4xl mx-auto msg-enter">
+        <div class="w-10 h-10 rounded-full bg-[var(--color-primary)] flex items-center justify-center shrink-0 text-white shadow-lg shadow-[var(--color-primary)]/20">
+          <span class="material-symbols-outlined">auto_awesome</span>
+        </div>
+        <div class="flex-1 space-y-4">
+          <div class="bg-[var(--color-surface)] p-5 rounded-xl rounded-tl-none border border-[var(--color-border)] shadow-sm max-w-2xl">
+            <h4 class="text-[var(--color-primary)] font-bold text-[10px] uppercase tracking-widest mb-3 flex items-center gap-2">
+              <span class="material-symbols-outlined text-sm">swap_vert</span>
+              Order Preview
+              <span class="bg-[var(--color-surface-inset)] text-[var(--color-text-muted)] text-[8px] font-medium px-1.5 py-0.5 rounded ml-auto">D1:trade_propose</span>
+            </h4>
+            <p class="text-[var(--color-text-muted)] text-sm leading-relaxed mb-4">
+              I've prepared your execution plan. Here are the two orders with real-time pricing and cost estimates:
+            </p>
+          </div>
+
+          <!-- BUY Order Card -->
+          <div class="bg-[var(--color-surface)] rounded-xl border border-[var(--color-accent)]/30 shadow-sm max-w-2xl overflow-hidden">
+            <div class="px-5 py-3 bg-[var(--color-accent)]/10 border-b border-[var(--color-accent)]/20 flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span class="material-symbols-outlined text-[var(--color-accent)] text-lg">arrow_upward</span>
+                <span class="text-xs font-bold text-[var(--color-accent)] uppercase tracking-wider">Buy Order</span>
+              </div>
+              <span class="bg-[var(--color-accent)]/20 text-[var(--color-accent)] text-[10px] font-bold px-2 py-0.5 rounded-full">MARKET</span>
+            </div>
+            <div class="p-5">
+              <div class="flex items-center justify-between mb-4">
+                <div>
+                  <h3 class="text-lg font-bold text-[var(--color-heading)]">AAPL</h3>
+                  <p class="text-[10px] text-[var(--color-text-muted)]">Apple Inc. · NASDAQ</p>
+                </div>
+                <div class="text-right">
+                  <p class="text-lg font-bold text-[var(--color-heading)]">$198.42</p>
+                  <p class="text-[10px] text-[var(--color-accent)]">+1.24 (+0.63%) today</p>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 gap-3">
+                <div class="bg-[var(--color-surface-inset)] rounded-lg p-3 border border-[var(--color-border)]">
+                  <p class="text-[10px] text-[var(--color-text-muted)] uppercase">Quantity</p>
+                  <p class="text-sm font-bold text-[var(--color-heading)] mt-0.5">50 shares</p>
+                </div>
+                <div class="bg-[var(--color-surface-inset)] rounded-lg p-3 border border-[var(--color-border)]">
+                  <p class="text-[10px] text-[var(--color-text-muted)] uppercase">Est. Total</p>
+                  <p class="text-sm font-bold text-[var(--color-heading)] mt-0.5">$9,921.00</p>
+                </div>
+                <div class="bg-[var(--color-surface-inset)] rounded-lg p-3 border border-[var(--color-border)]">
+                  <p class="text-[10px] text-[var(--color-text-muted)] uppercase">Commission</p>
+                  <p class="text-sm font-bold text-[var(--color-accent)] mt-0.5">$0.00</p>
+                </div>
+                <div class="bg-[var(--color-surface-inset)] rounded-lg p-3 border border-[var(--color-border)]">
+                  <p class="text-[10px] text-[var(--color-text-muted)] uppercase">Est. Slippage</p>
+                  <p class="text-sm font-bold text-[var(--color-warning)] mt-0.5">~$1.98</p>
+                </div>
+              </div>
+
+              <!-- Spread visualization -->
+              <div class="mt-4 p-3 bg-[var(--color-surface-inset)] rounded-lg border border-[var(--color-border)]">
+                <p class="text-[10px] text-[var(--color-text-muted)] uppercase font-bold mb-2">Order Book Depth</p>
+                <div class="flex items-center gap-2 h-8">
+                  <div class="flex-1 flex justify-end">
+                    {[60, 45, 80, 35, 70].map((h) => (
+                      <div class="flex-1 flex items-end justify-center px-0.5">
+                        <div class="w-full bg-[var(--color-accent)]/40 rounded-t" style={`height: ${h}%`}></div>
+                      </div>
+                    ))}
+                  </div>
+                  <div class="text-[10px] font-bold text-[var(--color-heading)] px-2 py-1 bg-[var(--color-primary)]/10 rounded border border-[var(--color-primary)]/20">
+                    $198.42
+                  </div>
+                  <div class="flex-1">
+                    {[55, 70, 40, 65, 50].map((h) => (
+                      <div class="flex-1 flex items-end justify-center px-0.5 inline-flex">
+                        <div class="w-full bg-[var(--color-danger)]/40 rounded-t" style={`height: ${h}%`}></div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+                <div class="flex justify-between text-[8px] text-[var(--color-text-muted)] mt-1">
+                  <span>Bids</span>
+                  <span>Spread: $0.02</span>
+                  <span>Asks</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- SELL Order Card -->
+          <div class="bg-[var(--color-surface)] rounded-xl border border-[var(--color-danger)]/30 shadow-sm max-w-2xl overflow-hidden">
+            <div class="px-5 py-3 bg-[var(--color-danger)]/10 border-b border-[var(--color-danger)]/20 flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span class="material-symbols-outlined text-[var(--color-danger)] text-lg">arrow_downward</span>
+                <span class="text-xs font-bold text-[var(--color-danger)] uppercase tracking-wider">Sell Order</span>
+              </div>
+              <span class="bg-[var(--color-danger)]/20 text-[var(--color-danger)] text-[10px] font-bold px-2 py-0.5 rounded-full">MARKET</span>
+            </div>
+            <div class="p-5">
+              <div class="flex items-center justify-between mb-4">
+                <div>
+                  <h3 class="text-lg font-bold text-[var(--color-heading)]">NVDA</h3>
+                  <p class="text-[10px] text-[var(--color-text-muted)]">NVIDIA Corp. · NASDAQ</p>
+                </div>
+                <div class="text-right">
+                  <p class="text-lg font-bold text-[var(--color-heading)]">$824.50</p>
+                  <p class="text-[10px] text-[var(--color-danger)]">-8.42 (-1.01%) today</p>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 gap-3">
+                <div class="bg-[var(--color-surface-inset)] rounded-lg p-3 border border-[var(--color-border)]">
+                  <p class="text-[10px] text-[var(--color-text-muted)] uppercase">Quantity</p>
+                  <p class="text-sm font-bold text-[var(--color-heading)] mt-0.5">20 shares</p>
+                </div>
+                <div class="bg-[var(--color-surface-inset)] rounded-lg p-3 border border-[var(--color-border)]">
+                  <p class="text-[10px] text-[var(--color-text-muted)] uppercase">Est. Proceeds</p>
+                  <p class="text-sm font-bold text-[var(--color-heading)] mt-0.5">$16,490.00</p>
+                </div>
+                <div class="bg-[var(--color-surface-inset)] rounded-lg p-3 border border-[var(--color-border)]">
+                  <p class="text-[10px] text-[var(--color-text-muted)] uppercase">Realized P&L</p>
+                  <p class="text-sm font-bold text-[var(--color-danger)] mt-0.5">-$542.00</p>
+                </div>
+                <div class="bg-[var(--color-surface-inset)] rounded-lg p-3 border border-[var(--color-border)]">
+                  <p class="text-[10px] text-[var(--color-text-muted)] uppercase">Tax Impact</p>
+                  <p class="text-sm font-bold text-[var(--color-accent)] mt-0.5">-$162.60 saved</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Net Impact Summary -->
+          <div class="bg-black rounded-xl border border-[var(--color-border)] shadow-lg max-w-2xl p-5">
+            <h4 class="text-xs font-bold text-[var(--color-heading)] uppercase tracking-wider flex items-center gap-2 mb-4">
+              <span class="material-symbols-outlined text-sm text-[var(--color-primary)]">calculate</span>
+              Net Portfolio Impact
+            </h4>
+            <div class="grid grid-cols-4 gap-3">
+              <div class="text-center">
+                <p class="text-[10px] text-[var(--color-text-muted)] uppercase">Net Cash</p>
+                <p class="text-sm font-bold text-[var(--color-accent)]">+$6,569</p>
+              </div>
+              <div class="text-center">
+                <p class="text-[10px] text-[var(--color-text-muted)] uppercase">Tech Weight</p>
+                <p class="text-sm font-bold text-[var(--color-heading)]">56.6% → 48.2%</p>
+              </div>
+              <div class="text-center">
+                <p class="text-[10px] text-[var(--color-text-muted)] uppercase">AAPL Weight</p>
+                <p class="text-sm font-bold text-[var(--color-heading)]">19.1% → 28.4%</p>
+              </div>
+              <div class="text-center">
+                <p class="text-[10px] text-[var(--color-text-muted)] uppercase">Risk Score</p>
+                <p class="text-sm font-bold text-[var(--color-accent)]">↓ 12%</p>
+              </div>
+            </div>
+
+            <!-- Confirm / Cancel -->
+            <div class="flex gap-3 mt-5 pt-4 border-t border-[var(--color-border)]">
+              <button id="confirm-orders-btn" class="flex-1 bg-[var(--color-accent)] hover:opacity-90 text-white text-sm font-bold py-3 rounded-lg transition-colors flex items-center justify-center gap-2 shadow-sm btn-press btn-glow-accent">
+                <span class="material-symbols-outlined text-sm">check_circle</span>
+                Confirm Both Orders
+              </button>
+              <button onclick="window.showToast && window.showToast('Orders cancelled', 'info')" class="flex-1 bg-[var(--color-surface-raised)] hover:bg-[var(--color-border-hover)] text-[var(--color-heading)] text-sm font-bold py-3 rounded-lg transition-colors flex items-center justify-center gap-2 border border-[var(--color-border)] btn-press">
+                <span class="material-symbols-outlined text-sm">close</span>
+                Cancel
+              </button>
+            </div>
+          </div>
+
+          <span class="text-[10px] text-[var(--color-text-muted)] block max-w-2xl">10:31 AM · Execution Engine v5.0</span>
+        </div>
+      </div>
+
+      <!-- User Message 2 — Confirms -->
+      <div class="flex items-start gap-4 max-w-4xl mx-auto msg-enter">
+        <div class="w-10 h-10 rounded-full bg-gradient-to-br from-[var(--color-primary)] to-[var(--color-secondary)] flex items-center justify-center shrink-0 text-white font-bold text-xs shadow-sm">DU</div>
+        <div class="bg-[var(--color-surface)] p-4 rounded-xl rounded-tl-none border border-[var(--color-border)] shadow-sm max-w-2xl">
+          <p class="text-[var(--color-text)] text-sm leading-relaxed">Confirm. Execute both orders at market price.</p>
+          <span class="text-[10px] text-[var(--color-text-muted)] mt-2 block">10:32 AM</span>
+        </div>
+      </div>
+
+      <!-- AI Response 2 — Execution Confirmation with Timeline -->
+      <div class="flex items-start gap-4 max-w-4xl mx-auto msg-enter">
+        <div class="w-10 h-10 rounded-full bg-[var(--color-primary)] flex items-center justify-center shrink-0 text-white shadow-lg shadow-[var(--color-primary)]/20">
+          <span class="material-symbols-outlined">auto_awesome</span>
+        </div>
+        <div class="flex-1 space-y-4">
+          <div class="bg-[var(--color-surface)] p-5 rounded-xl rounded-tl-none border border-[var(--color-border)] shadow-sm max-w-2xl">
+            <h4 class="text-[var(--color-accent)] font-bold text-[10px] uppercase tracking-widest mb-4 flex items-center gap-2">
+              <span class="material-symbols-outlined text-sm">task_alt</span>
+              Orders Executed Successfully
+            </h4>
+
+            <!-- Execution Timeline -->
+            <div class="relative pl-6 space-y-4">
+              <!-- Timeline line -->
+              <div class="absolute left-[9px] top-1 bottom-1 w-px bg-[var(--color-accent)]"></div>
+
+              <!-- Step 1 -->
+              <div class="relative">
+                <div class="absolute -left-6 w-[18px] h-[18px] rounded-full bg-[var(--color-accent)] flex items-center justify-center">
+                  <span class="material-symbols-outlined text-white text-[10px]">check</span>
+                </div>
+                <div class="bg-[var(--color-surface-inset)] rounded-lg p-3 border border-[var(--color-border)]">
+                  <div class="flex items-center justify-between">
+                    <span class="text-xs font-semibold text-[var(--color-heading)]">Order Validated</span>
+                    <span class="text-[10px] text-[var(--color-text-muted)]">10:32:01.234</span>
+                  </div>
+                  <p class="text-[10px] text-[var(--color-text-muted)] mt-0.5">Pre-trade checks passed · Buying power confirmed</p>
+                </div>
+              </div>
+
+              <!-- Step 2 -->
+              <div class="relative">
+                <div class="absolute -left-6 w-[18px] h-[18px] rounded-full bg-[var(--color-accent)] flex items-center justify-center">
+                  <span class="material-symbols-outlined text-white text-[10px]">check</span>
+                </div>
+                <div class="bg-[var(--color-surface-inset)] rounded-lg p-3 border border-[var(--color-border)]">
+                  <div class="flex items-center justify-between">
+                    <span class="text-xs font-semibold text-[var(--color-heading)]">AAPL Buy Filled</span>
+                    <span class="text-[10px] text-[var(--color-text-muted)]">10:32:01.456</span>
+                  </div>
+                  <p class="text-[10px] text-[var(--color-text-muted)] mt-0.5">50 shares @ $198.44 · Total: $9,922.00 · Slippage: $1.00</p>
+                </div>
+              </div>
+
+              <!-- Step 3 -->
+              <div class="relative">
+                <div class="absolute -left-6 w-[18px] h-[18px] rounded-full bg-[var(--color-accent)] flex items-center justify-center">
+                  <span class="material-symbols-outlined text-white text-[10px]">check</span>
+                </div>
+                <div class="bg-[var(--color-surface-inset)] rounded-lg p-3 border border-[var(--color-border)]">
+                  <div class="flex items-center justify-between">
+                    <span class="text-xs font-semibold text-[var(--color-heading)]">NVDA Sell Filled</span>
+                    <span class="text-[10px] text-[var(--color-text-muted)]">10:32:01.612</span>
+                  </div>
+                  <p class="text-[10px] text-[var(--color-text-muted)] mt-0.5">20 shares @ $824.48 · Proceeds: $16,489.60 · Slippage: $0.40</p>
+                </div>
+              </div>
+
+              <!-- Step 4 -->
+              <div class="relative">
+                <div class="absolute -left-6 w-[18px] h-[18px] rounded-full bg-[var(--color-accent)] flex items-center justify-center">
+                  <span class="material-symbols-outlined text-white text-[10px]">check</span>
+                </div>
+                <div class="bg-[var(--color-surface-inset)] rounded-lg p-3 border border-[var(--color-border)]">
+                  <div class="flex items-center justify-between">
+                    <span class="text-xs font-semibold text-[var(--color-heading)]">Settlement Scheduled</span>
+                    <span class="text-[10px] text-[var(--color-text-muted)]">10:32:01.789</span>
+                  </div>
+                  <p class="text-[10px] text-[var(--color-text-muted)] mt-0.5">T+1 settlement · March 16, 2026</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Execution Summary -->
+            <div class="mt-5 grid grid-cols-3 gap-3 pt-4 border-t border-[var(--color-border)]">
+              <div class="bg-[var(--color-surface-inset)] rounded-lg p-3 text-center border border-[var(--color-border)]">
+                <p class="text-[10px] text-[var(--color-text-muted)] uppercase">Total Latency</p>
+                <p class="text-lg font-bold text-[var(--color-accent)]">555ms</p>
+              </div>
+              <div class="bg-[var(--color-surface-inset)] rounded-lg p-3 text-center border border-[var(--color-border)]">
+                <p class="text-[10px] text-[var(--color-text-muted)] uppercase">Total Slippage</p>
+                <p class="text-lg font-bold text-[var(--color-warning)]">$1.40</p>
+              </div>
+              <div class="bg-[var(--color-surface-inset)] rounded-lg p-3 text-center border border-[var(--color-border)]">
+                <p class="text-[10px] text-[var(--color-text-muted)] uppercase">Net Cash Flow</p>
+                <p class="text-lg font-bold text-[var(--color-accent)]">+$6,567.60</p>
+              </div>
+            </div>
+
+            <!-- Receipt actions -->
+            <div class="flex gap-2 mt-4">
+              <button onclick="window.showToast && window.showToast('Trade confirmation PDF downloaded', 'success')" class="text-[10px] font-bold text-[var(--color-primary)] bg-[var(--color-primary)]/10 px-3 py-1.5 rounded-lg hover:bg-[var(--color-primary)]/20 transition-colors btn-press flex items-center gap-1">
+                <span class="material-symbols-outlined text-xs">download</span>
+                Download Receipt
+              </button>
+              <button onclick="window.showToast && window.showToast('View updated in portfolio page', 'info')" class="text-[10px] font-bold text-[var(--color-text-muted)] bg-[var(--color-surface-inset)] px-3 py-1.5 rounded-lg hover:bg-[var(--color-border)] transition-colors btn-press flex items-center gap-1">
+                <span class="material-symbols-outlined text-xs">pie_chart</span>
+                View Portfolio
+              </button>
+            </div>
+
+            <span class="text-[10px] text-[var(--color-text-muted)] mt-4 block">10:32 AM · Execution Engine v5.0 · Order IDs: #TRD-2026031501, #TRD-2026031502</span>
+          </div>
+        </div>
+      </div>
+
+
+      <!-- Suggested Prompts -->
+      <div class="flex flex-wrap gap-2 max-w-4xl mx-auto px-14">
+        <button onclick="window.showToast && window.showToast('查看持仓变化', 'info')" class="text-xs px-3 py-1.5 rounded-full border border-[var(--color-primary)]/30 bg-[var(--color-primary)]/5 text-[var(--color-primary)] hover:bg-[var(--color-primary)]/15 transition-all hover:scale-105 btn-press">
+          查看持仓变化
+        </button>
+        <button onclick="window.showToast && window.showToast('下一笔交易建议', 'info')" class="text-xs px-3 py-1.5 rounded-full border border-[var(--color-primary)]/30 bg-[var(--color-primary)]/5 text-[var(--color-primary)] hover:bg-[var(--color-primary)]/15 transition-all hover:scale-105 btn-press">
+          下一笔交易建议
+        </button>
+        <button onclick="window.showToast && window.showToast('设置止损', 'info')" class="text-xs px-3 py-1.5 rounded-full border border-[var(--color-primary)]/30 bg-[var(--color-primary)]/5 text-[var(--color-primary)] hover:bg-[var(--color-primary)]/15 transition-all hover:scale-105 btn-press">
+          设置止损
+        </button>
+      </div>
+    </div>
+
+    <!-- Input Area -->
+    <div class="p-5 bg-[var(--color-surface)] border-t border-[var(--color-border)]">
+      <div class="max-w-4xl mx-auto">
+        <div class="relative flex items-end gap-2 bg-[var(--color-surface-alt)] border border-[var(--color-border)] rounded-2xl p-2 focus-within:ring-2 focus-within:ring-[var(--color-primary)]/20 focus-within:border-[var(--color-primary)] transition-all">
+          <button onclick="window.showToast && window.showToast('File attachment coming soon', 'info')" class="p-2 text-[var(--color-text-muted)] hover:text-[var(--color-primary)] hover:bg-[var(--color-primary)]/10 rounded-xl transition-colors shrink-0 btn-press">
+            <span class="material-symbols-outlined">attach_file</span>
+          </button>
+          <textarea class="w-full bg-transparent border-none focus:ring-0 p-2 text-[var(--color-text)] text-sm resize-none max-h-32 placeholder-[var(--color-text-muted)] outline-none" placeholder="Enter a trade order or ask about execution..." rows="1"></textarea>
+          <button id="chat-send-btn" class="p-2 bg-[var(--color-primary)] hover:bg-[var(--color-primary-dark)] text-white rounded-xl shadow-sm transition-all shrink-0 flex items-center justify-center btn-press btn-glow opacity-50 cursor-not-allowed" disabled>
+            <span class="material-symbols-outlined text-[20px]">send</span>
+          </button>
+        </div>
+        <p class="text-[10px] text-[var(--color-text-muted)] text-center mt-2">Orders executed via smart order routing · Real-time market data</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const textarea = document.querySelector<HTMLTextAreaElement>('#chat-send-btn')?.closest('.relative')?.querySelector('textarea');
+    const sendBtn = document.getElementById('chat-send-btn') as HTMLButtonElement | null;
+    function updateSendState() {
+      if (!sendBtn || !textarea) return;
+      const hasText = textarea.value.trim().length > 0;
+      sendBtn.disabled = !hasText;
+      sendBtn.classList.toggle('opacity-50', !hasText);
+      sendBtn.classList.toggle('cursor-not-allowed', !hasText);
+    }
+    function escapeHtml(str: string): string {
+      return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');
+    }
+
+    function getTimeStr(): string {
+      return new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true });
+    }
+
+    function getBuyTemplate(): string {
+      return `<div class="bg-[var(--color-surface)] p-5 rounded-xl rounded-tl-none border border-[var(--color-border)] shadow-sm max-w-2xl">
+        <h4 class="text-[var(--color-primary)] font-bold text-[10px] uppercase tracking-widest mb-3 flex items-center gap-2">
+          <span class="material-symbols-outlined text-sm">swap_vert</span>
+          Buy Order Preview
+          <span class="bg-[var(--color-surface-inset)] text-[var(--color-text-muted)] text-[8px] font-medium px-1.5 py-0.5 rounded ml-auto">D1:trade_preview</span>
+        </h4>
+        <p class="text-[var(--color-text-muted)] text-sm leading-relaxed mb-4">Analyzing buy opportunity with real-time market data and optimal execution strategy.</p>
+      </div>
+      <div class="bg-[var(--color-surface)] rounded-xl border border-[var(--color-accent)]/30 shadow-sm max-w-2xl overflow-hidden">
+        <div class="px-5 py-3 bg-[var(--color-accent)]/10 border-b border-[var(--color-accent)]/20 flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="material-symbols-outlined text-[var(--color-accent)] text-lg">arrow_upward</span>
+            <span class="text-xs font-bold text-[var(--color-accent)] uppercase tracking-wider">Buy Order</span>
+          </div>
+          <span class="bg-[var(--color-accent)]/20 text-[var(--color-accent)] text-[10px] font-bold px-2 py-0.5 rounded-full">MARKET</span>
+        </div>
+        <div class="p-5">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h3 class="text-lg font-bold text-[var(--color-heading)]">Selected Asset</h3>
+              <p class="text-[10px] text-[var(--color-text-muted)]">Smart Order Routing · Best Execution</p>
+            </div>
+            <div class="text-right">
+              <p class="text-lg font-bold text-[var(--color-heading)]">$142.58</p>
+              <p class="text-[10px] text-[var(--color-accent)]">+0.84 (+0.59%) today</p>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div class="bg-[var(--color-surface-inset)] rounded-lg p-3 border border-[var(--color-border)]">
+              <p class="text-[10px] text-[var(--color-text-muted)] uppercase">Quantity</p>
+              <p class="text-sm font-bold text-[var(--color-heading)] mt-0.5">25 shares</p>
+            </div>
+            <div class="bg-[var(--color-surface-inset)] rounded-lg p-3 border border-[var(--color-border)]">
+              <p class="text-[10px] text-[var(--color-text-muted)] uppercase">Est. Total</p>
+              <p class="text-sm font-bold text-[var(--color-heading)] mt-0.5">$3,564.50</p>
+            </div>
+            <div class="bg-[var(--color-surface-inset)] rounded-lg p-3 border border-[var(--color-border)]">
+              <p class="text-[10px] text-[var(--color-text-muted)] uppercase">Commission</p>
+              <p class="text-sm font-bold text-[var(--color-accent)] mt-0.5">$0.00</p>
+            </div>
+            <div class="bg-[var(--color-surface-inset)] rounded-lg p-3 border border-[var(--color-border)]">
+              <p class="text-[10px] text-[var(--color-text-muted)] uppercase">Est. Slippage</p>
+              <p class="text-sm font-bold text-[var(--color-warning)] mt-0.5">~$0.72</p>
+            </div>
+          </div>
+          <div class="mt-4 p-3 bg-[var(--color-surface-inset)] rounded-lg border border-[var(--color-border)]">
+            <p class="text-[10px] text-[var(--color-text-muted)] uppercase font-bold mb-2">Order Book Depth</p>
+            <div class="flex items-center gap-2 h-8">
+              <div class="flex-1 flex justify-end gap-0.5">
+                <div class="flex-1 bg-[var(--color-accent)]/40 rounded-t" style="height:55%"></div>
+                <div class="flex-1 bg-[var(--color-accent)]/40 rounded-t" style="height:70%"></div>
+                <div class="flex-1 bg-[var(--color-accent)]/40 rounded-t" style="height:45%"></div>
+                <div class="flex-1 bg-[var(--color-accent)]/40 rounded-t" style="height:80%"></div>
+                <div class="flex-1 bg-[var(--color-accent)]/40 rounded-t" style="height:60%"></div>
+              </div>
+              <div class="text-[10px] font-bold text-[var(--color-heading)] px-2 py-1 bg-[var(--color-primary)]/10 rounded border border-[var(--color-primary)]/20">$142.58</div>
+              <div class="flex-1 flex gap-0.5">
+                <div class="flex-1 bg-[var(--color-danger)]/40 rounded-t" style="height:50%"></div>
+                <div class="flex-1 bg-[var(--color-danger)]/40 rounded-t" style="height:65%"></div>
+                <div class="flex-1 bg-[var(--color-danger)]/40 rounded-t" style="height:40%"></div>
+                <div class="flex-1 bg-[var(--color-danger)]/40 rounded-t" style="height:75%"></div>
+                <div class="flex-1 bg-[var(--color-danger)]/40 rounded-t" style="height:55%"></div>
+              </div>
+            </div>
+            <div class="flex justify-between text-[8px] text-[var(--color-text-muted)] mt-1">
+              <span>Bids</span><span>Spread: $0.01</span><span>Asks</span>
+            </div>
+          </div>
+          <div class="flex gap-2 mt-4">
+            <a href="/demov1.1-conduct" class="text-[10px] font-bold text-[var(--color-primary)] bg-[var(--color-primary)]/10 px-3 py-1.5 rounded-lg hover:bg-[var(--color-primary)]/20 transition-colors btn-press flex items-center gap-1">
+              <span class="material-symbols-outlined text-xs">gavel</span>Execute Order
+            </a>
+            <a href="/demov1.1-portfolio" class="text-[10px] font-bold text-[var(--color-text-muted)] bg-[var(--color-surface-inset)] px-3 py-1.5 rounded-lg hover:bg-[var(--color-border)] transition-colors btn-press flex items-center gap-1">
+              <span class="material-symbols-outlined text-xs">pie_chart</span>View Portfolio
+            </a>
+          </div>
+        </div>
+      </div>`;
+    }
+
+    function getSellTemplate(): string {
+      return `<div class="bg-[var(--color-surface)] p-5 rounded-xl rounded-tl-none border border-[var(--color-border)] shadow-sm max-w-2xl">
+        <h4 class="text-[var(--color-primary)] font-bold text-[10px] uppercase tracking-widest mb-3 flex items-center gap-2">
+          <span class="material-symbols-outlined text-sm">swap_vert</span>
+          Sell Order Preview
+          <span class="bg-[var(--color-surface-inset)] text-[var(--color-text-muted)] text-[8px] font-medium px-1.5 py-0.5 rounded ml-auto">D1:trade_preview</span>
+        </h4>
+        <p class="text-[var(--color-text-muted)] text-sm leading-relaxed mb-4">Preparing sell order with P&amp;L analysis, tax impact assessment, and optimal exit timing.</p>
+      </div>
+      <div class="bg-[var(--color-surface)] rounded-xl border border-[var(--color-danger)]/30 shadow-sm max-w-2xl overflow-hidden">
+        <div class="px-5 py-3 bg-[var(--color-danger)]/10 border-b border-[var(--color-danger)]/20 flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="material-symbols-outlined text-[var(--color-danger)] text-lg">arrow_downward</span>
+            <span class="text-xs font-bold text-[var(--color-danger)] uppercase tracking-wider">Sell Order</span>
+          </div>
+          <span class="bg-[var(--color-danger)]/20 text-[var(--color-danger)] text-[10px] font-bold px-2 py-0.5 rounded-full">MARKET</span>
+        </div>
+        <div class="p-5">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h3 class="text-lg font-bold text-[var(--color-heading)]">Position Exit</h3>
+              <p class="text-[10px] text-[var(--color-text-muted)]">Closing Position · Best Bid</p>
+            </div>
+            <div class="text-right">
+              <p class="text-lg font-bold text-[var(--color-heading)]">$387.22</p>
+              <p class="text-[10px] text-[var(--color-danger)]">-2.18 (-0.56%) today</p>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div class="bg-[var(--color-surface-inset)] rounded-lg p-3 border border-[var(--color-border)]">
+              <p class="text-[10px] text-[var(--color-text-muted)] uppercase">Quantity</p>
+              <p class="text-sm font-bold text-[var(--color-heading)] mt-0.5">15 shares</p>
+            </div>
+            <div class="bg-[var(--color-surface-inset)] rounded-lg p-3 border border-[var(--color-border)]">
+              <p class="text-[10px] text-[var(--color-text-muted)] uppercase">Est. Proceeds</p>
+              <p class="text-sm font-bold text-[var(--color-heading)] mt-0.5">$5,808.30</p>
+            </div>
+            <div class="bg-[var(--color-surface-inset)] rounded-lg p-3 border border-[var(--color-border)]">
+              <p class="text-[10px] text-[var(--color-text-muted)] uppercase">Realized P&amp;L</p>
+              <p class="text-sm font-bold text-[var(--color-accent)] mt-0.5">+$1,243.50</p>
+            </div>
+            <div class="bg-[var(--color-surface-inset)] rounded-lg p-3 border border-[var(--color-border)]">
+              <p class="text-[10px] text-[var(--color-text-muted)] uppercase">Tax Impact</p>
+              <p class="text-sm font-bold text-[var(--color-warning)] mt-0.5">~$310.88 est.</p>
+            </div>
+          </div>
+          <div class="flex gap-2 mt-4">
+            <a href="/demov1.1-conduct" class="text-[10px] font-bold text-[var(--color-primary)] bg-[var(--color-primary)]/10 px-3 py-1.5 rounded-lg hover:bg-[var(--color-primary)]/20 transition-colors btn-press flex items-center gap-1">
+              <span class="material-symbols-outlined text-xs">gavel</span>Execute Sell
+            </a>
+            <a href="/demov1.1-portfolio" class="text-[10px] font-bold text-[var(--color-text-muted)] bg-[var(--color-surface-inset)] px-3 py-1.5 rounded-lg hover:bg-[var(--color-border)] transition-colors btn-press flex items-center gap-1">
+              <span class="material-symbols-outlined text-xs">pie_chart</span>View Portfolio
+            </a>
+          </div>
+        </div>
+      </div>`;
+    }
+
+    function getConditionalTemplate(): string {
+      return `<div class="bg-[var(--color-surface)] p-5 rounded-xl rounded-tl-none border border-[var(--color-border)] shadow-sm max-w-2xl">
+        <h4 class="text-[var(--color-primary)] font-bold text-[10px] uppercase tracking-widest mb-3 flex items-center gap-2">
+          <span class="material-symbols-outlined text-sm">tune</span>
+          Conditional Order Setup
+          <span class="bg-[var(--color-surface-inset)] text-[var(--color-text-muted)] text-[8px] font-medium px-1.5 py-0.5 rounded ml-auto">D1:trade_preview</span>
+        </h4>
+        <p class="text-[var(--color-text-muted)] text-sm leading-relaxed mb-4">Configuring conditional order with trigger price, distance analysis, and risk evaluation.</p>
+      </div>
+      <div class="bg-[var(--color-surface)] rounded-xl border border-[var(--color-warning)]/30 shadow-sm max-w-2xl overflow-hidden">
+        <div class="px-5 py-3 bg-[var(--color-warning)]/10 border-b border-[var(--color-warning)]/20 flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="material-symbols-outlined text-[var(--color-warning)] text-lg">shield</span>
+            <span class="text-xs font-bold text-[var(--color-warning)] uppercase tracking-wider">Conditional Order</span>
+          </div>
+          <span class="bg-[var(--color-warning)]/20 text-[var(--color-warning)] text-[10px] font-bold px-2 py-0.5 rounded-full">STOP-LIMIT</span>
+        </div>
+        <div class="p-5">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h3 class="text-lg font-bold text-[var(--color-heading)]">Risk Protection</h3>
+              <p class="text-[10px] text-[var(--color-text-muted)]">Automated Trigger · Smart Routing</p>
+            </div>
+            <div class="text-right">
+              <p class="text-lg font-bold text-[var(--color-heading)]">$198.42</p>
+              <p class="text-[10px] text-[var(--color-text-muted)]">Current Price</p>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div class="bg-[var(--color-surface-inset)] rounded-lg p-3 border border-[var(--color-border)]">
+              <p class="text-[10px] text-[var(--color-text-muted)] uppercase">Trigger Price</p>
+              <p class="text-sm font-bold text-[var(--color-warning)] mt-0.5">$188.50</p>
+            </div>
+            <div class="bg-[var(--color-surface-inset)] rounded-lg p-3 border border-[var(--color-border)]">
+              <p class="text-[10px] text-[var(--color-text-muted)] uppercase">Distance</p>
+              <p class="text-sm font-bold text-[var(--color-heading)] mt-0.5">-5.0% ($9.92)</p>
+            </div>
+            <div class="bg-[var(--color-surface-inset)] rounded-lg p-3 border border-[var(--color-border)]">
+              <p class="text-[10px] text-[var(--color-text-muted)] uppercase">Max Loss</p>
+              <p class="text-sm font-bold text-[var(--color-danger)] mt-0.5">-$496.00</p>
+            </div>
+            <div class="bg-[var(--color-surface-inset)] rounded-lg p-3 border border-[var(--color-border)]">
+              <p class="text-[10px] text-[var(--color-text-muted)] uppercase">Risk Score</p>
+              <p class="text-sm font-bold text-[var(--color-accent)] mt-0.5">Low</p>
+            </div>
+          </div>
+          <div class="flex gap-2 mt-4">
+            <a href="/demov1.1-conduct" class="text-[10px] font-bold text-[var(--color-primary)] bg-[var(--color-primary)]/10 px-3 py-1.5 rounded-lg hover:bg-[var(--color-primary)]/20 transition-colors btn-press flex items-center gap-1">
+              <span class="material-symbols-outlined text-xs">gavel</span>Place Order
+            </a>
+            <a href="/demov1.1-portfolio" class="text-[10px] font-bold text-[var(--color-text-muted)] bg-[var(--color-surface-inset)] px-3 py-1.5 rounded-lg hover:bg-[var(--color-border)] transition-colors btn-press flex items-center gap-1">
+              <span class="material-symbols-outlined text-xs">pie_chart</span>View Portfolio
+            </a>
+          </div>
+        </div>
+      </div>`;
+    }
+
+    function getDefaultTemplate(): string {
+      return `<div class="bg-[var(--color-surface)] p-5 rounded-xl rounded-tl-none border border-[var(--color-border)] shadow-sm max-w-2xl">
+        <h4 class="text-[var(--color-primary)] font-bold text-[10px] uppercase tracking-widest mb-3 flex items-center gap-2">
+          <span class="material-symbols-outlined text-sm">analytics</span>
+          Trade Analysis
+          <span class="bg-[var(--color-surface-inset)] text-[var(--color-text-muted)] text-[8px] font-medium px-1.5 py-0.5 rounded ml-auto">D1:trade_preview</span>
+        </h4>
+        <p class="text-[var(--color-text-muted)] text-sm leading-relaxed mb-4">Analyzing current market conditions, execution strategies, and optimal timing for your request.</p>
+      </div>
+      <div class="bg-[var(--color-surface)] rounded-xl border border-[var(--color-primary)]/30 shadow-sm max-w-2xl overflow-hidden">
+        <div class="px-5 py-3 bg-[var(--color-primary)]/10 border-b border-[var(--color-primary)]/20 flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="material-symbols-outlined text-[var(--color-primary)] text-lg">insights</span>
+            <span class="text-xs font-bold text-[var(--color-primary)] uppercase tracking-wider">Market Analysis</span>
+          </div>
+          <span class="bg-[var(--color-primary)]/20 text-[var(--color-primary)] text-[10px] font-bold px-2 py-0.5 rounded-full">LIVE</span>
+        </div>
+        <div class="p-5">
+          <div class="grid grid-cols-2 gap-3">
+            <div class="bg-[var(--color-surface-inset)] rounded-lg p-3 border border-[var(--color-border)]">
+              <p class="text-[10px] text-[var(--color-text-muted)] uppercase">Market Condition</p>
+              <p class="text-sm font-bold text-[var(--color-accent)] mt-0.5">Bullish</p>
+            </div>
+            <div class="bg-[var(--color-surface-inset)] rounded-lg p-3 border border-[var(--color-border)]">
+              <p class="text-[10px] text-[var(--color-text-muted)] uppercase">Best Strategy</p>
+              <p class="text-sm font-bold text-[var(--color-heading)] mt-0.5">TWAP Split</p>
+            </div>
+            <div class="bg-[var(--color-surface-inset)] rounded-lg p-3 border border-[var(--color-border)]">
+              <p class="text-[10px] text-[var(--color-text-muted)] uppercase">Timing</p>
+              <p class="text-sm font-bold text-[var(--color-heading)] mt-0.5">Optimal Now</p>
+            </div>
+            <div class="bg-[var(--color-surface-inset)] rounded-lg p-3 border border-[var(--color-border)]">
+              <p class="text-[10px] text-[var(--color-text-muted)] uppercase">Volatility</p>
+              <p class="text-sm font-bold text-[var(--color-warning)] mt-0.5">Moderate</p>
+            </div>
+          </div>
+          <div class="flex gap-2 mt-4">
+            <a href="/demov1.1-conduct" class="text-[10px] font-bold text-[var(--color-primary)] bg-[var(--color-primary)]/10 px-3 py-1.5 rounded-lg hover:bg-[var(--color-primary)]/20 transition-colors btn-press flex items-center gap-1">
+              <span class="material-symbols-outlined text-xs">gavel</span>Start Execution
+            </a>
+            <a href="/demov1.1-portfolio" class="text-[10px] font-bold text-[var(--color-text-muted)] bg-[var(--color-surface-inset)] px-3 py-1.5 rounded-lg hover:bg-[var(--color-border)] transition-colors btn-press flex items-center gap-1">
+              <span class="material-symbols-outlined text-xs">pie_chart</span>View Portfolio
+            </a>
+          </div>
+        </div>
+      </div>`;
+    }
+
+    function pickTemplate(msg: string): string {
+      const lower = msg.toLowerCase();
+      if (/\b(buy|purchase|long)\b/.test(lower)) return getBuyTemplate();
+      if (/\b(sell|close|exit)\b/.test(lower)) return getSellTemplate();
+      if (/\b(stop|limit|trailing)\b/.test(lower)) return getConditionalTemplate();
+      return getDefaultTemplate();
+    }
+
+    function sendMessage() {
+      if (!textarea || !textarea.value.trim()) return;
+
+      const message = textarea.value.trim();
+      const time = getTimeStr();
+      const escaped = escapeHtml(message);
+      const messagesContainer = document.querySelector('.overflow-y-auto.scroll-smooth');
+      if (!messagesContainer) return;
+
+      // Append user bubble
+      const userDiv = document.createElement('div');
+      userDiv.innerHTML = `<div class="flex items-start gap-4 max-w-4xl mx-auto msg-enter">
+        <div class="w-10 h-10 rounded-full bg-gradient-to-br from-[var(--color-primary)] to-[var(--color-secondary)] flex items-center justify-center shrink-0 text-white font-bold text-xs shadow-sm">DU</div>
+        <div class="bg-[var(--color-surface)] p-4 rounded-xl rounded-tl-none border border-[var(--color-border)] shadow-sm max-w-2xl">
+          <p class="text-[var(--color-text)] text-sm leading-relaxed">${escaped}</p>
+          <span class="text-[10px] text-[var(--color-text-muted)] mt-2 block">${time}</span>
+        </div>
+      </div>`;
+      messagesContainer.appendChild(userDiv.firstElementChild!);
+      messagesContainer.scrollTop = messagesContainer.scrollHeight;
+
+      // Clear input
+      textarea.value = '';
+      textarea.style.height = 'auto';
+      updateSendState();
+
+      (window as any).showToast?.('Message sent! AI is processing...', 'info');
+
+      // Append AI response after delay
+      const templateHtml = pickTemplate(message);
+      setTimeout(() => {
+        const aiTime = getTimeStr();
+        const aiDiv = document.createElement('div');
+        aiDiv.innerHTML = `<div class="flex items-start gap-4 max-w-4xl mx-auto msg-enter">
+          <div class="w-10 h-10 rounded-full bg-[var(--color-primary)] flex items-center justify-center shrink-0 text-white shadow-lg shadow-[var(--color-primary)]/20">
+            <span class="material-symbols-outlined">auto_awesome</span>
+          </div>
+          <div class="flex-1 space-y-4">
+            ${templateHtml}
+            <span class="text-[10px] text-[var(--color-text-muted)] block max-w-2xl">${aiTime} · Execution Engine v5.0</span>
+          </div>
+        </div>`;
+        messagesContainer.appendChild(aiDiv.firstElementChild!);
+        messagesContainer.scrollTop = messagesContainer.scrollHeight;
+      }, 800);
+    }
+    sendBtn?.addEventListener('click', sendMessage);
+    textarea?.addEventListener('keydown', (e: KeyboardEvent) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); } });
+    textarea?.addEventListener('input', () => { if (textarea) { textarea.style.height = 'auto'; textarea.style.height = Math.min(textarea.scrollHeight, 128) + 'px'; updateSendState(); } });
+
+    document.getElementById('confirm-orders-btn')?.addEventListener('click', () => {
+      (window as any).showToast?.('Both orders executed successfully!', 'success');
+    });
+  </script>
+</DemoV1Layout>

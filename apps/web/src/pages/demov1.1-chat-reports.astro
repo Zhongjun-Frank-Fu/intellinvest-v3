@@ -1,0 +1,592 @@
+---
+import DemoV1Layout from '../layouts/DemoV1Layout.astro';
+---
+
+<DemoV1Layout title="AI Chat — Reports" activeTab="chat" activeNav="chat">
+  <div class="flex flex-col h-full">
+    <!-- Chat sub-header -->
+    <div class="flex items-center justify-between px-6 py-2 border-b border-[var(--color-border)] bg-[var(--color-surface)]/50">
+      <div class="flex items-center gap-3">
+        <span class="text-sm font-semibold text-[var(--color-heading)]">Report Analysis</span>
+        <span class="bg-[var(--color-secondary)]/15 text-[var(--color-secondary)] text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wide">Report Engine</span>
+      </div>
+      <div class="flex items-center gap-4">
+        <div class="flex items-center gap-1.5">
+          <span class="material-symbols-outlined text-xs text-[var(--color-text-muted)]">calendar_today</span>
+          <span class="text-[10px] font-bold text-[var(--color-text-muted)] uppercase tracking-tight">Week 11, 2026</span>
+        </div>
+        <button onclick="window.showToast && window.showToast('Share link copied!', 'success')" class="text-[var(--color-text-muted)] hover:text-[var(--color-heading)] transition-colors btn-press">
+          <span class="material-symbols-outlined text-lg">ios_share</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Messages -->
+    <div class="flex-1 overflow-y-auto scroll-smooth p-6 space-y-8">
+
+      <!-- User Message 1 -->
+      <div class="flex items-start gap-4 max-w-4xl mx-auto msg-enter">
+        <div class="w-10 h-10 rounded-full bg-gradient-to-br from-[var(--color-primary)] to-[var(--color-secondary)] flex items-center justify-center shrink-0 text-white font-bold text-xs shadow-sm">DU</div>
+        <div class="bg-[var(--color-surface)] p-4 rounded-xl rounded-tl-none border border-[var(--color-border)] shadow-sm max-w-2xl">
+          <p class="text-[var(--color-text)] text-sm leading-relaxed">Show me this week's performance report. What did I do well, and where should I improve?</p>
+          <span class="text-[10px] text-[var(--color-text-muted)] mt-2 block">5:00 PM</span>
+        </div>
+      </div>
+
+      <!-- AI Response 1 — Report Summary (CC-13 §3 D2 format) -->
+      <div class="flex items-start gap-4 max-w-4xl mx-auto msg-enter">
+        <div class="w-10 h-10 rounded-full bg-[var(--color-primary)] flex items-center justify-center shrink-0 text-white shadow-lg shadow-[var(--color-primary)]/20">
+          <span class="material-symbols-outlined">auto_awesome</span>
+        </div>
+        <div class="flex-1 space-y-4">
+          <div class="bg-[var(--color-surface)] p-5 rounded-xl rounded-tl-none border border-[var(--color-border)] shadow-sm max-w-2xl">
+            <h4 class="text-[var(--color-secondary)] font-bold text-[10px] uppercase tracking-widest mb-3 flex items-center gap-2">
+              <span class="material-symbols-outlined text-sm">summarize</span>
+              Weekly Report — March 9-15, 2026
+              <span class="bg-[var(--color-surface-inset)] text-[var(--color-text-muted)] text-[8px] font-medium px-1.5 py-0.5 rounded ml-auto">D2:report_query</span>
+            </h4>
+
+            <!-- Score Card -->
+            <div class="flex items-center gap-5 mb-5 p-4 rounded-xl bg-gradient-to-r from-[var(--color-primary)]/10 to-[var(--color-accent)]/10 border border-[var(--color-primary)]/15">
+              <div class="relative w-20 h-20 shrink-0">
+                <svg viewBox="0 0 36 36" class="w-full h-full -rotate-90">
+                  <circle cx="18" cy="18" r="15.5" fill="none" stroke="var(--color-surface-inset)" stroke-width="3"></circle>
+                  <circle cx="18" cy="18" r="15.5" fill="none" stroke="var(--color-accent)" stroke-width="3"
+                    stroke-dasharray="82 18" stroke-dashoffset="0" stroke-linecap="round" class="transition-all duration-1000"></circle>
+                </svg>
+                <div class="absolute inset-0 flex flex-col items-center justify-center">
+                  <span class="text-xl font-bold text-[var(--color-accent)]">82</span>
+                  <span class="text-[8px] text-[var(--color-text-muted)]">/ 100</span>
+                </div>
+              </div>
+              <div>
+                <p class="text-sm font-bold text-[var(--color-heading)]">Overall Score: A-</p>
+                <p class="text-[10px] text-[var(--color-text-muted)] mt-1">Top 15% of your historical weekly performance</p>
+                <div class="flex items-center gap-1 mt-1.5">
+                  <span class="material-symbols-outlined text-[var(--color-accent)] text-xs">trending_up</span>
+                  <span class="text-[10px] text-[var(--color-accent)] font-semibold">+6 points vs last week</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Key Metrics -->
+            <div class="grid grid-cols-3 gap-3 mb-5">
+              <div class="bg-[var(--color-surface-inset)] rounded-lg p-3 text-center border border-[var(--color-border)]">
+                <p class="text-[10px] text-[var(--color-text-muted)] uppercase">Total Return</p>
+                <p class="text-lg font-bold text-[var(--color-accent)]">+2.7%</p>
+                <p class="text-[10px] text-[var(--color-accent)]">vs benchmark +1.8%</p>
+              </div>
+              <div class="bg-[var(--color-surface-inset)] rounded-lg p-3 text-center border border-[var(--color-border)]">
+                <p class="text-[10px] text-[var(--color-text-muted)] uppercase">Task Completion</p>
+                <p class="text-lg font-bold text-[var(--color-heading)]">85%</p>
+                <p class="text-[10px] text-[var(--color-text-muted)]">17/20 tasks done</p>
+              </div>
+              <div class="bg-[var(--color-surface-inset)] rounded-lg p-3 text-center border border-[var(--color-border)]">
+                <p class="text-[10px] text-[var(--color-text-muted)] uppercase">Strategy Score</p>
+                <p class="text-lg font-bold text-[var(--color-primary)]">78/100</p>
+                <p class="text-[10px] text-[var(--color-accent)]">+4 vs last week</p>
+              </div>
+            </div>
+
+            <!-- Strengths & Improvements -->
+            <div class="grid grid-cols-2 gap-3 mb-4">
+              <div class="p-3 rounded-lg bg-[var(--color-accent)]/5 border border-[var(--color-accent)]/20">
+                <p class="text-[10px] font-bold text-[var(--color-accent)] uppercase mb-2 flex items-center gap-1">
+                  <span class="material-symbols-outlined text-xs">thumb_up</span> What Went Well
+                </p>
+                <div class="space-y-1.5">
+                  {[
+                    'AMZN position +5.1% — timed entry perfectly',
+                    'Bond rebalance completed on schedule',
+                    'Task completion rate improved from 72% to 85%',
+                  ].map((item) => (
+                    <div class="flex items-start gap-1.5">
+                      <span class="material-symbols-outlined text-[var(--color-accent)] text-[10px] mt-0.5">check</span>
+                      <span class="text-[10px] text-[var(--color-text-muted)] leading-relaxed">{item}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+              <div class="p-3 rounded-lg bg-[var(--color-warning)]/5 border border-[var(--color-warning)]/20">
+                <p class="text-[10px] font-bold text-[var(--color-warning)] uppercase mb-2 flex items-center gap-1">
+                  <span class="material-symbols-outlined text-xs">lightbulb</span> Areas to Improve
+                </p>
+                <div class="space-y-1.5">
+                  {[
+                    'NVDA stop-loss not set — 3.2% unrealized loss',
+                    'Skipped 3 research tasks (sector analysis)',
+                    'Portfolio still over-concentrated in Tech (56%)',
+                  ].map((item) => (
+                    <div class="flex items-start gap-1.5">
+                      <span class="material-symbols-outlined text-[var(--color-warning)] text-[10px] mt-0.5">priority_high</span>
+                      <span class="text-[10px] text-[var(--color-text-muted)] leading-relaxed">{item}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            <!-- Daily Breakdown -->
+            <div class="p-4 rounded-lg bg-[var(--color-surface-inset)] border border-[var(--color-border)] mb-4">
+              <p class="text-[10px] uppercase font-bold text-[var(--color-text-faint)] tracking-wider mb-3">Daily Return Breakdown</p>
+              <div class="space-y-2">
+                {[
+                  { day: 'Mon', return: +0.8, tasks: '4/4', mood: 'Productive' },
+                  { day: 'Tue', return: +1.2, tasks: '3/4', mood: 'Strong' },
+                  { day: 'Wed', return: -0.5, tasks: '4/4', mood: 'Volatile' },
+                  { day: 'Thu', return: +0.9, tasks: '3/4', mood: 'Steady' },
+                  { day: 'Fri', return: +0.3, tasks: '3/4', mood: 'Cautious' },
+                ].map((d) => (
+                  <div class="flex items-center gap-3">
+                    <span class="text-[10px] font-bold text-[var(--color-heading)] w-8">{d.day}</span>
+                    <div class="flex-1 h-4 bg-[var(--color-surface)] rounded-full overflow-hidden relative">
+                      {d.return >= 0 ? (
+                        <div class="absolute left-1/2 top-0 h-full bg-[var(--color-accent)] rounded-r" style={`width: ${d.return * 15}%`}></div>
+                      ) : (
+                        <div class="absolute right-1/2 top-0 h-full bg-[var(--color-danger)] rounded-l" style={`width: ${Math.abs(d.return) * 15}%`}></div>
+                      )}
+                    </div>
+                    <span class={`text-[10px] font-bold w-10 text-right ${d.return >= 0 ? 'text-[var(--color-accent)]' : 'text-[var(--color-danger)]'}`}>
+                      {d.return >= 0 ? '+' : ''}{d.return}%
+                    </span>
+                    <span class="text-[10px] text-[var(--color-text-muted)] w-8">{d.tasks}</span>
+                    <span class="text-[8px] text-[var(--color-text-muted)] w-16 text-right">{d.mood}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div class="flex gap-2">
+              <button onclick="window.showToast && window.showToast('Opening full report...', 'info')" class="flex-1 bg-[var(--color-primary)] hover:bg-[var(--color-primary-dark)] text-white text-xs font-bold py-2.5 rounded-lg transition-colors flex items-center justify-center gap-1 btn-press btn-glow">
+                <span class="material-symbols-outlined text-sm">open_in_new</span>
+                View Full Report
+              </button>
+              <button onclick="window.showToast && window.showToast('Report PDF exported', 'success')" class="bg-[var(--color-surface-raised)] hover:bg-[var(--color-border-hover)] text-[var(--color-heading)] text-xs font-bold py-2.5 px-4 rounded-lg transition-colors flex items-center justify-center gap-1 border border-[var(--color-border)] btn-press">
+                <span class="material-symbols-outlined text-sm">download</span>
+                Export
+              </button>
+            </div>
+
+            <span class="text-[10px] text-[var(--color-text-muted)] mt-4 block">5:00 PM · Report Engine v2.3</span>
+          </div>
+
+          <!-- AI Analysis -->
+          <div class="bg-[var(--color-surface)] p-4 rounded-xl border border-[var(--color-border)] shadow-sm max-w-2xl">
+            <div class="flex items-start gap-3">
+              <span class="material-symbols-outlined text-[var(--color-primary)]">psychology</span>
+              <div>
+                <p class="text-xs text-[var(--color-heading)] font-semibold mb-1">AI Analysis</p>
+                <p class="text-xs text-[var(--color-text-muted)] leading-relaxed">
+                  Your strongest alpha came from <span class="font-semibold text-[var(--color-heading)]">timely AMZN entry on Tuesday</span> when earnings whisper numbers leaked. However, the recurring theme of <span class="text-[var(--color-warning)] font-semibold">skipping research tasks</span> needs attention — 3 of 4 "improve" items relate to incomplete due diligence. I recommend adding a 30-min research block to your morning routine.
+                </p>
+                <p class="text-xs text-[var(--color-text-muted)] leading-relaxed mt-2">
+                  Want me to <span class="font-semibold text-[var(--color-primary)]">generate a monthly report</span> for a broader trend view, or <span class="font-semibold text-[var(--color-primary)]">adjust your task schedule</span> to improve completion rate?
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+
+      <!-- Suggested Prompts -->
+      <div class="flex flex-wrap gap-2 max-w-4xl mx-auto px-14">
+        <button onclick="window.showToast && window.showToast('生成月度报告', 'info')" class="text-xs px-3 py-1.5 rounded-full border border-[var(--color-primary)]/30 bg-[var(--color-primary)]/5 text-[var(--color-primary)] hover:bg-[var(--color-primary)]/15 transition-colors btn-press">
+          生成月度报告
+        </button>
+        <button onclick="window.showToast && window.showToast('调整任务安排', 'info')" class="text-xs px-3 py-1.5 rounded-full border border-[var(--color-primary)]/30 bg-[var(--color-primary)]/5 text-[var(--color-primary)] hover:bg-[var(--color-primary)]/15 transition-colors btn-press">
+          调整任务安排
+        </button>
+        <button onclick="window.showToast && window.showToast('查看策略表现', 'info')" class="text-xs px-3 py-1.5 rounded-full border border-[var(--color-primary)]/30 bg-[var(--color-primary)]/5 text-[var(--color-primary)] hover:bg-[var(--color-primary)]/15 transition-colors btn-press">
+          查看策略表现
+        </button>
+      </div>
+    </div>
+
+    <!-- Input Area -->
+    <div class="p-5 bg-[var(--color-surface)] border-t border-[var(--color-border)]">
+      <div class="max-w-4xl mx-auto">
+        <div class="relative flex items-end gap-2 bg-[var(--color-surface-alt)] border border-[var(--color-border)] rounded-2xl p-2 focus-within:ring-2 focus-within:ring-[var(--color-primary)]/20 focus-within:border-[var(--color-primary)] transition-all">
+          <button onclick="window.showToast && window.showToast('File attachment coming soon', 'info')" class="p-2 text-[var(--color-text-muted)] hover:text-[var(--color-primary)] hover:bg-[var(--color-primary)]/10 rounded-xl transition-colors shrink-0 btn-press">
+            <span class="material-symbols-outlined">attach_file</span>
+          </button>
+          <textarea class="w-full bg-transparent border-none focus:ring-0 p-2 text-[var(--color-text)] text-sm resize-none max-h-32 placeholder-[var(--color-text-muted)] outline-none" placeholder="Ask about reports, performance, or generate new reports..." rows="1"></textarea>
+          <button id="chat-send-btn" class="p-2 bg-[var(--color-primary)] hover:bg-[var(--color-primary-dark)] text-white rounded-xl shadow-sm transition-all shrink-0 flex items-center justify-center btn-press btn-glow opacity-50 cursor-not-allowed" disabled>
+            <span class="material-symbols-outlined text-[20px]">send</span>
+          </button>
+        </div>
+        <p class="text-[10px] text-[var(--color-text-muted)] text-center mt-2">Reports generated from your strategy performance data · Updated weekly</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const textarea = document.querySelector<HTMLTextAreaElement>('#chat-send-btn')?.closest('.relative')?.querySelector('textarea');
+    const sendBtn = document.getElementById('chat-send-btn') as HTMLButtonElement | null;
+    function updateSendState() {
+      if (!sendBtn || !textarea) return;
+      const hasText = textarea.value.trim().length > 0;
+      sendBtn.disabled = !hasText;
+      sendBtn.classList.toggle('opacity-50', !hasText);
+      sendBtn.classList.toggle('cursor-not-allowed', !hasText);
+    }
+    function escapeHtml(str: string): string {
+      const map: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+      return str.replace(/[&<>"']/g, (c) => map[c] || c);
+    }
+
+    function getTimeStr(): string {
+      const now = new Date();
+      let h = now.getHours(); const m = now.getMinutes();
+      const ampm = h >= 12 ? 'PM' : 'AM';
+      h = h % 12 || 12;
+      return `${h}:${m.toString().padStart(2, '0')} ${ampm}`;
+    }
+
+    function pickTemplate(msg: string): string {
+      const lower = msg.toLowerCase();
+
+      if (/monthly|月度|month/.test(lower)) {
+        return `
+          <div class="bg-[var(--color-surface)] p-5 rounded-xl rounded-tl-none border border-[var(--color-border)] shadow-sm max-w-2xl">
+            <h4 class="text-[var(--color-secondary)] font-bold text-[10px] uppercase tracking-widest mb-3 flex items-center gap-2">
+              <span class="material-symbols-outlined text-sm">calendar_month</span>
+              Monthly Performance Report — March 2026
+              <span class="bg-[var(--color-surface-inset)] text-[var(--color-text-muted)] text-[8px] font-medium px-1.5 py-0.5 rounded ml-auto">D2:monthly_perf</span>
+            </h4>
+            <div class="flex items-center gap-5 mb-5 p-4 rounded-xl bg-gradient-to-r from-[var(--color-accent)]/10 to-[var(--color-primary)]/10 border border-[var(--color-accent)]/15">
+              <div class="relative w-20 h-20 shrink-0">
+                <svg viewBox="0 0 36 36" class="w-full h-full -rotate-90">
+                  <circle cx="18" cy="18" r="15.5" fill="none" stroke="var(--color-surface-inset)" stroke-width="3"></circle>
+                  <circle cx="18" cy="18" r="15.5" fill="none" stroke="var(--color-accent)" stroke-width="3" stroke-dasharray="88 12" stroke-dashoffset="0" stroke-linecap="round"></circle>
+                </svg>
+                <div class="absolute inset-0 flex flex-col items-center justify-center">
+                  <span class="text-xl font-bold text-[var(--color-accent)]">88</span>
+                  <span class="text-[8px] text-[var(--color-text-muted)]">/ 100</span>
+                </div>
+              </div>
+              <div>
+                <p class="text-sm font-bold text-[var(--color-heading)]">Monthly Score: A</p>
+                <p class="text-[10px] text-[var(--color-text-muted)] mt-1">Top 10% of your historical monthly performance</p>
+                <div class="flex items-center gap-1 mt-1.5">
+                  <span class="material-symbols-outlined text-[var(--color-accent)] text-xs">trending_up</span>
+                  <span class="text-[10px] text-[var(--color-accent)] font-semibold">+12 points vs February</span>
+                </div>
+              </div>
+            </div>
+            <div class="grid grid-cols-3 gap-3 mb-5">
+              <div class="bg-[var(--color-surface-inset)] rounded-lg p-3 text-center border border-[var(--color-border)]">
+                <p class="text-[10px] text-[var(--color-text-muted)] uppercase">Monthly Return</p>
+                <p class="text-lg font-bold text-[var(--color-accent)]">+8.4%</p>
+                <p class="text-[10px] text-[var(--color-accent)]">vs benchmark +5.2%</p>
+              </div>
+              <div class="bg-[var(--color-surface-inset)] rounded-lg p-3 text-center border border-[var(--color-border)]">
+                <p class="text-[10px] text-[var(--color-text-muted)] uppercase">Max Drawdown</p>
+                <p class="text-lg font-bold text-[var(--color-warning)]">-3.1%</p>
+                <p class="text-[10px] text-[var(--color-text-muted)]">Occurred Mar 5</p>
+              </div>
+              <div class="bg-[var(--color-surface-inset)] rounded-lg p-3 text-center border border-[var(--color-border)]">
+                <p class="text-[10px] text-[var(--color-text-muted)] uppercase">Win Rate</p>
+                <p class="text-lg font-bold text-[var(--color-primary)]">73%</p>
+                <p class="text-[10px] text-[var(--color-accent)]">+8% vs Feb</p>
+              </div>
+            </div>
+            <div class="p-4 rounded-lg bg-[var(--color-surface-inset)] border border-[var(--color-border)] mb-4">
+              <p class="text-[10px] uppercase font-bold text-[var(--color-text-faint)] tracking-wider mb-3">Daily Return — March</p>
+              <div class="flex items-end gap-[3px] h-16">
+                ${[0.3,0.8,-0.2,1.1,0.5,-0.4,0.7,0.9,-0.6,1.3,0.4,0.2,-0.1,0.6,0.8,-0.3,1.0,0.5,0.3,-0.5,0.7].map(v =>
+                  `<div class="flex-1 rounded-t ${v >= 0 ? 'bg-[var(--color-accent)]' : 'bg-[var(--color-danger)]'}" style="height:${Math.abs(v) * 40}px" title="${v >= 0 ? '+' : ''}${v}%"></div>`
+                ).join('')}
+              </div>
+            </div>
+            <div class="flex gap-2">
+              <a href="/demov1.1-reports" class="flex-1 bg-[var(--color-primary)] hover:bg-[var(--color-primary-dark)] text-white text-xs font-bold py-2.5 rounded-lg transition-colors flex items-center justify-center gap-1 btn-press btn-glow no-underline">
+                <span class="material-symbols-outlined text-sm">open_in_new</span> View Full Monthly Report
+              </a>
+              <button onclick="window.showToast && window.showToast('Monthly PDF exported', 'success')" class="bg-[var(--color-surface-raised)] hover:bg-[var(--color-border-hover)] text-[var(--color-heading)] text-xs font-bold py-2.5 px-4 rounded-lg transition-colors flex items-center justify-center gap-1 border border-[var(--color-border)] btn-press">
+                <span class="material-symbols-outlined text-sm">download</span> Export
+              </button>
+            </div>
+          </div>`;
+      }
+
+      if (/strategy|策略|backtest/.test(lower)) {
+        return `
+          <div class="bg-[var(--color-surface)] p-5 rounded-xl rounded-tl-none border border-[var(--color-border)] shadow-sm max-w-2xl">
+            <h4 class="text-[var(--color-secondary)] font-bold text-[10px] uppercase tracking-widest mb-3 flex items-center gap-2">
+              <span class="material-symbols-outlined text-sm">query_stats</span>
+              Strategy Performance Analysis
+              <span class="bg-[var(--color-surface-inset)] text-[var(--color-text-muted)] text-[8px] font-medium px-1.5 py-0.5 rounded ml-auto">D2:strategy_perf</span>
+            </h4>
+            <div class="grid grid-cols-4 gap-3 mb-5">
+              <div class="bg-[var(--color-surface-inset)] rounded-lg p-3 text-center border border-[var(--color-border)]">
+                <p class="text-[10px] text-[var(--color-text-muted)] uppercase">Sharpe</p>
+                <p class="text-lg font-bold text-[var(--color-accent)]">1.84</p>
+              </div>
+              <div class="bg-[var(--color-surface-inset)] rounded-lg p-3 text-center border border-[var(--color-border)]">
+                <p class="text-[10px] text-[var(--color-text-muted)] uppercase">Alpha</p>
+                <p class="text-lg font-bold text-[var(--color-accent)]">+3.2%</p>
+              </div>
+              <div class="bg-[var(--color-surface-inset)] rounded-lg p-3 text-center border border-[var(--color-border)]">
+                <p class="text-[10px] text-[var(--color-text-muted)] uppercase">Beta</p>
+                <p class="text-lg font-bold text-[var(--color-primary)]">0.87</p>
+              </div>
+              <div class="bg-[var(--color-surface-inset)] rounded-lg p-3 text-center border border-[var(--color-border)]">
+                <p class="text-[10px] text-[var(--color-text-muted)] uppercase">Sortino</p>
+                <p class="text-lg font-bold text-[var(--color-accent)]">2.41</p>
+              </div>
+            </div>
+            <div class="p-4 rounded-lg bg-[var(--color-surface-inset)] border border-[var(--color-border)] mb-4">
+              <p class="text-[10px] uppercase font-bold text-[var(--color-text-faint)] tracking-wider mb-3">Allocation Breakdown</p>
+              <div class="space-y-2">
+                ${[
+                  { label: 'US Large Cap', pct: 35, color: 'var(--color-primary)' },
+                  { label: 'International', pct: 20, color: 'var(--color-secondary)' },
+                  { label: 'Fixed Income', pct: 25, color: 'var(--color-accent)' },
+                  { label: 'Alternatives', pct: 12, color: 'var(--color-warning)' },
+                  { label: 'Cash', pct: 8, color: 'var(--color-text-muted)' },
+                ].map(a => `
+                  <div class="flex items-center gap-3">
+                    <span class="text-[10px] text-[var(--color-text-muted)] w-24">${a.label}</span>
+                    <div class="flex-1 h-3 bg-[var(--color-surface)] rounded-full overflow-hidden">
+                      <div class="h-full rounded-full" style="width:${a.pct}%;background:${a.color}"></div>
+                    </div>
+                    <span class="text-[10px] font-bold text-[var(--color-heading)] w-10 text-right">${a.pct}%</span>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-3 mb-4">
+              <div class="p-3 rounded-lg bg-[var(--color-accent)]/5 border border-[var(--color-accent)]/20">
+                <p class="text-[10px] font-bold text-[var(--color-accent)] uppercase mb-2">Before Optimization</p>
+                <p class="text-xs text-[var(--color-text-muted)]">Return: <span class="font-bold text-[var(--color-heading)]">+6.1%</span></p>
+                <p class="text-xs text-[var(--color-text-muted)]">Volatility: <span class="font-bold text-[var(--color-heading)]">14.2%</span></p>
+                <p class="text-xs text-[var(--color-text-muted)]">Sharpe: <span class="font-bold text-[var(--color-heading)]">1.32</span></p>
+              </div>
+              <div class="p-3 rounded-lg bg-[var(--color-primary)]/5 border border-[var(--color-primary)]/20">
+                <p class="text-[10px] font-bold text-[var(--color-primary)] uppercase mb-2">After Optimization</p>
+                <p class="text-xs text-[var(--color-text-muted)]">Return: <span class="font-bold text-[var(--color-accent)]">+9.3%</span></p>
+                <p class="text-xs text-[var(--color-text-muted)]">Volatility: <span class="font-bold text-[var(--color-accent)]">11.8%</span></p>
+                <p class="text-xs text-[var(--color-text-muted)]">Sharpe: <span class="font-bold text-[var(--color-accent)]">1.84</span></p>
+              </div>
+            </div>
+            <div class="flex gap-2">
+              <a href="/demov1.1-reports" class="flex-1 bg-[var(--color-primary)] hover:bg-[var(--color-primary-dark)] text-white text-xs font-bold py-2.5 rounded-lg transition-colors flex items-center justify-center gap-1 btn-press btn-glow no-underline">
+                <span class="material-symbols-outlined text-sm">open_in_new</span> Full Strategy Report
+              </a>
+              <a href="/demov1.1-chat?intent=generate-report" class="bg-[var(--color-surface-raised)] hover:bg-[var(--color-border-hover)] text-[var(--color-heading)] text-xs font-bold py-2.5 px-4 rounded-lg transition-colors flex items-center justify-center gap-1 border border-[var(--color-border)] btn-press no-underline">
+                <span class="material-symbols-outlined text-sm">tune</span> Optimize
+              </a>
+            </div>
+          </div>`;
+      }
+
+      if (/tax|税|capital gain/.test(lower)) {
+        return `
+          <div class="bg-[var(--color-surface)] p-5 rounded-xl rounded-tl-none border border-[var(--color-border)] shadow-sm max-w-2xl">
+            <h4 class="text-[var(--color-secondary)] font-bold text-[10px] uppercase tracking-widest mb-3 flex items-center gap-2">
+              <span class="material-symbols-outlined text-sm">receipt_long</span>
+              Tax Impact Report — YTD 2026
+              <span class="bg-[var(--color-surface-inset)] text-[var(--color-text-muted)] text-[8px] font-medium px-1.5 py-0.5 rounded ml-auto">D2:tax_analysis</span>
+            </h4>
+            <div class="grid grid-cols-3 gap-3 mb-5">
+              <div class="bg-[var(--color-surface-inset)] rounded-lg p-3 text-center border border-[var(--color-border)]">
+                <p class="text-[10px] text-[var(--color-text-muted)] uppercase">Realized Gains</p>
+                <p class="text-lg font-bold text-[var(--color-accent)]">$12,480</p>
+                <p class="text-[10px] text-[var(--color-text-muted)]">18 closed positions</p>
+              </div>
+              <div class="bg-[var(--color-surface-inset)] rounded-lg p-3 text-center border border-[var(--color-border)]">
+                <p class="text-[10px] text-[var(--color-text-muted)] uppercase">Estimated Tax</p>
+                <p class="text-lg font-bold text-[var(--color-warning)]">$2,871</p>
+                <p class="text-[10px] text-[var(--color-text-muted)]">23% effective rate</p>
+              </div>
+              <div class="bg-[var(--color-surface-inset)] rounded-lg p-3 text-center border border-[var(--color-border)]">
+                <p class="text-[10px] text-[var(--color-text-muted)] uppercase">Unrealized Losses</p>
+                <p class="text-lg font-bold text-[var(--color-danger)]">-$3,240</p>
+                <p class="text-[10px] text-[var(--color-text-muted)]">5 positions</p>
+              </div>
+            </div>
+            <div class="p-4 rounded-lg bg-[var(--color-accent)]/5 border border-[var(--color-accent)]/20 mb-4">
+              <p class="text-[10px] font-bold text-[var(--color-accent)] uppercase mb-2 flex items-center gap-1">
+                <span class="material-symbols-outlined text-xs">savings</span> Loss Harvesting Opportunities
+              </p>
+              <div class="space-y-2">
+                ${[
+                  { ticker: 'NVDA', loss: '-$1,820', savings: '$419', action: 'Swap to SMH' },
+                  { ticker: 'BABA', loss: '-$940', savings: '$216', action: 'Swap to KWEB' },
+                  { ticker: 'DIS', loss: '-$480', savings: '$110', action: 'Swap to VCR' },
+                ].map(h => `
+                  <div class="flex items-center gap-3 text-[10px]">
+                    <span class="font-bold text-[var(--color-heading)] w-10">${h.ticker}</span>
+                    <span class="text-[var(--color-danger)] font-semibold w-16">${h.loss}</span>
+                    <span class="text-[var(--color-accent)] font-semibold w-16">Save ${h.savings}</span>
+                    <span class="text-[var(--color-text-muted)] flex-1">${h.action}</span>
+                  </div>
+                `).join('')}
+              </div>
+              <p class="text-[10px] text-[var(--color-accent)] font-semibold mt-2">Potential tax savings: $745</p>
+            </div>
+            <div class="flex gap-2">
+              <a href="/demov1.1-reports" class="flex-1 bg-[var(--color-primary)] hover:bg-[var(--color-primary-dark)] text-white text-xs font-bold py-2.5 rounded-lg transition-colors flex items-center justify-center gap-1 btn-press btn-glow no-underline">
+                <span class="material-symbols-outlined text-sm">open_in_new</span> Full Tax Report
+              </a>
+              <a href="/demov1.1-chat?intent=generate-report" class="bg-[var(--color-surface-raised)] hover:bg-[var(--color-border-hover)] text-[var(--color-heading)] text-xs font-bold py-2.5 px-4 rounded-lg transition-colors flex items-center justify-center gap-1 border border-[var(--color-border)] btn-press no-underline">
+                <span class="material-symbols-outlined text-sm">auto_fix_high</span> Harvest Now
+              </a>
+            </div>
+          </div>`;
+      }
+
+      // Default: Weekly report
+      return `
+        <div class="bg-[var(--color-surface)] p-5 rounded-xl rounded-tl-none border border-[var(--color-border)] shadow-sm max-w-2xl">
+          <h4 class="text-[var(--color-secondary)] font-bold text-[10px] uppercase tracking-widest mb-3 flex items-center gap-2">
+            <span class="material-symbols-outlined text-sm">summarize</span>
+            Weekly Report — March 9-15, 2026
+            <span class="bg-[var(--color-surface-inset)] text-[var(--color-text-muted)] text-[8px] font-medium px-1.5 py-0.5 rounded ml-auto">D2:report_query</span>
+          </h4>
+          <div class="flex items-center gap-5 mb-5 p-4 rounded-xl bg-gradient-to-r from-[var(--color-primary)]/10 to-[var(--color-accent)]/10 border border-[var(--color-primary)]/15">
+            <div class="relative w-20 h-20 shrink-0">
+              <svg viewBox="0 0 36 36" class="w-full h-full -rotate-90">
+                <circle cx="18" cy="18" r="15.5" fill="none" stroke="var(--color-surface-inset)" stroke-width="3"></circle>
+                <circle cx="18" cy="18" r="15.5" fill="none" stroke="var(--color-accent)" stroke-width="3" stroke-dasharray="82 18" stroke-dashoffset="0" stroke-linecap="round"></circle>
+              </svg>
+              <div class="absolute inset-0 flex flex-col items-center justify-center">
+                <span class="text-xl font-bold text-[var(--color-accent)]">82</span>
+                <span class="text-[8px] text-[var(--color-text-muted)]">/ 100</span>
+              </div>
+            </div>
+            <div>
+              <p class="text-sm font-bold text-[var(--color-heading)]">Overall Score: A-</p>
+              <p class="text-[10px] text-[var(--color-text-muted)] mt-1">Top 15% of your historical weekly performance</p>
+              <div class="flex items-center gap-1 mt-1.5">
+                <span class="material-symbols-outlined text-[var(--color-accent)] text-xs">trending_up</span>
+                <span class="text-[10px] text-[var(--color-accent)] font-semibold">+6 points vs last week</span>
+              </div>
+            </div>
+          </div>
+          <div class="grid grid-cols-3 gap-3 mb-5">
+            <div class="bg-[var(--color-surface-inset)] rounded-lg p-3 text-center border border-[var(--color-border)]">
+              <p class="text-[10px] text-[var(--color-text-muted)] uppercase">Total Return</p>
+              <p class="text-lg font-bold text-[var(--color-accent)]">+2.7%</p>
+              <p class="text-[10px] text-[var(--color-accent)]">vs benchmark +1.8%</p>
+            </div>
+            <div class="bg-[var(--color-surface-inset)] rounded-lg p-3 text-center border border-[var(--color-border)]">
+              <p class="text-[10px] text-[var(--color-text-muted)] uppercase">Task Completion</p>
+              <p class="text-lg font-bold text-[var(--color-heading)]">85%</p>
+              <p class="text-[10px] text-[var(--color-text-muted)]">17/20 tasks done</p>
+            </div>
+            <div class="bg-[var(--color-surface-inset)] rounded-lg p-3 text-center border border-[var(--color-border)]">
+              <p class="text-[10px] text-[var(--color-text-muted)] uppercase">Strategy Score</p>
+              <p class="text-lg font-bold text-[var(--color-primary)]">78/100</p>
+              <p class="text-[10px] text-[var(--color-accent)]">+4 vs last week</p>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-3 mb-4">
+            <div class="p-3 rounded-lg bg-[var(--color-accent)]/5 border border-[var(--color-accent)]/20">
+              <p class="text-[10px] font-bold text-[var(--color-accent)] uppercase mb-2 flex items-center gap-1">
+                <span class="material-symbols-outlined text-xs">thumb_up</span> Strengths
+              </p>
+              <div class="space-y-1.5">
+                <div class="flex items-start gap-1.5"><span class="material-symbols-outlined text-[var(--color-accent)] text-[10px] mt-0.5">check</span><span class="text-[10px] text-[var(--color-text-muted)] leading-relaxed">AMZN position +5.1% — timed entry perfectly</span></div>
+                <div class="flex items-start gap-1.5"><span class="material-symbols-outlined text-[var(--color-accent)] text-[10px] mt-0.5">check</span><span class="text-[10px] text-[var(--color-text-muted)] leading-relaxed">Bond rebalance completed on schedule</span></div>
+                <div class="flex items-start gap-1.5"><span class="material-symbols-outlined text-[var(--color-accent)] text-[10px] mt-0.5">check</span><span class="text-[10px] text-[var(--color-text-muted)] leading-relaxed">Task completion improved 72% to 85%</span></div>
+              </div>
+            </div>
+            <div class="p-3 rounded-lg bg-[var(--color-warning)]/5 border border-[var(--color-warning)]/20">
+              <p class="text-[10px] font-bold text-[var(--color-warning)] uppercase mb-2 flex items-center gap-1">
+                <span class="material-symbols-outlined text-xs">lightbulb</span> Improvements
+              </p>
+              <div class="space-y-1.5">
+                <div class="flex items-start gap-1.5"><span class="material-symbols-outlined text-[var(--color-warning)] text-[10px] mt-0.5">priority_high</span><span class="text-[10px] text-[var(--color-text-muted)] leading-relaxed">NVDA stop-loss not set — 3.2% unrealized loss</span></div>
+                <div class="flex items-start gap-1.5"><span class="material-symbols-outlined text-[var(--color-warning)] text-[10px] mt-0.5">priority_high</span><span class="text-[10px] text-[var(--color-text-muted)] leading-relaxed">Skipped 3 research tasks</span></div>
+                <div class="flex items-start gap-1.5"><span class="material-symbols-outlined text-[var(--color-warning)] text-[10px] mt-0.5">priority_high</span><span class="text-[10px] text-[var(--color-text-muted)] leading-relaxed">Portfolio over-concentrated in Tech (56%)</span></div>
+              </div>
+            </div>
+          </div>
+          <div class="p-4 rounded-lg bg-[var(--color-surface-inset)] border border-[var(--color-border)] mb-4">
+            <p class="text-[10px] uppercase font-bold text-[var(--color-text-faint)] tracking-wider mb-3">Daily Return Breakdown</p>
+            <div class="space-y-2">
+              ${[
+                { day: 'Mon', ret: 0.8, tasks: '4/4', mood: 'Productive' },
+                { day: 'Tue', ret: 1.2, tasks: '3/4', mood: 'Strong' },
+                { day: 'Wed', ret: -0.5, tasks: '4/4', mood: 'Volatile' },
+                { day: 'Thu', ret: 0.9, tasks: '3/4', mood: 'Steady' },
+                { day: 'Fri', ret: 0.3, tasks: '3/4', mood: 'Cautious' },
+              ].map(d => `
+                <div class="flex items-center gap-3">
+                  <span class="text-[10px] font-bold text-[var(--color-heading)] w-8">${d.day}</span>
+                  <div class="flex-1 h-4 bg-[var(--color-surface)] rounded-full overflow-hidden relative">
+                    ${d.ret >= 0
+                      ? `<div class="absolute left-1/2 top-0 h-full bg-[var(--color-accent)] rounded-r" style="width:${d.ret * 15}%"></div>`
+                      : `<div class="absolute right-1/2 top-0 h-full bg-[var(--color-danger)] rounded-l" style="width:${Math.abs(d.ret) * 15}%"></div>`
+                    }
+                  </div>
+                  <span class="text-[10px] font-bold w-10 text-right ${d.ret >= 0 ? 'text-[var(--color-accent)]' : 'text-[var(--color-danger)]'}">${d.ret >= 0 ? '+' : ''}${d.ret}%</span>
+                  <span class="text-[10px] text-[var(--color-text-muted)] w-8">${d.tasks}</span>
+                  <span class="text-[8px] text-[var(--color-text-muted)] w-16 text-right">${d.mood}</span>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+          <div class="flex gap-2">
+            <a href="/demov1.1-reports" class="flex-1 bg-[var(--color-primary)] hover:bg-[var(--color-primary-dark)] text-white text-xs font-bold py-2.5 rounded-lg transition-colors flex items-center justify-center gap-1 btn-press btn-glow no-underline">
+              <span class="material-symbols-outlined text-sm">open_in_new</span> View Full Report
+            </a>
+            <a href="/demov1.1-chat?intent=generate-report" class="bg-[var(--color-surface-raised)] hover:bg-[var(--color-border-hover)] text-[var(--color-heading)] text-xs font-bold py-2.5 px-4 rounded-lg transition-colors flex items-center justify-center gap-1 border border-[var(--color-border)] btn-press no-underline">
+              <span class="material-symbols-outlined text-sm">download</span> Export
+            </a>
+          </div>
+        </div>`;
+    }
+
+    function sendMessage() {
+      if (!textarea || !textarea.value.trim()) return;
+      const msg = textarea.value.trim();
+      const chatContainer = document.querySelector('.overflow-y-auto.scroll-smooth');
+      if (!chatContainer) return;
+
+      const time = getTimeStr();
+
+      // Append user bubble
+      const userDiv = document.createElement('div');
+      userDiv.innerHTML = `
+        <div class="flex items-start gap-4 max-w-4xl mx-auto msg-enter">
+          <div class="w-10 h-10 rounded-full bg-gradient-to-br from-[var(--color-primary)] to-[var(--color-secondary)] flex items-center justify-center shrink-0 text-white font-bold text-xs shadow-sm">DU</div>
+          <div class="bg-[var(--color-surface)] p-4 rounded-xl rounded-tl-none border border-[var(--color-border)] shadow-sm max-w-2xl">
+            <p class="text-[var(--color-text)] text-sm leading-relaxed">${escapeHtml(msg)}</p>
+            <span class="text-[10px] text-[var(--color-text-muted)] mt-2 block">${time}</span>
+          </div>
+        </div>`;
+      chatContainer.appendChild(userDiv.firstElementChild!);
+      chatContainer.scrollTo({ top: chatContainer.scrollHeight, behavior: 'smooth' });
+
+      (window as any).showToast?.('Message sent! AI is processing...', 'info');
+      textarea.value = '';
+      textarea.style.height = 'auto';
+      updateSendState();
+
+      // Append AI response after delay
+      setTimeout(() => {
+        const aiTime = getTimeStr();
+        const template = pickTemplate(msg);
+        const aiDiv = document.createElement('div');
+        aiDiv.innerHTML = `
+          <div class="flex items-start gap-4 max-w-4xl mx-auto msg-enter">
+            <div class="w-10 h-10 rounded-full bg-[var(--color-primary)] flex items-center justify-center shrink-0 text-white shadow-lg shadow-[var(--color-primary)]/20">
+              <span class="material-symbols-outlined">auto_awesome</span>
+            </div>
+            <div class="flex-1 space-y-4">
+              ${template}
+              <span class="text-[10px] text-[var(--color-text-muted)] block max-w-2xl">${aiTime} · Report Engine v2.3</span>
+            </div>
+          </div>`;
+        chatContainer.appendChild(aiDiv.firstElementChild!);
+        chatContainer.scrollTo({ top: chatContainer.scrollHeight, behavior: 'smooth' });
+      }, 800);
+    }
+    sendBtn?.addEventListener('click', sendMessage);
+    textarea?.addEventListener('keydown', (e: KeyboardEvent) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); } });
+    textarea?.addEventListener('input', () => { if (textarea) { textarea.style.height = 'auto'; textarea.style.height = Math.min(textarea.scrollHeight, 128) + 'px'; updateSendState(); } });
+  </script>
+</DemoV1Layout>

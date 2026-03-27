@@ -1,0 +1,550 @@
+---
+import DemoV1Layout from '../layouts/DemoV1Layout.astro';
+---
+
+<DemoV1Layout title="AI Chat — Help & Guide" activeTab="chat" activeNav="chat">
+  <div class="flex flex-col h-full">
+    <!-- Chat sub-header -->
+    <div class="flex items-center justify-between px-6 py-2 border-b border-[var(--color-border)] bg-[var(--color-surface)]/50">
+      <div class="flex items-center gap-3">
+        <span class="text-sm font-semibold text-[var(--color-heading)]">Getting Started</span>
+        <span class="bg-[var(--color-primary)]/15 text-[var(--color-primary)] text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wide">Guide</span>
+      </div>
+      <div class="flex items-center gap-4">
+        <button onclick="window.showToast && window.showToast('Share link copied!', 'success')" class="text-[var(--color-text-muted)] hover:text-[var(--color-heading)] transition-colors btn-press">
+          <span class="material-symbols-outlined text-lg">ios_share</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Messages -->
+    <div class="flex-1 overflow-y-auto scroll-smooth p-6 space-y-8">
+
+      <!-- Welcome Message (System) -->
+      <div class="flex items-start gap-4 max-w-4xl mx-auto msg-enter">
+        <div class="w-10 h-10 rounded-full bg-[var(--color-primary)] flex items-center justify-center shrink-0 text-white shadow-lg shadow-[var(--color-primary)]/20">
+          <span class="material-symbols-outlined">auto_awesome</span>
+        </div>
+        <div class="flex-1 space-y-4">
+          <div class="bg-gradient-to-br from-[var(--color-primary)]/10 to-[var(--color-accent)]/5 p-5 rounded-xl rounded-tl-none border border-[var(--color-primary)]/20 shadow-sm max-w-2xl">
+            <h4 class="text-base font-bold text-[var(--color-heading)] mb-2 flex items-center gap-2">
+              <span class="material-symbols-outlined text-[var(--color-primary)]">waving_hand</span>
+              Welcome to IntelliInvest!
+              <span class="bg-[var(--color-surface-inset)] text-[var(--color-text-muted)] text-[8px] font-medium px-1.5 py-0.5 rounded ml-auto">D5:capability_query</span>
+            </h4>
+            <p class="text-[var(--color-text-muted)] text-sm leading-relaxed mb-4">
+              I'm your AI investment advisor. I can help you create strategies, manage tasks, analyze your portfolio, and much more. Here's what I can do for you:
+            </p>
+
+            <!-- Capability Grid -->
+            <div class="grid grid-cols-2 gap-2 mb-4">
+              {[
+                { icon: 'analytics', title: 'Strategy Creation', desc: 'Design AI-powered investment strategies tailored to your goals', color: 'var(--color-primary)' },
+                { icon: 'swap_vert', title: 'Trade Execution', desc: 'Preview, confirm, and execute trades with risk analysis', color: 'var(--color-accent)' },
+                { icon: 'checklist', title: 'Task Management', desc: 'Daily tasks from your strategies — track, skip, or postpone', color: 'var(--color-warning)' },
+                { icon: 'pie_chart', title: 'Portfolio Analysis', desc: 'Holdings breakdown, sector allocation, performance attribution', color: 'var(--color-secondary)' },
+                { icon: 'shield', title: 'Risk Assessment', desc: 'VaR analysis, stress tests, correlation maps, hedging options', color: 'var(--color-danger)' },
+                { icon: 'newspaper', title: 'Market Intelligence', desc: 'Real-time news, earnings calendars, sector momentum', color: 'var(--color-primary)' },
+                { icon: 'summarize', title: 'Report Analysis', desc: 'Weekly/monthly reports with AI-powered performance insights', color: 'var(--color-secondary)' },
+                { icon: 'groups', title: 'Community', desc: 'Browse trending strategies, see reviews, track your published work', color: 'var(--color-accent)' },
+              ].map((cap) => (
+                <div class="p-3 rounded-lg bg-[var(--color-surface)] border border-[var(--color-border)] hover:border-[var(--color-primary)]/30 transition-colors group">
+                  <div class="flex items-center gap-2 mb-1">
+                    <span class="material-symbols-outlined text-sm group-hover:scale-110 transition-transform" style={`color: ${cap.color}`}>{cap.icon}</span>
+                    <span class="text-xs font-bold text-[var(--color-heading)]">{cap.title}</span>
+                  </div>
+                  <p class="text-[10px] text-[var(--color-text-muted)] leading-relaxed">{cap.desc}</p>
+                </div>
+              ))}
+            </div>
+
+            <p class="text-xs text-[var(--color-text-muted)]">Just ask me anything in plain language — I'll route your request to the right module automatically.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- User Message 1 -->
+      <div class="flex items-start gap-4 max-w-4xl mx-auto msg-enter">
+        <div class="w-10 h-10 rounded-full bg-gradient-to-br from-[var(--color-primary)] to-[var(--color-secondary)] flex items-center justify-center shrink-0 text-white font-bold text-xs shadow-sm">DU</div>
+        <div class="bg-[var(--color-surface)] p-4 rounded-xl rounded-tl-none border border-[var(--color-border)] shadow-sm max-w-2xl">
+          <p class="text-[var(--color-text)] text-sm leading-relaxed">I'm new here. How do I get started with creating my first investment strategy?</p>
+          <span class="text-[10px] text-[var(--color-text-muted)] mt-2 block">11:00 AM</span>
+        </div>
+      </div>
+
+      <!-- AI Response 1 — Getting Started Guide (CC-13 §6 D5 format) -->
+      <div class="flex items-start gap-4 max-w-4xl mx-auto msg-enter">
+        <div class="w-10 h-10 rounded-full bg-[var(--color-primary)] flex items-center justify-center shrink-0 text-white shadow-lg shadow-[var(--color-primary)]/20">
+          <span class="material-symbols-outlined">auto_awesome</span>
+        </div>
+        <div class="flex-1 space-y-4">
+          <div class="bg-[var(--color-surface)] p-5 rounded-xl rounded-tl-none border border-[var(--color-border)] shadow-sm max-w-2xl">
+            <h4 class="text-[var(--color-primary)] font-bold text-[10px] uppercase tracking-widest mb-3 flex items-center gap-2">
+              <span class="material-symbols-outlined text-sm">rocket_launch</span>
+              Getting Started — Your First Strategy
+            </h4>
+            <p class="text-[var(--color-text-muted)] text-sm leading-relaxed mb-4">
+              Great question! Creating your first strategy is easy. Here's a step-by-step guide:
+            </p>
+
+            <!-- Step-by-step guide -->
+            <div class="space-y-3 mb-4">
+              {[
+                { step: 1, title: 'Set Your Investment Goal', desc: 'Define what you want to achieve — retirement, home purchase, wealth building, etc. This shapes your strategy\'s risk profile and time horizon.', action: 'Tell me your goal', icon: 'flag' },
+                { step: 2, title: 'Answer Risk Profile Questions', desc: 'I\'ll ask a few questions about your risk tolerance, investment experience, and financial situation to calibrate the strategy.', action: null, icon: 'quiz' },
+                { step: 3, title: 'AI Generates Your Strategy', desc: 'Based on your goal and risk profile, I\'ll create a personalized strategy with asset allocation, rebalancing rules, and tactics.', action: null, icon: 'auto_awesome' },
+                { step: 4, title: 'Review & Activate', desc: 'Review the strategy details, backtest results, and risk assessment. Activate when you\'re ready — you can always revise later.', action: null, icon: 'verified' },
+                { step: 5, title: 'Daily Tasks Begin', desc: 'Once active, the system generates daily tasks from your strategy. Complete them to stay on track with your investment plan.', action: null, icon: 'checklist' },
+              ].map((s) => (
+                <div class="flex gap-3">
+                  <div class="flex flex-col items-center">
+                    <div class="w-8 h-8 rounded-full bg-[var(--color-primary)]/10 flex items-center justify-center shrink-0 border border-[var(--color-primary)]/20">
+                      <span class="material-symbols-outlined text-sm text-[var(--color-primary)]">{s.icon}</span>
+                    </div>
+                    {s.step < 5 && <div class="w-px flex-1 bg-[var(--color-border)] my-1"></div>}
+                  </div>
+                  <div class="pb-2">
+                    <div class="flex items-center gap-2 mb-0.5">
+                      <span class="text-[8px] font-bold text-[var(--color-primary)] bg-[var(--color-primary)]/10 px-1.5 py-0.5 rounded">Step {s.step}</span>
+                      <span class="text-xs font-bold text-[var(--color-heading)]">{s.title}</span>
+                    </div>
+                    <p class="text-[10px] text-[var(--color-text-muted)] leading-relaxed">{s.desc}</p>
+                    {s.action && (
+                      <button onclick="window.showToast && window.showToast('Starting goal setup...', 'info')" class="mt-2 text-[10px] font-bold text-[var(--color-primary)] bg-[var(--color-primary)]/10 px-3 py-1.5 rounded-lg hover:bg-[var(--color-primary)]/20 transition-colors btn-press flex items-center gap-1">
+                        <span class="material-symbols-outlined text-xs">arrow_forward</span>
+                        {s.action}
+                      </button>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <span class="text-[10px] text-[var(--color-text-muted)] mt-3 block">11:00 AM</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- User Message 2 -->
+      <div class="flex items-start gap-4 max-w-4xl mx-auto msg-enter">
+        <div class="w-10 h-10 rounded-full bg-gradient-to-br from-[var(--color-primary)] to-[var(--color-secondary)] flex items-center justify-center shrink-0 text-white font-bold text-xs shadow-sm">DU</div>
+        <div class="bg-[var(--color-surface)] p-4 rounded-xl rounded-tl-none border border-[var(--color-border)] shadow-sm max-w-2xl">
+          <p class="text-[var(--color-text)] text-sm leading-relaxed">What keyboard shortcuts are there? And how do I connect my brokerage account?</p>
+          <span class="text-[10px] text-[var(--color-text-muted)] mt-2 block">11:05 AM</span>
+        </div>
+      </div>
+
+      <!-- AI Response 2 — Feature Guide -->
+      <div class="flex items-start gap-4 max-w-4xl mx-auto msg-enter">
+        <div class="w-10 h-10 rounded-full bg-[var(--color-primary)] flex items-center justify-center shrink-0 text-white shadow-lg shadow-[var(--color-primary)]/20">
+          <span class="material-symbols-outlined">auto_awesome</span>
+        </div>
+        <div class="flex-1 space-y-4">
+          <!-- Keyboard Shortcuts -->
+          <div class="bg-[var(--color-surface)] p-5 rounded-xl rounded-tl-none border border-[var(--color-border)] shadow-sm max-w-2xl">
+            <h4 class="text-[var(--color-primary)] font-bold text-[10px] uppercase tracking-widest mb-3 flex items-center gap-2">
+              <span class="material-symbols-outlined text-sm">keyboard</span>
+              Keyboard Shortcuts
+            </h4>
+
+            <div class="grid grid-cols-2 gap-2 mb-4">
+              {[
+                { keys: ['⌘', 'K'], desc: 'Quick search / command palette' },
+                { keys: ['⌘', 'N'], desc: 'New chat session' },
+                { keys: ['⌘', '1-5'], desc: 'Navigate to pages (1=Dashboard, 2=Strategy...)' },
+                { keys: ['⌘', 'Enter'], desc: 'Send message' },
+                { keys: ['⌘', 'Shift', 'T'], desc: 'Toggle light/dark theme' },
+                { keys: ['Esc'], desc: 'Close modal / panel' },
+              ].map((shortcut) => (
+                <div class="flex items-center gap-2 p-2 rounded-lg bg-[var(--color-surface-inset)] border border-[var(--color-border)]">
+                  <div class="flex gap-0.5 shrink-0">
+                    {shortcut.keys.map((k) => (
+                      <kbd class="px-1.5 py-0.5 bg-[var(--color-surface)] border border-[var(--color-border)] rounded text-[10px] font-mono font-bold text-[var(--color-heading)] shadow-sm min-w-[20px] text-center">{k}</kbd>
+                    ))}
+                  </div>
+                  <span class="text-[10px] text-[var(--color-text-muted)]">{shortcut.desc}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <!-- Brokerage Connection Guide -->
+          <div class="bg-[var(--color-surface)] p-5 rounded-xl border border-[var(--color-border)] shadow-sm max-w-2xl">
+            <h4 class="text-[var(--color-primary)] font-bold text-[10px] uppercase tracking-widest mb-3 flex items-center gap-2">
+              <span class="material-symbols-outlined text-sm">link</span>
+              Connect Your Brokerage
+            </h4>
+            <p class="text-[var(--color-text-muted)] text-sm leading-relaxed mb-4">
+              Connecting a brokerage account enables automatic portfolio syncing and one-click trade execution. Currently supported brokers:
+            </p>
+
+            <div class="space-y-2 mb-4">
+              {[
+                { name: 'Alpaca', status: 'Available', desc: 'Commission-free trading API. Supports stocks & ETFs.', icon: '🦙' },
+                { name: 'Interactive Brokers', status: 'Coming Soon', desc: 'Professional-grade broker with global market access.', icon: '🏦' },
+                { name: 'TD Ameritrade', status: 'Coming Soon', desc: 'Full-service broker with extensive research tools.', icon: '📊' },
+              ].map((broker) => (
+                <div class="flex items-center gap-3 p-3 rounded-lg bg-[var(--color-surface-inset)] border border-[var(--color-border)]">
+                  <span class="text-lg">{broker.icon}</span>
+                  <div class="flex-1">
+                    <div class="flex items-center gap-2">
+                      <span class="text-xs font-bold text-[var(--color-heading)]">{broker.name}</span>
+                      <span class={`text-[8px] font-bold px-1.5 py-0.5 rounded-full uppercase ${
+                        broker.status === 'Available' ? 'bg-[var(--color-accent)]/15 text-[var(--color-accent)]' : 'bg-[var(--color-text-muted)]/15 text-[var(--color-text-muted)]'
+                      }`}>{broker.status}</span>
+                    </div>
+                    <p class="text-[10px] text-[var(--color-text-muted)]">{broker.desc}</p>
+                  </div>
+                  {broker.status === 'Available' && (
+                    <button onclick="window.showToast && window.showToast('Navigating to Settings → Connections...', 'info')" class="text-[10px] font-bold text-[var(--color-primary)] bg-[var(--color-primary)]/10 px-3 py-1.5 rounded-lg hover:bg-[var(--color-primary)]/20 transition-colors btn-press">
+                      Connect
+                    </button>
+                  )}
+                </div>
+              ))}
+            </div>
+
+            <!-- Navigation Link -->
+            <div class="flex items-center gap-2 p-2.5 rounded-lg bg-[var(--color-primary)]/5 border border-[var(--color-primary)]/15">
+              <span class="material-symbols-outlined text-[var(--color-primary)] text-sm">open_in_new</span>
+              <p class="text-[10px] text-[var(--color-text-muted)]">
+                You can manage connections anytime in <button onclick="window.showToast && window.showToast('Navigating to Settings...', 'info')" class="text-[var(--color-primary)] font-semibold hover:underline">Settings → Connections</button>
+              </p>
+            </div>
+
+            <span class="text-[10px] text-[var(--color-text-muted)] mt-4 block">11:05 AM</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- User Message 3 — General chat / Fallback -->
+      <div class="flex items-start gap-4 max-w-4xl mx-auto msg-enter">
+        <div class="w-10 h-10 rounded-full bg-gradient-to-br from-[var(--color-primary)] to-[var(--color-secondary)] flex items-center justify-center shrink-0 text-white font-bold text-xs shadow-sm">DU</div>
+        <div class="bg-[var(--color-surface)] p-4 rounded-xl rounded-tl-none border border-[var(--color-border)] shadow-sm max-w-2xl">
+          <p class="text-[var(--color-text)] text-sm leading-relaxed">What's the meaning of life?</p>
+          <span class="text-[10px] text-[var(--color-text-muted)] mt-2 block">11:10 AM</span>
+        </div>
+      </div>
+
+      <!-- AI Response 3 — Polite Redirect (D5 general_chat) -->
+      <div class="flex items-start gap-4 max-w-4xl mx-auto msg-enter">
+        <div class="w-10 h-10 rounded-full bg-[var(--color-primary)] flex items-center justify-center shrink-0 text-white shadow-lg shadow-[var(--color-primary)]/20">
+          <span class="material-symbols-outlined">auto_awesome</span>
+        </div>
+        <div class="flex-1 space-y-4">
+          <div class="bg-[var(--color-surface)] p-5 rounded-xl rounded-tl-none border border-[var(--color-border)] shadow-sm max-w-2xl">
+            <p class="text-[var(--color-text-muted)] text-sm leading-relaxed mb-3">
+              That's a great philosophical question! 😄 While I'm best equipped to help with investment-related topics, I'd say that building financial security is certainly one meaningful part of a well-lived life.
+            </p>
+            <p class="text-[var(--color-text-muted)] text-sm leading-relaxed mb-4">
+              Speaking of which — here are some things I can help you with right now:
+            </p>
+
+            <!-- Quick Action Suggestions -->
+            <div class="flex flex-wrap gap-2">
+              {[
+                { label: 'Create my first strategy', icon: 'analytics' },
+                { label: 'Show me today\'s tasks', icon: 'checklist' },
+                { label: 'What\'s happening in the market?', icon: 'trending_up' },
+                { label: 'Analyze my portfolio', icon: 'pie_chart' },
+              ].map((suggestion) => (
+                <button onclick={`window.showToast && window.showToast('Processing: ${suggestion.label}', 'info')`} class="flex items-center gap-1.5 px-3 py-2 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-inset)] hover:border-[var(--color-primary)]/40 hover:bg-[var(--color-primary)]/5 transition-all text-xs text-[var(--color-heading)] font-medium btn-press">
+                  <span class="material-symbols-outlined text-sm text-[var(--color-primary)]">{suggestion.icon}</span>
+                  {suggestion.label}
+                </button>
+              ))}
+            </div>
+
+            <span class="text-[10px] text-[var(--color-text-muted)] mt-4 block">11:10 AM</span>
+          </div>
+        </div>
+      </div>
+
+
+      <!-- Suggested Prompts -->
+      <div class="flex flex-wrap gap-2 max-w-4xl mx-auto px-14">
+        <button onclick="window.showToast && window.showToast('分析我的持仓', 'info')" class="text-xs px-3 py-1.5 rounded-full border border-[var(--color-primary)]/30 bg-[var(--color-primary)]/5 text-[var(--color-primary)] hover:bg-[var(--color-primary)]/15 transition-colors btn-press">
+          分析我的持仓
+        </button>
+        <button onclick="window.showToast && window.showToast('生成一个策略', 'info')" class="text-xs px-3 py-1.5 rounded-full border border-[var(--color-primary)]/30 bg-[var(--color-primary)]/5 text-[var(--color-primary)] hover:bg-[var(--color-primary)]/15 transition-colors btn-press">
+          生成一个策略
+        </button>
+        <button onclick="window.showToast && window.showToast('查看市场概览', 'info')" class="text-xs px-3 py-1.5 rounded-full border border-[var(--color-primary)]/30 bg-[var(--color-primary)]/5 text-[var(--color-primary)] hover:bg-[var(--color-primary)]/15 transition-colors btn-press">
+          查看市场概览
+        </button>
+      </div>
+    </div>
+
+    <!-- Input Area -->
+    <div class="p-5 bg-[var(--color-surface)] border-t border-[var(--color-border)]">
+      <div class="max-w-4xl mx-auto">
+        <div class="relative flex items-end gap-2 bg-[var(--color-surface-alt)] border border-[var(--color-border)] rounded-2xl p-2 focus-within:ring-2 focus-within:ring-[var(--color-primary)]/20 focus-within:border-[var(--color-primary)] transition-all">
+          <button onclick="window.showToast && window.showToast('File attachment coming soon', 'info')" class="p-2 text-[var(--color-text-muted)] hover:text-[var(--color-primary)] hover:bg-[var(--color-primary)]/10 rounded-xl transition-colors shrink-0 btn-press">
+            <span class="material-symbols-outlined">attach_file</span>
+          </button>
+          <textarea class="w-full bg-transparent border-none focus:ring-0 p-2 text-[var(--color-text)] text-sm resize-none max-h-32 placeholder-[var(--color-text-muted)] outline-none" placeholder="Ask me anything about IntelliInvest..." rows="1"></textarea>
+          <button id="chat-send-btn" class="p-2 bg-[var(--color-primary)] hover:bg-[var(--color-primary-dark)] text-white rounded-xl shadow-sm transition-all shrink-0 flex items-center justify-center btn-press btn-glow opacity-50 cursor-not-allowed" disabled>
+            <span class="material-symbols-outlined text-[20px]">send</span>
+          </button>
+        </div>
+        <p class="text-[10px] text-[var(--color-text-muted)] text-center mt-2">Your AI investment advisor · Ask anything about the platform or investing</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const textarea = document.querySelector<HTMLTextAreaElement>('#chat-send-btn')?.closest('.relative')?.querySelector('textarea');
+    const sendBtn = document.getElementById('chat-send-btn') as HTMLButtonElement | null;
+    function updateSendState() {
+      if (!sendBtn || !textarea) return;
+      const hasText = textarea.value.trim().length > 0;
+      sendBtn.disabled = !hasText;
+      sendBtn.classList.toggle('opacity-50', !hasText);
+      sendBtn.classList.toggle('cursor-not-allowed', !hasText);
+    }
+    function escapeHtml(str: string): string {
+      const div = document.createElement('div');
+      div.appendChild(document.createTextNode(str));
+      return div.innerHTML;
+    }
+
+    function getTimeStr(): string {
+      const now = new Date();
+      let h = now.getHours();
+      const m = now.getMinutes().toString().padStart(2, '0');
+      const ampm = h >= 12 ? 'PM' : 'AM';
+      h = h % 12 || 12;
+      return `${h}:${m} ${ampm}`;
+    }
+
+    function pickTemplate(msg: string): string {
+      const lower = msg.toLowerCase();
+      const time = getTimeStr();
+
+      if (/shortcut|keyboard|快捷键|hotkey/.test(lower)) {
+        return `
+          <div class="bg-[var(--color-surface)] p-5 rounded-xl rounded-tl-none border border-[var(--color-border)] shadow-sm max-w-2xl">
+            <h4 class="text-[var(--color-primary)] font-bold text-[10px] uppercase tracking-widest mb-3 flex items-center gap-2">
+              <span class="material-symbols-outlined text-sm">keyboard</span>
+              Keyboard Shortcuts
+            </h4>
+            <p class="text-[var(--color-text-muted)] text-sm leading-relaxed mb-4">
+              Here are the essential keyboard shortcuts to speed up your workflow:
+            </p>
+            <div class="grid grid-cols-2 gap-2 mb-4">
+              ${[
+                { keys: ['Ctrl', 'K'], desc: 'Quick search / command palette' },
+                { keys: ['Ctrl', 'N'], desc: 'New chat session' },
+                { keys: ['Ctrl', '1-5'], desc: 'Navigate pages (1=Dashboard, 2=Strategy...)' },
+                { keys: ['Ctrl', 'Enter'], desc: 'Send message' },
+                { keys: ['Ctrl', 'Shift', 'T'], desc: 'Toggle light/dark theme' },
+                { keys: ['Esc'], desc: 'Close modal / panel' },
+                { keys: ['Ctrl', 'S'], desc: 'Save current strategy draft' },
+                { keys: ['Ctrl', '/'], desc: 'Focus chat input' },
+              ].map(s => `
+                <div class="flex items-center gap-2 p-2 rounded-lg bg-[var(--color-surface-inset)] border border-[var(--color-border)]">
+                  <div class="flex gap-0.5 shrink-0">
+                    ${s.keys.map(k => `<kbd class="px-1.5 py-0.5 bg-[var(--color-surface)] border border-[var(--color-border)] rounded text-[10px] font-mono font-bold text-[var(--color-heading)] shadow-sm min-w-[20px] text-center">${k}</kbd>`).join('')}
+                  </div>
+                  <span class="text-[10px] text-[var(--color-text-muted)]">${s.desc}</span>
+                </div>
+              `).join('')}
+            </div>
+            <div class="flex items-center gap-2 p-2.5 rounded-lg bg-[var(--color-primary)]/5 border border-[var(--color-primary)]/15">
+              <span class="material-symbols-outlined text-[var(--color-primary)] text-sm">lightbulb</span>
+              <p class="text-[10px] text-[var(--color-text-muted)]">
+                Tip: Press <kbd class="px-1 py-0.5 bg-[var(--color-surface)] border border-[var(--color-border)] rounded text-[10px] font-mono font-bold text-[var(--color-heading)]">?</kbd> anywhere to see the full shortcut list.
+              </p>
+            </div>
+            <span class="text-[10px] text-[var(--color-text-muted)] mt-3 block">${time} · IntelliInvest Guide</span>
+          </div>`;
+      }
+
+      if (/broker|连接|connect|api/.test(lower)) {
+        return `
+          <div class="bg-[var(--color-surface)] p-5 rounded-xl rounded-tl-none border border-[var(--color-border)] shadow-sm max-w-2xl">
+            <h4 class="text-[var(--color-primary)] font-bold text-[10px] uppercase tracking-widest mb-3 flex items-center gap-2">
+              <span class="material-symbols-outlined text-sm">link</span>
+              Connect Your Brokerage
+            </h4>
+            <p class="text-[var(--color-text-muted)] text-sm leading-relaxed mb-4">
+              Connecting a brokerage account enables automatic portfolio syncing and one-click trade execution. Here are the currently supported brokers:
+            </p>
+            <div class="space-y-2 mb-4">
+              ${[
+                { name: 'Alpaca', status: 'Available', desc: 'Commission-free trading API. Supports stocks & ETFs.', icon: 'account_balance' },
+                { name: 'Interactive Brokers', status: 'Coming Soon', desc: 'Professional-grade broker with global market access.', icon: 'public' },
+                { name: 'TD Ameritrade', status: 'Coming Soon', desc: 'Full-service broker with extensive research tools.', icon: 'bar_chart' },
+              ].map(b => `
+                <div class="flex items-center gap-3 p-3 rounded-lg bg-[var(--color-surface-inset)] border border-[var(--color-border)]">
+                  <span class="material-symbols-outlined text-lg text-[var(--color-primary)]">${b.icon}</span>
+                  <div class="flex-1">
+                    <div class="flex items-center gap-2">
+                      <span class="text-xs font-bold text-[var(--color-heading)]">${b.name}</span>
+                      <span class="text-[8px] font-bold px-1.5 py-0.5 rounded-full uppercase ${b.status === 'Available' ? 'bg-[var(--color-accent)]/15 text-[var(--color-accent)]' : 'bg-[var(--color-text-muted)]/15 text-[var(--color-text-muted)]'}">${b.status}</span>
+                    </div>
+                    <p class="text-[10px] text-[var(--color-text-muted)]">${b.desc}</p>
+                  </div>
+                  ${b.status === 'Available' ? `<a href="/demov1.1-settings" class="text-[10px] font-bold text-[var(--color-primary)] bg-[var(--color-primary)]/10 px-3 py-1.5 rounded-lg hover:bg-[var(--color-primary)]/20 transition-colors btn-press no-underline">Connect</a>` : ''}
+                </div>
+              `).join('')}
+            </div>
+            <div class="flex items-center gap-2 p-2.5 rounded-lg bg-[var(--color-primary)]/5 border border-[var(--color-primary)]/15">
+              <span class="material-symbols-outlined text-[var(--color-primary)] text-sm">open_in_new</span>
+              <p class="text-[10px] text-[var(--color-text-muted)]">
+                Manage connections anytime in <a href="/demov1.1-settings" class="text-[var(--color-primary)] font-semibold hover:underline">Settings &rarr; Connections</a>
+              </p>
+            </div>
+            <span class="text-[10px] text-[var(--color-text-muted)] mt-4 block">${time} · IntelliInvest Guide</span>
+          </div>`;
+      }
+
+      if (/strategy|策略|how to|create/.test(lower)) {
+        const steps = [
+          { step: 1, title: 'Set Your Investment Goal', desc: 'Define what you want to achieve — retirement, home purchase, wealth building, etc.', icon: 'flag' },
+          { step: 2, title: 'Answer Risk Profile Questions', desc: 'A few questions about your risk tolerance, experience, and financial situation.', icon: 'quiz' },
+          { step: 3, title: 'AI Generates Your Strategy', desc: 'Personalized strategy with asset allocation, rebalancing rules, and tactics.', icon: 'auto_awesome' },
+          { step: 4, title: 'Review & Activate', desc: 'Review details, backtest results, and risk assessment. Activate when ready.', icon: 'verified' },
+          { step: 5, title: 'Daily Tasks Begin', desc: 'The system generates daily tasks from your strategy. Track, skip, or postpone.', icon: 'checklist' },
+        ];
+        return `
+          <div class="bg-[var(--color-surface)] p-5 rounded-xl rounded-tl-none border border-[var(--color-border)] shadow-sm max-w-2xl">
+            <h4 class="text-[var(--color-primary)] font-bold text-[10px] uppercase tracking-widest mb-3 flex items-center gap-2">
+              <span class="material-symbols-outlined text-sm">rocket_launch</span>
+              Strategy Creation Guide
+            </h4>
+            <p class="text-[var(--color-text-muted)] text-sm leading-relaxed mb-4">
+              Here's how to create and activate your investment strategy step by step:
+            </p>
+            <div class="space-y-3 mb-4">
+              ${steps.map(s => `
+                <div class="flex gap-3">
+                  <div class="flex flex-col items-center">
+                    <div class="w-8 h-8 rounded-full bg-[var(--color-primary)]/10 flex items-center justify-center shrink-0 border border-[var(--color-primary)]/20">
+                      <span class="material-symbols-outlined text-sm text-[var(--color-primary)]">${s.icon}</span>
+                    </div>
+                    ${s.step < 5 ? '<div class="w-px flex-1 bg-[var(--color-border)] my-1"></div>' : ''}
+                  </div>
+                  <div class="pb-2">
+                    <div class="flex items-center gap-2 mb-0.5">
+                      <span class="text-[8px] font-bold text-[var(--color-primary)] bg-[var(--color-primary)]/10 px-1.5 py-0.5 rounded">Step ${s.step}</span>
+                      <span class="text-xs font-bold text-[var(--color-heading)]">${s.title}</span>
+                    </div>
+                    <p class="text-[10px] text-[var(--color-text-muted)] leading-relaxed">${s.desc}</p>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+            <div class="flex gap-2">
+              <a href="/demov1.1-strategies" class="text-[10px] font-bold text-white bg-[var(--color-primary)] px-4 py-2 rounded-lg hover:bg-[var(--color-primary-dark)] transition-colors btn-press no-underline flex items-center gap-1">
+                <span class="material-symbols-outlined text-xs">arrow_forward</span>
+                Go to Strategies
+              </a>
+              <a href="/demov1.1-settings" class="text-[10px] font-bold text-[var(--color-primary)] bg-[var(--color-primary)]/10 px-4 py-2 rounded-lg hover:bg-[var(--color-primary)]/20 transition-colors btn-press no-underline flex items-center gap-1">
+                <span class="material-symbols-outlined text-xs">settings</span>
+                Settings
+              </a>
+            </div>
+            <span class="text-[10px] text-[var(--color-text-muted)] mt-4 block">${time} · IntelliInvest Guide</span>
+          </div>`;
+      }
+
+      // Default — platform overview
+      const features = [
+        { icon: 'analytics', title: 'Strategy Creation', desc: 'AI-powered investment strategies tailored to your goals', color: 'var(--color-primary)' },
+        { icon: 'swap_vert', title: 'Trade Execution', desc: 'Preview, confirm, and execute trades with risk analysis', color: 'var(--color-accent)' },
+        { icon: 'checklist', title: 'Task Management', desc: 'Daily tasks from strategies — track, skip, or postpone', color: 'var(--color-warning)' },
+        { icon: 'pie_chart', title: 'Portfolio Analysis', desc: 'Holdings breakdown, sector allocation, performance', color: 'var(--color-secondary)' },
+        { icon: 'shield', title: 'Risk Assessment', desc: 'VaR analysis, stress tests, correlation maps', color: 'var(--color-danger)' },
+        { icon: 'newspaper', title: 'Market Intelligence', desc: 'Real-time news, earnings calendars, sector momentum', color: 'var(--color-primary)' },
+        { icon: 'summarize', title: 'Report Analysis', desc: 'Weekly/monthly reports with AI-powered insights', color: 'var(--color-secondary)' },
+        { icon: 'groups', title: 'Community', desc: 'Trending strategies, reviews, published work', color: 'var(--color-accent)' },
+      ];
+      return `
+        <div class="bg-gradient-to-br from-[var(--color-primary)]/10 to-[var(--color-accent)]/5 p-5 rounded-xl rounded-tl-none border border-[var(--color-primary)]/20 shadow-sm max-w-2xl">
+          <h4 class="text-base font-bold text-[var(--color-heading)] mb-2 flex items-center gap-2">
+            <span class="material-symbols-outlined text-[var(--color-primary)]">help</span>
+            Platform Overview
+          </h4>
+          <p class="text-[var(--color-text-muted)] text-sm leading-relaxed mb-4">
+            I'm your AI investment advisor. Here's everything I can help you with:
+          </p>
+          <div class="grid grid-cols-2 gap-2 mb-4">
+            ${features.map(f => `
+              <div class="p-3 rounded-lg bg-[var(--color-surface)] border border-[var(--color-border)] hover:border-[var(--color-primary)]/30 transition-colors group">
+                <div class="flex items-center gap-2 mb-1">
+                  <span class="material-symbols-outlined text-sm group-hover:scale-110 transition-transform" style="color: ${f.color}">${f.icon}</span>
+                  <span class="text-xs font-bold text-[var(--color-heading)]">${f.title}</span>
+                </div>
+                <p class="text-[10px] text-[var(--color-text-muted)] leading-relaxed">${f.desc}</p>
+              </div>
+            `).join('')}
+          </div>
+          <p class="text-xs font-semibold text-[var(--color-heading)] mb-2">Quick start suggestions:</p>
+          <div class="flex flex-wrap gap-2 mb-3">
+            ${[
+              { label: 'Create my first strategy', icon: 'analytics' },
+              { label: "Show me today's tasks", icon: 'checklist' },
+              { label: 'Analyze my portfolio', icon: 'pie_chart' },
+              { label: "What's happening in the market?", icon: 'trending_up' },
+            ].map(s => `
+              <button onclick="window.showToast && window.showToast('Processing: ${s.label}', 'info')" class="flex items-center gap-1.5 px-3 py-2 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] hover:border-[var(--color-primary)]/40 hover:bg-[var(--color-primary)]/5 transition-all text-xs text-[var(--color-heading)] font-medium btn-press">
+                <span class="material-symbols-outlined text-sm text-[var(--color-primary)]">${s.icon}</span>
+                ${s.label}
+              </button>
+            `).join('')}
+          </div>
+          <div class="flex items-center gap-2 p-2.5 rounded-lg bg-[var(--color-primary)]/5 border border-[var(--color-primary)]/15">
+            <span class="material-symbols-outlined text-[var(--color-primary)] text-sm">lightbulb</span>
+            <p class="text-[10px] text-[var(--color-text-muted)]">Tip: Ask me anything in plain language — I'll route your request to the right module automatically.</p>
+          </div>
+          <span class="text-[10px] text-[var(--color-text-muted)] mt-3 block">${time} · IntelliInvest Guide</span>
+        </div>`;
+    }
+
+    function sendMessage() {
+      if (!textarea || !textarea.value.trim()) return;
+      const msg = textarea.value.trim();
+      const time = getTimeStr();
+      const chatContainer = document.querySelector('.overflow-y-auto.scroll-smooth');
+      if (!chatContainer) return;
+
+      // Append user bubble
+      const userDiv = document.createElement('div');
+      userDiv.className = 'flex items-start gap-4 max-w-4xl mx-auto msg-enter';
+      userDiv.innerHTML = `
+        <div class="w-10 h-10 rounded-full bg-gradient-to-br from-[var(--color-primary)] to-[var(--color-secondary)] flex items-center justify-center shrink-0 text-white font-bold text-xs shadow-sm">DU</div>
+        <div class="bg-[var(--color-surface)] p-4 rounded-xl rounded-tl-none border border-[var(--color-border)] shadow-sm max-w-2xl">
+          <p class="text-[var(--color-text)] text-sm leading-relaxed">${escapeHtml(msg)}</p>
+          <span class="text-[10px] text-[var(--color-text-muted)] mt-2 block">${time}</span>
+        </div>`;
+      chatContainer.appendChild(userDiv);
+
+      // Clear input
+      textarea.value = '';
+      textarea.style.height = 'auto';
+      updateSendState();
+
+      // Scroll to bottom
+      chatContainer.scrollTop = chatContainer.scrollHeight;
+
+      // Append AI response after delay
+      setTimeout(() => {
+        const aiDiv = document.createElement('div');
+        aiDiv.className = 'flex items-start gap-4 max-w-4xl mx-auto msg-enter';
+        aiDiv.innerHTML = `
+          <div class="w-10 h-10 rounded-full bg-[var(--color-primary)] flex items-center justify-center shrink-0 text-white shadow-lg shadow-[var(--color-primary)]/20">
+            <span class="material-symbols-outlined">auto_awesome</span>
+          </div>
+          <div class="flex-1 space-y-4">
+            ${pickTemplate(msg)}
+          </div>`;
+        chatContainer.appendChild(aiDiv);
+        chatContainer.scrollTop = chatContainer.scrollHeight;
+      }, 800);
+    }
+    sendBtn?.addEventListener('click', sendMessage);
+    textarea?.addEventListener('keydown', (e: KeyboardEvent) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); } });
+    textarea?.addEventListener('input', () => { if (textarea) { textarea.style.height = 'auto'; textarea.style.height = Math.min(textarea.scrollHeight, 128) + 'px'; updateSendState(); } });
+  </script>
+</DemoV1Layout>

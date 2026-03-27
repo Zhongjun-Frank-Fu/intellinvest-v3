@@ -1,0 +1,28 @@
+---
+/**
+ * /strategies/refine?id=xxx — Strategy Refinement workspace
+ *
+ * Dedicated full-page interface for AI-powered strategy refinement.
+ * Provides preview, version comparison, tactic/task predictions, and metric derivations.
+ */
+import ProdLayout from '../../layouts/ProdLayout.astro';
+import StrategyRefineWorkspace from '../../islands/StrategyRefineWorkspace';
+---
+
+<ProdLayout title="Refine Strategy" activeTab="cabin" activeNav="strategies">
+  <div class="p-4 lg:p-6 max-w-[1400px] mx-auto page-enter">
+    <!-- Breadcrumb -->
+    <nav class="flex items-center gap-1.5 text-xs text-[var(--color-text-muted)] mb-4">
+      <a href="/strategies" class="hover:text-[var(--color-heading)] transition-colors flex items-center gap-1">
+        <span class="material-symbols-outlined text-sm">trending_up</span>
+        Strategies
+      </a>
+      <span class="material-symbols-outlined text-[10px]">chevron_right</span>
+      <a href="#" id="refine-breadcrumb-detail" class="hover:text-[var(--color-heading)] transition-colors">Details</a>
+      <span class="material-symbols-outlined text-[10px]">chevron_right</span>
+      <span class="text-[var(--color-heading)] font-medium">Refine</span>
+    </nav>
+
+    <StrategyRefineWorkspace client:load />
+  </div>
+</ProdLayout>

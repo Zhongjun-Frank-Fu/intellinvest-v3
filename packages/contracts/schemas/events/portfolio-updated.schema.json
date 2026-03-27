@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://intellinvest.dev/schemas/events/portfolio-updated.schema.json",
+  "title": "Portfolio Position Updated Event Payload",
+  "description": "portfolio.position.updated 事件 payload — Portfolio Module 触发",
+  "type": "object",
+  "properties": {
+    "portfolio_id": { "type": "string", "format": "uuid" },
+    "position_id": { "type": "string", "format": "uuid" },
+    "user_id": { "type": "string", "format": "uuid" },
+    "symbol": { "type": "string" },
+    "change_type": {
+      "type": "string",
+      "enum": ["opened", "increased", "decreased", "closed"],
+      "description": "持仓变动类型"
+    },
+    "quantity_before": { "type": "string" },
+    "quantity_after": { "type": "string" },
+    "order_request_id": { "type": "string", "format": "uuid" }
+  },
+  "required": ["portfolio_id", "position_id", "user_id", "symbol", "change_type", "quantity_before", "quantity_after", "order_request_id"],
+  "additionalProperties": false
+}

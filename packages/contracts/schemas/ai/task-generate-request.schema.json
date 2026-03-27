@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://intellinvest.dev/schemas/ai/task-generate-request.schema.json",
+  "title": "Task Generate Request",
+  "description": "任务生成 AI 输入 — use_case: task.generate",
+  "type": "object",
+  "properties": {
+    "tactic": {
+      "type": "object",
+      "description": "父战术",
+      "properties": {
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "action_type": { "type": "string" },
+        "target_asset": { "type": ["string", "null"] },
+        "frequency": { "type": "string" },
+        "parameters": { "type": ["object", "null"], "additionalProperties": true }
+      },
+      "required": ["title", "description", "action_type", "frequency"],
+      "additionalProperties": false
+    },
+    "market": {
+      "type": "object",
+      "description": "最新市场快照",
+      "properties": {
+        "trend_bias": { "type": "string", "enum": ["bullish", "neutral", "bearish"] },
+        "volatility_regime": { "type": "string", "enum": ["low", "normal", "high", "extreme"] },
+        "indices": { "type": "object", "additionalProperties": true }
+      },
+      "required": ["trend_bias", "volatility_regime"],
+      "additionalProperties": false
+    },
+    "holdings": {
+      "type": "array",
+      "description": "当前持仓",
+      "items": {
+        "type": "object",
+        "properties": {
+          "symbol": { "type": "string" },
+          "asset_type": { "type": "string" },
+          "quantity": { "type": "string" },
+          "cost_basis": { "type": "string" }
+        },
+        "required": ["symbol", "quantity"],
+        "additionalProperties": false
+      },
+      "default": []
+    }
+  },
+  "required": ["tactic", "market"],
+  "additionalProperties": false
+}

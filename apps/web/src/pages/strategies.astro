@@ -1,0 +1,12 @@
+---
+import ProdLayout from '../layouts/ProdLayout.astro';
+import StrategyManager from '../islands/StrategyManager';
+// Auth state: defaults to new-user (safe for SSG). Client-side resolveAuthState() will update.
+import { IS_NEW_USER } from '../lib/auth-state';
+---
+
+<ProdLayout title="Strategies" activeTab="cabin" activeNav="strategies">
+  <div class="p-4 lg:p-8 page-enter">
+    <StrategyManager client:load />
+  </div>
+</ProdLayout>

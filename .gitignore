@@ -1,0 +1,30 @@
+node_modules/
+dist/
+.astro/
+.turbo/
+coverage/
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Build
+*.tsbuildinfo
+
+# Database
+*.sqlite
+*.sqlite3
+*.db
+
+# Drizzle migrations (packages/domain/drizzle/) are COMMITTED — they are deployment artifacts

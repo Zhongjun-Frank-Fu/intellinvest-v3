@@ -1,0 +1,214 @@
+---
+import DemoV1Layout from '../layouts/DemoV1Layout.astro';
+import AiRecommendation from '../components/AiRecommendation.astro';
+import TaskTracker from '../islands/TaskTracker';
+import { mockTasks, mockUpcomingTasks } from '../lib/mock-data';
+
+const pendingCount = mockTasks.filter(t => t.status === 'pending').length;
+const completedCount = mockTasks.filter(t => t.status === 'completed').length;
+const skippedCount = mockTasks.filter(t => t.status === 'skipped').length;
+const totalCount = mockTasks.length;
+const progress = Math.round(((completedCount + skippedCount) / totalCount) * 100);
+
+const actionTypes = [...new Set(mockTasks.map(t => t.action_type))];
+const assetsInvolved = [...new Set(mockTasks.filter(t => t.target_asset).map(t => t.target_asset))];
+---
+
+<DemoV1Layout title="Tasks" activeTab="cabin" activeNav="tasks">
+  <div class="p-4 lg:p-8 page-enter">
+  <div class="flex flex-col lg:flex-row gap-6 max-w-7xl mx-auto">
+    <!-- Main Content -->
+    <div class="flex-1 flex flex-col gap-6">
+      <!-- Header -->
+      <div class="flex items-center justify-between">
+        <div>
+          <h1 class="text-2xl font-bold text-[var(--color-heading)]" data-i18n="task.page_title">Daily Tasks</h1>
+          <p class="text-sm text-[var(--color-text-muted)] mt-1">
+            {new Date().toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}
+          </p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="window.showToast && window.showToast('Filters applied', 'info')" class="flex items-center gap-2 rounded-lg border border-[var(--color-border)] px-3 py-2.5 text-sm font-medium text-[var(--color-text-muted)] hover:text-[var(--color-heading)] hover:border-[var(--color-border-hover)] transition-colors btn-press">
+            <span class="material-symbols-outlined text-base">filter_list</span>
+            <span data-i18n="task.filter">Filter</span>
+          </button>
+          <a href="/demov1.1-chat?intent=generate-tasks&from=tasks" class="flex items-center gap-2 rounded-lg bg-[var(--color-primary)] px-4 py-2.5 text-sm font-medium text-white hover:bg-[var(--color-primary-dark)] transition-colors no-underline btn-press btn-glow btn-icon-hover">
+            <span class="material-symbols-outlined text-lg">auto_awesome</span>
+            <span data-i18n="task.generate">Generate Tasks</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Stats row -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 stagger">
+        <div class="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4 fade-up stat-card">
+          <div class="flex items-center gap-2 mb-2">
+            <span class="material-symbols-outlined text-[var(--color-warning)] text-base">pending</span>
+            <p class="text-xs text-[var(--color-text-muted)]" data-i18n="task.pending_tab">Pending</p>
+          </div>
+          <p class="text-2xl font-bold text-[var(--color-heading)]">{pendingCount}</p>
+        </div>
+        <div class="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4 fade-up stat-card">
+          <div class="flex items-center gap-2 mb-2">
+            <span class="material-symbols-outlined text-[var(--color-accent)] text-base">check_circle</span>
+            <p class="text-xs text-[var(--color-text-muted)]" data-i18n="task.completed">Completed</p>
+          </div>
+          <p class="text-2xl font-bold text-[var(--color-heading)]">{completedCount}</p>
+        </div>
+        <div class="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4 fade-up stat-card">
+          <div class="flex items-center gap-2 mb-2">
+            <span class="material-symbols-outlined text-[var(--color-text-muted)] text-base">skip_next</span>
+            <p class="text-xs text-[var(--color-text-muted)]" data-i18n="task.skipped">Skipped</p>
+          </div>
+          <p class="text-2xl font-bold text-[var(--color-heading)]">{skippedCount}</p>
+        </div>
+        <div class="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4 fade-up stat-card">
+          <div class="flex items-center gap-2 mb-2">
+            <span class="material-symbols-outlined text-[var(--color-primary)] text-base">percent</span>
+            <p class="text-xs text-[var(--color-text-muted)]" data-i18n="task.progress">Progress</p>
+          </div>
+          <div class="flex items-baseline gap-2">
+            <p class="text-2xl font-bold text-[var(--color-heading)]">{progress}%</p>
+            <div class="flex-1 h-2 rounded-full bg-[var(--color-surface-inset)]">
+              <div class="h-2 rounded-full bg-[var(--color-accent)] progress-bar" style={`width: ${progress}%`}></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Task List -->
+      <div class="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-6">
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="text-lg font-semibold text-[var(--color-heading)]" data-i18n="task.todays_actions">Today's Actions</h2>
+          <div id="task-tabs" class="flex items-center gap-1 p-1 rounded-lg bg-[var(--color-surface-inset)] text-xs">
+            <button data-filter="all" class="px-3 py-1 rounded bg-[var(--color-primary)] text-white btn-press tab-item transition-all duration-200"><span data-i18n="task.all">All</span></button>
+            <button data-filter="pending" class="px-3 py-1 rounded text-[var(--color-text-muted)] hover:text-[var(--color-heading)] btn-press tab-item transition-all duration-200"><span data-i18n="task.pending_tab">Pending</span></button>
+            <button data-filter="completed" class="px-3 py-1 rounded text-[var(--color-text-muted)] hover:text-[var(--color-heading)] btn-press tab-item transition-all duration-200"><span data-i18n="task.done_tab">Done</span></button>
+          </div>
+        </div>
+        <TaskTracker client:load showAll demo />
+      </div>
+
+      <!-- Upcoming Tasks Preview -->
+      <div class="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-6">
+        <div class="flex items-center justify-between mb-4">
+          <div class="flex items-center gap-2">
+            <span class="material-symbols-outlined text-[var(--color-primary)]">event_upcoming</span>
+            <h2 class="text-lg font-semibold text-[var(--color-heading)]" data-i18n="task.upcoming">Upcoming</h2>
+          </div>
+          <span class="text-xs text-[var(--color-text-muted)]" data-i18n="task.next_7_days">Next 7 days</span>
+        </div>
+        <div class="space-y-2 stagger">
+          {mockUpcomingTasks.map((task) => (
+            <div class="flex items-center gap-3 p-3 rounded-lg bg-[var(--color-surface-inset)] border border-[var(--color-border)] fade-up row-hover">
+              <div class="w-9 h-9 rounded-lg bg-[var(--color-primary)]/10 flex items-center justify-center flex-shrink-0">
+                <span class="material-symbols-outlined text-[var(--color-primary)] text-base">
+                  {task.type === 'buy' ? 'shopping_cart' : task.type === 'rebalance' ? 'balance' : 'search'}
+                </span>
+              </div>
+              <div class="flex-1 min-w-0">
+                <p class="text-xs font-medium text-[var(--color-heading)]">{task.title}</p>
+                <div class="flex items-center gap-2 mt-0.5">
+                  <span class="text-[10px] text-[var(--color-text-muted)]">{task.date}</span>
+                  {task.asset && (
+                    <span class="text-[10px] font-medium text-[var(--color-primary)] bg-[var(--color-primary)]/10 px-1.5 py-0.5 rounded">{task.asset}</span>
+                  )}
+                </div>
+              </div>
+              <span class="text-[10px] font-medium px-2 py-0.5 rounded bg-[var(--color-primary)]/10 text-[var(--color-primary)]">{task.type}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Sidebar -->
+    <aside class="w-full lg:w-80 flex-shrink-0 flex flex-col gap-6">
+      <!-- Daily Summary -->
+      <div class="rounded-xl bg-gradient-to-br from-[var(--color-surface)] to-[var(--color-surface-inset)] border border-[var(--color-border)] p-5 relative overflow-hidden">
+        <div class="absolute -top-10 -right-10 w-32 h-32 bg-[var(--color-accent)]/10 rounded-full blur-2xl"></div>
+        <div class="relative z-10">
+          <div class="flex items-center gap-2 mb-3">
+            <span class="material-symbols-outlined text-[var(--color-accent)]">task_alt</span>
+            <h3 class="text-sm font-semibold text-[var(--color-heading)]" data-i18n="task.daily_summary">Daily Summary</h3>
+          </div>
+          <!-- Circular progress -->
+          <div class="flex items-center justify-center my-4">
+            <div class="relative w-28 h-28 flex items-center justify-center">
+              <svg class="w-full h-full transform -rotate-90">
+                <circle class="text-[var(--color-border-hover)]" cx="56" cy="56" fill="transparent" r="48" stroke="currentColor" stroke-width="8"></circle>
+                <circle class="text-[var(--color-accent)] gauge-animate" cx="56" cy="56" fill="transparent" r="48" stroke="currentColor" stroke-dasharray={`${2 * Math.PI * 48}`} stroke-dashoffset={`${2 * Math.PI * 48 * (1 - progress / 100)}`} stroke-linecap="round" stroke-width="8"></circle>
+              </svg>
+              <div class="absolute inset-0 flex flex-col items-center justify-center">
+                <span class="text-2xl font-bold text-[var(--color-heading)]">{completedCount + skippedCount}</span>
+                <span class="text-[10px] text-[var(--color-text-muted)]">of {totalCount} <span data-i18n="task.of_done">done</span></span>
+              </div>
+            </div>
+          </div>
+          <p class="text-xs text-[var(--color-text-muted)] text-center">
+            {pendingCount > 0 ? `${pendingCount} tasks remaining today` : 'All tasks completed!'}
+          </p>
+        </div>
+      </div>
+
+      <!-- Action Types -->
+      <div class="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-5">
+        <div class="flex items-center gap-2 mb-4">
+          <span class="material-symbols-outlined text-[var(--color-primary)] text-lg">category</span>
+          <h3 class="text-sm font-semibold text-[var(--color-heading)]" data-i18n="task.categories">Task Categories</h3>
+        </div>
+        <div class="space-y-2 stagger">
+          {[
+            { type: 'research', icon: 'search', color: 'var(--color-primary)', count: mockTasks.filter(t => t.action_type === 'research').length, i18nKey: 'task.cat_research' },
+            { type: 'rebalance', icon: 'balance', color: 'var(--color-warning)', count: mockTasks.filter(t => t.action_type === 'rebalance').length, i18nKey: 'task.cat_rebalance' },
+            { type: 'buy', icon: 'shopping_cart', color: 'var(--color-accent)', count: mockTasks.filter(t => t.action_type === 'buy').length, i18nKey: 'task.cat_buy' },
+            { type: 'monitor', icon: 'monitoring', color: 'var(--color-secondary)', count: mockTasks.filter(t => t.action_type === 'monitor').length, i18nKey: 'task.cat_monitor' },
+          ].filter(c => c.count > 0).map((cat) => (
+            <div class="flex items-center gap-3 p-2.5 rounded-lg row-hover">
+              <div class="w-8 h-8 rounded-lg flex items-center justify-center" style={`background: ${cat.color}15`}>
+                <span class="material-symbols-outlined text-base" style={`color: ${cat.color}`}>{cat.icon}</span>
+              </div>
+              <div class="flex-1">
+                <p class="text-xs font-medium text-[var(--color-heading)] capitalize" data-i18n={cat.i18nKey}>{cat.type}</p>
+              </div>
+              <span class="text-xs font-bold text-[var(--color-heading)] bg-[var(--color-surface-inset)] px-2 py-0.5 rounded">{cat.count}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <AiRecommendation page="tasks" />
+    </aside>
+  </div>
+  </div>
+<script>
+  document.getElementById('task-tabs')?.addEventListener('click', (e) => {
+    const btn = (e.target as HTMLElement).closest('button[data-filter]') as HTMLButtonElement | null;
+    if (!btn) return;
+    const filter = btn.dataset.filter;
+    // Update active tab style
+    document.querySelectorAll('#task-tabs button').forEach((b) => {
+      b.className = 'px-3 py-1 rounded text-[var(--color-text-muted)] hover:text-[var(--color-heading)] btn-press tab-item transition-all duration-200';
+    });
+    btn.className = 'px-3 py-1 rounded bg-[var(--color-primary)] text-white btn-press tab-item transition-all duration-200';
+    // Filter task rows in the TaskTracker island
+    document.querySelectorAll('[data-status]').forEach((row: Element) => {
+      const el = row as HTMLElement;
+      const status = el.dataset.status || '';
+      if (filter === 'all') { el.style.display = ''; return; }
+      if (filter === 'pending') {
+        el.style.display = (status === 'pending' || status === 'active') ? '' : 'none';
+      } else if (filter === 'completed') {
+        el.style.display = (status === 'completed' || status === 'skipped') ? '' : 'none';
+      } else {
+        el.style.display = status === filter ? '' : 'none';
+      }
+    });
+    // Also show/hide the "Completed" section label
+    const completedLabel = document.querySelector('.space-y-2 + .space-y-2')?.previousElementSibling;
+    if (completedLabel?.tagName === 'P') {
+      (completedLabel as HTMLElement).style.display = filter === 'pending' ? 'none' : '';
+    }
+  });
+</script>
+</DemoV1Layout>

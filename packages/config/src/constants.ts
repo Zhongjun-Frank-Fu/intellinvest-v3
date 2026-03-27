@@ -1,0 +1,338 @@
+/** Centralized business rule constants — avoid scattering magic numbers across routes. */
+
+/** Maximum strategies a user can create per investment goal */
+export const MAX_STRATEGIES_PER_GOAL = 10;
+
+/** Pagination defaults */
+export const PAGINATION_DEFAULT_PAGE_SIZE = 20;
+export const PAGINATION_MAX_PAGE_SIZE = 100;
+
+/** Chat message constraints */
+export const CHAT_MESSAGE_MAX_LENGTH = 10_000;
+
+/** Password requirements */
+export const PASSWORD_MIN_LENGTH = 12;
+
+/** Auth cookie names */
+export const ACCESS_TOKEN_COOKIE = 'intellinvest_access';
+export const REFRESH_TOKEN_COOKIE = 'intellinvest_refresh';
+
+/** Task generation defaults */
+export const TASK_GENERATION_PERIOD = 'next 7 days';
+export const TASK_GENERATION_MARKET_DEFAULT = 'current market conditions';
+
+/** SQLite pragma defaults */
+export const SQLITE_BUSY_TIMEOUT_MS = 5000;
+
+/** Goal defaults (FEAT-8) */
+export const GOAL_DEFAULT_PRIORITY = 3;
+export const GOAL_MAX_LOAD_LIMIT = 50;
+
+/** Time conversion constants */
+export const MS_PER_DAY = 1000 * 60 * 60 * 24;
+export const DAYS_PER_MONTH_APPROX = 30;
+
+/** AI context defaults */
+export const EMOTION_DETECT_TIMEOUT_MS = 5_000;
+export const MEMORY_RECENT_LIMIT = 10;
+export const MEMORY_MIN_CONFIDENCE = 0.7;
+
+/** Currency */
+export const DEFAULT_CURRENCY_SYMBOL = '¥';
+
+/** Task management (FEAT-9) */
+export const TASK_SETUP_TIMEOUT_MS = 8_000;
+export const TASK_GENERATE_MAX_PER_TACTIC = 10;
+export const TASK_GENERATE_MAX_TOTAL = 50;
+export const TASK_SUMMARY_DEFAULT_RANGE = 'this_week';
+export const TASK_MATCH_SCORE_THRESHOLD = 0.5;
+export const TASK_MATCH_CONFIDENT_SCORE = 0.8;
+export const TASK_MATCH_SCORE_EXACT_TITLE = 1.0;
+export const TASK_MATCH_SCORE_TITLE_CONTAINS = 0.8;
+export const TASK_MATCH_SCORE_TITLE_REVERSE = 0.7;
+export const TASK_MATCH_SCORE_ASSET = 0.75;
+export const TASK_MATCH_SCORE_ACTION_TYPE = 0.5;
+export const TASK_MATCH_SCORE_CATEGORY = 0.4;
+export const TASK_TITLE_MAX_LENGTH = 200;
+export const TASK_DESCRIPTION_MAX_LENGTH = 1000;
+
+/** Report management (FEAT-10) */
+export const REPORT_SETUP_TIMEOUT_MS = 8_000;
+export const REPORT_GENERATE_TIMEOUT_MS = 30_000;
+export const REPORT_RECENT_LIMIT = 5;
+export const REPORT_SUMMARY_MAX_LENGTH = 500;
+
+/** Portfolio management (FEAT-14) */
+export const MAX_PORTFOLIOS_PER_USER = 3;
+export const PORTFOLIO_DEFAULT_CASH = '100000';
+export const PORTFOLIO_MIN_CASH = '0';
+export const PORTFOLIO_MAX_CASH = '10000000';
+export const PORTFOLIO_SETUP_TIMEOUT_MS = 8_000;
+export const PORTFOLIO_REVIEW_TIMEOUT_MS = 15_000;
+export const PORTFOLIO_CASH_SYMBOL = 'CASH';
+
+/** Task generation (FEAT-15) */
+export const TASK_UPCOMING_DAYS = 7;
+export const TASK_CATEGORY_THRESHOLDS = { must: 2, should: 3 } as const;
+
+/** Task Decomposition Engine — Contract v0.1, ADaPT + Kwon */
+export const DECOMPOSITION_MAX_DEPTH = 3;
+export const DECOMPOSITION_MAX_CHILDREN = 4;
+export const DECOMPOSITION_MAX_CANDIDATES = 12;
+export const DECOMPOSITION_TIMEOUT_MS = 15_000;
+export const DECOMPOSITION_RETRY_MAX = 3;
+export const DECOMPOSITION_MIN_EVIDENCE_REFS = 1;
+
+/** M3 Retry — Exponential backoff (Round 2 — P1) */
+export const DECOMPOSITION_RETRY_BASE_MS = 1_000;    // 1s base delay
+export const DECOMPOSITION_RETRY_MAX_MS = 15_000;    // 15s max delay
+export const DECOMPOSITION_RETRY_JITTER_MS = 500;    // ±500ms jitter
+
+/** M3 LLM Rate Limiter — per-minute call limit for external AI API */
+export const LLM_RATE_LIMIT_RPM = 30;                // 30 requests per minute
+export const LLM_RATE_LIMIT_WINDOW_MS = 60_000;      // 1 minute window
+
+/** Kwon complexity routing thresholds */
+export const COMPLEXITY_ROUTE_A_MAX = 2;  // score 0–2 → Rule Planner only
+export const COMPLEXITY_ROUTE_B_MAX = 5;  // score 3–5 → Rule Planner + Scoring
+                                          // score 6+   → Full pipeline (Route C)
+
+/** Candidate task type enum (proposal-level, distinct from execution-level actionType) */
+export const CANDIDATE_TASK_TYPES = [
+  'rebalance_review',
+  'risk_alert',
+  'watchlist_action',
+  'research_task',
+  'execution_check',
+  'strategy_update_review',
+] as const;
+
+/** Priority hint enum */
+export const PRIORITY_HINTS = ['critical', 'high', 'medium', 'low'] as const;
+
+/** Evidence reference types */
+export const EVIDENCE_REF_TYPES = [
+  'portfolio_snapshot',
+  'market_snapshot',
+  'signal',
+  'news',
+  'constraint',
+  'tactic',
+  'open_task',
+] as const;
+
+/** Market volatility regimes (aligned with Contract v0.1) */
+export const VOLATILITY_REGIMES = [
+  'low_vol',
+  'normal',
+  'elevated_vol',
+  'high_vol',
+  'crisis',
+] as const;
+
+/** Generation triggers */
+export const GENERATION_TRIGGERS = [
+  'scheduled_refresh',
+  'market_event',
+  'portfolio_change',
+  'user_open_app',
+  'user_chat_request',
+  'goal_changed',
+  'strategy_changed',
+  'manual_recompute',
+] as const;
+
+// ── Data Freshness SLA (Round 2 — P2) ──
+/** Market snapshot considered "fresh" within these minutes */
+export const FRESHNESS_SNAPSHOT_FRESH_MIN = 10;
+/** Market snapshot considered "acceptable" within these minutes */
+export const FRESHNESS_SNAPSHOT_ACCEPTABLE_MIN = 30;
+/** Market snapshot considered "stale" within these minutes (beyond = expired) */
+export const FRESHNESS_SNAPSHOT_STALE_MIN = 120;
+/** Sentiment data freshness thresholds (minutes) */
+export const FRESHNESS_SENTIMENT_FRESH_MIN = 20;
+export const FRESHNESS_SENTIMENT_ACCEPTABLE_MIN = 60;
+export const FRESHNESS_SENTIMENT_STALE_MIN = 240;
+/** News freshness thresholds (minutes) */
+export const FRESHNESS_NEWS_FRESH_MIN = 60;
+export const FRESHNESS_NEWS_ACCEPTABLE_MIN = 120;
+export const FRESHNESS_NEWS_STALE_MIN = 480;
+
+// ── Circuit Breaker for L3 Adapters (Round 2 — P3) ──
+/** Number of consecutive failures before circuit opens */
+export const CIRCUIT_BREAKER_FAILURE_THRESHOLD = 5;
+/** How long (ms) circuit stays open before transitioning to half-open */
+export const CIRCUIT_BREAKER_RESET_TIMEOUT_MS = 60_000;
+/** Successful probes needed in half-open state to close circuit */
+export const CIRCUIT_BREAKER_HALF_OPEN_SUCCESS = 2;
+
+// ── Sensing Layer — Portfolio thresholds (Round 2) ──
+export const PORTFOLIO_MIN_POSITION_WEIGHT_PCT = 1;
+export const PORTFOLIO_SINGLE_STOCK_ALERT_PCT = 15;
+export const PORTFOLIO_SECTOR_ALERT_PCT = 35;
+export const PORTFOLIO_MIN_CASH_PCT = 5;
+export const PORTFOLIO_DRIFT_THRESHOLD_PCT = 5;
+export const PORTFOLIO_WEIGHT_CHANGE_THRESHOLD_PCT = 2;
+export const MARKET_RECENT_NEWS_LIMIT = 5;
+export const MARKET_SIGNAL_RELEVANCE_THRESHOLD = 0.5;
+export const TRIGGER_COOLDOWN_MS = 5 * 60 * 1000;
+export const USER_CONTEXT_COMPLETION_WINDOW_DAYS = 7;
+export const USER_CONTEXT_RECENT_INTENTS_LIMIT = 3;
+
+// ── Context-Aware Rule Engine (Round 2 — Phase 6) ──
+/** Max drift-based rebalance tasks per run */
+export const CONTEXT_MAX_DRIFT_TASKS = 5;
+/** Max constraint-violation alert tasks per run */
+export const CONTEXT_MAX_VIOLATION_TASKS = 3;
+/** Max signal-based research tasks per run */
+export const CONTEXT_MAX_SIGNAL_TASKS = 3;
+/** Completion rate below which task volume is reduced */
+export const CONTEXT_LOW_COMPLETION_THRESHOLD = 0.4;
+/** Signal relevance score to generate a research task */
+export const CONTEXT_SIGNAL_TASK_THRESHOLD = 0.7;
+
+// ── Market Data Sync Scheduler (Round 2 — P0) ──
+
+/** Sync intervals during US market trading hours (ms) */
+export const SYNC_INTERVAL_QUOTES_TRADING = 5 * 60 * 1000;       // 5min
+export const SYNC_INTERVAL_SNAPSHOT_TRADING = 5 * 60 * 1000;     // 5min
+export const SYNC_INTERVAL_SENTIMENT_TRADING = 15 * 60 * 1000;   // 15min
+export const SYNC_INTERVAL_NEWS_TRADING = 30 * 60 * 1000;        // 30min
+
+/** Sync intervals outside trading hours (ms) */
+export const SYNC_INTERVAL_QUOTES_OFF = 30 * 60 * 1000;          // 30min
+export const SYNC_INTERVAL_SNAPSHOT_OFF = 30 * 60 * 1000;        // 30min
+export const SYNC_INTERVAL_SENTIMENT_OFF = 60 * 60 * 1000;       // 60min
+export const SYNC_INTERVAL_NEWS_OFF = 60 * 60 * 1000;            // 60min
+
+/** Daily sync — sectors and movers (once per day) */
+export const SYNC_INTERVAL_SECTORS = 24 * 60 * 60 * 1000;        // 24h
+export const SYNC_INTERVAL_MOVERS = 24 * 60 * 60 * 1000;         // 24h
+
+/** Health check interval */
+export const SYNC_INTERVAL_HEALTH_CHECK = 5 * 60 * 1000;         // 5min
+
+/** US market trading hours (ET) — 9:30 to 16:00, Mon-Fri */
+export const MARKET_OPEN_HOUR = 9;
+export const MARKET_OPEN_MINUTE = 30;
+export const MARKET_CLOSE_HOUR = 16;
+export const MARKET_CLOSE_MINUTE = 0;
+
+// ═══════════════════════════════════════════════════════════
+// SSOT Enums — Single authoritative source for all business enums.
+// Schema (Drizzle), API (Zod), and Frontend MUST import from here.
+// ═══════════════════════════════════════════════════════════
+
+/** Strategy statuses */
+export const STRATEGY_STATUSES = ['draft', 'active', 'paused', 'archived'] as const;
+export type StrategyStatus = (typeof STRATEGY_STATUSES)[number];
+
+/** Tactic statuses */
+export const TACTIC_STATUSES = ['active', 'paused', 'completed', 'cancelled'] as const;
+export type TacticStatus = (typeof TACTIC_STATUSES)[number];
+
+/** Tactic action types */
+export const TACTIC_ACTION_TYPES = ['buy', 'sell', 'hold', 'rebalance', 'monitor', 'research'] as const;
+export type TacticActionType = (typeof TACTIC_ACTION_TYPES)[number];
+
+/** Tactic frequencies */
+export const TACTIC_FREQUENCIES = ['once', 'daily', 'weekly', 'monthly', 'quarterly'] as const;
+export type TacticFrequency = (typeof TACTIC_FREQUENCIES)[number];
+
+/** Goal statuses */
+export const GOAL_STATUSES = ['active', 'achieved', 'abandoned'] as const;
+export type GoalStatus = (typeof GOAL_STATUSES)[number];
+
+/** Portfolio types */
+export const PORTFOLIO_TYPES = ['live', 'paper', 'mock'] as const;
+export type PortfolioType = (typeof PORTFOLIO_TYPES)[number];
+
+/** Asset types */
+export const ASSET_TYPES = ['stock', 'etf', 'bond', 'crypto', 'cash'] as const;
+export type AssetType = (typeof ASSET_TYPES)[number];
+
+/** Execution intent types */
+export const EXECUTION_INTENT_TYPES = ['buy', 'sell', 'rebalance'] as const;
+export type ExecutionIntentType = (typeof EXECUTION_INTENT_TYPES)[number];
+
+/** Risk levels */
+export const RISK_LEVELS = ['low', 'medium', 'high'] as const;
+export type RiskLevel = (typeof RISK_LEVELS)[number];
+
+/** Execution intent statuses */
+export const EXECUTION_STATUSES = ['proposed', 'approved', 'rejected'] as const;
+export type ExecutionStatus = (typeof EXECUTION_STATUSES)[number];
+
+/** Order types */
+export const ORDER_TYPES = ['market', 'limit', 'stop'] as const;
+export type OrderType = (typeof ORDER_TYPES)[number];
+
+/** Order sides */
+export const ORDER_SIDES = ['buy', 'sell'] as const;
+export type OrderSide = (typeof ORDER_SIDES)[number];
+
+/** Time in force */
+export const TIME_IN_FORCE = ['day', 'gtc', 'ioc'] as const;
+export type TimeInForce = (typeof TIME_IN_FORCE)[number];
+
+/** Report types */
+export const REPORT_TYPES = ['daily', 'weekly', 'monthly', 'strategy_review'] as const;
+export type ReportType = (typeof REPORT_TYPES)[number];
+
+/** Report statuses */
+export const REPORT_STATUSES = ['generating', 'completed', 'failed'] as const;
+export type ReportStatus = (typeof REPORT_STATUSES)[number];
+
+/** Task statuses */
+export const TASK_STATUSES = ['pending', 'active', 'completed', 'skipped', 'expired'] as const;
+export type TaskStatus = (typeof TASK_STATUSES)[number];
+
+/** Actor types (audit/events) */
+export const ACTOR_TYPES = ['user', 'system', 'ai'] as const;
+export type ActorType = (typeof ACTOR_TYPES)[number];
+
+/** Market trend bias */
+export const TREND_BIASES = ['bullish', 'neutral', 'bearish'] as const;
+export type TrendBias = (typeof TREND_BIASES)[number];
+
+/** News/sentiment values */
+export const SENTIMENT_VALUES = ['positive', 'neutral', 'negative'] as const;
+export type SentimentValue = (typeof SENTIMENT_VALUES)[number];
+
+/** Sentiment regimes */
+export const SENTIMENT_REGIMES = ['fear', 'neutral', 'greed'] as const;
+export type SentimentRegime = (typeof SENTIMENT_REGIMES)[number];
+
+/** Notification types */
+export const NOTIFICATION_TYPES = ['info', 'warning', 'success', 'error', 'action'] as const;
+export type NotificationType = (typeof NOTIFICATION_TYPES)[number];
+
+/** OHLCV timeframes */
+export const OHLCV_TIMEFRAMES = ['daily', 'weekly', 'monthly'] as const;
+export type OhlcvTimeframe = (typeof OHLCV_TIMEFRAMES)[number];
+
+/** Financial statement types */
+export const FINANCIAL_STATEMENT_TYPES = ['income', 'balance_sheet', 'cash_flow'] as const;
+export type FinancialStatementType = (typeof FINANCIAL_STATEMENT_TYPES)[number];
+
+/** Financial statement periods */
+export const FINANCIAL_PERIODS = ['annual', 'quarterly'] as const;
+export type FinancialPeriod = (typeof FINANCIAL_PERIODS)[number];
+
+// ═══════════════════════════════════════════════════════════
+
+/** Valid strategy state transitions */
+export const STRATEGY_TRANSITIONS: Record<string, readonly string[]> = {
+  draft: ['active', 'archived'],
+  active: ['paused', 'archived'],
+  paused: ['active', 'archived'],
+  archived: [],
+};
+
+/** Valid tactic state transitions */
+export const TACTIC_TRANSITIONS: Record<string, readonly string[]> = {
+  active: ['paused', 'completed', 'cancelled'],
+  paused: ['active', 'cancelled'],
+  completed: [],    // terminal
+  cancelled: [],    // terminal
+};

@@ -1,0 +1,736 @@
+---
+import ProdLayout from '../layouts/ProdLayout.astro';
+import AiRecommendation from '../components/AiRecommendation.astro';
+import EmptyState from '../components/EmptyState.astro';
+// TODO: Sprint B — replace with CommunityFeed island that calls api.community.list()
+const mockCommunityStrategies: any[] = [];
+const mockLeaderboard: any[] = [];
+const mockDiscussions: any[] = [];
+const activeUser = { display_name: 'User', email: '' }; // Hydrated client-side via resolveAuthState()
+---
+
+<ProdLayout title="Community" activeTab="community" activeNav="community">
+  <div class="p-4 lg:p-8 page-enter">
+    <div class="flex flex-col lg:flex-row gap-6 max-w-6xl mx-auto">
+
+      <!-- ═══════════ Main Feed ═══════════ -->
+      <div class="flex-1 flex flex-col gap-6 min-w-0">
+
+        <!-- Header -->
+        <div class="flex items-center justify-between">
+          <div>
+            <h1 class="text-xl font-bold text-[var(--color-heading)]" data-i18n="page.community">Community</h1>
+            <p class="text-xs text-[var(--color-text-muted)] mt-0.5" data-i18n="comm.subtitle">Share strategies and learn from other investors</p>
+          </div>
+          <button id="new-post-btn" class="flex items-center gap-1.5 rounded-lg bg-[var(--color-primary)] px-4 py-2 text-xs font-medium text-white hover:bg-[var(--color-primary-dark)] transition-colors shadow-sm shadow-[var(--color-primary)]/20 btn-press btn-icon-hover">
+            <span class="material-symbols-outlined text-base">add</span>
+            <span data-i18n="comm.new_post">New Post</span>
+          </button>
+        </div>
+
+        <!-- Filter tabs -->
+        <div class="flex items-center justify-between">
+          <div id="community-tabs" role="tablist" aria-label="Community filter" class="flex items-center gap-0.5 p-0.5 rounded-lg bg-[var(--color-surface-inset)] w-fit">
+            <button role="tab" aria-selected="true" data-tab="trending" class="px-3.5 py-1.5 rounded-md text-xs font-medium bg-[var(--color-primary)] text-white transition-all duration-200 btn-press"><span data-i18n="comm.trending">Trending</span></button>
+            <button role="tab" aria-selected="false" data-tab="latest" class="px-3.5 py-1.5 rounded-md text-xs font-medium text-[var(--color-text-muted)] hover:text-[var(--color-heading)] transition-all duration-200 btn-press"><span data-i18n="comm.latest">Latest</span></button>
+            <button role="tab" aria-selected="false" data-tab="following" class="px-3.5 py-1.5 rounded-md text-xs font-medium text-[var(--color-text-muted)] hover:text-[var(--color-heading)] transition-all duration-200 btn-press"><span data-i18n="comm.following">Following</span></button>
+          </div>
+          <div id="sort-toggle" class="flex items-center gap-0.5 p-0.5 rounded-lg bg-[var(--color-surface-inset)]">
+            <button data-sort="rating" class="px-2.5 py-1.5 rounded-md text-[10px] font-medium bg-[var(--color-primary)] text-white btn-press" data-i18n="comm.top_rated">Top Rated</button>
+            <button data-sort="followers" class="px-2.5 py-1.5 rounded-md text-[10px] font-medium text-[var(--color-text-muted)] hover:text-[var(--color-heading)] transition-colors btn-press" data-i18n="comm.most_followed">Most Followed</button>
+          </div>
+        </div>
+
+        <!-- ─── Community Strategies ─── -->
+        <section id="community-strategies-section">
+          <div class="flex items-center gap-2 mb-3">
+            <h2 class="text-xs font-semibold text-[var(--color-text-muted)] uppercase tracking-wider" data-i18n="comm.strategies_heading">Community Strategies</h2>
+            <span id="community-strat-count" class="text-[10px] bg-[var(--color-surface-inset)] text-[var(--color-text-muted)] px-1.5 py-0.5 rounded font-medium">...</span>
+          </div>
+
+          <div id="community-strat-loading" class="text-sm text-[var(--color-text-muted)] text-center py-6">Loading strategies...</div>
+
+          {mockCommunityStrategies.length === 0 ? (
+            <div id="community-strat-empty" class="hidden"><EmptyState icon="strategy" title="No strategies shared yet" description="Be the first to share your investment strategy with the community." /></div>
+          ) : (
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3 stagger">
+            {mockCommunityStrategies.map((strategy) => {
+              const riskColor = strategy.risk === 'high' ? 'danger' : strategy.risk === 'moderate' ? 'warning' : 'accent';
+              return (
+                <div class="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4 card-interactive fade-up group" data-strat-card data-rating={strategy.rating} data-followers={strategy.followers}>
+                  <!-- Top: Author + Return -->
+                  <div class="flex items-center justify-between mb-2.5">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                      <div class="w-8 h-8 rounded-full bg-[var(--color-primary)]/10 flex items-center justify-center text-[var(--color-primary)] font-bold text-[10px] shrink-0">
+                        {strategy.avatar}
+                      </div>
+                      <div class="min-w-0">
+                        <button class="strategy-view-btn text-sm font-semibold text-[var(--color-heading)] hover:text-[var(--color-primary)] transition-colors text-left truncate block max-w-full" data-strategy-id={strategy.id} data-strategy-name={strategy.name}>{strategy.name}</button>
+                        <p class="text-[10px] text-[var(--color-text-muted)] leading-none mt-0.5">by {strategy.author}</p>
+                      </div>
+                    </div>
+                    <span class="text-sm font-bold text-[var(--color-accent)] tabular-nums shrink-0 ml-2">{strategy.returnYtd}</span>
+                  </div>
+
+                  <!-- Description -->
+                  <p class="text-[11px] text-[var(--color-text-muted)] leading-relaxed mb-2.5 line-clamp-2">{strategy.description}</p>
+
+                  <!-- Tags -->
+                  <div class="flex flex-wrap items-center gap-1 mb-3">
+                    {strategy.tags.map((tag: string) => (
+                      <span class="text-[10px] px-1.5 py-px rounded bg-[var(--color-surface-inset)] text-[var(--color-text-muted)] font-medium">{tag}</span>
+                    ))}
+                    <span class={`text-[10px] px-1.5 py-px rounded bg-[var(--color-${riskColor})]/10 text-[var(--color-${riskColor})] font-medium`}>{strategy.risk}</span>
+                  </div>
+
+                  <!-- Footer: Rating + Actions -->
+                  <div class="flex items-center justify-between pt-2.5 border-t border-[var(--color-border)]">
+                    <div class="flex items-center gap-0.5 star-rating" data-rating={strategy.rating}>
+                      {[1,2,3,4,5].map((star) => (
+                        <button aria-label={`Rate ${star} star${star > 1 ? 's' : ''}`} class="star-btn btn-press p-0 bg-transparent border-none cursor-pointer leading-none" data-star={star}>
+                          <span class="material-symbols-outlined text-xs" style={star <= Math.round(strategy.rating) ? 'color: var(--color-warning)' : 'color: var(--color-border)'}}>star</span>
+                        </button>
+                      ))}
+                      <span class="text-[10px] font-semibold text-[var(--color-heading)] ml-0.5">{strategy.rating}</span>
+                      <span class="text-[10px] text-[var(--color-text-muted)]">({strategy.reviews})</span>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                      <button class="follow-btn flex items-center gap-1 text-[10px] font-semibold px-2 py-1 rounded-md border border-[var(--color-primary)]/50 text-[var(--color-primary)] hover:bg-[var(--color-primary)] hover:text-white hover:border-transparent transition-all btn-press" data-followers={strategy.followers}>
+                        <span class="material-symbols-outlined text-xs">person_add</span>
+                        <span class="follow-label" data-i18n="comm.follow">Follow</span>
+                      </button>
+                      <button class="strategy-view-btn flex items-center gap-0.5 text-[10px] font-medium text-[var(--color-primary)] px-1.5 py-1 hover:underline" data-strategy-id={strategy.id} data-strategy-name={strategy.name}>
+                        <span data-i18n="comm.view">View</span>
+                        <span class="material-symbols-outlined text-xs">arrow_forward</span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+          )}
+        </section>
+
+        <!-- Section divider -->
+        <div class="flex items-center gap-3 my-1">
+          <div class="flex-1 h-px bg-[var(--color-border)]"></div>
+          <span class="text-[10px] font-semibold text-[var(--color-text-muted)] uppercase tracking-wider" data-i18n="comm.discussions">Discussions</span>
+          <div class="flex-1 h-px bg-[var(--color-border)]"></div>
+        </div>
+
+        <!-- ─── Discussions ─── -->
+        {mockDiscussions.length === 0 ? (
+          <EmptyState icon="forum" title="No discussions yet" description="Start a conversation with other investors." />
+        ) : (
+        <div class="space-y-3 stagger">
+          {mockDiscussions.map((post) => (
+            <div class="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4 card-interactive fade-up" data-disc-card data-likes={post.likes}>
+              <div class="flex items-start gap-3">
+                <div class="w-9 h-9 rounded-full bg-[var(--color-primary)]/10 flex items-center justify-center text-[var(--color-primary)] font-bold text-[10px] shrink-0">
+                  {post.avatar}
+                </div>
+                <div class="flex-1 min-w-0">
+                  <!-- Meta line -->
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <span class="text-xs font-semibold text-[var(--color-heading)]">{post.author}</span>
+                    <span class="text-[10px] text-[var(--color-text-muted)]">{post.timeAgo}</span>
+                    {post.tags && post.tags.length > 0 && (
+                      <div class="flex gap-1 ml-auto">
+                        {post.tags.map((tag: string) => (
+                          <span class="text-[10px] px-1.5 py-px rounded bg-[var(--color-surface-inset)] text-[var(--color-text-muted)] font-medium">{tag}</span>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                  <!-- Title -->
+                  <p class="text-sm font-medium text-[var(--color-heading)] mt-1 leading-snug">{post.title}</p>
+                  <!-- Engagement -->
+                  <div class="flex items-center gap-1 mt-2.5">
+                    <button data-engage="like" aria-label={`Like, ${post.likes} likes`} class="flex items-center gap-1 engage-btn rounded-md px-2 py-1 text-[var(--color-text-muted)] hover:text-[var(--color-primary)] hover:bg-[var(--color-primary)]/5 transition-colors">
+                      <span class="material-symbols-outlined text-sm">thumb_up_off_alt</span>
+                      <span class="text-[11px] font-medium">{post.likes}</span>
+                    </button>
+                    <button data-engage="reply" aria-label={`Reply, ${post.replies} replies`} class="flex items-center gap-1 engage-btn rounded-md px-2 py-1 text-[var(--color-text-muted)] hover:text-[var(--color-primary)] hover:bg-[var(--color-primary)]/5 transition-colors">
+                      <span class="material-symbols-outlined text-sm">chat_bubble_outline</span>
+                      <span class="text-[11px] font-medium">{post.replies}</span>
+                    </button>
+                    <button data-engage="bookmark" aria-label="Bookmark this post" class="flex items-center gap-1 engage-btn rounded-md px-2 py-1 text-[var(--color-text-muted)] hover:text-[var(--color-warning)] hover:bg-[var(--color-warning)]/5 transition-colors ml-auto">
+                      <span class="material-symbols-outlined text-sm">bookmark_border</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+        )}
+      </div>
+
+      <!-- ═══════════ Right Sidebar ═══════════ -->
+      <aside class="w-full lg:w-72 flex-shrink-0 flex flex-col gap-5">
+
+        <!-- Leaderboard -->
+        <div class="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4">
+          <div class="flex items-center gap-2 mb-3">
+            <span class="material-symbols-outlined text-base text-[var(--color-warning)]">emoji_events</span>
+            <h3 class="text-xs font-semibold text-[var(--color-heading)] uppercase tracking-wider" data-i18n="comm.top_contributors">Top Contributors</h3>
+          </div>
+          <div class="space-y-0.5">
+            {mockLeaderboard.slice(0, 5).map((user, idx) => {
+              const rank = idx + 1;
+              const rankColor = rank === 1 ? 'text-amber-500' : rank === 2 ? 'text-slate-400' : rank === 3 ? 'text-amber-700' : 'text-[var(--color-text-muted)]';
+              return (
+              <div class="flex items-center gap-2.5 py-2 px-2 rounded-lg hover:bg-[var(--color-surface-inset)] transition-colors group/row">
+                <span class:list={['text-[11px] font-bold w-4 text-center tabular-nums', rankColor]}>
+                  {rank}
+                </span>
+                <div class:list={[
+                  'w-7 h-7 rounded-full flex items-center justify-center font-bold text-[9px] shrink-0',
+                  rank === 1 ? 'bg-amber-500/15 text-amber-500' : 'bg-[var(--color-primary)]/10 text-[var(--color-primary)]',
+                ]}>
+                  {user.avatar}
+                </div>
+                <div class="flex-1 min-w-0">
+                  <span class="text-xs font-medium text-[var(--color-heading)] block truncate">{user.name}</span>
+                  <span class="text-[10px] text-[var(--color-text-muted)]">{user.winRate} win</span>
+                </div>
+                <span class:list={[
+                  'text-[11px] font-bold tabular-nums',
+                  String(user.returnYtd).startsWith('+') ? 'text-[var(--color-accent)]' : 'text-[var(--color-text-muted)]',
+                ]}>{user.returnYtd}</span>
+              </div>
+              );
+            })}
+          </div>
+        </div>
+
+        <!-- Your Ranking -->
+        <div class="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4">
+          <h3 class="text-xs font-semibold text-[var(--color-text-muted)] uppercase tracking-wider mb-3" data-i18n="comm.your_ranking">Your Ranking</h3>
+          <div class="flex items-center gap-3 p-3 rounded-lg bg-[var(--color-surface-inset)]">
+            <div class="w-9 h-9 rounded-full bg-[var(--color-primary)]/10 flex items-center justify-center text-[var(--color-primary)] font-bold text-[10px]">
+              <span id="comm-user-initials">{activeUser.display_name.split(' ').map(w => w[0]).join('').slice(0, 2)}</span>
+            </div>
+            <div class="flex-1 min-w-0">
+              <p id="comm-user-name" class="text-xs font-medium text-[var(--color-heading)] truncate" data-i18n="common.demo_user">{activeUser.display_name}</p>
+              <p class="text-[10px] text-[var(--color-text-muted)]">#42 &middot; 890 pts</p>
+            </div>
+            <div class="text-right">
+              <span class="text-xs font-bold text-[var(--color-primary)]">Top 5%</span>
+            </div>
+          </div>
+        </div>
+
+        <AiRecommendation page="community" />
+      </aside>
+    </div>
+  </div>
+
+<script>
+  // ─── Tab filtering (Trending / Latest / Following) ───
+  const tabWrap = document.getElementById('community-tabs');
+  tabWrap?.querySelectorAll<HTMLButtonElement>('button[data-tab]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      tabWrap.querySelectorAll('button').forEach((b) => {
+        b.className = 'px-3.5 py-1.5 rounded-md text-xs font-medium text-[var(--color-text-muted)] hover:text-[var(--color-heading)] transition-all duration-200 btn-press';
+        b.setAttribute('aria-selected', 'false');
+      });
+      btn.className = 'px-3.5 py-1.5 rounded-md text-xs font-medium bg-[var(--color-primary)] text-white transition-all duration-200 btn-press';
+      btn.setAttribute('aria-selected', 'true');
+
+      const tab = btn.dataset.tab;
+      const discCards = Array.from(document.querySelectorAll<HTMLElement>('[data-disc-card]'));
+      const stratCards = Array.from(document.querySelectorAll<HTMLElement>('[data-strat-card]'));
+
+      if (tab === 'trending') {
+        const parent = discCards[0]?.parentElement;
+        if (parent) {
+          discCards.sort((a, b) => parseInt(b.dataset.likes || '0') - parseInt(a.dataset.likes || '0'));
+          discCards.forEach((c) => parent.appendChild(c));
+        }
+        discCards.forEach((c) => c.style.display = '');
+        stratCards.forEach((c) => c.style.display = '');
+      } else if (tab === 'latest') {
+        const parent = discCards[0]?.parentElement;
+        if (parent) {
+          [...discCards].reverse().forEach((c) => parent.appendChild(c));
+        }
+        discCards.forEach((c) => c.style.display = '');
+        stratCards.forEach((c) => c.style.display = '');
+      } else if (tab === 'following') {
+        discCards.forEach((c, i) => c.style.display = i < 2 ? '' : 'none');
+        stratCards.forEach((c, i) => c.style.display = i < 2 ? '' : 'none');
+      }
+    });
+  });
+
+  // ─── Sort strategies (Top Rated / Most Followed) ───
+  const sortWrap = document.getElementById('sort-toggle');
+  sortWrap?.querySelectorAll<HTMLButtonElement>('button[data-sort]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      sortWrap.querySelectorAll('button').forEach((b) => {
+        b.className = 'px-2.5 py-1.5 rounded-md text-[10px] font-medium text-[var(--color-text-muted)] hover:text-[var(--color-heading)] transition-colors btn-press';
+      });
+      btn.className = 'px-2.5 py-1.5 rounded-md text-[10px] font-medium bg-[var(--color-primary)] text-white btn-press';
+
+      const sortBy = btn.dataset.sort;
+      const cards = Array.from(document.querySelectorAll<HTMLElement>('[data-strat-card]'));
+      const parent = cards[0]?.parentElement;
+      if (!parent) return;
+      cards.sort((a, b) => {
+        const aVal = parseFloat(a.dataset[sortBy as string] || '0');
+        const bVal = parseFloat(b.dataset[sortBy as string] || '0');
+        return bVal - aVal;
+      });
+      cards.forEach((c) => parent.appendChild(c));
+    });
+  });
+
+  // ─── Engage buttons (like / bookmark / reply) ───
+  document.querySelectorAll('[data-engage]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const action = (btn as HTMLElement).dataset.engage;
+      const icon = btn.querySelector('.material-symbols-outlined') as HTMLElement;
+      const count = btn.querySelector('.text-\\[11px\\]') as HTMLElement;
+
+      if (action === 'like') {
+        const liked = icon.textContent?.trim() === 'thumb_up';
+        icon.textContent = liked ? 'thumb_up_off_alt' : 'thumb_up';
+        if (count) { const n = parseInt(count.textContent || '0'); count.textContent = String(liked ? n - 1 : n + 1); }
+        (btn as HTMLElement).classList.toggle('active', !liked);
+        icon.classList.remove('engage-pop');
+        void (icon as HTMLElement).offsetWidth;
+        icon.classList.add('engage-pop');
+        const _t = (window as any).__t__;
+        (window as any).showToast?.(liked ? (_t?.('comm.like_removed') ?? 'Like removed') : (_t?.('comm.liked') ?? 'Liked!'), 'info');
+      } else if (action === 'bookmark') {
+        const saved = icon.textContent?.trim() === 'bookmark';
+        icon.textContent = saved ? 'bookmark_border' : 'bookmark';
+        (btn as HTMLElement).classList.toggle('active', !saved);
+        icon.classList.remove('engage-pop');
+        void (icon as HTMLElement).offsetWidth;
+        icon.classList.add('engage-pop');
+        const _t2 = (window as any).__t__;
+        (window as any).showToast?.(saved ? (_t2?.('comm.bookmark_removed') ?? 'Bookmark removed') : (_t2?.('comm.bookmarked') ?? 'Bookmarked!'), 'info');
+      } else if (action === 'reply') {
+        const card = (btn as HTMLElement).closest('.card-interactive');
+        const existing = card?.querySelector('.reply-form');
+        if (existing) { existing.remove(); return; }
+        const form = document.createElement('div');
+        form.className = 'reply-form mt-3 pt-3 border-t border-[var(--color-border)]';
+        const _tR = (window as any).__t__;
+        form.innerHTML = `
+          <div class="flex gap-3">
+            <div class="w-7 h-7 rounded-full bg-[var(--color-primary)]/10 flex items-center justify-center text-[var(--color-primary)] font-bold text-[9px] shrink-0">DU</div>
+            <div class="flex-1">
+              <textarea class="w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-inset)] px-3 py-2 text-xs text-[var(--color-heading)] placeholder:text-[var(--color-text-muted)] focus:border-[var(--color-primary)] focus:outline-none resize-none transition-colors" rows="2" placeholder="${_tR?.('comm.write_reply') ?? 'Write a reply...'}"></textarea>
+              <div class="flex items-center gap-2 mt-2 justify-end">
+                <button class="reply-cancel text-[11px] text-[var(--color-text-muted)] px-2.5 py-1 rounded-md hover:bg-[var(--color-surface-inset)] transition-colors">${_tR?.('comm.cancel') ?? 'Cancel'}</button>
+                <button class="reply-submit text-[11px] font-medium text-white bg-[var(--color-primary)] px-3 py-1 rounded-md hover:bg-[var(--color-primary-dark)] transition-colors btn-press">${_tR?.('comm.reply_btn') ?? 'Reply'}</button>
+              </div>
+            </div>
+          </div>`;
+        card?.appendChild(form);
+        (form.querySelector('textarea') as HTMLTextAreaElement)?.focus();
+        form.querySelector('.reply-cancel')?.addEventListener('click', () => form.remove());
+        form.querySelector('.reply-submit')?.addEventListener('click', () => {
+          const text = (form.querySelector('textarea') as HTMLTextAreaElement)?.value?.trim();
+          if (!text) { (window as any).showToast?.((window as any).__t__?.('comm.enter_reply') ?? 'Please enter a reply', 'warning'); return; }
+          if (count) { const n = parseInt(count.textContent || '0'); count.textContent = String(n + 1); }
+          const replyNode = document.createElement('div');
+          replyNode.className = 'comment-new mt-3 pt-3 border-t border-[var(--color-border)]';
+          replyNode.innerHTML = `
+            <div class="flex items-start gap-2.5">
+              <div class="w-7 h-7 rounded-full bg-[var(--color-primary)]/10 flex items-center justify-center text-[var(--color-primary)] font-bold text-[9px] shrink-0">DU</div>
+              <div class="flex-1">
+                <div class="flex items-center gap-2">
+                  <span class="text-[11px] font-semibold text-[var(--color-heading)]">Demo User</span>
+                  <span class="text-[10px] text-[var(--color-text-muted)]">${(window as any).__t__?.('comm.just_now') ?? 'Just now'}</span>
+                </div>
+                <p class="text-[11px] text-[var(--color-text-muted)] leading-relaxed mt-0.5">${text.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</p>
+              </div>
+            </div>`;
+          form.replaceWith(replyNode);
+          (window as any).showToast?.((window as any).__t__?.('comm.reply_posted') ?? 'Reply posted!', 'success');
+        });
+      }
+    });
+  });
+
+  // ─── Follow button toggle ───
+  document.querySelectorAll<HTMLButtonElement>('.follow-btn').forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      e.preventDefault(); e.stopPropagation();
+      const isFollowing = btn.dataset.following === 'true';
+      btn.dataset.following = String(!isFollowing);
+      const label = btn.querySelector('.follow-label');
+      const icon = btn.querySelector('.material-symbols-outlined');
+      if (isFollowing) {
+        if (icon) icon.textContent = 'person_add';
+        if (label) label.textContent = (window as any).__t__?.('common.follow') ?? 'Follow';
+        btn.classList.remove('bg-[var(--color-primary)]', 'text-white', 'border-transparent');
+        btn.classList.add('text-[var(--color-primary)]', 'border-[var(--color-primary)]/50');
+      } else {
+        if (icon) icon.textContent = 'check';
+        if (label) label.textContent = (window as any).__t__?.('common.following_label') ?? 'Following';
+        btn.classList.add('bg-[var(--color-primary)]', 'text-white', 'border-transparent');
+        btn.classList.remove('text-[var(--color-primary)]', 'border-[var(--color-primary)]/50');
+      }
+      const _t3 = (window as any).__t__;
+      (window as any).showToast?.(isFollowing ? (_t3?.('comm.unfollowed') ?? 'Unfollowed') : (_t3?.('comm.following_toast') ?? 'Following!'), 'info');
+    });
+  });
+
+  // ─── Star rating with hover preview ───
+  document.querySelectorAll('.star-rating').forEach((container) => {
+    const stars = container.querySelectorAll<HTMLButtonElement>('.star-btn');
+    const originalRating = parseInt(container.getAttribute('data-rating') || '0');
+
+    stars.forEach((btn) => {
+      btn.addEventListener('mouseenter', () => {
+        const hoverVal = parseInt(btn.dataset.star || '0');
+        stars.forEach((s, i) => {
+          const icon = s.querySelector('.material-symbols-outlined') as HTMLElement;
+          if (icon) icon.style.color = i < hoverVal ? 'var(--color-warning)' : 'var(--color-border)';
+        });
+      });
+    });
+
+    container.addEventListener('mouseleave', () => {
+      const currentRating = parseInt(container.getAttribute('data-rating') || String(originalRating));
+      stars.forEach((s, i) => {
+        const icon = s.querySelector('.material-symbols-outlined') as HTMLElement;
+        if (icon) icon.style.color = i < currentRating ? 'var(--color-warning)' : 'var(--color-border)';
+      });
+    });
+
+    stars.forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.preventDefault(); e.stopPropagation();
+        const starVal = parseInt(btn.dataset.star || '0');
+        container.setAttribute('data-rating', String(starVal));
+        stars.forEach((s, i) => {
+          const icon = s.querySelector('.material-symbols-outlined') as HTMLElement;
+          if (icon) {
+            icon.style.color = i < starVal ? 'var(--color-warning)' : 'var(--color-border)';
+            if (i < starVal) { icon.classList.remove('engage-pop'); void icon.offsetWidth; icon.classList.add('engage-pop'); }
+          }
+        });
+        const _tS = (window as any).__t__;
+        const starWord = starVal > 1 ? (_tS?.('comm.stars') ?? 'stars') : (_tS?.('comm.star') ?? 'star');
+        (window as any).showToast?.(`${_tS?.('comm.rated') ?? 'Rated'} ${starVal} ${starWord}`, 'success');
+      });
+    });
+  });
+
+  // ─── "New Post" modal ───
+  (() => {
+    const btn = document.getElementById('new-post-btn');
+    if (!btn) return;
+    btn.addEventListener('click', () => {
+      const overlay = document.createElement('div');
+      overlay.id = 'new-post-modal';
+      overlay.className = 'fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm';
+      overlay.setAttribute('role', 'dialog');
+      overlay.setAttribute('aria-modal', 'true');
+      overlay.setAttribute('aria-labelledby', 'new-post-modal-title');
+      overlay.style.animation = 'fadeIn .2s ease';
+      overlay.innerHTML = `
+        <div class="bg-[var(--color-surface)] rounded-2xl border border-[var(--color-border)] shadow-2xl w-full max-w-lg mx-4 overflow-hidden" style="animation: slideUp .25s ease">
+          <div class="flex items-center justify-between px-5 py-4 border-b border-[var(--color-border)]">
+            <h3 id="new-post-modal-title" class="text-sm font-bold text-[var(--color-heading)]">Create New Post</h3>
+            <button id="close-post-modal" class="w-7 h-7 rounded-lg flex items-center justify-center text-[var(--color-text-muted)] hover:text-[var(--color-heading)] hover:bg-[var(--color-surface-inset)] transition-colors">
+              <span class="material-symbols-outlined text-lg">close</span>
+            </button>
+          </div>
+          <div class="p-5 space-y-4">
+            <div>
+              <label class="text-[10px] font-semibold text-[var(--color-text-muted)] uppercase tracking-wider mb-1.5 block">Post Type</label>
+              <div class="flex gap-1.5">
+                <button class="post-type-btn px-3 py-1.5 rounded-md text-xs font-medium bg-[var(--color-primary)] text-white transition-colors" data-type="discussion">Discussion</button>
+                <button class="post-type-btn px-3 py-1.5 rounded-md text-xs font-medium border border-[var(--color-border)] text-[var(--color-text-muted)] hover:text-[var(--color-heading)] transition-colors" data-type="strategy">Share Strategy</button>
+                <button class="post-type-btn px-3 py-1.5 rounded-md text-xs font-medium border border-[var(--color-border)] text-[var(--color-text-muted)] hover:text-[var(--color-heading)] transition-colors" data-type="question">Question</button>
+              </div>
+            </div>
+            <div>
+              <label class="text-[10px] font-semibold text-[var(--color-text-muted)] uppercase tracking-wider mb-1.5 block">Title</label>
+              <input id="post-title" type="text" placeholder="What's on your mind?" class="w-full px-3 py-2 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-sm text-[var(--color-text)] placeholder-[var(--color-text-muted)] focus:border-[var(--color-primary)] outline-none transition-colors" />
+            </div>
+            <div>
+              <label class="text-[10px] font-semibold text-[var(--color-text-muted)] uppercase tracking-wider mb-1.5 block">Content</label>
+              <textarea id="post-content" rows="4" placeholder="Share your thoughts, analysis, or questions..." class="w-full px-3 py-2 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-sm text-[var(--color-text)] placeholder-[var(--color-text-muted)] focus:border-[var(--color-primary)] outline-none resize-none transition-colors"></textarea>
+            </div>
+            <div>
+              <label class="text-[10px] font-semibold text-[var(--color-text-muted)] uppercase tracking-wider mb-1.5 block">Tags</label>
+              <input id="post-tags" type="text" placeholder="e.g. Tech, Growth, ETF (comma separated)" class="w-full px-3 py-2 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-sm text-[var(--color-text)] placeholder-[var(--color-text-muted)] focus:border-[var(--color-primary)] outline-none transition-colors" />
+            </div>
+          </div>
+          <div class="flex items-center justify-end gap-2 px-5 py-3.5 border-t border-[var(--color-border)]">
+            <button id="cancel-post" class="px-4 py-2 rounded-lg border border-[var(--color-border)] text-xs font-medium text-[var(--color-text-muted)] hover:text-[var(--color-heading)] transition-colors">Cancel</button>
+            <button id="submit-post" class="px-4 py-2 rounded-lg bg-[var(--color-primary)] text-xs font-medium text-white hover:bg-[var(--color-primary-dark)] transition-colors btn-press">Publish Post</button>
+          </div>
+        </div>
+      `;
+      document.body.appendChild(overlay);
+
+      overlay.querySelectorAll('.post-type-btn').forEach(b => {
+        b.addEventListener('click', () => {
+          overlay.querySelectorAll('.post-type-btn').forEach(x => {
+            x.className = 'post-type-btn px-3 py-1.5 rounded-md text-xs font-medium border border-[var(--color-border)] text-[var(--color-text-muted)] hover:text-[var(--color-heading)] transition-colors';
+          });
+          (b as HTMLElement).className = 'post-type-btn px-3 py-1.5 rounded-md text-xs font-medium bg-[var(--color-primary)] text-white transition-colors';
+        });
+      });
+
+      const previousFocus = document.activeElement as HTMLElement | null;
+      const closeModal = () => { overlay.remove(); previousFocus?.focus(); };
+
+      overlay.addEventListener('keydown', (e) => {
+        if ((e as KeyboardEvent).key === 'Escape') { closeModal(); return; }
+        if ((e as KeyboardEvent).key === 'Tab') {
+          const focusable = overlay.querySelectorAll<HTMLElement>('button, input, textarea, [tabindex]:not([tabindex="-1"])');
+          if (focusable.length === 0) return;
+          const first = focusable[0];
+          const last = focusable[focusable.length - 1];
+          if ((e as KeyboardEvent).shiftKey) {
+            if (document.activeElement === first) { e.preventDefault(); last.focus(); }
+          } else {
+            if (document.activeElement === last) { e.preventDefault(); first.focus(); }
+          }
+        }
+      });
+
+      const firstInput = overlay.querySelector<HTMLElement>('.post-type-btn');
+      requestAnimationFrame(() => firstInput?.focus());
+
+      overlay.querySelector('#close-post-modal')?.addEventListener('click', closeModal);
+      overlay.querySelector('#cancel-post')?.addEventListener('click', closeModal);
+      overlay.addEventListener('click', (e) => { if (e.target === overlay) closeModal(); });
+
+      overlay.querySelector('#submit-post')?.addEventListener('click', () => {
+        const title = (overlay.querySelector('#post-title') as HTMLInputElement)?.value?.trim();
+        const content = (overlay.querySelector('#post-content') as HTMLTextAreaElement)?.value?.trim();
+        if (!title) { (window as any).showToast?.('Please enter a title', 'warning'); return; }
+        if (!content) { (window as any).showToast?.('Please enter content', 'warning'); return; }
+        closeModal();
+        (window as any).showToast?.('Post published to community!', 'success');
+
+        const discSection = document.querySelectorAll('[data-disc-card]')[0]?.parentElement;
+        if (discSection) {
+          const tags = (overlay.querySelector('#post-tags') as HTMLInputElement)?.value?.trim();
+          const newPost = document.createElement('div');
+          newPost.setAttribute('data-disc-card', '');
+          newPost.setAttribute('data-likes', '0');
+          newPost.className = 'rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4 card-interactive fade-up';
+
+          const wrapper = document.createElement('div');
+          wrapper.className = 'flex items-start gap-3';
+
+          const avatar = document.createElement('div');
+          avatar.className = 'w-9 h-9 rounded-full bg-[var(--color-primary)]/10 flex items-center justify-center text-[var(--color-primary)] font-bold text-[10px] shrink-0';
+          avatar.textContent = 'NU';
+
+          const body = document.createElement('div');
+          body.className = 'flex-1 min-w-0';
+
+          const meta = document.createElement('div');
+          meta.className = 'flex items-center gap-2 mb-1';
+          meta.innerHTML = '<span class="text-[11px] font-semibold text-[var(--color-heading)]">New User</span><span class="text-[10px] text-[var(--color-text-muted)]">just now</span>';
+
+          const h3 = document.createElement('p');
+          h3.className = 'text-sm font-medium text-[var(--color-heading)] leading-snug';
+          h3.textContent = title;
+
+          const p = document.createElement('p');
+          p.className = 'text-[11px] text-[var(--color-text-muted)] leading-relaxed mt-1';
+          p.textContent = content;
+
+          const tagContainer = document.createElement('div');
+          tagContainer.className = 'flex items-center gap-1 mt-2';
+          if (tags) {
+            tags.split(',').forEach(t => {
+              const span = document.createElement('span');
+              span.className = 'text-[10px] px-1.5 py-px rounded bg-[var(--color-primary)]/10 text-[var(--color-primary)] font-medium';
+              span.textContent = t.trim();
+              tagContainer.appendChild(span);
+            });
+          }
+
+          const actions = document.createElement('div');
+          actions.className = 'flex items-center gap-1 mt-2.5';
+          actions.innerHTML = `
+            <button class="flex items-center gap-1 rounded-md px-2 py-1 text-[var(--color-text-muted)] hover:text-[var(--color-primary)] hover:bg-[var(--color-primary)]/5 transition-colors btn-press">
+              <span class="material-symbols-outlined text-sm">thumb_up</span>
+              <span class="text-[11px] font-medium">0</span>
+            </button>
+            <button class="flex items-center gap-1 rounded-md px-2 py-1 text-[var(--color-text-muted)] hover:text-[var(--color-primary)] hover:bg-[var(--color-primary)]/5 transition-colors btn-press">
+              <span class="material-symbols-outlined text-sm">chat_bubble_outline</span>
+              <span class="text-[11px] font-medium">Reply</span>
+            </button>`;
+
+          body.append(meta, h3, p, tagContainer, actions);
+          wrapper.append(avatar, body);
+          newPost.appendChild(wrapper);
+          discSection.prepend(newPost);
+        }
+      });
+    });
+  })();
+
+  // ─── Strategy "View" inline detail ───
+  document.querySelectorAll('.strategy-view-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const card = (btn as HTMLElement).closest('[data-strat-card]');
+      if (!card) return;
+      const name = (btn as HTMLElement).dataset.strategyName ?? 'Strategy';
+
+      const existing = card.querySelector('.strategy-detail-panel');
+      if (existing) { existing.remove(); return; }
+
+      document.querySelectorAll('.strategy-detail-panel').forEach(p => p.remove());
+
+      const panel = document.createElement('div');
+      panel.className = 'strategy-detail-panel mt-3 pt-3 border-t border-[var(--color-border)] space-y-3';
+      panel.style.animation = 'slideUp .2s ease';
+      panel.innerHTML = `
+        <div class="flex items-center justify-between">
+          <h4 class="text-[10px] font-semibold text-[var(--color-text-muted)] uppercase tracking-wider">Strategy Details</h4>
+          <button class="close-detail w-6 h-6 rounded flex items-center justify-center text-[var(--color-text-muted)] hover:text-[var(--color-heading)] hover:bg-[var(--color-surface-inset)] transition-colors">
+            <span class="material-symbols-outlined text-sm">close</span>
+          </button>
+        </div>
+        <div class="grid grid-cols-3 gap-2">
+          <div class="rounded-lg bg-[var(--color-surface-inset)] p-2.5 text-center">
+            <p class="text-base font-bold text-[var(--color-primary)]">12</p>
+            <p class="text-[10px] text-[var(--color-text-muted)]">Holdings</p>
+          </div>
+          <div class="rounded-lg bg-[var(--color-surface-inset)] p-2.5 text-center">
+            <p class="text-base font-bold text-[var(--color-accent)]">87%</p>
+            <p class="text-[10px] text-[var(--color-text-muted)]">Win Rate</p>
+          </div>
+          <div class="rounded-lg bg-[var(--color-surface-inset)] p-2.5 text-center">
+            <p class="text-base font-bold text-[var(--color-heading)]">2.1</p>
+            <p class="text-[10px] text-[var(--color-text-muted)]">Sharpe</p>
+          </div>
+        </div>
+        <p class="text-[11px] text-[var(--color-text-muted)] leading-relaxed">This strategy uses momentum signals on large-cap equities, automatically rebalancing monthly based on relative strength indicators. Backtested over 5 years with a max drawdown of 12%.</p>
+        <div class="flex items-center gap-2">
+          <a href="/chat" class="flex items-center gap-1 px-2.5 py-1.5 rounded-md bg-[var(--color-primary)] text-white text-[11px] font-medium hover:bg-[var(--color-primary-dark)] transition-colors no-underline btn-press">
+            <span class="material-symbols-outlined text-xs">auto_awesome</span>
+            Ask AI About This
+          </a>
+          <button class="copy-strat-btn flex items-center gap-1 px-2.5 py-1.5 rounded-md border border-[var(--color-border)] text-[11px] font-medium text-[var(--color-heading)] hover:bg-[var(--color-surface-inset)] transition-colors btn-press">
+            <span class="material-symbols-outlined text-xs">content_copy</span>
+            Clone Strategy
+          </button>
+        </div>
+      `;
+      card.appendChild(panel);
+      panel.querySelector('.close-detail')?.addEventListener('click', () => panel.remove());
+      panel.querySelector('.copy-strat-btn')?.addEventListener('click', () => {
+        (window as any).showToast?.(`"${name}" cloned to your strategies!`, 'success');
+      });
+    });
+  });
+
+  // ─── Hydrate community data from API ───
+  (async () => {
+    const base = document.querySelector('meta[name="api-base-url"]')?.getAttribute('content') ?? 'http://localhost:3001';
+
+    // ─── Hydrate user info ───
+    try {
+      const meRes = await fetch(`${base}/v3/identity/me`, { credentials: 'include' });
+      if (meRes.ok) {
+        const meJson = await meRes.json();
+        const user = meJson.data?.user ?? meJson.data;
+        if (user?.display_name) {
+          const nameEl = document.getElementById('comm-user-name');
+          const initialsEl = document.getElementById('comm-user-initials');
+          if (nameEl) nameEl.textContent = user.display_name;
+          if (initialsEl) initialsEl.textContent = user.display_name.split(' ').map((w: string) => w[0]).join('').slice(0, 2).toUpperCase();
+        }
+      }
+    } catch { /* user info hydration optional */ }
+
+    // ─── Hydrate community strategies ───
+    const stratSection = document.getElementById('community-strategies-section');
+    if (!stratSection) return;
+    const countBadge = document.getElementById('community-strat-count');
+    const loadingEl = document.getElementById('community-strat-loading');
+    const emptyEl = document.getElementById('community-strat-empty');
+
+    try {
+      const res = await fetch(`${base}/v3/community?page=1&page_size=20`, { credentials: 'include' });
+      if (!res.ok) throw new Error(`${res.status}`);
+      const json = await res.json();
+      const strategies = json.data?.strategies ?? json.data?.items ?? [];
+
+      // Hide loading indicator
+      if (loadingEl) loadingEl.style.display = 'none';
+      if (countBadge) countBadge.textContent = String(strategies.length);
+
+      if (strategies.length === 0) {
+        // Show the empty state
+        if (emptyEl) { emptyEl.classList.remove('hidden'); emptyEl.style.display = ''; }
+        return;
+      }
+
+      // Hide empty state if it exists
+      if (emptyEl) emptyEl.style.display = 'none';
+
+      const grid = document.createElement('div');
+      grid.className = 'grid grid-cols-1 md:grid-cols-2 gap-3 stagger';
+      grid.innerHTML = strategies.map((s: any) => {
+        const name = s.name ?? s.strategy_name ?? 'Untitled Strategy';
+        const author = s.author_name ?? s.author ?? 'Anonymous';
+        const avatar = author.split(' ').map((w: string) => w[0]).join('').slice(0, 2).toUpperCase();
+        const returnYtd = s.return_ytd ?? s.returnYtd ?? '—';
+        const description = s.description ?? '';
+        const tags = s.tags ?? [];
+        const risk = s.risk_level ?? s.risk ?? 'moderate';
+        const rating = s.average_rating ?? s.rating ?? 0;
+        const reviews = s.review_count ?? s.reviews ?? 0;
+        const followers = s.follower_count ?? s.followers ?? 0;
+        const riskColor = risk === 'high' ? 'danger' : risk === 'moderate' ? 'warning' : 'accent';
+        const ratingNum = Math.round(Number(rating));
+
+        return `<div class="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4 card-interactive fade-up group" data-strat-card data-rating="${rating}" data-followers="${followers}">
+          <div class="flex items-center justify-between mb-2.5">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div class="w-8 h-8 rounded-full bg-[var(--color-primary)]/10 flex items-center justify-center text-[var(--color-primary)] font-bold text-[10px] shrink-0">${avatar}</div>
+              <div class="min-w-0">
+                <p class="text-sm font-semibold text-[var(--color-heading)] truncate">${name}</p>
+                <p class="text-[10px] text-[var(--color-text-muted)] leading-none mt-0.5">by ${author}</p>
+              </div>
+            </div>
+            <span class="text-sm font-bold text-[var(--color-accent)] tabular-nums shrink-0 ml-2">${typeof returnYtd === 'number' ? (returnYtd > 0 ? '+' : '') + returnYtd + '%' : returnYtd}</span>
+          </div>
+          ${description ? `<p class="text-[11px] text-[var(--color-text-muted)] leading-relaxed mb-2.5 line-clamp-2">${description}</p>` : ''}
+          <div class="flex flex-wrap items-center gap-1 mb-3">
+            ${(Array.isArray(tags) ? tags : []).map((tag: string) => `<span class="text-[10px] px-1.5 py-px rounded bg-[var(--color-surface-inset)] text-[var(--color-text-muted)] font-medium">${tag}</span>`).join('')}
+            <span class="text-[10px] px-1.5 py-px rounded bg-[var(--color-${riskColor})]/10 text-[var(--color-${riskColor})] font-medium">${risk}</span>
+          </div>
+          <div class="flex items-center justify-between pt-2.5 border-t border-[var(--color-border)]">
+            <div class="flex items-center gap-0.5">
+              ${[1,2,3,4,5].map(star => `<span class="material-symbols-outlined text-xs" style="color: ${star <= ratingNum ? 'var(--color-warning)' : 'var(--color-border)'}">star</span>`).join('')}
+              <span class="text-[10px] font-semibold text-[var(--color-heading)] ml-0.5">${Number(rating).toFixed(1)}</span>
+              <span class="text-[10px] text-[var(--color-text-muted)]">(${reviews})</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button class="follow-btn flex items-center gap-1 text-[10px] font-semibold px-2 py-1 rounded-md border border-[var(--color-primary)]/50 text-[var(--color-primary)] hover:bg-[var(--color-primary)] hover:text-white hover:border-transparent transition-all btn-press" data-followers="${followers}">
+                <span class="material-symbols-outlined text-xs">person_add</span>
+                <span class="follow-label">Follow</span>
+              </button>
+            </div>
+          </div>
+        </div>`;
+      }).join('');
+      stratSection.appendChild(grid);
+    } catch (err) {
+      console.warn('[community] API hydration failed:', err);
+      if (loadingEl) loadingEl.innerHTML = '<p class="text-sm text-[var(--color-text-muted)] text-center py-6">Failed to load community strategies. <a href="/community" class="text-[var(--color-primary)] no-underline hover:underline">Retry</a></p>';
+    }
+  })();
+</script>
+</ProdLayout>

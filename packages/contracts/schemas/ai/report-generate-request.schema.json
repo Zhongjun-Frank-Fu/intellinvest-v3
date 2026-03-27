@@ -1,0 +1,94 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://intellinvest.dev/schemas/ai/report-generate-request.schema.json",
+  "title": "Report Generate Request",
+  "description": "报告生成 AI 输入 — use_case: report.generate。对应 CC-07 ReportInput 结构",
+  "type": "object",
+  "properties": {
+    "user_id": { "type": "string", "format": "uuid" },
+    "report_type": {
+      "type": "string",
+      "enum": ["daily", "weekly", "monthly"]
+    },
+    "period": {
+      "type": "object",
+      "properties": {
+        "start": { "type": "string", "format": "date" },
+        "end": { "type": "string", "format": "date" }
+      },
+      "required": ["start", "end"],
+      "additionalProperties": false
+    },
+    "portfolio": {
+      "type": "object",
+      "properties": {
+        "summary": { "type": "object", "additionalProperties": true },
+        "positions": { "type": "array", "items": { "type": "object", "additionalProperties": true } },
+        "pnl": {
+          "type": "object",
+          "properties": {
+            "total_return": { "type": "string" },
+            "total_return_pct": { "type": "string" },
+            "realized_pnl": { "type": "string" },
+            "unrealized_pnl": { "type": "string" }
+          },
+          "required": ["total_return", "total_return_pct", "realized_pnl", "unrealized_pnl"],
+          "additionalProperties": false
+        },
+        "orders": { "type": "array", "items": { "type": "object", "additionalProperties": true }, "default": [] }
+      },
+      "required": ["summary", "positions", "pnl"],
+      "additionalProperties": false
+    },
+    "tasks": {
+      "type": "object",
+      "properties": {
+        "total": { "type": "integer", "minimum": 0 },
+        "completed": { "type": "integer", "minimum": 0 },
+        "skipped": { "type": "integer", "minimum": 0 },
+        "deferred": { "type": "integer", "minimum": 0 },
+        "completion_rate": { "type": "number", "minimum": 0, "maximum": 1 },
+        "deviations": { "type": "array", "items": { "type": "object", "additionalProperties": true }, "default": [] }
+      },
+      "required": ["total", "completed", "skipped", "deferred", "completion_rate"],
+      "additionalProperties": false
+    },
+    "market": {
+      "type": "object",
+      "properties": {
+        "snapshots": { "type": "array", "items": { "type": "object", "additionalProperties": true } },
+        "sentiment": { "type": "object", "additionalProperties": true },
+        "period_return": {
+          "type": "object",
+          "properties": {
+            "sp500": { "type": "string" },
+            "nasdaq": { "type": "string" }
+          },
+          "required": ["sp500", "nasdaq"],
+          "additionalProperties": false
+        }
+      },
+      "required": ["snapshots", "sentiment", "period_return"],
+      "additionalProperties": false
+    },
+    "strategy": {
+      "type": "object",
+      "properties": {
+        "current_version": { "type": "object", "additionalProperties": true },
+        "version_changes": { "type": "integer", "minimum": 0 }
+      },
+      "required": ["current_version", "version_changes"],
+      "additionalProperties": false
+    },
+    "previous_report": {
+      "type": ["object", "null"],
+      "properties": {
+        "period_return": { "type": "string" },
+        "completion_rate": { "type": "number" }
+      },
+      "additionalProperties": false
+    }
+  },
+  "required": ["user_id", "report_type", "period", "portfolio", "tasks", "market", "strategy"],
+  "additionalProperties": false
+}

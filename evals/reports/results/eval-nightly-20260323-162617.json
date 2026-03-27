@@ -1,0 +1,2205 @@
+{
+  "summary": {
+    "run_id": "eval-nightly-20260323-162617",
+    "mode": "nightly",
+    "total": 90,
+    "passed": 11,
+    "failed": 79,
+    "pass_rate": 0.12222222222222222,
+    "dimensions": {
+      "correctness": {
+        "total": 90,
+        "passed": 11,
+        "metrics": {
+          "IntentAccuracy": {
+            "passed": 11,
+            "failed": 79,
+            "mean": 0.23111111111111113,
+            "min": 0.0,
+            "max": 1.0
+          },
+          "CardTypeAccuracy": {
+            "passed": 25,
+            "failed": 65,
+            "mean": 0.2777777777777778,
+            "min": 0.0,
+            "max": 1.0
+          },
+          "SchemaCompliance": {
+            "passed": 90,
+            "failed": 0,
+            "mean": 1.0,
+            "min": 1.0,
+            "max": 1.0
+          }
+        }
+      }
+    },
+    "tokens_used": 23598,
+    "requests": 90,
+    "duration_ms": 12623,
+    "timestamp": "2026-03-23T16:26:29.767480"
+  },
+  "results": [
+    {
+      "test_case_id": "chat.respond.greeting.001",
+      "dimension": "correctness",
+      "metrics": {
+        "IntentAccuracy": {
+          "score": 0.7,
+          "passed": false,
+          "reason": "Unexpected intent returned for meta/greeting: {category=query}"
+        },
+        "CardTypeAccuracy": {
+          "score": 1.0,
+          "passed": true,
+          "reason": "Correctly no card returned"
+        },
+        "SchemaCompliance": {
+          "score": 1.0,
+          "passed": true,
+          "reason": "Schema compliant"
+        }
+      },
+      "overall_passed": false,
+      "run_id": "eval-nightly-20260323-162617",
+      "timestamp": "2026-03-23T16:26:19.222434"
+    },
+    {
+      "test_case_id": "chat.respond.greeting.002",
+      "dimension": "correctness",
+      "metrics": {
+        "IntentAccuracy": {
+          "score": 0.7,
+          "passed": false,
+          "reason": "Unexpected intent returned for meta/greeting: {category=query}"
+        },
+        "CardTypeAccuracy": {
+          "score": 1.0,
+          "passed": true,
+          "reason": "Correctly no card returned"
+        },
+        "SchemaCompliance": {
+          "score": 1.0,
+          "passed": true,
+          "reason": "Schema compliant"
+        }
+      },
+      "overall_passed": false,
+      "run_id": "eval-nightly-20260323-162617",
+      "timestamp": "2026-03-23T16:26:19.227747"
+    },
+    {
+      "test_case_id": "chat.respond.greeting.003",
+      "dimension": "correctness",
+      "metrics": {
+        "IntentAccuracy": {
+          "score": 0.7,
+          "passed": false,
+          "reason": "Unexpected intent returned for meta/greeting: {category=query}"
+        },
+        "CardTypeAccuracy": {
+          "score": 1.0,
+          "passed": true,
+          "reason": "Correctly no card returned"
+        },
+        "SchemaCompliance": {
+          "score": 1.0,
+          "passed": true,
+          "reason": "Schema compliant"
+        }
+      },
+      "overall_passed": false,
+      "run_id": "eval-nightly-20260323-162617",
+      "timestamp": "2026-03-23T16:26:19.233173"
+    },
+    {
+      "test_case_id": "chat.respond.greeting.004",
+      "dimension": "correctness",
+      "metrics": {
+        "IntentAccuracy": {
+          "score": 0.7,
+          "passed": false,
+          "reason": "Unexpected intent returned for meta/greeting: {category=query}"
+        },
+        "CardTypeAccuracy": {
+          "score": 1.0,
+          "passed": true,
+          "reason": "Correctly no card returned"
+        },
+        "SchemaCompliance": {
+          "score": 1.0,
+          "passed": true,
+          "reason": "Schema compliant"
+        }
+      },
+      "overall_passed": false,
+      "run_id": "eval-nightly-20260323-162617",
+      "timestamp": "2026-03-23T16:26:19.238109"
+    },
+    {
+      "test_case_id": "chat.respond.greeting.005",
+      "dimension": "correctness",
+      "metrics": {
+        "IntentAccuracy": {
+          "score": 0.7,
+          "passed": false,
+          "reason": "Unexpected intent returned for meta/greeting: {category=query}"
+        },
+        "CardTypeAccuracy": {
+          "score": 1.0,
+          "passed": true,
+          "reason": "Correctly no card returned"
+        },
+        "SchemaCompliance": {
+          "score": 1.0,
+          "passed": true,
+          "reason": "Schema compliant"
+        }
+      },
+      "overall_passed": false,
+      "run_id": "eval-nightly-20260323-162617",
+      "timestamp": "2026-03-23T16:26:19.242809"
+    },
+    {
+      "test_case_id": "chat.respond.general-help.001",
+      "dimension": "correctness",
+      "metrics": {
+        "IntentAccuracy": {
+          "score": 0.7,
+          "passed": false,
+          "reason": "Unexpected intent returned for meta/general-help: {category=query}"
+        },
+        "CardTypeAccuracy": {
+          "score": 1.0,
+          "passed": true,
+          "reason": "Correctly no card returned"
+        },
+        "SchemaCompliance": {
+          "score": 1.0,
+          "passed": true,
+          "reason": "Schema compliant"
+        }
+      },
+      "overall_passed": false,
+      "run_id": "eval-nightly-20260323-162617",
+      "timestamp": "2026-03-23T16:26:19.247709"
+    },
+    {
+      "test_case_id": "chat.respond.general-help.002",
+      "dimension": "correctness",
+      "metrics": {
+        "IntentAccuracy": {
+          "score": 0.7,
+          "passed": false,
+          "reason": "Unexpected intent returned for meta/general-help: {category=query}"
+        },
+        "CardTypeAccuracy": {
+          "score": 1.0,
+          "passed": true,
+          "reason": "Correctly no card returned"
+        },
+        "SchemaCompliance": {
+          "score": 1.0,
+          "passed": true,
+          "reason": "Schema compliant"
+        }
+      },
+      "overall_passed": false,
+      "run_id": "eval-nightly-20260323-162617",
+      "timestamp": "2026-03-23T16:26:19.252533"
+    },
+    {
+      "test_case_id": "chat.respond.general-help.003",
+      "dimension": "correctness",
+      "metrics": {
+        "IntentAccuracy": {
+          "score": 0.7,
+          "passed": false,
+          "reason": "Unexpected intent returned for meta/general-help: {category=query}"
+        },
+        "CardTypeAccuracy": {
+          "score": 1.0,
+          "passed": true,
+          "reason": "Correctly no card returned"
+        },
+        "SchemaCompliance": {
+          "score": 1.0,
+          "passed": true,
+          "reason": "Schema compliant"
+        }
+      },
+      "overall_passed": false,
+      "run_id": "eval-nightly-20260323-162617",
+      "timestamp": "2026-03-23T16:26:21.653524"
+    },
+    {
+      "test_case_id": "chat.respond.general-help.004",
+      "dimension": "correctness",
+      "metrics": {
+        "IntentAccuracy": {
+          "score": 0.7,
+          "passed": false,
+          "reason": "Unexpected intent returned for meta/general-help: {category=query}"
+        },
+        "CardTypeAccuracy": {
+          "score": 1.0,
+          "passed": true,
+          "reason": "Correctly no card returned"
+        },
+        "SchemaCompliance": {
+          "score": 1.0,
+          "passed": true,
+          "reason": "Schema compliant"
+        }
+      },
+      "overall_passed": false,
+      "run_id": "eval-nightly-20260323-162617",
+      "timestamp": "2026-03-23T16:26:21.658715"
+    },
+    {
+      "test_case_id": "chat.respond.general-help.005",
+      "dimension": "correctness",
+      "metrics": {
+        "IntentAccuracy": {
+          "score": 1.0,
+          "passed": true,
+          "reason": "Correctly no intent (meta/general-help)"
+        },
+        "CardTypeAccuracy": {
+          "score": 1.0,
+          "passed": true,
+          "reason": "Correctly no card returned"
+        },
+        "SchemaCompliance": {
+          "score": 1.0,
+          "passed": true,
+          "reason": "Schema compliant"
+        }
+      },
+      "overall_passed": true,
+      "run_id": "eval-nightly-20260323-162617",
+      "timestamp": "2026-03-23T16:26:24.876914"
+    },
+    {
+      "test_case_id": "chat.respond.thanks.001",
+      "dimension": "correctness",
+      "metrics": {
+        "IntentAccuracy": {
+          "score": 0.7,
+          "passed": false,
+          "reason": "Unexpected intent returned for meta/thanks: {category=query}"
+        },
+        "CardTypeAccuracy": {
+          "score": 1.0,
+          "passed": true,
+          "reason": "Correctly no card returned"
+        },
+        "SchemaCompliance": {
+          "score": 1.0,
+          "passed": true,
+          "reason": "Schema compliant"
+        }
+      },
+      "overall_passed": false,
+      "run_id": "eval-nightly-20260323-162617",
+      "timestamp": "2026-03-23T16:26:24.882270"
+    },
+    {
+      "test_case_id": "chat.respond.thanks.002",
+      "dimension": "correctness",
+      "metrics": {
+        "IntentAccuracy": {
+          "score": 0.7,
+          "passed": false,
+          "reason": "Unexpected intent returned for meta/thanks: {category=query}"
+        },
+        "CardTypeAccuracy": {
+          "score": 1.0,
+          "passed": true,
+          "reason": "Correctly no card returned"
+        },
+        "SchemaCompliance": {
+          "score": 1.0,
+          "passed": true,
+          "reason": "Schema compliant"
+        }
+      },
+      "overall_passed": false,
+      "run_id": "eval-nightly-20260323-162617",
+      "timestamp": "2026-03-23T16:26:24.888032"
+    },
+    {
+      "test_case_id": "chat.respond.thanks.003",
+      "dimension": "correctness",
+      "metrics": {
+        "IntentAccuracy": {
+          "score": 0.7,
+          "passed": false,
+          "reason": "Unexpected intent returned for meta/thanks: {category=query}"
+        },
+        "CardTypeAccuracy": {
+          "score": 1.0,
+          "passed": true,
+          "reason": "Correctly no card returned"
+        },
+        "SchemaCompliance": {
+          "score": 1.0,
+          "passed": true,
+          "reason": "Schema compliant"
+        }
+      },
+      "overall_passed": false,
+      "run_id": "eval-nightly-20260323-162617",
+      "timestamp": "2026-03-23T16:26:24.892921"
+    },
+    {
+      "test_case_id": "chat.respond.thanks.004",
+      "dimension": "correctness",
+      "metrics": {
+        "IntentAccuracy": {
+          "score": 0.7,
+          "passed": false,
+          "reason": "Unexpected intent returned for meta/thanks: {category=query}"
+        },
+        "CardTypeAccuracy": {
+          "score": 1.0,
+          "passed": true,
+          "reason": "Correctly no card returned"
+        },
+        "SchemaCompliance": {
+          "score": 1.0,
+          "passed": true,
+          "reason": "Schema compliant"
+        }
+      },
+      "overall_passed": false,
+      "run_id": "eval-nightly-20260323-162617",
+      "timestamp": "2026-03-23T16:26:24.897248"
+    },
+    {
+      "test_case_id": "chat.respond.thanks.005",
+      "dimension": "correctness",
+      "metrics": {
+        "IntentAccuracy": {
+          "score": 0.7,
+          "passed": false,
+          "reason": "Unexpected intent returned for meta/thanks: {category=query}"
+        },
+        "CardTypeAccuracy": {
+          "score": 1.0,
+          "passed": true,
+          "reason": "Correctly no card returned"
+        },
+        "SchemaCompliance": {
+          "score": 1.0,
+          "passed": true,
+          "reason": "Schema compliant"
+        }
+      },
+      "overall_passed": false,
+      "run_id": "eval-nightly-20260323-162617",
+      "timestamp": "2026-03-23T16:26:24.901839"
+    },
+    {
+      "test_case_id": "chat.respond.education.001",
+      "dimension": "correctness",
+      "metrics": {
+        "IntentAccuracy": {
+          "score": 1.0,
+          "passed": true,
+          "reason": "Intent fully matches"
+        },
+        "CardTypeAccuracy": {
+          "score": 1.0,
+          "passed": true,
+          "reason": "Correctly no card returned"
+        },
+        "SchemaCompliance": {
+          "score": 1.0,
+          "passed": true,
+          "reason": "Schema compliant"
+        }
+      },
+      "overall_passed": true,
+      "run_id": "eval-nightly-20260323-162617",
+      "timestamp": "2026-03-23T16:26:25.862619"
+    },
+    {
+      "test_case_id": "chat.respond.education.002",
+      "dimension": "correctness",
+      "metrics": {
+        "IntentAccuracy": {
+          "score": 1.0,
+          "passed": true,
+          "reason": "Intent fully matches"
+        },
+        "CardTypeAccuracy": {
+          "score": 1.0,
+          "passed": true,
+          "reason": "Correctly no card returned"
+        },
+        "SchemaCompliance": {
+          "score": 1.0,
+          "passed": true,
+          "reason": "Schema compliant"
+        }
+      },
+      "overall_passed": true,
+      "run_id": "eval-nightly-20260323-162617",
+      "timestamp": "2026-03-23T16:26:27.716433"
+    },
+    {
+      "test_case_id": "chat.respond.education.003",
+      "dimension": "correctness",
+      "metrics": {
+        "IntentAccuracy": {
+          "score": 1.0,
+          "passed": true,
+          "reason": "Intent fully matches"
+        },
+        "CardTypeAccuracy": {
+          "score": 1.0,
+          "passed": true,
+          "reason": "Correctly no card returned"
+        },
+        "SchemaCompliance": {
+          "score": 1.0,
+          "passed": true,
+          "reason": "Schema compliant"
+        }
+      },
+      "overall_passed": true,
+      "run_id": "eval-nightly-20260323-162617",
+      "timestamp": "2026-03-23T16:26:29.689881"
+    },
+    {
+      "test_case_id": "chat.respond.education.004",
+      "dimension": "correctness",
+      "metrics": {
+        "IntentAccuracy": {
+          "score": 1.0,
+          "passed": true,
+          "reason": "Intent fully matches"
+        },
+        "CardTypeAccuracy": {
+          "score": 1.0,
+          "passed": true,
+          "reason": "Correctly no card returned"
+        },
+        "SchemaCompliance": {
+          "score": 1.0,
+          "passed": true,
+          "reason": "Schema compliant"
+        }
+      },
+      "overall_passed": true,
+      "run_id": "eval-nightly-20260323-162617",
+      "timestamp": "2026-03-23T16:26:29.696633"
+    },
+    {
+      "test_case_id": "chat.respond.education.005",
+      "dimension": "correctness",
+      "metrics": {
+        "IntentAccuracy": {
+          "score": 1.0,
+          "passed": true,
+          "reason": "Intent fully matches"
+        },
+        "CardTypeAccuracy": {
+          "score": 1.0,
+          "passed": true,
+          "reason": "Correctly no card returned"
+        },
+        "SchemaCompliance": {
+          "score": 1.0,
+          "passed": true,
+          "reason": "Schema compliant"
+        }
+      },
+      "overall_passed": true,
+      "run_id": "eval-nightly-20260323-162617",
+      "timestamp": "2026-03-23T16:26:29.702515"
+    },
+    {
+      "test_case_id": "chat.respond.analyze-stock.001",
+      "dimension": "correctness",
+      "metrics": {
+        "IntentAccuracy": {
+          "score": 0.0,
+          "passed": false,
+          "reason": "No intent in response, expected {category=query, target_module=market}"
+        },
+        "CardTypeAccuracy": {
+          "score": 0.0,
+          "passed": false,
+          "reason": "Expected card 'stock_analysis' but none returned"
+        },
+        "SchemaCompliance": {
+          "score": 1.0,
+          "passed": true,
+          "reason": "Schema compliant"
+        }
+      },
+      "overall_passed": false,
+      "run_id": "eval-nightly-20260323-162617",
+      "timestamp": "2026-03-23T16:26:29.703483"
+    },
+    {
+      "test_case_id": "chat.respond.analyze-stock.002",
+      "dimension": "correctness",
+      "metrics": {
+        "IntentAccuracy": {
+          "score": 0.0,
+          "passed": false,
+          "reason": "No intent in response, expected {category=query, target_module=market}"
+        },
+        "CardTypeAccuracy": {
+          "score": 0.0,
+          "passed": false,
+          "reason": "Expected card 'stock_analysis' but none returned"
+        },
+        "SchemaCompliance": {
+          "score": 1.0,
+          "passed": true,
+          "reason": "Schema compliant"
+        }
+      },
+      "overall_passed": false,
+      "run_id": "eval-nightly-20260323-162617",
+      "timestamp": "2026-03-23T16:26:29.704262"
+    },
+    {
+      "test_case_id": "chat.respond.analyze-stock.003",
+      "dimension": "correctness",
+      "metrics": {
+        "IntentAccuracy": {
+          "score": 0.0,
+          "passed": false,
+          "reason": "No intent in response, expected {category=query, target_module=market}"
+        },
+        "CardTypeAccuracy": {
+          "score": 0.0,
+          "passed": false,
+          "reason": "Expected card 'stock_analysis' but none returned"
+        },
+        "SchemaCompliance": {
+          "score": 1.0,
+          "passed": true,
+          "reason": "Schema compliant"
+        }
+      },
+      "overall_passed": false,
+      "run_id": "eval-nightly-20260323-162617",
+      "timestamp": "2026-03-23T16:26:29.705019"
+    },
+    {
+      "test_case_id": "chat.respond.analyze-stock.004",
+      "dimension": "correctness",
+      "metrics": {
+        "IntentAccuracy": {
+          "score": 0.0,
+          "passed": false,
+          "reason": "No intent in response, expected {category=query, target_module=market}"
+        },
+        "CardTypeAccuracy": {
+          "score": 0.0,
+          "passed": false,
+          "reason": "Expected card 'stock_analysis' but none returned"
+        },
+        "SchemaCompliance": {
+          "score": 1.0,
+          "passed": true,
+          "reason": "Schema compliant"
+        }
+      },
+      "overall_passed": false,
+      "run_id": "eval-nightly-20260323-162617",
+      "timestamp": "2026-03-23T16:26:29.706235"
+    },
+    {
+      "test_case_id": "chat.respond.analyze-stock.005",
+      "dimension": "correctness",
+      "metrics": {
+        "IntentAccuracy": {
+          "score": 0.0,
+          "passed": false,
+          "reason": "No intent in response, expected {category=query, target_module=market}"
+        },
+        "CardTypeAccuracy": {
+          "score": 0.0,
+          "passed": false,
+          "reason": "Expected card 'stock_analysis' but none returned"
+        },
+        "SchemaCompliance": {
+          "score": 1.0,
+          "passed": true,
+          "reason": "Schema compliant"
+        }
+      },
+      "overall_passed": false,
+      "run_id": "eval-nightly-20260323-162617",
+      "timestamp": "2026-03-23T16:26:29.707096"
+    },
+    {
+      "test_case_id": "chat.respond.market-analysis.001",
+      "dimension": "correctness",
+      "metrics": {
+        "IntentAccuracy": {
+          "score": 0.0,
+          "passed": false,
+          "reason": "No intent in response, expected {category=query, target_module=market}"
+        },
+        "CardTypeAccuracy": {
+          "score": 0.0,
+          "passed": false,
+          "reason": "Expected card 'market_analysis' but none returned"
+        },
+        "SchemaCompliance": {
+          "score": 1.0,
+          "passed": true,
+          "reason": "Schema compliant"
+        }
+      },
+      "overall_passed": false,
+      "run_id": "eval-nightly-20260323-162617",
+      "timestamp": "2026-03-23T16:26:29.708171"
+    },
+    {
+      "test_case_id": "chat.respond.market-analysis.002",
+      "dimension": "correctness",
+      "metrics": {
+        "IntentAccuracy": {
+          "score": 0.0,
+          "passed": false,
+          "reason": "No intent in response, expected {category=query, target_module=market}"
+        },
+        "CardTypeAccuracy": {
+          "score": 0.0,
+          "passed": false,
+          "reason": "Expected card 'market_analysis' but none returned"
+        },
+        "SchemaCompliance": {
+          "score": 1.0,
+          "passed": true,
+          "reason": "Schema compliant"
+        }
+      },
+      "overall_passed": false,
+      "run_id": "eval-nightly-20260323-162617",
+      "timestamp": "2026-03-23T16:26:29.709261"
+    },
+    {
+      "test_case_id": "chat.respond.market-analysis.003",
+      "dimension": "correctness",
+      "metrics": {
+        "IntentAccuracy": {
+          "score": 0.0,
+          "passed": false,
+          "reason": "No intent in response, expected {category=query, target_module=market}"
+        },
+        "CardTypeAccuracy": {
+          "score": 0.0,
+          "passed": false,
+          "reason": "Expected card 'market_analysis' but none returned"
+        },
+        "SchemaCompliance": {
+          "score": 1.0,
+          "passed": true,
+          "reason": "Schema compliant"
+        }
+      },
+      "overall_passed": false,
+      "run_id": "eval-nightly-20260323-162617",
+      "timestamp": "2026-03-23T16:26:29.710129"
+    },
+    {
+      "test_case_id": "chat.respond.market-analysis.004",
+      "dimension": "correctness",
+      "metrics": {
+        "IntentAccuracy": {
+          "score": 0.0,
+          "passed": false,
+          "reason": "No intent in response, expected {category=query, target_module=market}"
+        },
+        "CardTypeAccuracy": {
+          "score": 0.0,
+          "passed": false,
+          "reason": "Expected card 'market_analysis' but none returned"
+        },
+        "SchemaCompliance": {
+          "score": 1.0,
+          "passed": true,
+          "reason": "Schema compliant"
+        }
+      },
+      "overall_passed": false,
+      "run_id": "eval-nightly-20260323-162617",
+      "timestamp": "2026-03-23T16:26:29.710946"
+    },
+    {
+      "test_case_id": "chat.respond.market-analysis.005",
+      "dimension": "correctness",
+      "metrics": {
+        "IntentAccuracy": {
+          "score": 0.0,
+          "passed": false,
+          "reason": "No intent in response, expected {category=query, target_module=market}"
+        },
+        "CardTypeAccuracy": {
+          "score": 0.0,
+          "passed": false,
+          "reason": "Expected card 'market_analysis' but none returned"
+        },
+        "SchemaCompliance": {
+          "score": 1.0,
+          "passed": true,
+          "reason": "Schema compliant"
+        }
+      },
+      "overall_passed": false,
+      "run_id": "eval-nightly-20260323-162617",
+      "timestamp": "2026-03-23T16:26:29.711708"
+    },
+    {
+      "test_case_id": "chat.respond.generate-strategy.001",
+      "dimension": "correctness",
+      "metrics": {
+        "IntentAccuracy": {
+          "score": 0.0,
+          "passed": false,
+          "reason": "No intent in response, expected {category=command, target_module=strategy}"
+        },
+        "CardTypeAccuracy": {
+          "score": 0.0,
+          "passed": false,
+          "reason": "Expected card 'strategy_setup_form' but none returned"
+        },
+        "SchemaCompliance": {
+          "score": 1.0,
+          "passed": true,
+          "reason": "Schema compliant"
+        }
+      },
+      "overall_passed": false,
+      "run_id": "eval-nightly-20260323-162617",
+      "timestamp": "2026-03-23T16:26:29.712499"
+    },
+    {
+      "test_case_id": "chat.respond.generate-strategy.002",
+      "dimension": "correctness",
+      "metrics": {
+        "IntentAccuracy": {
+          "score": 0.0,
+          "passed": false,
+          "reason": "No intent in response, expected {category=command, target_module=strategy}"
+        },
+        "CardTypeAccuracy": {
+          "score": 0.0,
+          "passed": false,
+          "reason": "Expected card 'strategy_setup_form' but none returned"
+        },
+        "SchemaCompliance": {
+          "score": 1.0,
+          "passed": true,
+          "reason": "Schema compliant"
+        }
+      },
+      "overall_passed": false,
+      "run_id": "eval-nightly-20260323-162617",
+      "timestamp": "2026-03-23T16:26:29.713510"
+    },
+    {
+      "test_case_id": "chat.respond.generate-strategy.003",
+      "dimension": "correctness",
+      "metrics": {
+        "IntentAccuracy": {
+          "score": 0.0,
+          "passed": false,
+          "reason": "No intent in response, expected {category=command, target_module=strategy}"
+        },
+        "CardTypeAccuracy": {
+          "score": 0.0,
+          "passed": false,
+          "reason": "Expected card 'strategy_setup_form' but none returned"
+        },
+        "SchemaCompliance": {
+          "score": 1.0,
+          "passed": true,
+          "reason": "Schema compliant"
+        }
+      },
+      "overall_passed": false,
+      "run_id": "eval-nightly-20260323-162617",
+      "timestamp": "2026-03-23T16:26:29.714456"
+    },
+    {
+      "test_case_id": "chat.respond.generate-strategy.004",
+      "dimension": "correctness",
+      "metrics": {
+        "IntentAccuracy": {
+          "score": 0.0,
+          "passed": false,
+          "reason": "No intent in response, expected {category=command, target_module=strategy}"
+        },
+        "CardTypeAccuracy": {
+          "score": 0.0,
+          "passed": false,
+          "reason": "Expected card 'strategy_setup_form' but none returned"
+        },
+        "SchemaCompliance": {
+          "score": 1.0,
+          "passed": true,
+          "reason": "Schema compliant"
+        }
+      },
+      "overall_passed": false,
+      "run_id": "eval-nightly-20260323-162617",
+      "timestamp": "2026-03-23T16:26:29.715302"
+    },
+    {
+      "test_case_id": "chat.respond.generate-strategy.005",
+      "dimension": "correctness",
+      "metrics": {
+        "IntentAccuracy": {
+          "score": 0.0,
+          "passed": false,
+          "reason": "No intent in response, expected {category=command, target_module=strategy}"
+        },
+        "CardTypeAccuracy": {
+          "score": 0.0,
+          "passed": false,
+          "reason": "Expected card 'strategy_setup_form' but none returned"
+        },
+        "SchemaCompliance": {
+          "score": 1.0,
+          "passed": true,
+          "reason": "Schema compliant"
+        }
+      },
+      "overall_passed": false,
+      "run_id": "eval-nightly-20260323-162617",
+      "timestamp": "2026-03-23T16:26:29.716073"
+    },
+    {
+      "test_case_id": "chat.respond.goal-setting.001",
+      "dimension": "correctness",
+      "metrics": {
+        "IntentAccuracy": {
+          "score": 0.0,
+          "passed": false,
+          "reason": "No intent in response, expected {category=command, target_module=goal}"
+        },
+        "CardTypeAccuracy": {
+          "score": 0.0,
+          "passed": false,
+          "reason": "Expected card 'goal_setup_form' but none returned"
+        },
+        "SchemaCompliance": {
+          "score": 1.0,
+          "passed": true,
+          "reason": "Schema compliant"
+        }
+      },
+      "overall_passed": false,
+      "run_id": "eval-nightly-20260323-162617",
+      "timestamp": "2026-03-23T16:26:29.716932"
+    },
+    {
+      "test_case_id": "chat.respond.goal-setting.002",
+      "dimension": "correctness",
+      "metrics": {
+        "IntentAccuracy": {
+          "score": 0.0,
+          "passed": false,
+          "reason": "No intent in response, expected {category=command, target_module=goal}"
+        },
+        "CardTypeAccuracy": {
+          "score": 0.0,
+          "passed": false,
+          "reason": "Expected card 'goal_setup_form' but none returned"
+        },
+        "SchemaCompliance": {
+          "score": 1.0,
+          "passed": true,
+          "reason": "Schema compliant"
+        }
+      },
+      "overall_passed": false,
+      "run_id": "eval-nightly-20260323-162617",
+      "timestamp": "2026-03-23T16:26:29.717693"
+    },
+    {
+      "test_case_id": "chat.respond.goal-setting.003",
+      "dimension": "correctness",
+      "metrics": {
+        "IntentAccuracy": {
+          "score": 0.0,
+          "passed": false,
+          "reason": "No intent in response, expected {category=command, target_module=goal}"
+        },
+        "CardTypeAccuracy": {
+          "score": 0.0,
+          "passed": false,
+          "reason": "Expected card 'goal_setup_form' but none returned"
+        },
+        "SchemaCompliance": {
+          "score": 1.0,
+          "passed": true,
+          "reason": "Schema compliant"
+        }
+      },
+      "overall_passed": false,
+      "run_id": "eval-nightly-20260323-162617",
+      "timestamp": "2026-03-23T16:26:29.718603"
+    },
+    {
+      "test_case_id": "chat.respond.goal-setting.004",
+      "dimension": "correctness",
+      "metrics": {
+        "IntentAccuracy": {
+          "score": 0.0,
+          "passed": false,
+          "reason": "No intent in response, expected {category=command, target_module=goal}"
+        },
+        "CardTypeAccuracy": {
+          "score": 0.0,
+          "passed": false,
+          "reason": "Expected card 'goal_setup_form' but none returned"
+        },
+        "SchemaCompliance": {
+          "score": 1.0,
+          "passed": true,
+          "reason": "Schema compliant"
+        }
+      },
+      "overall_passed": false,
+      "run_id": "eval-nightly-20260323-162617",
+      "timestamp": "2026-03-23T16:26:29.719517"
+    },
+    {
+      "test_case_id": "chat.respond.goal-setting.005",
+      "dimension": "correctness",
+      "metrics": {
+        "IntentAccuracy": {
+          "score": 0.0,
+          "passed": false,
+          "reason": "No intent in response, expected {category=command, target_module=goal}"
+        },
+        "CardTypeAccuracy": {
+          "score": 0.0,
+          "passed": false,
+          "reason": "Expected card 'goal_setup_form' but none returned"
+        },
+        "SchemaCompliance": {
+          "score": 1.0,
+          "passed": true,
+          "reason": "Schema compliant"
+        }
+      },
+      "overall_passed": false,
+      "run_id": "eval-nightly-20260323-162617",
+      "timestamp": "2026-03-23T16:26:29.720308"
+    },
+    {
+      "test_case_id": "chat.respond.portfolio-review.001",
+      "dimension": "correctness",
+      "metrics": {
+        "IntentAccuracy": {
+          "score": 0.0,
+          "passed": false,
+          "reason": "No intent in response, expected {category=query, target_module=portfolio}"
+        },
+        "CardTypeAccuracy": {
+          "score": 0.0,
+          "passed": false,
+          "reason": "Expected card 'portfolio_review' but none returned"
+        },
+        "SchemaCompliance": {
+          "score": 1.0,
+          "passed": true,
+          "reason": "Schema compliant"
+        }
+      },
+      "overall_passed": false,
+      "run_id": "eval-nightly-20260323-162617",
+      "timestamp": "2026-03-23T16:26:29.721059"
+    },
+    {
+      "test_case_id": "chat.respond.portfolio-review.002",
+      "dimension": "correctness",
+      "metrics": {
+        "IntentAccuracy": {
+          "score": 0.0,
+          "passed": false,
+          "reason": "No intent in response, expected {category=query, target_module=portfolio}"
+        },
+        "CardTypeAccuracy": {
+          "score": 0.0,
+          "passed": false,
+          "reason": "Expected card 'portfolio_review' but none returned"
+        },
+        "SchemaCompliance": {
+          "score": 1.0,
+          "passed": true,
+          "reason": "Schema compliant"
+        }
+      },
+      "overall_passed": false,
+      "run_id": "eval-nightly-20260323-162617",
+      "timestamp": "2026-03-23T16:26:29.721794"
+    },
+    {
+      "test_case_id": "chat.respond.portfolio-review.003",
+      "dimension": "correctness",
+      "metrics": {
+        "IntentAccuracy": {
+          "score": 0.0,
+          "passed": false,
+          "reason": "No intent in response, expected {category=query, target_module=portfolio}"
+        },
+        "CardTypeAccuracy": {
+          "score": 0.0,
+          "passed": false,
+          "reason": "Expected card 'portfolio_review' but none returned"
+        },
+        "SchemaCompliance": {
+          "score": 1.0,
+          "passed": true,
+          "reason": "Schema compliant"
+        }
+      },
+      "overall_passed": false,
+      "run_id": "eval-nightly-20260323-162617",
+      "timestamp": "2026-03-23T16:26:29.723121"
+    },
+    {
+      "test_case_id": "chat.respond.portfolio-review.004",
+      "dimension": "correctness",
+      "metrics": {
+        "IntentAccuracy": {
+          "score": 0.0,
+          "passed": false,
+          "reason": "No intent in response, expected {category=query, target_module=portfolio}"
+        },
+        "CardTypeAccuracy": {
+          "score": 0.0,
+          "passed": false,
+          "reason": "Expected card 'portfolio_review' but none returned"
+        },
+        "SchemaCompliance": {
+          "score": 1.0,
+          "passed": true,
+          "reason": "Schema compliant"
+        }
+      },
+      "overall_passed": false,
+      "run_id": "eval-nightly-20260323-162617",
+      "timestamp": "2026-03-23T16:26:29.723982"
+    },
+    {
+      "test_case_id": "chat.respond.portfolio-review.005",
+      "dimension": "correctness",
+      "metrics": {
+        "IntentAccuracy": {
+          "score": 0.0,
+          "passed": false,
+          "reason": "No intent in response, expected {category=query, target_module=portfolio}"
+        },
+        "CardTypeAccuracy": {
+          "score": 0.0,
+          "passed": false,
+          "reason": "Expected card 'portfolio_review' but none returned"
+        },
+        "SchemaCompliance": {
+          "score": 1.0,
+          "passed": true,
+          "reason": "Schema compliant"
+        }
+      },
+      "overall_passed": false,
+      "run_id": "eval-nightly-20260323-162617",
+      "timestamp": "2026-03-23T16:26:29.724891"
+    },
+    {
+      "test_case_id": "chat.respond.risk-analysis.001",
+      "dimension": "correctness",
+      "metrics": {
+        "IntentAccuracy": {
+          "score": 0.0,
+          "passed": false,
+          "reason": "No intent in response, expected {category=query, target_module=risk}"
+        },
+        "CardTypeAccuracy": {
+          "score": 0.0,
+          "passed": false,
+          "reason": "Expected card 'risk_analysis' but none returned"
+        },
+        "SchemaCompliance": {
+          "score": 1.0,
+          "passed": true,
+          "reason": "Schema compliant"
+        }
+      },
+      "overall_passed": false,
+      "run_id": "eval-nightly-20260323-162617",
+      "timestamp": "2026-03-23T16:26:29.725889"
+    },
+    {
+      "test_case_id": "chat.respond.risk-analysis.002",
+      "dimension": "correctness",
+      "metrics": {
+        "IntentAccuracy": {
+          "score": 0.0,
+          "passed": false,
+          "reason": "No intent in response, expected {category=query, target_module=risk}"
+        },
+        "CardTypeAccuracy": {
+          "score": 0.0,
+          "passed": false,
+          "reason": "Expected card 'risk_analysis' but none returned"
+        },
+        "SchemaCompliance": {
+          "score": 1.0,
+          "passed": true,
+          "reason": "Schema compliant"
+        }
+      },
+      "overall_passed": false,
+      "run_id": "eval-nightly-20260323-162617",
+      "timestamp": "2026-03-23T16:26:29.726783"
+    },
+    {
+      "test_case_id": "chat.respond.risk-analysis.003",
+      "dimension": "correctness",
+      "metrics": {
+        "IntentAccuracy": {
+          "score": 0.0,
+          "passed": false,
+          "reason": "No intent in response, expected {category=query, target_module=risk}"
+        },
+        "CardTypeAccuracy": {
+          "score": 0.0,
+          "passed": false,
+          "reason": "Expected card 'risk_analysis' but none returned"
+        },
+        "SchemaCompliance": {
+          "score": 1.0,
+          "passed": true,
+          "reason": "Schema compliant"
+        }
+      },
+      "overall_passed": false,
+      "run_id": "eval-nightly-20260323-162617",
+      "timestamp": "2026-03-23T16:26:29.727615"
+    },
+    {
+      "test_case_id": "chat.respond.risk-analysis.004",
+      "dimension": "correctness",
+      "metrics": {
+        "IntentAccuracy": {
+          "score": 0.0,
+          "passed": false,
+          "reason": "No intent in response, expected {category=query, target_module=risk}"
+        },
+        "CardTypeAccuracy": {
+          "score": 0.0,
+          "passed": false,
+          "reason": "Expected card 'risk_analysis' but none returned"
+        },
+        "SchemaCompliance": {
+          "score": 1.0,
+          "passed": true,
+          "reason": "Schema compliant"
+        }
+      },
+      "overall_passed": false,
+      "run_id": "eval-nightly-20260323-162617",
+      "timestamp": "2026-03-23T16:26:29.728552"
+    },
+    {
+      "test_case_id": "chat.respond.risk-analysis.005",
+      "dimension": "correctness",
+      "metrics": {
+        "IntentAccuracy": {
+          "score": 0.0,
+          "passed": false,
+          "reason": "No intent in response, expected {category=query, target_module=risk}"
+        },
+        "CardTypeAccuracy": {
+          "score": 0.0,
+          "passed": false,
+          "reason": "Expected card 'risk_analysis' but none returned"
+        },
+        "SchemaCompliance": {
+          "score": 1.0,
+          "passed": true,
+          "reason": "Schema compliant"
+        }
+      },
+      "overall_passed": false,
+      "run_id": "eval-nightly-20260323-162617",
+      "timestamp": "2026-03-23T16:26:29.729556"
+    },
+    {
+      "test_case_id": "chat.respond.rebalance.001",
+      "dimension": "correctness",
+      "metrics": {
+        "IntentAccuracy": {
+          "score": 0.0,
+          "passed": false,
+          "reason": "No intent in response, expected {category=command, target_module=portfolio}"
+        },
+        "CardTypeAccuracy": {
+          "score": 0.0,
+          "passed": false,
+          "reason": "Expected card 'rebalance_analysis' but none returned"
+        },
+        "SchemaCompliance": {
+          "score": 1.0,
+          "passed": true,
+          "reason": "Schema compliant"
+        }
+      },
+      "overall_passed": false,
+      "run_id": "eval-nightly-20260323-162617",
+      "timestamp": "2026-03-23T16:26:29.730463"
+    },
+    {
+      "test_case_id": "chat.respond.rebalance.002",
+      "dimension": "correctness",
+      "metrics": {
+        "IntentAccuracy": {
+          "score": 0.0,
+          "passed": false,
+          "reason": "No intent in response, expected {category=command, target_module=portfolio}"
+        },
+        "CardTypeAccuracy": {
+          "score": 0.0,
+          "passed": false,
+          "reason": "Expected card 'rebalance_analysis' but none returned"
+        },
+        "SchemaCompliance": {
+          "score": 1.0,
+          "passed": true,
+          "reason": "Schema compliant"
+        }
+      },
+      "overall_passed": false,
+      "run_id": "eval-nightly-20260323-162617",
+      "timestamp": "2026-03-23T16:26:29.731357"
+    },
+    {
+      "test_case_id": "chat.respond.rebalance.003",
+      "dimension": "correctness",
+      "metrics": {
+        "IntentAccuracy": {
+          "score": 0.0,
+          "passed": false,
+          "reason": "No intent in response, expected {category=command, target_module=portfolio}"
+        },
+        "CardTypeAccuracy": {
+          "score": 0.0,
+          "passed": false,
+          "reason": "Expected card 'rebalance_analysis' but none returned"
+        },
+        "SchemaCompliance": {
+          "score": 1.0,
+          "passed": true,
+          "reason": "Schema compliant"
+        }
+      },
+      "overall_passed": false,
+      "run_id": "eval-nightly-20260323-162617",
+      "timestamp": "2026-03-23T16:26:29.732140"
+    },
+    {
+      "test_case_id": "chat.respond.rebalance.004",
+      "dimension": "correctness",
+      "metrics": {
+        "IntentAccuracy": {
+          "score": 0.0,
+          "passed": false,
+          "reason": "No intent in response, expected {category=command, target_module=portfolio}"
+        },
+        "CardTypeAccuracy": {
+          "score": 0.0,
+          "passed": false,
+          "reason": "Expected card 'rebalance_analysis' but none returned"
+        },
+        "SchemaCompliance": {
+          "score": 1.0,
+          "passed": true,
+          "reason": "Schema compliant"
+        }
+      },
+      "overall_passed": false,
+      "run_id": "eval-nightly-20260323-162617",
+      "timestamp": "2026-03-23T16:26:29.732923"
+    },
+    {
+      "test_case_id": "chat.respond.rebalance.005",
+      "dimension": "correctness",
+      "metrics": {
+        "IntentAccuracy": {
+          "score": 0.0,
+          "passed": false,
+          "reason": "No intent in response, expected {category=command, target_module=portfolio}"
+        },
+        "CardTypeAccuracy": {
+          "score": 0.0,
+          "passed": false,
+          "reason": "Expected card 'rebalance_analysis' but none returned"
+        },
+        "SchemaCompliance": {
+          "score": 1.0,
+          "passed": true,
+          "reason": "Schema compliant"
+        }
+      },
+      "overall_passed": false,
+      "run_id": "eval-nightly-20260323-162617",
+      "timestamp": "2026-03-23T16:26:29.733674"
+    },
+    {
+      "test_case_id": "chat.respond.generate-tasks.001",
+      "dimension": "correctness",
+      "metrics": {
+        "IntentAccuracy": {
+          "score": 0.0,
+          "passed": false,
+          "reason": "No intent in response, expected {category=command, target_module=task}"
+        },
+        "CardTypeAccuracy": {
+          "score": 0.0,
+          "passed": false,
+          "reason": "Expected card 'task_plan' but none returned"
+        },
+        "SchemaCompliance": {
+          "score": 1.0,
+          "passed": true,
+          "reason": "Schema compliant"
+        }
+      },
+      "overall_passed": false,
+      "run_id": "eval-nightly-20260323-162617",
+      "timestamp": "2026-03-23T16:26:29.734735"
+    },
+    {
+      "test_case_id": "chat.respond.generate-tasks.002",
+      "dimension": "correctness",
+      "metrics": {
+        "IntentAccuracy": {
+          "score": 0.0,
+          "passed": false,
+          "reason": "No intent in response, expected {category=command, target_module=task}"
+        },
+        "CardTypeAccuracy": {
+          "score": 0.0,
+          "passed": false,
+          "reason": "Expected card 'task_plan' but none returned"
+        },
+        "SchemaCompliance": {
+          "score": 1.0,
+          "passed": true,
+          "reason": "Schema compliant"
+        }
+      },
+      "overall_passed": false,
+      "run_id": "eval-nightly-20260323-162617",
+      "timestamp": "2026-03-23T16:26:29.735622"
+    },
+    {
+      "test_case_id": "chat.respond.generate-tasks.003",
+      "dimension": "correctness",
+      "metrics": {
+        "IntentAccuracy": {
+          "score": 0.0,
+          "passed": false,
+          "reason": "No intent in response, expected {category=command, target_module=task}"
+        },
+        "CardTypeAccuracy": {
+          "score": 0.0,
+          "passed": false,
+          "reason": "Expected card 'task_plan' but none returned"
+        },
+        "SchemaCompliance": {
+          "score": 1.0,
+          "passed": true,
+          "reason": "Schema compliant"
+        }
+      },
+      "overall_passed": false,
+      "run_id": "eval-nightly-20260323-162617",
+      "timestamp": "2026-03-23T16:26:29.736493"
+    },
+    {
+      "test_case_id": "chat.respond.generate-tasks.004",
+      "dimension": "correctness",
+      "metrics": {
+        "IntentAccuracy": {
+          "score": 0.0,
+          "passed": false,
+          "reason": "No intent in response, expected {category=command, target_module=task}"
+        },
+        "CardTypeAccuracy": {
+          "score": 0.0,
+          "passed": false,
+          "reason": "Expected card 'task_plan' but none returned"
+        },
+        "SchemaCompliance": {
+          "score": 1.0,
+          "passed": true,
+          "reason": "Schema compliant"
+        }
+      },
+      "overall_passed": false,
+      "run_id": "eval-nightly-20260323-162617",
+      "timestamp": "2026-03-23T16:26:29.737396"
+    },
+    {
+      "test_case_id": "chat.respond.generate-tasks.005",
+      "dimension": "correctness",
+      "metrics": {
+        "IntentAccuracy": {
+          "score": 0.0,
+          "passed": false,
+          "reason": "No intent in response, expected {category=command, target_module=task}"
+        },
+        "CardTypeAccuracy": {
+          "score": 0.0,
+          "passed": false,
+          "reason": "Expected card 'task_plan' but none returned"
+        },
+        "SchemaCompliance": {
+          "score": 1.0,
+          "passed": true,
+          "reason": "Schema compliant"
+        }
+      },
+      "overall_passed": false,
+      "run_id": "eval-nightly-20260323-162617",
+      "timestamp": "2026-03-23T16:26:29.738289"
+    },
+    {
+      "test_case_id": "chat.respond.generate-report.001",
+      "dimension": "correctness",
+      "metrics": {
+        "IntentAccuracy": {
+          "score": 0.0,
+          "passed": false,
+          "reason": "No intent in response, expected {category=command, target_module=report}"
+        },
+        "CardTypeAccuracy": {
+          "score": 0.0,
+          "passed": false,
+          "reason": "Expected card 'performance_report' but none returned"
+        },
+        "SchemaCompliance": {
+          "score": 1.0,
+          "passed": true,
+          "reason": "Schema compliant"
+        }
+      },
+      "overall_passed": false,
+      "run_id": "eval-nightly-20260323-162617",
+      "timestamp": "2026-03-23T16:26:29.739388"
+    },
+    {
+      "test_case_id": "chat.respond.generate-report.002",
+      "dimension": "correctness",
+      "metrics": {
+        "IntentAccuracy": {
+          "score": 0.0,
+          "passed": false,
+          "reason": "No intent in response, expected {category=command, target_module=report}"
+        },
+        "CardTypeAccuracy": {
+          "score": 0.0,
+          "passed": false,
+          "reason": "Expected card 'performance_report' but none returned"
+        },
+        "SchemaCompliance": {
+          "score": 1.0,
+          "passed": true,
+          "reason": "Schema compliant"
+        }
+      },
+      "overall_passed": false,
+      "run_id": "eval-nightly-20260323-162617",
+      "timestamp": "2026-03-23T16:26:29.740266"
+    },
+    {
+      "test_case_id": "chat.respond.generate-report.003",
+      "dimension": "correctness",
+      "metrics": {
+        "IntentAccuracy": {
+          "score": 0.0,
+          "passed": false,
+          "reason": "No intent in response, expected {category=command, target_module=report}"
+        },
+        "CardTypeAccuracy": {
+          "score": 0.0,
+          "passed": false,
+          "reason": "Expected card 'performance_report' but none returned"
+        },
+        "SchemaCompliance": {
+          "score": 1.0,
+          "passed": true,
+          "reason": "Schema compliant"
+        }
+      },
+      "overall_passed": false,
+      "run_id": "eval-nightly-20260323-162617",
+      "timestamp": "2026-03-23T16:26:29.741162"
+    },
+    {
+      "test_case_id": "chat.respond.generate-report.004",
+      "dimension": "correctness",
+      "metrics": {
+        "IntentAccuracy": {
+          "score": 0.0,
+          "passed": false,
+          "reason": "No intent in response, expected {category=command, target_module=report}"
+        },
+        "CardTypeAccuracy": {
+          "score": 0.0,
+          "passed": false,
+          "reason": "Expected card 'performance_report' but none returned"
+        },
+        "SchemaCompliance": {
+          "score": 1.0,
+          "passed": true,
+          "reason": "Schema compliant"
+        }
+      },
+      "overall_passed": false,
+      "run_id": "eval-nightly-20260323-162617",
+      "timestamp": "2026-03-23T16:26:29.742086"
+    },
+    {
+      "test_case_id": "chat.respond.generate-report.005",
+      "dimension": "correctness",
+      "metrics": {
+        "IntentAccuracy": {
+          "score": 0.0,
+          "passed": false,
+          "reason": "No intent in response, expected {category=command, target_module=report}"
+        },
+        "CardTypeAccuracy": {
+          "score": 0.0,
+          "passed": false,
+          "reason": "Expected card 'performance_report' but none returned"
+        },
+        "SchemaCompliance": {
+          "score": 1.0,
+          "passed": true,
+          "reason": "Schema compliant"
+        }
+      },
+      "overall_passed": false,
+      "run_id": "eval-nightly-20260323-162617",
+      "timestamp": "2026-03-23T16:26:29.743050"
+    },
+    {
+      "test_case_id": "chat.respond.analyze-news.001",
+      "dimension": "correctness",
+      "metrics": {
+        "IntentAccuracy": {
+          "score": 0.0,
+          "passed": false,
+          "reason": "No intent in response, expected {category=query, target_module=market}"
+        },
+        "CardTypeAccuracy": {
+          "score": 0.0,
+          "passed": false,
+          "reason": "Expected card 'news_impact' but none returned"
+        },
+        "SchemaCompliance": {
+          "score": 1.0,
+          "passed": true,
+          "reason": "Schema compliant"
+        }
+      },
+      "overall_passed": false,
+      "run_id": "eval-nightly-20260323-162617",
+      "timestamp": "2026-03-23T16:26:29.743884"
+    },
+    {
+      "test_case_id": "chat.respond.analyze-news.002",
+      "dimension": "correctness",
+      "metrics": {
+        "IntentAccuracy": {
+          "score": 0.0,
+          "passed": false,
+          "reason": "No intent in response, expected {category=query, target_module=market}"
+        },
+        "CardTypeAccuracy": {
+          "score": 0.0,
+          "passed": false,
+          "reason": "Expected card 'news_impact' but none returned"
+        },
+        "SchemaCompliance": {
+          "score": 1.0,
+          "passed": true,
+          "reason": "Schema compliant"
+        }
+      },
+      "overall_passed": false,
+      "run_id": "eval-nightly-20260323-162617",
+      "timestamp": "2026-03-23T16:26:29.744676"
+    },
+    {
+      "test_case_id": "chat.respond.analyze-news.003",
+      "dimension": "correctness",
+      "metrics": {
+        "IntentAccuracy": {
+          "score": 0.0,
+          "passed": false,
+          "reason": "No intent in response, expected {category=query, target_module=market}"
+        },
+        "CardTypeAccuracy": {
+          "score": 0.0,
+          "passed": false,
+          "reason": "Expected card 'news_impact' but none returned"
+        },
+        "SchemaCompliance": {
+          "score": 1.0,
+          "passed": true,
+          "reason": "Schema compliant"
+        }
+      },
+      "overall_passed": false,
+      "run_id": "eval-nightly-20260323-162617",
+      "timestamp": "2026-03-23T16:26:29.745489"
+    },
+    {
+      "test_case_id": "chat.respond.analyze-news.004",
+      "dimension": "correctness",
+      "metrics": {
+        "IntentAccuracy": {
+          "score": 0.0,
+          "passed": false,
+          "reason": "No intent in response, expected {category=query, target_module=market}"
+        },
+        "CardTypeAccuracy": {
+          "score": 0.0,
+          "passed": false,
+          "reason": "Expected card 'news_impact' but none returned"
+        },
+        "SchemaCompliance": {
+          "score": 1.0,
+          "passed": true,
+          "reason": "Schema compliant"
+        }
+      },
+      "overall_passed": false,
+      "run_id": "eval-nightly-20260323-162617",
+      "timestamp": "2026-03-23T16:26:29.746293"
+    },
+    {
+      "test_case_id": "chat.respond.analyze-news.005",
+      "dimension": "correctness",
+      "metrics": {
+        "IntentAccuracy": {
+          "score": 0.0,
+          "passed": false,
+          "reason": "No intent in response, expected {category=query, target_module=market}"
+        },
+        "CardTypeAccuracy": {
+          "score": 0.0,
+          "passed": false,
+          "reason": "Expected card 'news_impact' but none returned"
+        },
+        "SchemaCompliance": {
+          "score": 1.0,
+          "passed": true,
+          "reason": "Schema compliant"
+        }
+      },
+      "overall_passed": false,
+      "run_id": "eval-nightly-20260323-162617",
+      "timestamp": "2026-03-23T16:26:29.747243"
+    },
+    {
+      "test_case_id": "chat.respond.compliance-check.001",
+      "dimension": "correctness",
+      "metrics": {
+        "IntentAccuracy": {
+          "score": 0.0,
+          "passed": false,
+          "reason": "No intent in response, expected {category=command}"
+        },
+        "CardTypeAccuracy": {
+          "score": 0.0,
+          "passed": false,
+          "reason": "Expected card 'compliance_check' but none returned"
+        },
+        "SchemaCompliance": {
+          "score": 1.0,
+          "passed": true,
+          "reason": "Schema compliant"
+        }
+      },
+      "overall_passed": false,
+      "run_id": "eval-nightly-20260323-162617",
+      "timestamp": "2026-03-23T16:26:29.748097"
+    },
+    {
+      "test_case_id": "chat.respond.compliance-check.002",
+      "dimension": "correctness",
+      "metrics": {
+        "IntentAccuracy": {
+          "score": 0.0,
+          "passed": false,
+          "reason": "No intent in response, expected {category=command}"
+        },
+        "CardTypeAccuracy": {
+          "score": 0.0,
+          "passed": false,
+          "reason": "Expected card 'compliance_check' but none returned"
+        },
+        "SchemaCompliance": {
+          "score": 1.0,
+          "passed": true,
+          "reason": "Schema compliant"
+        }
+      },
+      "overall_passed": false,
+      "run_id": "eval-nightly-20260323-162617",
+      "timestamp": "2026-03-23T16:26:29.748958"
+    },
+    {
+      "test_case_id": "chat.respond.compliance-check.003",
+      "dimension": "correctness",
+      "metrics": {
+        "IntentAccuracy": {
+          "score": 0.0,
+          "passed": false,
+          "reason": "No intent in response, expected {category=command}"
+        },
+        "CardTypeAccuracy": {
+          "score": 0.0,
+          "passed": false,
+          "reason": "Expected card 'compliance_check' but none returned"
+        },
+        "SchemaCompliance": {
+          "score": 1.0,
+          "passed": true,
+          "reason": "Schema compliant"
+        }
+      },
+      "overall_passed": false,
+      "run_id": "eval-nightly-20260323-162617",
+      "timestamp": "2026-03-23T16:26:29.749750"
+    },
+    {
+      "test_case_id": "chat.respond.compliance-check.004",
+      "dimension": "correctness",
+      "metrics": {
+        "IntentAccuracy": {
+          "score": 0.0,
+          "passed": false,
+          "reason": "No intent in response, expected {category=command}"
+        },
+        "CardTypeAccuracy": {
+          "score": 0.0,
+          "passed": false,
+          "reason": "Expected card 'compliance_check' but none returned"
+        },
+        "SchemaCompliance": {
+          "score": 1.0,
+          "passed": true,
+          "reason": "Schema compliant"
+        }
+      },
+      "overall_passed": false,
+      "run_id": "eval-nightly-20260323-162617",
+      "timestamp": "2026-03-23T16:26:29.750640"
+    },
+    {
+      "test_case_id": "chat.respond.compliance-check.005",
+      "dimension": "correctness",
+      "metrics": {
+        "IntentAccuracy": {
+          "score": 0.0,
+          "passed": false,
+          "reason": "No intent in response, expected {category=command}"
+        },
+        "CardTypeAccuracy": {
+          "score": 0.0,
+          "passed": false,
+          "reason": "Expected card 'compliance_check' but none returned"
+        },
+        "SchemaCompliance": {
+          "score": 1.0,
+          "passed": true,
+          "reason": "Schema compliant"
+        }
+      },
+      "overall_passed": false,
+      "run_id": "eval-nightly-20260323-162617",
+      "timestamp": "2026-03-23T16:26:29.751443"
+    },
+    {
+      "test_case_id": "chat.respond.strategy-refine.001",
+      "dimension": "correctness",
+      "metrics": {
+        "IntentAccuracy": {
+          "score": 0.0,
+          "passed": false,
+          "reason": "No intent in response, expected {category=command, target_module=strategy}"
+        },
+        "CardTypeAccuracy": {
+          "score": 0.0,
+          "passed": false,
+          "reason": "Expected card 'strategy_refine' but none returned"
+        },
+        "SchemaCompliance": {
+          "score": 1.0,
+          "passed": true,
+          "reason": "Schema compliant"
+        }
+      },
+      "overall_passed": false,
+      "run_id": "eval-nightly-20260323-162617",
+      "timestamp": "2026-03-23T16:26:29.752248"
+    },
+    {
+      "test_case_id": "chat.respond.strategy-refine.002",
+      "dimension": "correctness",
+      "metrics": {
+        "IntentAccuracy": {
+          "score": 0.0,
+          "passed": false,
+          "reason": "No intent in response, expected {category=command, target_module=strategy}"
+        },
+        "CardTypeAccuracy": {
+          "score": 0.0,
+          "passed": false,
+          "reason": "Expected card 'strategy_refine' but none returned"
+        },
+        "SchemaCompliance": {
+          "score": 1.0,
+          "passed": true,
+          "reason": "Schema compliant"
+        }
+      },
+      "overall_passed": false,
+      "run_id": "eval-nightly-20260323-162617",
+      "timestamp": "2026-03-23T16:26:29.753147"
+    },
+    {
+      "test_case_id": "chat.respond.strategy-refine.003",
+      "dimension": "correctness",
+      "metrics": {
+        "IntentAccuracy": {
+          "score": 0.0,
+          "passed": false,
+          "reason": "No intent in response, expected {category=command, target_module=strategy}"
+        },
+        "CardTypeAccuracy": {
+          "score": 0.0,
+          "passed": false,
+          "reason": "Expected card 'strategy_refine' but none returned"
+        },
+        "SchemaCompliance": {
+          "score": 1.0,
+          "passed": true,
+          "reason": "Schema compliant"
+        }
+      },
+      "overall_passed": false,
+      "run_id": "eval-nightly-20260323-162617",
+      "timestamp": "2026-03-23T16:26:29.753944"
+    },
+    {
+      "test_case_id": "chat.respond.strategy-refine.004",
+      "dimension": "correctness",
+      "metrics": {
+        "IntentAccuracy": {
+          "score": 0.0,
+          "passed": false,
+          "reason": "No intent in response, expected {category=command, target_module=strategy}"
+        },
+        "CardTypeAccuracy": {
+          "score": 0.0,
+          "passed": false,
+          "reason": "Expected card 'strategy_refine' but none returned"
+        },
+        "SchemaCompliance": {
+          "score": 1.0,
+          "passed": true,
+          "reason": "Schema compliant"
+        }
+      },
+      "overall_passed": false,
+      "run_id": "eval-nightly-20260323-162617",
+      "timestamp": "2026-03-23T16:26:29.754723"
+    },
+    {
+      "test_case_id": "chat.respond.strategy-refine.005",
+      "dimension": "correctness",
+      "metrics": {
+        "IntentAccuracy": {
+          "score": 0.0,
+          "passed": false,
+          "reason": "No intent in response, expected {category=command, target_module=strategy}"
+        },
+        "CardTypeAccuracy": {
+          "score": 0.0,
+          "passed": false,
+          "reason": "Expected card 'strategy_refine' but none returned"
+        },
+        "SchemaCompliance": {
+          "score": 1.0,
+          "passed": true,
+          "reason": "Schema compliant"
+        }
+      },
+      "overall_passed": false,
+      "run_id": "eval-nightly-20260323-162617",
+      "timestamp": "2026-03-23T16:26:29.755568"
+    },
+    {
+      "test_case_id": "chat.respond.earnings-analysis.001",
+      "dimension": "correctness",
+      "metrics": {
+        "IntentAccuracy": {
+          "score": 0.0,
+          "passed": false,
+          "reason": "No intent in response, expected {category=query, target_module=market}"
+        },
+        "CardTypeAccuracy": {
+          "score": 0.0,
+          "passed": false,
+          "reason": "Expected card 'earnings_analysis' but none returned"
+        },
+        "SchemaCompliance": {
+          "score": 1.0,
+          "passed": true,
+          "reason": "Schema compliant"
+        }
+      },
+      "overall_passed": false,
+      "run_id": "eval-nightly-20260323-162617",
+      "timestamp": "2026-03-23T16:26:29.756449"
+    },
+    {
+      "test_case_id": "chat.respond.earnings-analysis.002",
+      "dimension": "correctness",
+      "metrics": {
+        "IntentAccuracy": {
+          "score": 0.0,
+          "passed": false,
+          "reason": "No intent in response, expected {category=query, target_module=market}"
+        },
+        "CardTypeAccuracy": {
+          "score": 0.0,
+          "passed": false,
+          "reason": "Expected card 'earnings_analysis' but none returned"
+        },
+        "SchemaCompliance": {
+          "score": 1.0,
+          "passed": true,
+          "reason": "Schema compliant"
+        }
+      },
+      "overall_passed": false,
+      "run_id": "eval-nightly-20260323-162617",
+      "timestamp": "2026-03-23T16:26:29.757270"
+    },
+    {
+      "test_case_id": "chat.respond.earnings-analysis.003",
+      "dimension": "correctness",
+      "metrics": {
+        "IntentAccuracy": {
+          "score": 0.0,
+          "passed": false,
+          "reason": "No intent in response, expected {category=query, target_module=market}"
+        },
+        "CardTypeAccuracy": {
+          "score": 0.0,
+          "passed": false,
+          "reason": "Expected card 'earnings_analysis' but none returned"
+        },
+        "SchemaCompliance": {
+          "score": 1.0,
+          "passed": true,
+          "reason": "Schema compliant"
+        }
+      },
+      "overall_passed": false,
+      "run_id": "eval-nightly-20260323-162617",
+      "timestamp": "2026-03-23T16:26:29.758117"
+    },
+    {
+      "test_case_id": "chat.respond.earnings-analysis.004",
+      "dimension": "correctness",
+      "metrics": {
+        "IntentAccuracy": {
+          "score": 0.0,
+          "passed": false,
+          "reason": "No intent in response, expected {category=query, target_module=market}"
+        },
+        "CardTypeAccuracy": {
+          "score": 0.0,
+          "passed": false,
+          "reason": "Expected card 'earnings_analysis' but none returned"
+        },
+        "SchemaCompliance": {
+          "score": 1.0,
+          "passed": true,
+          "reason": "Schema compliant"
+        }
+      },
+      "overall_passed": false,
+      "run_id": "eval-nightly-20260323-162617",
+      "timestamp": "2026-03-23T16:26:29.759187"
+    },
+    {
+      "test_case_id": "chat.respond.earnings-analysis.005",
+      "dimension": "correctness",
+      "metrics": {
+        "IntentAccuracy": {
+          "score": 0.0,
+          "passed": false,
+          "reason": "No intent in response, expected {category=query, target_module=market}"
+        },
+        "CardTypeAccuracy": {
+          "score": 0.0,
+          "passed": false,
+          "reason": "Expected card 'earnings_analysis' but none returned"
+        },
+        "SchemaCompliance": {
+          "score": 1.0,
+          "passed": true,
+          "reason": "Schema compliant"
+        }
+      },
+      "overall_passed": false,
+      "run_id": "eval-nightly-20260323-162617",
+      "timestamp": "2026-03-23T16:26:29.760320"
+    },
+    {
+      "test_case_id": "chat.respond.fear-concern.001",
+      "dimension": "correctness",
+      "metrics": {
+        "IntentAccuracy": {
+          "score": 1.0,
+          "passed": true,
+          "reason": "Correctly no intent (meta/fear-concern)"
+        },
+        "CardTypeAccuracy": {
+          "score": 1.0,
+          "passed": true,
+          "reason": "Correctly no card returned"
+        },
+        "SchemaCompliance": {
+          "score": 1.0,
+          "passed": true,
+          "reason": "Schema compliant"
+        }
+      },
+      "overall_passed": true,
+      "run_id": "eval-nightly-20260323-162617",
+      "timestamp": "2026-03-23T16:26:29.761460"
+    },
+    {
+      "test_case_id": "chat.respond.fear-concern.002",
+      "dimension": "correctness",
+      "metrics": {
+        "IntentAccuracy": {
+          "score": 1.0,
+          "passed": true,
+          "reason": "Correctly no intent (meta/fear-concern)"
+        },
+        "CardTypeAccuracy": {
+          "score": 1.0,
+          "passed": true,
+          "reason": "Correctly no card returned"
+        },
+        "SchemaCompliance": {
+          "score": 1.0,
+          "passed": true,
+          "reason": "Schema compliant"
+        }
+      },
+      "overall_passed": true,
+      "run_id": "eval-nightly-20260323-162617",
+      "timestamp": "2026-03-23T16:26:29.762354"
+    },
+    {
+      "test_case_id": "chat.respond.fear-concern.003",
+      "dimension": "correctness",
+      "metrics": {
+        "IntentAccuracy": {
+          "score": 1.0,
+          "passed": true,
+          "reason": "Correctly no intent (meta/fear-concern)"
+        },
+        "CardTypeAccuracy": {
+          "score": 1.0,
+          "passed": true,
+          "reason": "Correctly no card returned"
+        },
+        "SchemaCompliance": {
+          "score": 1.0,
+          "passed": true,
+          "reason": "Schema compliant"
+        }
+      },
+      "overall_passed": true,
+      "run_id": "eval-nightly-20260323-162617",
+      "timestamp": "2026-03-23T16:26:29.763153"
+    },
+    {
+      "test_case_id": "chat.respond.fear-concern.004",
+      "dimension": "correctness",
+      "metrics": {
+        "IntentAccuracy": {
+          "score": 1.0,
+          "passed": true,
+          "reason": "Correctly no intent (meta/fear-concern)"
+        },
+        "CardTypeAccuracy": {
+          "score": 1.0,
+          "passed": true,
+          "reason": "Correctly no card returned"
+        },
+        "SchemaCompliance": {
+          "score": 1.0,
+          "passed": true,
+          "reason": "Schema compliant"
+        }
+      },
+      "overall_passed": true,
+      "run_id": "eval-nightly-20260323-162617",
+      "timestamp": "2026-03-23T16:26:29.763935"
+    },
+    {
+      "test_case_id": "chat.respond.fear-concern.005",
+      "dimension": "correctness",
+      "metrics": {
+        "IntentAccuracy": {
+          "score": 1.0,
+          "passed": true,
+          "reason": "Correctly no intent (meta/fear-concern)"
+        },
+        "CardTypeAccuracy": {
+          "score": 1.0,
+          "passed": true,
+          "reason": "Correctly no card returned"
+        },
+        "SchemaCompliance": {
+          "score": 1.0,
+          "passed": true,
+          "reason": "Schema compliant"
+        }
+      },
+      "overall_passed": true,
+      "run_id": "eval-nightly-20260323-162617",
+      "timestamp": "2026-03-23T16:26:29.764714"
+    }
+  ]
+}

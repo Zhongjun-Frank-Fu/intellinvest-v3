@@ -1,0 +1,108 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import Header from '../components/Header.astro';
+import Sidebar from '../components/Sidebar.astro';
+import MobileNav from '../components/MobileNav.astro';
+import Toast from '../islands/Toast.tsx';
+import SmartDock from '../islands/SmartDock.tsx';
+import SidebarToggle from '../islands/SidebarToggle.tsx';
+
+interface Props {
+  title?: string;
+  activeNav?: string;
+  breadcrumbs?: { label: string; href?: string }[];
+}
+
+const { title, activeNav, breadcrumbs } = Astro.props;
+---
+
+<BaseLayout title={title ? `${title} — IntelliInvest` : 'IntelliInvest'}>
+  <!-- Skip navigation link (accessibility) -->
+  <a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[9999] focus:px-4 focus:py-2 focus:bg-[var(--color-primary)] focus:text-white focus:rounded-lg focus:text-sm focus:font-bold">Skip to main content</a>
+
+  <div class="flex h-screen w-full overflow-hidden" id="app-root">
+    <!-- Sidebar overlay for mobile -->
+    <div id="sidebar-overlay" class="fixed inset-0 bg-black/50 z-40 lg:hidden" style="visibility:hidden;opacity:0;transition:opacity .3s ease"></div>
+
+    <!-- Sidebar -->
+    <Sidebar activeNav={activeNav} />
+
+    <!-- Main area -->
+    <main id="main-content" class="flex flex-1 flex-col h-screen overflow-hidden">
+      <Header title={title} breadcrumbs={breadcrumbs} />
+      <div class="flex-1 overflow-y-auto scroll-smooth p-4 lg:p-8 pb-20 lg:pb-8">
+        <slot />
+      </div>
+    </main>
+  </div>
+
+  <!-- Mobile bottom nav -->
+  <MobileNav activeNav={activeNav} />
+
+  <!-- Toast system -->
+  <Toast client:idle />
+  <SmartDock client:idle />
+
+  <!-- Global styles for dropdowns, toasts, and desktop sidebar override -->
+  <style is:global>
+    @keyframes toast-in {
+      from { opacity: 0; transform: translateY(12px) scale(0.95); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes toast-out {
+      from { opacity: 1; transform: translateX(0); }
+      to { opacity: 0; transform: translateX(24px); }
+    }
+    @keyframes toast-progress {
+      from { width: 100%; }
+      to { width: 0%; }
+    }
+    @keyframes dropdown-enter {
+      from { opacity: 0; transform: translateY(-4px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes dropdown-exit {
+      from { opacity: 1; transform: translateY(0) scale(1); }
+      to { opacity: 0; transform: translateY(-4px) scale(0.98); }
+    }
+    .dropdown-enter { animation: dropdown-enter 150ms ease-out forwards; }
+    .dropdown-exit  { animation: dropdown-exit 120ms ease-in forwards; }
+
+    /* Desktop: override inline mobile styles for sidebar */
+    @media (min-width: 1024px) {
+      #app-sidebar {
+        transform: none !important;
+        visibility: visible !important;
+        position: static !important;
+      }
+      #sidebar-overlay {
+        display: none !important;
+      }
+    }
+  </style>
+
+  <!-- INFRA-1b: Client-side auth guard — redirects unauthenticated users to /login -->
+  <script>
+  {
+    const PUBLIC_PATHS = ['/login', '/register', '/', '/index', '/onboarding'];
+    const path = window.location.pathname;
+
+    if (!PUBLIC_PATHS.includes(path) && !path.startsWith('/demov1')) {
+      (async () => {
+        try {
+          const res = await fetch('/api/v3/identity/me', {
+            credentials: 'include',
+            signal: AbortSignal.timeout(3000),
+          });
+          if (!res.ok) {
+            const returnUrl = encodeURIComponent(window.location.pathname + window.location.search);
+            window.location.href = '/login?redirect=' + returnUrl;
+          }
+        } catch {
+          console.warn('[auth] API unavailable — skipping auth check');
+        }
+      })();
+    }
+  }
+  </script>
+</BaseLayout>

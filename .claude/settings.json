@@ -1,0 +1,78 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "echo 'BLOCKED: Do not edit .env files directly. Use .env.example as template.' && exit 1",
+            "description": "Block editing .env files to prevent leaking secrets",
+            "condition": "echo \"$CLAUDE_FILE_PATH\" | grep -qE '\\.env(\\.local|\\.production)?$'"
+          },
+          {
+            "type": "command",
+            "command": "echo 'BLOCKED: Lock files must not be edited directly. Run pnpm install instead.' && exit 1",
+            "description": "Block editing lock files",
+            "condition": "echo \"$CLAUDE_FILE_PATH\" | grep -qE '(pnpm-lock\\.yaml|package-lock\\.json|yarn\\.lock)$'"
+          },
+          {
+            "type": "command",
+            "command": "echo 'BLOCKED: Schema files are generated from JSON Schema. Edit packages/contracts/schemas/domain/ and run /drizzle-gen instead.' && exit 1",
+            "description": "Block direct edits to generated Drizzle schema files (use /drizzle-gen)",
+            "condition": "echo \"$CLAUDE_FILE_PATH\" | grep -qE 'packages/domain/src/schema/[^/]+\\.ts$' && ! echo \"$CLAUDE_FILE_PATH\" | grep -qE 'schema/index\\.ts$'"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "npx prettier --write \"$CLAUDE_FILE_PATH\"",
+            "description": "Auto-format edited files with Prettier",
+            "condition": "test \"$CLAUDE_FILE_PATH\" != '' && echo \"$CLAUDE_FILE_PATH\" | grep -qE '\\.(md|json|ts|tsx|js|jsx|yaml|yml|css|html|astro)$'"
+          },
+          {
+            "type": "command",
+            "command": "bash .claude/scripts/check-ref-integrity.sh \"$CLAUDE_FILE_PATH\"",
+            "description": "Check cross-reference integrity after editing docs",
+            "condition": "echo \"$CLAUDE_FILE_PATH\" | grep -q 'docs/.*\\.md'"
+          },
+          {
+            "type": "command",
+            "command": "cd \"$(git rev-parse --show-toplevel)\" && PKG=$(echo \"$CLAUDE_FILE_PATH\" | sed 's|.*\\(packages/[^/]*\\).*|\\1|;s|.*\\(apps/[^/]*\\).*|\\1|') && pnpm --filter \"./$PKG\" run test 2>&1 | tail -8",
+            "description": "Auto-run related package tests after editing source",
+            "condition": "echo \"$CLAUDE_FILE_PATH\" | grep -qE '(packages|apps)/[^/]+/src/.*\\.tsx?$' && ! echo \"$CLAUDE_FILE_PATH\" | grep -qE '\\.test\\.tsx?$'"
+          },
+          {
+            "type": "command",
+            "command": "cd \"$(git rev-parse --show-toplevel)\" && node packages/contracts/scripts/compile-validators.mjs 2>&1 | tail -3",
+            "description": "Auto-compile contract validators after editing JSON schemas",
+            "condition": "echo \"$CLAUDE_FILE_PATH\" | grep -qE 'packages/contracts/schemas/.*\\.schema\\.json$'"
+          },
+          {
+            "type": "command",
+            "command": "cd \"$(git rev-parse --show-toplevel)\" && npx tsc --noEmit --pretty 2>&1 | tail -20",
+            "description": "Auto-typecheck after editing TypeScript files",
+            "condition": "echo \"$CLAUDE_FILE_PATH\" | grep -qE '\\.(ts|tsx)$'"
+          },
+          {
+            "type": "command",
+            "command": "cd \"$(git rev-parse --show-toplevel)\" && npx eslint --fix \"$CLAUDE_FILE_PATH\" 2>&1 | tail -5 || true",
+            "description": "Auto-fix ESLint issues after editing TypeScript files",
+            "condition": "echo \"$CLAUDE_FILE_PATH\" | grep -qE '\\.(ts|tsx)$'"
+          },
+          {
+            "type": "command",
+            "command": "cd \"$(git rev-parse --show-toplevel)/apps/web\" && npx astro check 2>&1 | tail -5 || true",
+            "description": "Auto-check Astro build after editing .astro files",
+            "condition": "echo \"$CLAUDE_FILE_PATH\" | grep -qE '\\.astro$'"
+          }
+        ]
+      }
+    ]
+  }
+}

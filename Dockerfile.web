@@ -1,0 +1,23 @@
+# ADR-001: Web frontend Docker image (Astro SSG)
+FROM node:20-alpine AS base
+RUN corepack enable && corepack prepare pnpm@latest --activate
+WORKDIR /app
+
+# Install dependencies
+FROM base AS deps
+COPY pnpm-lock.yaml pnpm-workspace.yaml package.json ./
+COPY packages/config/package.json packages/config/
+COPY packages/contracts/package.json packages/contracts/
+COPY apps/web/package.json apps/web/
+RUN pnpm install --frozen-lockfile --prod=false
+
+# Build
+FROM deps AS build
+COPY . .
+RUN pnpm --filter @intellinvest/web build
+
+# Serve static files
+FROM nginx:alpine AS runtime
+COPY --from=build /app/apps/web/dist /usr/share/nginx/html
+EXPOSE 4321
+CMD ["nginx", "-g", "daemon off;"]

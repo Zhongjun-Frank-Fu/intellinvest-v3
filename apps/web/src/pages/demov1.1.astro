@@ -1,0 +1,148 @@
+---
+import DemoV1Layout from '../layouts/DemoV1Layout.astro';
+import AiRecommendation from '../components/AiRecommendation.astro';
+import { mockStats, mockTasks, mockExecutionIntents } from '../lib/mock-data';
+
+const pendingIntents = mockExecutionIntents.filter(e => e.status === 'proposed');
+const pendingTaskCount = mockTasks.filter(t => t.status === 'pending').length;
+---
+
+<DemoV1Layout title="Dashboard" activeTab="cabin" activeNav="dashboard">
+  <div class="p-4 lg:p-8 page-enter">
+    <div class="flex flex-col lg:flex-row gap-6 max-w-7xl mx-auto">
+      <div class="flex-1 flex flex-col gap-6">
+        <!-- Reminder Banners -->
+        {pendingIntents.length > 0 && (
+          <div class="rounded-xl border border-[var(--color-warning)]/30 bg-[var(--color-warning)]/5 p-4 flex items-center gap-3 banner-enter" id="intent-banner">
+            <div class="w-10 h-10 rounded-full bg-[var(--color-warning)]/10 flex items-center justify-center flex-shrink-0">
+              <span class="material-symbols-outlined text-[var(--color-warning)] text-xl">gavel</span>
+            </div>
+            <div class="flex-1 min-w-0">
+              <p class="text-sm font-semibold text-[var(--color-heading)]">
+                {pendingIntents.length} execution intent{pendingIntents.length > 1 ? 's' : ''} awaiting approval
+              </p>
+              <p class="text-xs text-[var(--color-text-muted)] mt-0.5">
+                {pendingIntents.map(i => `${i.intent_type.toUpperCase()} ${i.quantity} ${i.symbol}`).join(' · ')}
+              </p>
+            </div>
+            <a href="/demov1.1-conduct" class="px-3 py-1.5 bg-[var(--color-warning)] text-[var(--color-text-inverse,#000)] rounded-lg text-xs font-bold hover:opacity-90 transition-colors no-underline flex items-center gap-1 btn-press flex-shrink-0">
+              <span data-i18n="dash.review_btn">Review</span> <span class="material-symbols-outlined text-sm">arrow_forward</span>
+            </a>
+            <button onclick="document.getElementById('intent-banner').style.display='none'" class="text-[var(--color-text-muted)] hover:text-[var(--color-heading)] transition-colors flex-shrink-0 btn-press" aria-label="Dismiss">
+              <span class="material-symbols-outlined text-base">close</span>
+            </button>
+          </div>
+        )}
+
+        <!-- Stats Row -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 stagger">
+          <a href="/demov1.1-strategies" class="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-5 fade-up stat-card no-underline hover:border-[var(--color-primary)]/40 transition-colors block">
+            <p class="text-xs text-[var(--color-text-muted)]" data-i18n="dash.active_strategies">Active Strategies</p>
+            <div class="flex items-baseline gap-2 mt-1">
+              <p class="text-2xl font-bold text-[var(--color-heading)] count-up" data-count-target={mockStats.activeStrategies}>{mockStats.activeStrategies}</p>
+              <span class="text-xs font-medium text-[var(--color-accent)] bg-[var(--color-accent)]/10 px-2 py-0.5 rounded" data-i18n="dash.active">active</span>
+            </div>
+          </a>
+          <a href="/demov1.1-tasks" class="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-5 fade-up stat-card no-underline hover:border-[var(--color-primary)]/40 transition-colors block">
+            <p class="text-xs text-[var(--color-text-muted)]" data-i18n="dash.todays_tasks">Today's Tasks</p>
+            <div class="flex items-baseline gap-2 mt-1">
+              <p class="text-2xl font-bold text-[var(--color-heading)] count-up" data-count-target={mockStats.completedTasks}>{mockStats.completedTasks}</p>
+              <span class="text-xs text-[var(--color-text-muted)]">/ {mockStats.totalTasks}</span>
+              {pendingTaskCount > 0 && (
+                <span class="text-[10px] font-medium text-[var(--color-warning)] bg-[var(--color-warning)]/10 px-1.5 py-0.5 rounded">{pendingTaskCount} <span data-i18n="dash.pending">pending</span></span>
+              )}
+            </div>
+          </a>
+          <a href="/demov1.1-portfolio" class="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-5 fade-up stat-card no-underline hover:border-[var(--color-primary)]/40 transition-colors block">
+            <p class="text-xs text-[var(--color-text-muted)]" data-i18n="dash.portfolio_value">Portfolio Value</p>
+            <div class="flex items-baseline gap-2 mt-1">
+              <p class="text-2xl font-bold text-[var(--color-heading)] count-up" data-count-target={mockStats.portfolioValue} data-count-prefix="$" data-count-decimals="2">{`$${mockStats.portfolioValue.toLocaleString('en-US', { minimumFractionDigits: 2 })}`}</p>
+              <span class="text-xs font-medium text-[var(--color-accent)]">+{mockStats.portfolioChange}%</span>
+            </div>
+          </a>
+        </div>
+
+        <!-- Today's Tasks -->
+        <div class="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-6">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-lg font-semibold text-[var(--color-heading)]" data-i18n="dash.todays_tasks">Today's Tasks</h3>
+            <a href="/demov1.1-tasks" class="text-xs text-[var(--color-primary)] font-medium hover:text-[var(--color-heading)] transition-colors flex items-center gap-1 btn-press link-slide"><span data-i18n="dash.view_all">View All</span> <span class="material-symbols-outlined text-sm">arrow_forward</span></a>
+          </div>
+          <div class="flex items-center gap-3 mb-5">
+            <div class="flex-1 h-2 bg-[var(--color-surface-inset)] rounded-full overflow-hidden">
+              <div class="h-full bg-[var(--color-primary)] rounded-full progress-bar" style={`width: ${(mockStats.completedTasks / mockStats.totalTasks) * 100}%`}></div>
+            </div>
+            <span class="text-xs text-[var(--color-text-muted)] font-medium">{mockStats.completedTasks}/{mockStats.totalTasks}</span>
+          </div>
+          <div class="space-y-2 stagger">
+            {mockTasks.slice(0, 5).map((task) => (
+              <div class="flex items-center justify-between p-3 rounded-lg bg-[var(--color-surface-inset)] border border-[var(--color-border)] row-hover">
+                <div class="flex items-center gap-3">
+                  <span class:list={[
+                    'material-symbols-outlined text-lg',
+                    task.status === 'completed' ? 'text-[var(--color-accent)]' :
+                    task.status === 'skipped' ? 'text-[var(--color-text-muted)]' : 'text-[var(--color-text-muted)]',
+                  ]}>
+                    {task.status === 'completed' ? 'check_circle' : task.status === 'skipped' ? 'remove_circle_outline' : 'radio_button_unchecked'}
+                  </span>
+                  <div>
+                    <p class:list={['text-sm font-medium', task.status === 'completed' ? 'text-[var(--color-text-muted)] line-through' : 'text-[var(--color-heading)]']}>{task.title}</p>
+                    <span class="text-[10px] text-[var(--color-primary)] bg-[var(--color-primary)]/10 px-1.5 py-0.5 rounded font-medium">{task.task_type}</span>
+                  </div>
+                </div>
+                {task.status === 'pending' && (
+                  <div class="flex gap-2" data-task-actions>
+                    <button data-action="done" class="px-3 py-1 text-xs font-medium bg-[var(--color-accent)] text-white rounded hover:opacity-90 transition-colors btn-press btn-glow-accent" data-i18n="task.done_btn">Done</button>
+                    <button data-action="skip" class="px-3 py-1 text-xs font-medium border border-[var(--color-border-hover)] text-[var(--color-text-muted)] rounded hover:text-[var(--color-heading)] transition-colors btn-press" data-i18n="task.skip_btn">Skip</button>
+                  </div>
+                )}
+                {task.status !== 'pending' && (
+                  <span class="text-[10px] text-[var(--color-text-muted)]">{task.status}</span>
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Sidebar -->
+      <aside class="w-full lg:w-80 flex-shrink-0 flex flex-col gap-6">
+        <div class="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-6 text-center">
+          <div class="w-20 h-20 mx-auto rounded-full border-4 border-[var(--color-accent)] flex items-center justify-center mb-3">
+            <div class="text-center">
+              <span class="text-xl font-bold text-[var(--color-accent)]">{mockStats.portfolioHealth}</span>
+              <p class="text-[8px] text-[var(--color-text-muted)] uppercase font-bold" data-i18n="dash.score">Score</p>
+            </div>
+          </div>
+          <h3 class="text-base font-semibold text-[var(--color-heading)]" data-i18n="dash.portfolio_health">Portfolio Health</h3>
+          <p class="text-xs text-[var(--color-text-muted)] mt-1" data-i18n="dash.health_desc">Performing well, but shows signs of over-concentration.</p>
+          <a href="/demov1.1-chat?intent=rebalance&from=dashboard" class="mt-3 pt-3 border-t border-[var(--color-border)] flex items-center gap-2 no-underline hover:opacity-80 transition-opacity">
+            <span class="material-symbols-outlined text-sm text-[var(--color-warning)]">warning</span>
+            <p class="text-[10px] text-[var(--color-warning)] font-medium"><span data-i18n="dash.tech_rebalance">Tech allocation at 37.5% — consider rebalancing</span> <span class="material-symbols-outlined text-xs align-middle">arrow_forward</span></p>
+          </a>
+        </div>
+        <AiRecommendation page="dashboard" />
+      </aside>
+    </div>
+  </div>
+<script>
+  document.querySelectorAll('[data-task-actions]').forEach((actions) => {
+    actions.addEventListener('click', (e) => {
+      const btn = (e.target as HTMLElement).closest('button[data-action]') as HTMLButtonElement | null;
+      if (!btn) return;
+      const isDone = btn.dataset.action === 'done';
+      const row = actions.parentElement!;
+      const icon = row.querySelector('.material-symbols-outlined')!;
+      const title = row.querySelector('p')!;
+      icon.textContent = isDone ? 'check_circle' : 'remove_circle_outline';
+      icon.className = `material-symbols-outlined text-lg ${isDone ? 'text-[var(--color-accent)]' : 'text-[var(--color-text-muted)]'}`;
+      title.classList.add('line-through', 'text-[var(--color-text-muted)]');
+      title.classList.remove('text-[var(--color-heading)]');
+      actions.innerHTML = `<span class="text-[10px] ${isDone ? 'text-[var(--color-accent)]' : 'text-[var(--color-text-muted)]'}">${isDone ? 'completed' : 'skipped'}</span>`;
+      const _t = (window as any).__t__;
+      const msg = isDone ? (_t?.('dash.task_completed') ?? 'Task completed!') : (_t?.('dash.task_skipped') ?? 'Task skipped');
+      (window as any).showToast?.(msg, isDone ? 'success' : 'info');
+    });
+  });
+</script>
+</DemoV1Layout>

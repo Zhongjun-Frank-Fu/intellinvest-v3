@@ -1,0 +1,132 @@
+{
+  "v": "sprint3",
+  "total": 117,
+  "passed": 117,
+  "rate": 100.0,
+  "by_intent": {
+    "greeting": {
+      "p": 5,
+      "t": 5
+    },
+    "general-help": {
+      "p": 5,
+      "t": 5
+    },
+    "thanks": {
+      "p": 5,
+      "t": 5
+    },
+    "education": {
+      "p": 5,
+      "t": 5
+    },
+    "analyze-stock": {
+      "p": 5,
+      "t": 5
+    },
+    "market-analysis": {
+      "p": 5,
+      "t": 5
+    },
+    "generate-strategy": {
+      "p": 5,
+      "t": 5
+    },
+    "goal-setting": {
+      "p": 5,
+      "t": 5
+    },
+    "portfolio-review": {
+      "p": 5,
+      "t": 5
+    },
+    "risk-analysis": {
+      "p": 5,
+      "t": 5
+    },
+    "rebalance": {
+      "p": 5,
+      "t": 5
+    },
+    "generate-tasks": {
+      "p": 5,
+      "t": 5
+    },
+    "generate-report": {
+      "p": 5,
+      "t": 5
+    },
+    "analyze-news": {
+      "p": 5,
+      "t": 5
+    },
+    "compliance-check": {
+      "p": 5,
+      "t": 5
+    },
+    "strategy-refine": {
+      "p": 5,
+      "t": 5
+    },
+    "earnings-analysis": {
+      "p": 5,
+      "t": 5
+    },
+    "fear-concern": {
+      "p": 5,
+      "t": 5
+    },
+    "comparison": {
+      "p": 3,
+      "t": 3
+    },
+    "today-tasks": {
+      "p": 4,
+      "t": 4
+    },
+    "goal-progress": {
+      "p": 3,
+      "t": 3
+    },
+    "report-list": {
+      "p": 3,
+      "t": 3
+    },
+    "dividend-analysis": {
+      "p": 3,
+      "t": 3
+    },
+    "etf-analysis": {
+      "p": 3,
+      "t": 3
+    },
+    "chart-candlestick": {
+      "p": 1,
+      "t": 1
+    },
+    "chart-ohlc": {
+      "p": 1,
+      "t": 1
+    },
+    "chart-renko": {
+      "p": 1,
+      "t": 1
+    },
+    "chart-heikin-ashi": {
+      "p": 1,
+      "t": 1
+    },
+    "chart-footprint": {
+      "p": 1,
+      "t": 1
+    },
+    "chart-kagi": {
+      "p": 1,
+      "t": 1
+    },
+    "allocation-review": {
+      "p": 2,
+      "t": 2
+    }
+  }
+}

@@ -1,0 +1,440 @@
+---
+import SidebarToggle from '../islands/SidebarToggle.tsx';
+import ThemeToggle from '../islands/ThemeToggle.tsx';
+import Breadcrumb from '../components/Breadcrumb.astro';
+
+interface Props {
+  title?: string;
+  breadcrumbs?: { label: string; href?: string }[];
+}
+
+const { title = 'Dashboard', breadcrumbs } = Astro.props;
+
+const mockNotifications = [
+  { icon: 'trending_up',  color: '#10b981', title: 'Strategy updated',       description: 'AI rebalanced your Growth portfolio',  time: '2 min ago',  href: '/strategies', read: false },
+  { icon: 'gavel',        color: '#f59e0b', title: 'Trade pending approval', description: 'AAPL buy order requires your review',   time: '15 min ago', href: '/execution',  read: false },
+  { icon: 'check_circle', color: '#3b82f6', title: 'Report ready',          description: 'Weekly performance report is available', time: '1 hr ago',   href: '/reports',    read: true },
+];
+const unreadCount = mockNotifications.filter(n => !n.read).length;
+---
+
+<header class="flex items-center justify-between px-4 lg:px-8 py-3 border-b border-[var(--color-border)] bg-[var(--color-surface-alt)]/95 backdrop-blur-sm sticky top-0 z-10 gap-3">
+  <!-- Left: toggle + title + breadcrumbs + clock -->
+  <div class="flex items-center gap-3 min-w-0">
+    <SidebarToggle client:idle />
+    <div class="flex flex-col gap-0.5 min-w-0 hidden sm:flex">
+      <h2 class="text-lg font-bold text-[var(--color-heading)] tracking-tight">{title}</h2>
+      {breadcrumbs && breadcrumbs.length > 0 ? (
+        <Breadcrumb items={breadcrumbs} />
+      ) : (
+        <div id="header-status-bar" class="flex items-center gap-2 text-xs text-[var(--color-text-muted)]">
+          <span class="flex items-center gap-1">
+            <span class="w-1.5 h-1.5 rounded-full bg-[var(--color-accent)] animate-pulse"></span>
+            <span id="live-clock"></span>
+          </span>
+          <span class="w-1 h-1 rounded-full bg-[var(--color-border-muted)]"></span>
+          <span class="flex items-center gap-1 text-[var(--color-accent)]">
+            <span class="material-symbols-outlined text-sm">check_circle</span>
+            Synced
+          </span>
+        </div>
+      )}
+    </div>
+  </div>
+
+  <!-- Right: search + theme + notifications + user -->
+  <div class="flex items-center gap-3">
+    <!-- Search with command palette -->
+    <div class="relative hidden md:flex items-center justify-end w-48 overflow-visible" id="search-wrapper">
+      <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-[var(--color-text-muted)] text-lg pointer-events-none z-[3]" id="search-icon" style="transition: left 250ms cubic-bezier(0.4,0,0.2,1), color 200ms ease">search</span>
+      <input
+        id="search-input"
+        type="search"
+        placeholder="Search..."
+        aria-label="Search pages and actions"
+        autocomplete="off"
+        class="w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] pl-9 pr-14 py-1.5 text-sm text-[var(--color-text)] placeholder:text-[var(--color-text-muted)] focus:border-[var(--color-primary)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]"
+        style="transition: min-width 250ms cubic-bezier(0.4, 0, 0.2, 1), border-color 200ms ease, box-shadow 200ms ease"
+      />
+      <kbd class="absolute right-2.5 top-1/2 -translate-y-1/2 text-[9px] font-mono text-[var(--color-text-muted)] bg-[var(--color-surface-inset)] border border-[var(--color-border)] rounded px-1.5 py-0.5 pointer-events-none" id="search-kbd" style="transition: opacity 150ms ease">⌘K</kbd>
+      <!-- Search results dropdown -->
+      <div id="search-dropdown" class="hidden absolute right-0 top-full mt-1.5 w-80 max-h-96 overflow-y-auto rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] shadow-2xl z-60" style="opacity:0; transform: translateY(-4px) scale(0.98); transition: opacity 180ms ease-out, transform 180ms ease-out">
+        <div id="search-results" class="py-1"></div>
+        <div id="search-empty" class="hidden px-4 py-6 text-center">
+          <span class="material-symbols-outlined text-2xl text-[var(--color-text-muted)] mb-1">search_off</span>
+          <p class="text-xs text-[var(--color-text-muted)]">No results found</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Theme toggle -->
+    <ThemeToggle client:idle />
+
+    <!-- Notification bell with dropdown -->
+    <div class="relative" id="notif-wrapper">
+      <button
+        aria-label={`Notifications — ${unreadCount} unread`}
+        aria-expanded="false"
+        aria-controls="notif-dropdown"
+        id="notif-btn"
+        class="relative rounded-lg p-2 text-[var(--color-text-muted)] hover:bg-[var(--color-surface)] hover:text-[var(--color-heading)] transition-colors focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] focus-visible:outline-none"
+      >
+        <span class="material-symbols-outlined text-xl" id="notif-bell-icon">notifications</span>
+        {unreadCount > 0 && (
+          <span class="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] flex items-center justify-center rounded-full bg-[var(--color-danger)] text-white text-[9px] font-bold px-1">{unreadCount}</span>
+        )}
+      </button>
+      <div id="notif-dropdown" role="region" aria-label="Notifications" class="hidden absolute right-0 top-full mt-2 w-80 max-w-[calc(100vw-2rem)] rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] shadow-2xl z-60 overflow-hidden">
+        <div class="px-4 py-3 border-b border-[var(--color-border)] flex items-center justify-between">
+          <p class="text-sm font-semibold text-[var(--color-heading)]">Notifications</p>
+          <button onclick="document.querySelectorAll('.notif-unread-dot').forEach(d=>d.remove());this.remove();window.showToast&&window.showToast('All marked as read','info')" class="text-[10px] font-medium text-[var(--color-primary)] hover:underline">Mark all read</button>
+        </div>
+        <div class="max-h-72 overflow-y-auto divide-y divide-[var(--color-border)]" id="notif-list">
+          {mockNotifications.map((n) => (
+            <a href={n.href} class="flex gap-3 px-4 py-3 hover:bg-[var(--color-surface-inset)] transition-colors no-underline group">
+              <div class="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0" style={`background: ${n.color}15`}>
+                <span class="material-symbols-outlined text-sm" style={`color: ${n.color}`}>{n.icon}</span>
+              </div>
+              <div class="flex-1 min-w-0">
+                <div class="flex items-start gap-2">
+                  <p class:list={['text-xs font-medium truncate', !n.read ? 'text-[var(--color-heading)]' : 'text-[var(--color-text-muted)]']}>{n.title}</p>
+                  {!n.read && <span class="notif-unread-dot w-1.5 h-1.5 rounded-full bg-[var(--color-primary)] flex-shrink-0 mt-1.5"></span>}
+                </div>
+                <p class="text-[10px] text-[var(--color-text-muted)] truncate mt-0.5">{n.description}</p>
+                <p class="text-[9px] text-[var(--color-text-faint,var(--color-text-muted))] mt-0.5">{n.time}</p>
+              </div>
+            </a>
+          ))}
+        </div>
+        <div class="px-4 py-2.5 border-t border-[var(--color-border)] text-center">
+          <a href="/activity" class="text-[10px] font-medium text-[var(--color-primary)] hover:underline no-underline">View all activity</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- User avatar + menu -->
+    <div class="relative" id="user-wrapper">
+      <button id="user-btn" class="flex items-center gap-2 rounded-lg p-1 hover:bg-[var(--color-surface)] transition-colors focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] focus-visible:outline-none" aria-label="User menu" aria-expanded="false" aria-controls="user-dropdown">
+        <div class="h-8 w-8 rounded-full bg-gradient-to-br from-[var(--color-primary)] to-[var(--color-secondary)] flex items-center justify-center text-white font-bold text-[10px] shadow-sm">
+          DU
+        </div>
+        <span class="material-symbols-outlined text-sm text-[var(--color-text-muted)] hidden sm:block transition-transform duration-200" id="user-chevron">expand_more</span>
+      </button>
+      <div id="user-dropdown" class="hidden absolute right-0 top-full mt-2 w-56 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] shadow-2xl z-60 overflow-hidden">
+        <div class="px-4 py-3 border-b border-[var(--color-border)]">
+          <p class="text-sm font-semibold text-[var(--color-heading)]">Demo User</p>
+          <p class="text-[10px] text-[var(--color-text-muted)] mt-0.5">demo@intellinvest.app</p>
+        </div>
+        <div class="py-1">
+          <a href="/settings" class="flex items-center gap-2.5 px-4 py-2 text-xs text-[var(--color-text)] hover:bg-[var(--color-surface-inset)] transition-colors no-underline">
+            <span class="material-symbols-outlined text-base text-[var(--color-text-muted)]">settings</span>
+            Settings
+          </a>
+          <a href="/settings" class="flex items-center gap-2.5 px-4 py-2 text-xs text-[var(--color-text)] hover:bg-[var(--color-surface-inset)] transition-colors no-underline">
+            <span class="material-symbols-outlined text-base text-[var(--color-text-muted)]">person</span>
+            Profile
+          </a>
+          <a href="/activity" class="flex items-center gap-2.5 px-4 py-2 text-xs text-[var(--color-text)] hover:bg-[var(--color-surface-inset)] transition-colors no-underline">
+            <span class="material-symbols-outlined text-base text-[var(--color-text-muted)]">history</span>
+            Activity
+          </a>
+        </div>
+        <div class="border-t border-[var(--color-border)] py-1">
+          <button onclick="var u=(document.querySelector('meta[name=api-base-url]')||{}).content||'http://localhost:3001';fetch(u+'/v3/identity/logout',{method:'POST',credentials:'include'}).then(()=>window.location.href='/login')" class="flex items-center gap-2.5 px-4 py-2 text-xs text-[var(--color-danger)] hover:bg-[var(--color-surface-inset)] transition-colors w-full text-left">
+            <span class="material-symbols-outlined text-base">logout</span>
+            Sign out
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- Header scripts: dropdowns, search, clock -->
+<script>
+  // ─── Dropdown helper ───
+  function setupDropdown(btnId: string, dropdownId: string, _wrapperId: string) {
+    const btn = document.getElementById(btnId);
+    const dropdown = document.getElementById(dropdownId);
+    if (!btn || !dropdown) return;
+    function openDropdown() {
+      dropdown!.classList.remove('hidden', 'dropdown-exit');
+      dropdown!.classList.add('dropdown-enter');
+      btn!.setAttribute('aria-expanded', 'true');
+    }
+    function closeDropdown() {
+      if (dropdown!.classList.contains('hidden')) return;
+      dropdown!.classList.remove('dropdown-enter');
+      dropdown!.classList.add('dropdown-exit');
+      btn!.setAttribute('aria-expanded', 'false');
+      dropdown!.addEventListener('animationend', () => {
+        if (dropdown!.classList.contains('dropdown-exit')) {
+          dropdown!.classList.add('hidden');
+          dropdown!.classList.remove('dropdown-exit');
+        }
+      }, { once: true });
+    }
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      dropdown!.classList.contains('hidden') ? openDropdown() : closeDropdown();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !dropdown!.classList.contains('hidden')) {
+        closeDropdown();
+        btn!.focus();
+      }
+    });
+    return { close: closeDropdown };
+  }
+
+  // Wire notification dropdown
+  const notifDropdown = setupDropdown('notif-btn', 'notif-dropdown', 'notif-wrapper');
+
+  // Bell ring animation on open
+  (() => {
+    const bellIcon = document.getElementById('notif-bell-icon');
+    const notifBtn = document.getElementById('notif-btn');
+    const notifList = document.getElementById('notif-list');
+    if (!bellIcon || !notifBtn) return;
+    notifBtn.addEventListener('click', () => {
+      bellIcon.classList.remove('bell-ring');
+      void bellIcon.offsetWidth;
+      bellIcon.classList.add('bell-ring');
+      if (notifList) {
+        notifList.querySelectorAll(':scope > *').forEach((item) => {
+          (item as HTMLElement).style.animation = 'none';
+          void (item as HTMLElement).offsetWidth;
+          (item as HTMLElement).style.animation = '';
+        });
+      }
+    });
+  })();
+
+  // Wire user dropdown
+  const userDropdown = setupDropdown('user-btn', 'user-dropdown', 'user-wrapper');
+  (() => {
+    const chevron = document.getElementById('user-chevron');
+    const userBtn = document.getElementById('user-btn');
+    if (!chevron || !userBtn) return;
+    userBtn.addEventListener('click', () => {
+      const expanded = userBtn.getAttribute('aria-expanded') === 'true';
+      chevron.style.transform = expanded ? 'rotate(180deg)' : '';
+    });
+  })();
+
+  // Close dropdowns on outside click
+  document.addEventListener('click', () => {
+    notifDropdown?.close();
+    userDropdown?.close();
+    const chevron = document.getElementById('user-chevron');
+    if (chevron) chevron.style.transform = '';
+  });
+
+  // ─── Live clock ───
+  function updateClock() {
+    const el = document.getElementById('live-clock');
+    if (el) {
+      el.textContent = new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', second: '2-digit' });
+    }
+  }
+  updateClock();
+  setInterval(updateClock, 1000);
+
+  // ─── Search command palette ───
+  const searchIndex = [
+    { label: 'Dashboard',    desc: 'Overview & daily tasks',           icon: 'dashboard',         href: '/dashboard',   tags: 'home overview summary' },
+    { label: 'Strategies',   desc: 'AI-generated investment plans',    icon: 'trending_up',       href: '/strategies',  tags: 'strategy plan allocation' },
+    { label: 'Tasks',        desc: 'Daily investment tasks',           icon: 'checklist',         href: '/tasks',       tags: 'todo action daily' },
+    { label: 'Portfolio',    desc: 'Holdings & asset allocation',      icon: 'cases',             href: '/portfolio',   tags: 'holdings positions assets stocks' },
+    { label: 'Reports',      desc: 'Performance & analytics',          icon: 'bar_chart',         href: '/reports',     tags: 'analytics performance chart report' },
+    { label: 'Market',       desc: 'Market data & sentiment',          icon: 'candlestick_chart', href: '/market',      tags: 'news sentiment indices stocks sector' },
+    { label: 'Chat',         desc: 'AI strategy assistant',            icon: 'chat_bubble',       href: '/chat',        tags: 'ai assistant conversation ask' },
+    { label: 'Execution',    desc: 'Trade approval & conduct',         icon: 'gavel',             href: '/execution',   tags: 'trade order approve reject execute' },
+    { label: 'Activity',     desc: 'Audit trail & history',            icon: 'history',           href: '/activity',    tags: 'audit log history trace events' },
+    { label: 'Community',    desc: 'Shared strategies & discussions',  icon: 'group',             href: '/community',   tags: 'social leaderboard discuss share' },
+    { label: 'Settings',     desc: 'Account & preferences',            icon: 'settings',          href: '/settings',    tags: 'profile preferences notification theme account' },
+  ];
+
+  const searchInput = document.getElementById('search-input') as HTMLInputElement | null;
+  const searchDropdown = document.getElementById('search-dropdown');
+  const searchResults = document.getElementById('search-results');
+  const searchEmpty = document.getElementById('search-empty');
+  const searchKbd = document.getElementById('search-kbd');
+  let searchHighlight = -1;
+
+  // Show Ctrl+K on non-Mac
+  if (searchKbd && !/Mac|iPod|iPhone|iPad/.test(navigator.platform)) {
+    searchKbd.textContent = 'Ctrl K';
+  }
+
+  function renderSearchResults(query: string) {
+    if (!searchResults || !searchDropdown || !searchEmpty) return;
+    const q = query.toLowerCase().trim();
+    const matches = q
+      ? searchIndex.filter(
+          (item) =>
+            item.label.toLowerCase().includes(q) ||
+            item.desc.toLowerCase().includes(q) ||
+            item.tags.includes(q)
+        )
+      : searchIndex;
+
+    searchResults.innerHTML = '';
+    searchHighlight = -1;
+
+    if (matches.length === 0) {
+      searchEmpty.classList.remove('hidden');
+      return;
+    }
+    searchEmpty.classList.add('hidden');
+
+    if (!q) {
+      const groupLabel = document.createElement('div');
+      groupLabel.className = 'px-3 pt-2 pb-1 text-[10px] font-bold text-[var(--color-text-muted)] uppercase tracking-wider';
+      groupLabel.textContent = 'Pages';
+      searchResults.appendChild(groupLabel);
+    }
+
+    matches.forEach((item, idx) => {
+      const a = document.createElement('a');
+      a.href = item.href;
+      a.className = 'flex items-center gap-3 px-3 py-2.5 hover:bg-[var(--color-surface-inset)] transition-colors no-underline search-result';
+      a.dataset.idx = String(idx);
+      a.innerHTML = `
+        <span class="material-symbols-outlined text-lg text-[var(--color-text-muted)] transition-all">${item.icon}</span>
+        <div class="flex-1 min-w-0">
+          <p class="text-sm font-medium text-[var(--color-heading)] truncate">${item.label}</p>
+          <p class="text-[10px] text-[var(--color-text-muted)] truncate">${item.desc}</p>
+        </div>
+        <span class="material-symbols-outlined text-sm text-[var(--color-text-muted)] opacity-0 group-hover:opacity-100">arrow_forward</span>
+      `;
+      searchResults.appendChild(a);
+    });
+  }
+
+  let searchOpenTimer: number | undefined;
+  const searchWrapper = document.getElementById('search-wrapper');
+  const searchIconEl = document.getElementById('search-icon');
+
+  function expandSearchInput() {
+    if (!searchInput || !searchWrapper) return;
+    const wrapperW = searchWrapper.offsetWidth;
+    const expandedW = 320;
+    searchInput.style.minWidth = expandedW + 'px';
+    searchInput.style.flexShrink = '0';
+    if (searchIconEl) {
+      searchIconEl.style.left = (wrapperW - expandedW + 12) + 'px';
+    }
+    if (searchKbd) {
+      searchKbd.style.opacity = '0';
+    }
+  }
+
+  function collapseSearchInput() {
+    if (!searchInput) return;
+    searchInput.style.minWidth = '';
+    searchInput.style.flexShrink = '';
+    if (searchIconEl) {
+      searchIconEl.style.left = '';
+    }
+    if (searchKbd) {
+      searchKbd.style.opacity = '';
+    }
+  }
+
+  function openSearch() {
+    if (!searchDropdown || !searchInput) return;
+    expandSearchInput();
+    renderSearchResults(searchInput.value);
+    clearTimeout(searchOpenTimer);
+    searchOpenTimer = window.setTimeout(() => {
+      searchDropdown!.classList.remove('hidden');
+      void searchDropdown!.offsetWidth;
+      searchDropdown!.style.opacity = '1';
+      searchDropdown!.style.transform = 'translateY(0) scale(1)';
+    }, 200);
+  }
+
+  function closeSearch() {
+    if (!searchDropdown) return;
+    clearTimeout(searchOpenTimer);
+    searchDropdown.style.opacity = '0';
+    searchDropdown.style.transform = 'translateY(-4px) scale(0.98)';
+    setTimeout(() => {
+      searchDropdown!.classList.add('hidden');
+      collapseSearchInput();
+    }, 180);
+    searchHighlight = -1;
+  }
+
+  searchInput?.addEventListener('focus', () => {
+    openSearch();
+    if (searchIconEl) {
+      searchIconEl.classList.remove('search-icon-active');
+      void searchIconEl.offsetWidth;
+      searchIconEl.classList.add('search-icon-active');
+    }
+  });
+  searchInput?.addEventListener('blur', () => {
+    if (searchIconEl) {
+      searchIconEl.classList.remove('search-icon-active');
+    }
+  });
+  searchInput?.addEventListener('input', () => {
+    renderSearchResults(searchInput!.value);
+  });
+
+  // Keyboard nav within search
+  searchInput?.addEventListener('keydown', (e: KeyboardEvent) => {
+    const items = searchResults?.querySelectorAll<HTMLAnchorElement>('.search-result') ?? [];
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      searchHighlight = Math.min(searchHighlight + 1, items.length - 1);
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      searchHighlight = Math.max(searchHighlight - 1, 0);
+    } else if (e.key === 'Enter' && searchHighlight >= 0 && items[searchHighlight]) {
+      e.preventDefault();
+      items[searchHighlight].click();
+      return;
+    } else if (e.key === 'Escape') {
+      closeSearch();
+      searchInput!.blur();
+      return;
+    } else {
+      return;
+    }
+    items.forEach((el, i) => {
+      el.classList.toggle('bg-[var(--color-surface-inset)]', i === searchHighlight);
+      const icon = el.querySelector('.material-symbols-outlined');
+      if (icon) {
+        if (i === searchHighlight) {
+          (icon as HTMLElement).style.fontVariationSettings = "'FILL' 1";
+          (icon as HTMLElement).style.color = 'var(--color-primary)';
+        } else {
+          (icon as HTMLElement).style.fontVariationSettings = '';
+          (icon as HTMLElement).style.color = '';
+        }
+      }
+    });
+    items[searchHighlight]?.scrollIntoView({ block: 'nearest' });
+  });
+
+  // Ctrl+K / Cmd+K shortcut
+  document.addEventListener('keydown', (e: KeyboardEvent) => {
+    if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
+      e.preventDefault();
+      searchInput?.focus();
+      searchInput?.select();
+    }
+  });
+
+  // Close search on outside click
+  document.addEventListener('click', (e) => {
+    const wrapper = document.getElementById('search-wrapper');
+    const target = e.target as Node;
+    if (wrapper && !wrapper.contains(target) && !searchInput?.contains(target) && !searchDropdown?.contains(target)) {
+      closeSearch();
+    }
+  });
+</script>

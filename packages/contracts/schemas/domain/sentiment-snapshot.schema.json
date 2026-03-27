@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://intellinvest.dev/schemas/domain/sentiment-snapshot.schema.json",
+  "title": "SentimentSnapshot",
+  "description": "市场情绪快照 — Market Intelligence Module canonical owner",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "snapshot_date": {
+      "type": "string",
+      "format": "date"
+    },
+    "sentiment_regime": {
+      "type": "string",
+      "enum": ["fear", "neutral", "greed"]
+    },
+    "fear_greed_index": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100
+    },
+    "confidence": {
+      "type": "string",
+      "pattern": "^[0-1](\\.[0-9]+)?$",
+      "description": "置信度 0-1（decimal as string）"
+    },
+    "data_sources": {
+      "type": "array",
+      "items": { "type": "string" },
+      "minItems": 1
+    },
+    "ai_run_id": {
+      "type": ["string", "null"],
+      "format": "uuid"
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "required": ["id", "snapshot_date", "sentiment_regime", "fear_greed_index", "confidence", "data_sources", "created_at"],
+  "additionalProperties": false
+}

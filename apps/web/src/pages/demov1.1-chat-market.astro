@@ -1,0 +1,711 @@
+---
+import DemoV1Layout from '../layouts/DemoV1Layout.astro';
+---
+
+<DemoV1Layout title="AI Chat — Market Intelligence" activeTab="chat" activeNav="chat">
+  <div class="flex flex-col h-full">
+    <!-- Chat sub-header -->
+    <div class="flex items-center justify-between px-6 py-2 border-b border-[var(--color-border)] bg-[var(--color-surface)]/50">
+      <div class="flex items-center gap-3">
+        <span class="text-sm font-semibold text-[var(--color-heading)]">Market Intelligence</span>
+        <span class="bg-[var(--color-secondary)]/15 text-[var(--color-secondary)] text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wide">Market Analyst</span>
+      </div>
+      <div class="flex items-center gap-4">
+        <div class="flex items-center gap-1.5">
+          <div class="w-1.5 h-1.5 rounded-full bg-[var(--color-accent)] animate-pulse"></div>
+          <span class="text-[10px] font-bold text-[var(--color-text-muted)] uppercase tracking-tight">Real-time</span>
+        </div>
+        <button onclick="window.showToast && window.showToast('Share link copied!', 'success')" class="text-[var(--color-text-muted)] hover:text-[var(--color-heading)] transition-colors btn-press">
+          <span class="material-symbols-outlined text-lg">ios_share</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Messages -->
+    <div class="flex-1 overflow-y-auto scroll-smooth p-6 space-y-8">
+
+      <!-- User Message 1 -->
+      <div class="flex items-start gap-4 max-w-4xl mx-auto msg-enter">
+        <div class="w-10 h-10 rounded-full bg-gradient-to-br from-[var(--color-primary)] to-[var(--color-secondary)] flex items-center justify-center shrink-0 text-white font-bold text-xs shadow-sm">DU</div>
+        <div class="bg-[var(--color-surface)] p-4 rounded-xl rounded-tl-none border border-[var(--color-border)] shadow-sm max-w-2xl">
+          <p class="text-[var(--color-text)] text-sm leading-relaxed">What's the market outlook for this week? I need a summary of key events, earnings calendar, and sector momentum.</p>
+          <span class="text-[10px] text-[var(--color-text-muted)] mt-2 block">9:00 AM</span>
+        </div>
+      </div>
+
+      <!-- AI Response 1 — Market Brief -->
+      <div class="flex items-start gap-4 max-w-4xl mx-auto msg-enter">
+        <div class="w-10 h-10 rounded-full bg-[var(--color-primary)] flex items-center justify-center shrink-0 text-white shadow-lg shadow-[var(--color-primary)]/20">
+          <span class="material-symbols-outlined">auto_awesome</span>
+        </div>
+        <div class="flex-1 space-y-4">
+          <!-- Morning Brief Header -->
+          <div class="bg-[var(--color-surface)] p-5 rounded-xl rounded-tl-none border border-[var(--color-border)] shadow-sm max-w-2xl">
+            <h4 class="text-[var(--color-secondary)] font-bold text-[10px] uppercase tracking-widest mb-3 flex items-center gap-2">
+              <span class="material-symbols-outlined text-sm">newspaper</span>
+              Weekly Market Brief — March 15-19, 2026
+              <span class="bg-[var(--color-surface-inset)] text-[var(--color-text-muted)] text-[8px] font-medium px-1.5 py-0.5 rounded ml-auto">D4:market_overview</span>
+            </h4>
+            <p class="text-[var(--color-text-muted)] text-sm leading-relaxed">
+              Markets are navigating a <span class="font-semibold text-[var(--color-heading)]">cautiously bullish</span> week. Fed minutes and key tech earnings dominate the calendar. Here's your complete intelligence report:
+            </p>
+          </div>
+
+          <!-- Key Events Timeline -->
+          <div class="bg-[var(--color-surface)] rounded-xl border border-[var(--color-border)] shadow-sm max-w-2xl p-5">
+            <h4 class="text-xs font-bold text-[var(--color-heading)] uppercase tracking-wider flex items-center gap-2 mb-4">
+              <span class="material-symbols-outlined text-sm text-[var(--color-warning)]">event</span>
+              Key Events This Week
+            </h4>
+            <div class="space-y-1">
+              {[
+                { day: 'MON', date: 'Mar 15', events: [
+                  { time: '10:00', label: 'Empire State Mfg Index', impact: 'medium', tag: 'Economic' },
+                ]},
+                { day: 'TUE', date: 'Mar 16', events: [
+                  { time: '08:30', label: 'Retail Sales (Feb)', impact: 'high', tag: 'Economic' },
+                  { time: '16:00', label: 'AAPL Earnings (Q1)', impact: 'high', tag: 'Earnings' },
+                ]},
+                { day: 'WED', date: 'Mar 17', events: [
+                  { time: '14:00', label: 'FOMC Minutes Released', impact: 'critical', tag: 'Fed' },
+                  { time: '16:00', label: 'NVDA Earnings (Q4)', impact: 'high', tag: 'Earnings' },
+                ]},
+                { day: 'THU', date: 'Mar 18', events: [
+                  { time: '08:30', label: 'Jobless Claims', impact: 'medium', tag: 'Economic' },
+                  { time: '16:00', label: 'FDX Earnings', impact: 'medium', tag: 'Earnings' },
+                ]},
+                { day: 'FRI', date: 'Mar 19', events: [
+                  { time: '10:00', label: 'Consumer Sentiment (Mar)', impact: 'medium', tag: 'Economic' },
+                  { time: '', label: 'Triple Witching — Options Expiry', impact: 'high', tag: 'Options' },
+                ]},
+              ].map((day) => (
+                <div class="flex gap-3">
+                  <div class="w-12 shrink-0 text-center py-2">
+                    <p class="text-[10px] font-bold text-[var(--color-primary)] uppercase">{day.day}</p>
+                    <p class="text-[8px] text-[var(--color-text-muted)]">{day.date}</p>
+                  </div>
+                  <div class="flex-1 space-y-1 py-1 border-l border-[var(--color-border)] pl-3">
+                    {day.events.map((evt) => (
+                      <div class="flex items-center gap-2 py-1.5 px-2 rounded-lg hover:bg-[var(--color-surface-inset)] transition-colors">
+                        <div class={`w-1.5 h-1.5 rounded-full shrink-0 ${evt.impact === 'critical' ? 'bg-[var(--color-danger)]' : evt.impact === 'high' ? 'bg-[var(--color-warning)]' : 'bg-[var(--color-text-muted)]'}`}></div>
+                        {evt.time && <span class="text-[10px] text-[var(--color-text-muted)] w-10 shrink-0">{evt.time}</span>}
+                        <span class="text-xs text-[var(--color-heading)] font-medium flex-1">{evt.label}</span>
+                        <span class={`text-[8px] font-bold px-1.5 py-0.5 rounded uppercase tracking-wider ${
+                          evt.tag === 'Fed' ? 'bg-[var(--color-danger)]/15 text-[var(--color-danger)]' :
+                          evt.tag === 'Earnings' ? 'bg-[var(--color-accent)]/15 text-[var(--color-accent)]' :
+                          evt.tag === 'Options' ? 'bg-[var(--color-warning)]/15 text-[var(--color-warning)]' :
+                          'bg-[var(--color-text-muted)]/15 text-[var(--color-text-muted)]'
+                        }`}>{evt.tag}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <!-- Sector Heatmap -->
+          <div class="bg-[var(--color-surface)] rounded-xl border border-[var(--color-border)] shadow-sm max-w-2xl p-5">
+            <h4 class="text-xs font-bold text-[var(--color-heading)] uppercase tracking-wider flex items-center gap-2 mb-4">
+              <span class="material-symbols-outlined text-sm text-[var(--color-accent)]">grid_view</span>
+              Sector Momentum — 5-Day Performance
+            </h4>
+            <div class="grid grid-cols-3 gap-2">
+              {[
+                { sector: 'Technology', ticker: 'XLK', change: +2.4, volume: 'High' },
+                { sector: 'Healthcare', ticker: 'XLV', change: +1.8, volume: 'Med' },
+                { sector: 'Financials', ticker: 'XLF', change: +1.2, volume: 'Med' },
+                { sector: 'Consumer Disc.', ticker: 'XLY', change: +0.8, volume: 'Low' },
+                { sector: 'Industrials', ticker: 'XLI', change: +0.3, volume: 'Low' },
+                { sector: 'Comm. Services', ticker: 'XLC', change: +0.1, volume: 'Low' },
+                { sector: 'Utilities', ticker: 'XLU', change: -0.4, volume: 'Low' },
+                { sector: 'Real Estate', ticker: 'XLRE', change: -0.8, volume: 'Med' },
+                { sector: 'Energy', ticker: 'XLE', change: -1.5, volume: 'High' },
+              ].map((s) => {
+                const intensity = Math.min(Math.abs(s.change) * 30, 100);
+                const bg = s.change >= 0
+                  ? `rgba(16, 185, 129, ${intensity / 100 * 0.3})`
+                  : `rgba(239, 68, 68, ${intensity / 100 * 0.3})`;
+                return (
+                  <div class="rounded-lg p-3 border border-[var(--color-border)] text-center transition-transform hover:scale-[1.02]" style={`background: ${bg}`}>
+                    <p class="text-[10px] text-[var(--color-text-muted)] font-bold uppercase">{s.ticker}</p>
+                    <p class="text-xs font-semibold text-[var(--color-heading)] mt-0.5">{s.sector}</p>
+                    <p class={`text-sm font-bold mt-1 ${s.change >= 0 ? 'text-[var(--color-accent)]' : 'text-[var(--color-danger)]'}`}>
+                      {s.change >= 0 ? '+' : ''}{s.change}%
+                    </p>
+                    <p class="text-[8px] text-[var(--color-text-muted)] mt-0.5">Vol: {s.volume}</p>
+                  </div>
+                );
+              })}
+            </div>
+            <div class="mt-3 p-2 rounded-lg bg-[var(--color-surface-inset)] border border-[var(--color-border)]">
+              <p class="text-[10px] text-[var(--color-text-muted)] text-center">
+                <span class="material-symbols-outlined text-[10px] align-middle">trending_up</span>
+                Rotation signal: Money flowing from <span class="text-[var(--color-danger)] font-semibold">Energy</span> into <span class="text-[var(--color-accent)] font-semibold">Tech & Healthcare</span>
+              </p>
+            </div>
+          </div>
+
+          <!-- Earnings Preview Cards -->
+          <div class="bg-[var(--color-surface)] rounded-xl border border-[var(--color-border)] shadow-sm max-w-2xl p-5">
+            <h4 class="text-xs font-bold text-[var(--color-heading)] uppercase tracking-wider flex items-center gap-2 mb-4">
+              <span class="material-symbols-outlined text-sm text-[var(--color-accent)]">bar_chart</span>
+              Key Earnings — Your Holdings
+            </h4>
+            <div class="space-y-3">
+              {[
+                {
+                  ticker: 'AAPL', name: 'Apple Inc.', date: 'Tue Mar 16', time: 'After Close',
+                  estEps: '$2.18', estRev: '$94.2B',
+                  whisper: '$2.24', surprise: '+2.8%',
+                  sentiment: 'bullish', sentimentLabel: 'Bullish',
+                  options: '±4.2%', relevance: 'You hold 85 shares ($16,865)',
+                },
+                {
+                  ticker: 'NVDA', name: 'NVIDIA Corp.', date: 'Wed Mar 17', time: 'After Close',
+                  estEps: '$5.84', estRev: '$28.4B',
+                  whisper: '$6.10', surprise: '+4.5%',
+                  sentiment: 'very-bullish', sentimentLabel: 'Very Bullish',
+                  options: '±8.5%', relevance: 'You hold 18 shares ($14,841)',
+                },
+              ].map((e) => (
+                <div class="rounded-xl border border-[var(--color-border)] overflow-hidden">
+                  <div class="px-4 py-2.5 bg-[var(--color-surface-inset)] flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                      <span class="text-sm font-bold text-[var(--color-heading)]">{e.ticker}</span>
+                      <span class="text-[10px] text-[var(--color-text-muted)]">{e.name}</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                      <span class="text-[10px] text-[var(--color-text-muted)]">{e.date} · {e.time}</span>
+                      <span class={`text-[8px] font-bold px-1.5 py-0.5 rounded-full uppercase ${
+                        e.sentiment === 'very-bullish' ? 'bg-[var(--color-accent)]/20 text-[var(--color-accent)]' :
+                        e.sentiment === 'bullish' ? 'bg-[var(--color-accent)]/15 text-[var(--color-accent)]' :
+                        'bg-[var(--color-text-muted)]/15 text-[var(--color-text-muted)]'
+                      }`}>{e.sentimentLabel}</span>
+                    </div>
+                  </div>
+                  <div class="p-4">
+                    <div class="grid grid-cols-4 gap-2 mb-3">
+                      <div class="text-center">
+                        <p class="text-[8px] text-[var(--color-text-muted)] uppercase">Est. EPS</p>
+                        <p class="text-xs font-bold text-[var(--color-heading)]">{e.estEps}</p>
+                      </div>
+                      <div class="text-center">
+                        <p class="text-[8px] text-[var(--color-text-muted)] uppercase">Est. Revenue</p>
+                        <p class="text-xs font-bold text-[var(--color-heading)]">{e.estRev}</p>
+                      </div>
+                      <div class="text-center">
+                        <p class="text-[8px] text-[var(--color-text-muted)] uppercase">Whisper</p>
+                        <p class="text-xs font-bold text-[var(--color-accent)]">{e.whisper}</p>
+                      </div>
+                      <div class="text-center">
+                        <p class="text-[8px] text-[var(--color-text-muted)] uppercase">Options Imp.</p>
+                        <p class="text-xs font-bold text-[var(--color-warning)]">{e.options}</p>
+                      </div>
+                    </div>
+                    <div class="flex items-center gap-1.5 p-2 rounded-lg bg-[var(--color-primary)]/5 border border-[var(--color-primary)]/10">
+                      <span class="material-symbols-outlined text-[var(--color-primary)] text-xs">info</span>
+                      <span class="text-[10px] text-[var(--color-text-muted)]">{e.relevance}</span>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <!-- News Digest -->
+          <div class="bg-[var(--color-surface)] rounded-xl border border-[var(--color-border)] shadow-sm max-w-2xl p-5">
+            <h4 class="text-xs font-bold text-[var(--color-heading)] uppercase tracking-wider flex items-center gap-2 mb-4">
+              <span class="material-symbols-outlined text-sm text-[var(--color-secondary)]">rss_feed</span>
+              Top Stories Affecting Your Portfolio
+            </h4>
+            <div class="space-y-3">
+              {[
+                { source: 'Bloomberg', time: '2h ago', title: 'Fed Officials Signal Patience on Rate Cuts Despite Slowing Inflation', impact: 'Bonds +, Growth Stocks ±', sentiment: 'neutral', icon: 'account_balance' },
+                { source: 'Reuters', time: '4h ago', title: 'NVIDIA Unveils Next-Gen AI Chip, Partners Scramble for Supply', impact: 'NVDA +, Semis +', sentiment: 'positive', icon: 'memory' },
+                { source: 'WSJ', time: '6h ago', title: 'Apple Expands Services Revenue to Record $28B in Q1 Preview', impact: 'AAPL +', sentiment: 'positive', icon: 'phone_iphone' },
+                { source: 'FT', time: '8h ago', title: 'European Central Bank Holds Rates, Signals Summer Cut', impact: 'USD +, EUR -', sentiment: 'neutral', icon: 'euro' },
+              ].map((news) => (
+                <div class="flex gap-3 p-3 rounded-lg bg-[var(--color-surface-inset)] border border-[var(--color-border)] hover:border-[var(--color-border-hover)] transition-colors">
+                  <div class="w-8 h-8 rounded-lg bg-[var(--color-primary)]/10 flex items-center justify-center shrink-0">
+                    <span class="material-symbols-outlined text-[var(--color-primary)] text-sm">{news.icon}</span>
+                  </div>
+                  <div class="flex-1 min-w-0">
+                    <div class="flex items-center gap-2 mb-0.5">
+                      <span class="text-[8px] font-bold text-[var(--color-primary)] uppercase">{news.source}</span>
+                      <span class="text-[8px] text-[var(--color-text-muted)]">{news.time}</span>
+                    </div>
+                    <p class="text-xs font-semibold text-[var(--color-heading)] leading-snug">{news.title}</p>
+                    <div class="flex items-center gap-2 mt-1.5">
+                      <span class="text-[8px] text-[var(--color-text-muted)]">Impact:</span>
+                      <span class={`text-[8px] font-bold ${news.sentiment === 'positive' ? 'text-[var(--color-accent)]' : 'text-[var(--color-text-muted)]'}`}>{news.impact}</span>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <!-- AI Summary callout -->
+          <div class="bg-[var(--color-surface)] p-4 rounded-xl border border-[var(--color-border)] shadow-sm max-w-2xl">
+            <div class="flex items-start gap-3">
+              <span class="material-symbols-outlined text-[var(--color-primary)]">psychology</span>
+              <div>
+                <p class="text-xs text-[var(--color-heading)] font-semibold mb-1">AI Market Thesis</p>
+                <p class="text-xs text-[var(--color-text-muted)] leading-relaxed">
+                  This week is <span class="font-semibold text-[var(--color-warning)]">high volatility potential</span>. FOMC minutes (Wed) and two major earnings from your holdings (AAPL, NVDA) create significant event risk. Consider reducing position sizes by 10-15% ahead of Wed if your risk tolerance is moderate. <span class="font-semibold text-[var(--color-heading)]">Triple witching on Friday</span> adds additional volume spikes — avoid illiquid orders after 3 PM.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <span class="text-[10px] text-[var(--color-text-muted)] block max-w-2xl">9:00 AM · Market Intelligence Engine v3.5 · Sources: Bloomberg, Reuters, WSJ, FT</span>
+        </div>
+      </div>
+
+
+      <!-- Suggested Prompts -->
+      <div class="flex flex-wrap gap-2 max-w-4xl mx-auto px-14">
+        <button onclick="window.showToast && window.showToast('基于行情调整策略', 'info')" class="text-xs px-3 py-1.5 rounded-full border border-[var(--color-primary)]/30 bg-[var(--color-primary)]/5 text-[var(--color-primary)] hover:bg-[var(--color-primary)]/15 transition-colors btn-press">
+          基于行情调整策略
+        </button>
+        <button onclick="window.showToast && window.showToast('查看财报详情', 'info')" class="text-xs px-3 py-1.5 rounded-full border border-[var(--color-primary)]/30 bg-[var(--color-primary)]/5 text-[var(--color-primary)] hover:bg-[var(--color-primary)]/15 transition-colors btn-press">
+          查看财报详情
+        </button>
+        <button onclick="window.showToast && window.showToast('生成行情任务', 'info')" class="text-xs px-3 py-1.5 rounded-full border border-[var(--color-primary)]/30 bg-[var(--color-primary)]/5 text-[var(--color-primary)] hover:bg-[var(--color-primary)]/15 transition-colors btn-press">
+          生成行情任务
+        </button>
+      </div>
+    </div>
+
+    <!-- Input Area -->
+    <div class="p-5 bg-[var(--color-surface)] border-t border-[var(--color-border)]">
+      <div class="max-w-4xl mx-auto">
+        <div class="relative flex items-end gap-2 bg-[var(--color-surface-alt)] border border-[var(--color-border)] rounded-2xl p-2 focus-within:ring-2 focus-within:ring-[var(--color-primary)]/20 focus-within:border-[var(--color-primary)] transition-all">
+          <button onclick="window.showToast && window.showToast('File attachment coming soon', 'info')" class="p-2 text-[var(--color-text-muted)] hover:text-[var(--color-primary)] hover:bg-[var(--color-primary)]/10 rounded-xl transition-colors shrink-0 btn-press">
+            <span class="material-symbols-outlined">attach_file</span>
+          </button>
+          <textarea class="w-full bg-transparent border-none focus:ring-0 p-2 text-[var(--color-text)] text-sm resize-none max-h-32 placeholder-[var(--color-text-muted)] outline-none" placeholder="Ask about market events, sectors, or news impact..." rows="1"></textarea>
+          <button id="chat-send-btn" class="p-2 bg-[var(--color-primary)] hover:bg-[var(--color-primary-dark)] text-white rounded-xl shadow-sm transition-all shrink-0 flex items-center justify-center btn-press btn-glow opacity-50 cursor-not-allowed" disabled>
+            <span class="material-symbols-outlined text-[20px]">send</span>
+          </button>
+        </div>
+        <p class="text-[10px] text-[var(--color-text-muted)] text-center mt-2">Market data via Bloomberg & Reuters feeds · Updated every 15 seconds</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const textarea = document.querySelector<HTMLTextAreaElement>('#chat-send-btn')?.closest('.relative')?.querySelector('textarea');
+    const sendBtn = document.getElementById('chat-send-btn') as HTMLButtonElement | null;
+    function updateSendState() {
+      if (!sendBtn || !textarea) return;
+      const hasText = textarea.value.trim().length > 0;
+      sendBtn.disabled = !hasText;
+      sendBtn.classList.toggle('opacity-50', !hasText);
+      sendBtn.classList.toggle('cursor-not-allowed', !hasText);
+    }
+    function escapeHtml(str: string): string {
+      return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function getTimeNow(): string {
+      return new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true });
+    }
+
+    function pickTemplate(msg: string): string {
+      const lower = msg.toLowerCase();
+
+      if (/earnings|财报|eps|revenue/.test(lower)) {
+        return `
+          <div class="bg-[var(--color-surface)] p-5 rounded-xl rounded-tl-none border border-[var(--color-border)] shadow-sm max-w-2xl">
+            <h4 class="text-[var(--color-secondary)] font-bold text-[10px] uppercase tracking-widest mb-3 flex items-center gap-2">
+              <span class="material-symbols-outlined text-sm">bar_chart</span>
+              Earnings Analysis Report
+              <span class="bg-[var(--color-surface-inset)] text-[var(--color-text-muted)] text-[8px] font-medium px-1.5 py-0.5 rounded ml-auto">D4:earnings_analysis</span>
+            </h4>
+            <p class="text-[var(--color-text-muted)] text-sm leading-relaxed mb-4">
+              Here's a detailed earnings breakdown for your tracked holdings with EPS estimates, whisper numbers, and options-implied moves.
+            </p>
+          </div>
+          <div class="bg-[var(--color-surface)] rounded-xl border border-[var(--color-border)] shadow-sm max-w-2xl p-5">
+            <h4 class="text-xs font-bold text-[var(--color-heading)] uppercase tracking-wider flex items-center gap-2 mb-4">
+              <span class="material-symbols-outlined text-sm text-[var(--color-accent)]">monitoring</span>
+              Earnings Estimates & Sentiment
+            </h4>
+            <div class="space-y-3">
+              <div class="rounded-xl border border-[var(--color-border)] overflow-hidden">
+                <div class="px-4 py-2.5 bg-[var(--color-surface-inset)] flex items-center justify-between">
+                  <div class="flex items-center gap-3">
+                    <span class="text-sm font-bold text-[var(--color-heading)]">AAPL</span>
+                    <span class="text-[10px] text-[var(--color-text-muted)]">Apple Inc.</span>
+                  </div>
+                  <span class="text-[8px] font-bold px-1.5 py-0.5 rounded-full uppercase bg-[var(--color-accent)]/15 text-[var(--color-accent)]">Bullish</span>
+                </div>
+                <div class="p-4">
+                  <div class="grid grid-cols-4 gap-2 mb-3">
+                    <div class="text-center">
+                      <p class="text-[8px] text-[var(--color-text-muted)] uppercase">Est. EPS</p>
+                      <p class="text-xs font-bold text-[var(--color-heading)]">$2.18</p>
+                    </div>
+                    <div class="text-center">
+                      <p class="text-[8px] text-[var(--color-text-muted)] uppercase">Est. Revenue</p>
+                      <p class="text-xs font-bold text-[var(--color-heading)]">$94.2B</p>
+                    </div>
+                    <div class="text-center">
+                      <p class="text-[8px] text-[var(--color-text-muted)] uppercase">Whisper</p>
+                      <p class="text-xs font-bold text-[var(--color-accent)]">$2.24</p>
+                    </div>
+                    <div class="text-center">
+                      <p class="text-[8px] text-[var(--color-text-muted)] uppercase">Options Imp.</p>
+                      <p class="text-xs font-bold text-[var(--color-warning)]">&plusmn;4.2%</p>
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-1.5 p-2 rounded-lg bg-[var(--color-primary)]/5 border border-[var(--color-primary)]/10">
+                    <span class="material-symbols-outlined text-[var(--color-primary)] text-xs">info</span>
+                    <span class="text-[10px] text-[var(--color-text-muted)]">You hold 85 shares ($16,865)</span>
+                  </div>
+                </div>
+              </div>
+              <div class="rounded-xl border border-[var(--color-border)] overflow-hidden">
+                <div class="px-4 py-2.5 bg-[var(--color-surface-inset)] flex items-center justify-between">
+                  <div class="flex items-center gap-3">
+                    <span class="text-sm font-bold text-[var(--color-heading)]">NVDA</span>
+                    <span class="text-[10px] text-[var(--color-text-muted)]">NVIDIA Corp.</span>
+                  </div>
+                  <span class="text-[8px] font-bold px-1.5 py-0.5 rounded-full uppercase bg-[var(--color-accent)]/20 text-[var(--color-accent)]">Very Bullish</span>
+                </div>
+                <div class="p-4">
+                  <div class="grid grid-cols-4 gap-2 mb-3">
+                    <div class="text-center">
+                      <p class="text-[8px] text-[var(--color-text-muted)] uppercase">Est. EPS</p>
+                      <p class="text-xs font-bold text-[var(--color-heading)]">$5.84</p>
+                    </div>
+                    <div class="text-center">
+                      <p class="text-[8px] text-[var(--color-text-muted)] uppercase">Est. Revenue</p>
+                      <p class="text-xs font-bold text-[var(--color-heading)]">$28.4B</p>
+                    </div>
+                    <div class="text-center">
+                      <p class="text-[8px] text-[var(--color-text-muted)] uppercase">Whisper</p>
+                      <p class="text-xs font-bold text-[var(--color-accent)]">$6.10</p>
+                    </div>
+                    <div class="text-center">
+                      <p class="text-[8px] text-[var(--color-text-muted)] uppercase">Options Imp.</p>
+                      <p class="text-xs font-bold text-[var(--color-warning)]">&plusmn;8.5%</p>
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-1.5 p-2 rounded-lg bg-[var(--color-primary)]/5 border border-[var(--color-primary)]/10">
+                    <span class="material-symbols-outlined text-[var(--color-primary)] text-xs">info</span>
+                    <span class="text-[10px] text-[var(--color-text-muted)]">You hold 18 shares ($14,841)</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="bg-[var(--color-surface)] p-4 rounded-xl border border-[var(--color-border)] shadow-sm max-w-2xl">
+            <div class="flex items-start gap-3">
+              <span class="material-symbols-outlined text-[var(--color-primary)]">psychology</span>
+              <div>
+                <p class="text-xs text-[var(--color-heading)] font-semibold mb-1">Earnings Strategy</p>
+                <p class="text-xs text-[var(--color-text-muted)] leading-relaxed">
+                  Both holdings report this week with <span class="font-semibold text-[var(--color-accent)]">bullish sentiment</span>. Consider hedging with protective puts if combined options-implied move exceeds your risk tolerance. Whisper numbers are above consensus — a beat is priced in.
+                </p>
+              </div>
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-2 max-w-2xl">
+            <a href="/demov1.1-market" class="text-[10px] px-3 py-1.5 rounded-full border border-[var(--color-primary)]/30 bg-[var(--color-primary)]/5 text-[var(--color-primary)] hover:bg-[var(--color-primary)]/15 transition-colors">View Earnings Calendar</a>
+            <a href="/demov1.1-chat?intent=market-analysis" class="text-[10px] px-3 py-1.5 rounded-full border border-[var(--color-secondary)]/30 bg-[var(--color-secondary)]/5 text-[var(--color-secondary)] hover:bg-[var(--color-secondary)]/15 transition-colors">Deep Dive Analysis</a>
+          </div>`;
+      }
+
+      if (/sector|行业|rotation|momentum/.test(lower)) {
+        return `
+          <div class="bg-[var(--color-surface)] p-5 rounded-xl rounded-tl-none border border-[var(--color-border)] shadow-sm max-w-2xl">
+            <h4 class="text-[var(--color-secondary)] font-bold text-[10px] uppercase tracking-widest mb-3 flex items-center gap-2">
+              <span class="material-symbols-outlined text-sm">grid_view</span>
+              Sector Rotation Analysis
+              <span class="bg-[var(--color-surface-inset)] text-[var(--color-text-muted)] text-[8px] font-medium px-1.5 py-0.5 rounded ml-auto">D4:sector_rotation</span>
+            </h4>
+            <p class="text-[var(--color-text-muted)] text-sm leading-relaxed">
+              Current sector momentum shows <span class="font-semibold text-[var(--color-heading)]">risk-on rotation</span> with capital flowing into growth sectors. Here's the full heatmap:
+            </p>
+          </div>
+          <div class="bg-[var(--color-surface)] rounded-xl border border-[var(--color-border)] shadow-sm max-w-2xl p-5">
+            <h4 class="text-xs font-bold text-[var(--color-heading)] uppercase tracking-wider flex items-center gap-2 mb-4">
+              <span class="material-symbols-outlined text-sm text-[var(--color-accent)]">equalizer</span>
+              5-Day Sector Performance
+            </h4>
+            <div class="space-y-2">
+              ${[
+                { sector: 'Technology (XLK)', pct: 2.4, vol: 'High' },
+                { sector: 'Healthcare (XLV)', pct: 1.8, vol: 'Med' },
+                { sector: 'Financials (XLF)', pct: 1.2, vol: 'Med' },
+                { sector: 'Consumer Disc. (XLY)', pct: 0.8, vol: 'Low' },
+                { sector: 'Industrials (XLI)', pct: 0.3, vol: 'Low' },
+                { sector: 'Utilities (XLU)', pct: -0.4, vol: 'Low' },
+                { sector: 'Real Estate (XLRE)', pct: -0.8, vol: 'Med' },
+                { sector: 'Energy (XLE)', pct: -1.5, vol: 'High' },
+              ].map(s => {
+                const barWidth = Math.min(Math.abs(s.pct) * 25, 100);
+                const color = s.pct >= 0 ? 'var(--color-accent)' : 'var(--color-danger)';
+                return `<div class="flex items-center gap-3 py-1.5 px-2 rounded-lg hover:bg-[var(--color-surface-inset)] transition-colors">
+                  <span class="text-[10px] text-[var(--color-heading)] font-medium w-36 shrink-0">${s.sector}</span>
+                  <div class="flex-1 h-3 bg-[var(--color-surface-inset)] rounded-full overflow-hidden">
+                    <div class="h-full rounded-full" style="width:${barWidth}%;background:${color}"></div>
+                  </div>
+                  <span class="text-xs font-bold w-12 text-right" style="color:${color}">${s.pct >= 0 ? '+' : ''}${s.pct}%</span>
+                  <span class="text-[8px] text-[var(--color-text-muted)] w-8">${s.vol}</span>
+                </div>`;
+              }).join('')}
+            </div>
+            <div class="mt-3 p-2 rounded-lg bg-[var(--color-surface-inset)] border border-[var(--color-border)]">
+              <p class="text-[10px] text-[var(--color-text-muted)] text-center">
+                <span class="material-symbols-outlined text-[10px] align-middle">trending_up</span>
+                Rotation signal: Money flowing from <span class="text-[var(--color-danger)] font-semibold">Energy &amp; Real Estate</span> into <span class="text-[var(--color-accent)] font-semibold">Tech &amp; Healthcare</span>
+              </p>
+            </div>
+          </div>
+          <div class="bg-[var(--color-surface)] p-4 rounded-xl border border-[var(--color-border)] shadow-sm max-w-2xl">
+            <div class="flex items-start gap-3">
+              <span class="material-symbols-outlined text-[var(--color-primary)]">psychology</span>
+              <div>
+                <p class="text-xs text-[var(--color-heading)] font-semibold mb-1">Rotation Insight</p>
+                <p class="text-xs text-[var(--color-text-muted)] leading-relaxed">
+                  Risk-on sentiment is strengthening. <span class="font-semibold text-[var(--color-accent)]">Technology leads</span> with high volume confirmation. Energy weakness may present a contrarian entry if crude stabilizes above $72. Watch for sector ETF rebalancing on Friday.
+                </p>
+              </div>
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-2 max-w-2xl">
+            <a href="/demov1.1-market" class="text-[10px] px-3 py-1.5 rounded-full border border-[var(--color-primary)]/30 bg-[var(--color-primary)]/5 text-[var(--color-primary)] hover:bg-[var(--color-primary)]/15 transition-colors">View Sector Dashboard</a>
+            <a href="/demov1.1-chat?intent=market-analysis" class="text-[10px] px-3 py-1.5 rounded-full border border-[var(--color-secondary)]/30 bg-[var(--color-secondary)]/5 text-[var(--color-secondary)] hover:bg-[var(--color-secondary)]/15 transition-colors">Analyze Rotation</a>
+          </div>`;
+      }
+
+      if (/news|新闻|event|fed/.test(lower)) {
+        return `
+          <div class="bg-[var(--color-surface)] p-5 rounded-xl rounded-tl-none border border-[var(--color-border)] shadow-sm max-w-2xl">
+            <h4 class="text-[var(--color-secondary)] font-bold text-[10px] uppercase tracking-widest mb-3 flex items-center gap-2">
+              <span class="material-symbols-outlined text-sm">rss_feed</span>
+              Market News Digest
+              <span class="bg-[var(--color-surface-inset)] text-[var(--color-text-muted)] text-[8px] font-medium px-1.5 py-0.5 rounded ml-auto">D4:news_digest</span>
+            </h4>
+            <p class="text-[var(--color-text-muted)] text-sm leading-relaxed">
+              Here are the top market-moving stories ranked by <span class="font-semibold text-[var(--color-heading)]">portfolio relevance</span>:
+            </p>
+          </div>
+          <div class="bg-[var(--color-surface)] rounded-xl border border-[var(--color-border)] shadow-sm max-w-2xl p-5">
+            <h4 class="text-xs font-bold text-[var(--color-heading)] uppercase tracking-wider flex items-center gap-2 mb-4">
+              <span class="material-symbols-outlined text-sm text-[var(--color-secondary)]">newspaper</span>
+              Breaking &amp; Recent Headlines
+            </h4>
+            <div class="space-y-3">
+              <div class="flex gap-3 p-3 rounded-lg bg-[var(--color-surface-inset)] border border-[var(--color-border)]">
+                <div class="w-8 h-8 rounded-lg bg-[var(--color-danger)]/10 flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined text-[var(--color-danger)] text-sm">account_balance</span>
+                </div>
+                <div class="flex-1 min-w-0">
+                  <div class="flex items-center gap-2 mb-0.5">
+                    <span class="text-[8px] font-bold text-[var(--color-primary)] uppercase">Bloomberg</span>
+                    <span class="text-[8px] text-[var(--color-text-muted)]">1h ago</span>
+                    <span class="text-[8px] font-bold px-1.5 py-0.5 rounded bg-[var(--color-danger)]/15 text-[var(--color-danger)] uppercase ml-auto">High Impact</span>
+                  </div>
+                  <p class="text-xs font-semibold text-[var(--color-heading)] leading-snug">Fed Officials Signal Patience on Rate Cuts Despite Cooling CPI</p>
+                  <div class="flex items-center gap-2 mt-1.5">
+                    <span class="text-[8px] text-[var(--color-text-muted)]">Affected:</span>
+                    <span class="text-[8px] font-bold text-[var(--color-accent)]">Bonds +, Growth Stocks &plusmn;</span>
+                    <span class="text-[8px] text-[var(--color-text-muted)]">&middot; Portfolio relevance: <span class="font-bold text-[var(--color-warning)]">Medium</span></span>
+                  </div>
+                </div>
+              </div>
+              <div class="flex gap-3 p-3 rounded-lg bg-[var(--color-surface-inset)] border border-[var(--color-border)]">
+                <div class="w-8 h-8 rounded-lg bg-[var(--color-accent)]/10 flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined text-[var(--color-accent)] text-sm">memory</span>
+                </div>
+                <div class="flex-1 min-w-0">
+                  <div class="flex items-center gap-2 mb-0.5">
+                    <span class="text-[8px] font-bold text-[var(--color-primary)] uppercase">Reuters</span>
+                    <span class="text-[8px] text-[var(--color-text-muted)]">3h ago</span>
+                    <span class="text-[8px] font-bold px-1.5 py-0.5 rounded bg-[var(--color-danger)]/15 text-[var(--color-danger)] uppercase ml-auto">High Impact</span>
+                  </div>
+                  <p class="text-xs font-semibold text-[var(--color-heading)] leading-snug">NVIDIA Announces Strategic AI Partnership with Major Cloud Providers</p>
+                  <div class="flex items-center gap-2 mt-1.5">
+                    <span class="text-[8px] text-[var(--color-text-muted)]">Affected:</span>
+                    <span class="text-[8px] font-bold text-[var(--color-accent)]">NVDA +3.2%, Semis +</span>
+                    <span class="text-[8px] text-[var(--color-text-muted)]">&middot; Portfolio relevance: <span class="font-bold text-[var(--color-danger)]">High</span></span>
+                  </div>
+                </div>
+              </div>
+              <div class="flex gap-3 p-3 rounded-lg bg-[var(--color-surface-inset)] border border-[var(--color-border)]">
+                <div class="w-8 h-8 rounded-lg bg-[var(--color-primary)]/10 flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined text-[var(--color-primary)] text-sm">public</span>
+                </div>
+                <div class="flex-1 min-w-0">
+                  <div class="flex items-center gap-2 mb-0.5">
+                    <span class="text-[8px] font-bold text-[var(--color-primary)] uppercase">WSJ</span>
+                    <span class="text-[8px] text-[var(--color-text-muted)]">5h ago</span>
+                    <span class="text-[8px] font-bold px-1.5 py-0.5 rounded bg-[var(--color-warning)]/15 text-[var(--color-warning)] uppercase ml-auto">Medium Impact</span>
+                  </div>
+                  <p class="text-xs font-semibold text-[var(--color-heading)] leading-snug">Treasury Yields Retreat as Global Growth Concerns Mount</p>
+                  <div class="flex items-center gap-2 mt-1.5">
+                    <span class="text-[8px] text-[var(--color-text-muted)]">Affected:</span>
+                    <span class="text-[8px] font-bold text-[var(--color-accent)]">TLT +, Utilities +</span>
+                    <span class="text-[8px] text-[var(--color-text-muted)]">&middot; Portfolio relevance: <span class="font-bold text-[var(--color-text-muted)]">Low</span></span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-2 max-w-2xl">
+            <a href="/demov1.1-market" class="text-[10px] px-3 py-1.5 rounded-full border border-[var(--color-primary)]/30 bg-[var(--color-primary)]/5 text-[var(--color-primary)] hover:bg-[var(--color-primary)]/15 transition-colors">Full News Feed</a>
+            <a href="/demov1.1-chat?intent=market-analysis" class="text-[10px] px-3 py-1.5 rounded-full border border-[var(--color-secondary)]/30 bg-[var(--color-secondary)]/5 text-[var(--color-secondary)] hover:bg-[var(--color-secondary)]/15 transition-colors">Analyze Impact</a>
+          </div>`;
+      }
+
+      // Default: Market overview
+      return `
+        <div class="bg-[var(--color-surface)] p-5 rounded-xl rounded-tl-none border border-[var(--color-border)] shadow-sm max-w-2xl">
+          <h4 class="text-[var(--color-secondary)] font-bold text-[10px] uppercase tracking-widest mb-3 flex items-center gap-2">
+            <span class="material-symbols-outlined text-sm">monitoring</span>
+            Market Overview
+            <span class="bg-[var(--color-surface-inset)] text-[var(--color-text-muted)] text-[8px] font-medium px-1.5 py-0.5 rounded ml-auto">D4:market_analysis</span>
+          </h4>
+          <p class="text-[var(--color-text-muted)] text-sm leading-relaxed">
+            Markets are showing <span class="font-semibold text-[var(--color-heading)]">mixed signals</span> today. Here's your real-time snapshot across major indices and risk indicators.
+          </p>
+        </div>
+        <div class="bg-[var(--color-surface)] rounded-xl border border-[var(--color-border)] shadow-sm max-w-2xl p-5">
+          <h4 class="text-xs font-bold text-[var(--color-heading)] uppercase tracking-wider flex items-center gap-2 mb-4">
+            <span class="material-symbols-outlined text-sm text-[var(--color-accent)]">show_chart</span>
+            Index Performance
+          </h4>
+          <div class="grid grid-cols-3 gap-3">
+            <div class="rounded-lg p-3 border border-[var(--color-border)] bg-[var(--color-accent)]/5 text-center">
+              <p class="text-[10px] text-[var(--color-text-muted)] font-bold uppercase">S&amp;P 500</p>
+              <p class="text-sm font-bold text-[var(--color-heading)] mt-0.5">5,234.18</p>
+              <p class="text-xs font-bold text-[var(--color-accent)] mt-0.5">+0.42%</p>
+            </div>
+            <div class="rounded-lg p-3 border border-[var(--color-border)] bg-[var(--color-accent)]/5 text-center">
+              <p class="text-[10px] text-[var(--color-text-muted)] font-bold uppercase">NASDAQ</p>
+              <p class="text-sm font-bold text-[var(--color-heading)] mt-0.5">16,428.82</p>
+              <p class="text-xs font-bold text-[var(--color-accent)] mt-0.5">+0.68%</p>
+            </div>
+            <div class="rounded-lg p-3 border border-[var(--color-border)] bg-[var(--color-danger)]/5 text-center">
+              <p class="text-[10px] text-[var(--color-text-muted)] font-bold uppercase">DOW</p>
+              <p class="text-sm font-bold text-[var(--color-heading)] mt-0.5">39,142.23</p>
+              <p class="text-xs font-bold text-[var(--color-danger)] mt-0.5">-0.11%</p>
+            </div>
+          </div>
+          <div class="grid grid-cols-3 gap-3 mt-3">
+            <div class="rounded-lg p-2.5 border border-[var(--color-border)] text-center">
+              <p class="text-[8px] text-[var(--color-text-muted)] font-bold uppercase">VIX</p>
+              <p class="text-xs font-bold text-[var(--color-warning)]">14.82</p>
+              <p class="text-[8px] text-[var(--color-text-muted)]">Low Fear</p>
+            </div>
+            <div class="rounded-lg p-2.5 border border-[var(--color-border)] text-center">
+              <p class="text-[8px] text-[var(--color-text-muted)] font-bold uppercase">10Y Yield</p>
+              <p class="text-xs font-bold text-[var(--color-heading)]">4.28%</p>
+              <p class="text-[8px] text-[var(--color-text-muted)]">-2bps</p>
+            </div>
+            <div class="rounded-lg p-2.5 border border-[var(--color-border)] text-center">
+              <p class="text-[8px] text-[var(--color-text-muted)] font-bold uppercase">Yield Curve</p>
+              <p class="text-xs font-bold text-[var(--color-accent)]">Normal</p>
+              <p class="text-[8px] text-[var(--color-text-muted)]">2s10s +12bp</p>
+            </div>
+          </div>
+        </div>
+        <div class="bg-[var(--color-surface)] rounded-xl border border-[var(--color-border)] shadow-sm max-w-2xl p-5">
+          <h4 class="text-xs font-bold text-[var(--color-heading)] uppercase tracking-wider flex items-center gap-2 mb-3">
+            <span class="material-symbols-outlined text-sm text-[var(--color-warning)]">event</span>
+            Key Events Today
+          </h4>
+          <div class="space-y-2">
+            <div class="flex items-center gap-2 py-1.5 px-2 rounded-lg bg-[var(--color-surface-inset)]">
+              <div class="w-1.5 h-1.5 rounded-full bg-[var(--color-danger)]"></div>
+              <span class="text-[10px] text-[var(--color-text-muted)] w-10">14:00</span>
+              <span class="text-xs text-[var(--color-heading)] font-medium flex-1">FOMC Meeting Minutes</span>
+              <span class="text-[8px] font-bold px-1.5 py-0.5 rounded bg-[var(--color-danger)]/15 text-[var(--color-danger)] uppercase">High</span>
+            </div>
+            <div class="flex items-center gap-2 py-1.5 px-2 rounded-lg bg-[var(--color-surface-inset)]">
+              <div class="w-1.5 h-1.5 rounded-full bg-[var(--color-warning)]"></div>
+              <span class="text-[10px] text-[var(--color-text-muted)] w-10">08:30</span>
+              <span class="text-xs text-[var(--color-heading)] font-medium flex-1">Retail Sales Data</span>
+              <span class="text-[8px] font-bold px-1.5 py-0.5 rounded bg-[var(--color-warning)]/15 text-[var(--color-warning)] uppercase">Medium</span>
+            </div>
+            <div class="flex items-center gap-2 py-1.5 px-2 rounded-lg bg-[var(--color-surface-inset)]">
+              <div class="w-1.5 h-1.5 rounded-full bg-[var(--color-text-muted)]"></div>
+              <span class="text-[10px] text-[var(--color-text-muted)] w-10">16:00</span>
+              <span class="text-xs text-[var(--color-heading)] font-medium flex-1">Tech Earnings (AAPL, NVDA)</span>
+              <span class="text-[8px] font-bold px-1.5 py-0.5 rounded bg-[var(--color-accent)]/15 text-[var(--color-accent)] uppercase">Earnings</span>
+            </div>
+          </div>
+        </div>
+        <div class="bg-[var(--color-surface)] p-4 rounded-xl border border-[var(--color-border)] shadow-sm max-w-2xl">
+          <div class="flex items-start gap-3">
+            <span class="material-symbols-outlined text-[var(--color-primary)]">psychology</span>
+            <div>
+              <p class="text-xs text-[var(--color-heading)] font-semibold mb-1">AI Market Thesis</p>
+              <p class="text-xs text-[var(--color-text-muted)] leading-relaxed">
+                Markets are in a <span class="font-semibold text-[var(--color-warning)]">wait-and-see</span> mode ahead of Fed minutes. Low VIX suggests complacency — consider maintaining hedges. The yield curve normalization is a positive signal for equities medium-term.
+              </p>
+            </div>
+          </div>
+        </div>
+        <div class="flex flex-wrap gap-2 max-w-2xl">
+          <a href="/demov1.1-market" class="text-[10px] px-3 py-1.5 rounded-full border border-[var(--color-primary)]/30 bg-[var(--color-primary)]/5 text-[var(--color-primary)] hover:bg-[var(--color-primary)]/15 transition-colors">Open Market Dashboard</a>
+          <a href="/demov1.1-chat?intent=market-analysis" class="text-[10px] px-3 py-1.5 rounded-full border border-[var(--color-secondary)]/30 bg-[var(--color-secondary)]/5 text-[var(--color-secondary)] hover:bg-[var(--color-secondary)]/15 transition-colors">Detailed Analysis</a>
+        </div>`;
+    }
+
+    function sendMessage() {
+      if (!textarea || !textarea.value.trim()) return;
+
+      const message = textarea.value.trim();
+      const time = getTimeNow();
+      const messagesContainer = document.querySelector('.overflow-y-auto.scroll-smooth');
+      if (!messagesContainer) return;
+
+      // Append user message bubble
+      const userBubble = document.createElement('div');
+      userBubble.className = 'flex items-start gap-4 max-w-4xl mx-auto msg-enter';
+      userBubble.innerHTML = `
+        <div class="w-10 h-10 rounded-full bg-gradient-to-br from-[var(--color-primary)] to-[var(--color-secondary)] flex items-center justify-center shrink-0 text-white font-bold text-xs shadow-sm">DU</div>
+        <div class="bg-[var(--color-surface)] p-4 rounded-xl rounded-tl-none border border-[var(--color-border)] shadow-sm max-w-2xl">
+          <p class="text-[var(--color-text)] text-sm leading-relaxed">${escapeHtml(message)}</p>
+          <span class="text-[10px] text-[var(--color-text-muted)] mt-2 block">${time}</span>
+        </div>
+      `;
+      messagesContainer.appendChild(userBubble);
+      messagesContainer.scrollTop = messagesContainer.scrollHeight;
+
+      // Clear input
+      textarea.value = '';
+      textarea.style.height = 'auto';
+      updateSendState();
+
+      // Append AI response after delay
+      setTimeout(() => {
+        const aiTime = getTimeNow();
+        const templateHtml = pickTemplate(message);
+
+        const aiResponse = document.createElement('div');
+        aiResponse.className = 'flex items-start gap-4 max-w-4xl mx-auto msg-enter';
+        aiResponse.innerHTML = `
+          <div class="w-10 h-10 rounded-full bg-[var(--color-primary)] flex items-center justify-center shrink-0 text-white shadow-lg shadow-[var(--color-primary)]/20">
+            <span class="material-symbols-outlined">auto_awesome</span>
+          </div>
+          <div class="flex-1 space-y-4">
+            ${templateHtml}
+            <span class="text-[10px] text-[var(--color-text-muted)] block max-w-2xl">${aiTime} &middot; Market Intelligence Engine v3.5</span>
+          </div>
+        `;
+        messagesContainer.appendChild(aiResponse);
+        messagesContainer.scrollTop = messagesContainer.scrollHeight;
+      }, 800);
+    }
+    sendBtn?.addEventListener('click', sendMessage);
+    textarea?.addEventListener('keydown', (e: KeyboardEvent) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); } });
+    textarea?.addEventListener('input', () => { if (textarea) { textarea.style.height = 'auto'; textarea.style.height = Math.min(textarea.scrollHeight, 128) + 'px'; updateSendState(); } });
+  </script>
+</DemoV1Layout>

@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://intellinvest.dev/schemas/ai/report-setup-response.schema.json",
+  "title": "Report Setup Response",
+  "description": "报告意图分类 AI 输出 — use_case: report.setup",
+  "type": "object",
+  "properties": {
+    "intent_subtype": {
+      "type": "string",
+      "enum": ["generate", "view", "compare"],
+      "description": "报告操作子意图"
+    },
+    "report_type": {
+      "type": ["string", "null"],
+      "enum": ["daily", "weekly", "monthly", "strategy_review", null],
+      "default": null,
+      "description": "报告类型，null 则默认 weekly"
+    },
+    "period": {
+      "type": "string",
+      "enum": ["today", "this_week", "last_week", "this_month", "last_month", "this_quarter", "custom"],
+      "default": "this_week",
+      "description": "时间范围"
+    },
+    "period_start": {
+      "type": ["string", "null"],
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+      "default": null,
+      "description": "自定义起始日期 (YYYY-MM-DD)"
+    },
+    "period_end": {
+      "type": ["string", "null"],
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+      "default": null,
+      "description": "自定义结束日期 (YYYY-MM-DD)"
+    },
+    "strategy_filter": {
+      "type": ["string", "null"],
+      "default": null,
+      "description": "筛选特定策略名称"
+    },
+    "compare_with": {
+      "type": ["string", "null"],
+      "enum": ["last_week", "last_month", "last_quarter", null],
+      "default": null,
+      "description": "对比周期"
+    },
+    "confidence": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1,
+      "description": "分类置信度"
+    }
+  },
+  "required": ["intent_subtype", "confidence"],
+  "additionalProperties": false
+}

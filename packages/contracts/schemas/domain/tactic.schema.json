@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://intellinvest.dev/schemas/domain/tactic.schema.json",
+  "title": "Tactic",
+  "description": "投资战术 — Tactic & Task Module canonical owner",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "strategy_version_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "description": {
+      "type": "string",
+      "minLength": 1
+    },
+    "action_type": {
+      "type": "string",
+      "enum": ["buy", "sell", "hold", "rebalance", "monitor", "research"]
+    },
+    "target_asset": {
+      "type": ["string", "null"],
+      "description": "目标资产代码"
+    },
+    "frequency": {
+      "type": "string",
+      "enum": ["once", "daily", "weekly", "monthly", "quarterly"]
+    },
+    "parameters": {
+      "type": ["object", "null"],
+      "description": "战术参数（金额、百分比等）",
+      "additionalProperties": true
+    },
+    "priority": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 5,
+      "default": 3
+    },
+    "status": {
+      "type": "string",
+      "enum": ["active", "paused", "completed", "cancelled"],
+      "default": "active"
+    },
+    "ai_run_id": {
+      "type": ["string", "null"],
+      "format": "uuid"
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "required": ["id", "strategy_version_id", "title", "description", "action_type", "frequency", "priority", "status", "created_at", "updated_at"],
+  "additionalProperties": false
+}

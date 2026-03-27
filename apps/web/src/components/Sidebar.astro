@@ -1,0 +1,106 @@
+---
+interface Props {
+  activeNav?: string;
+}
+
+const { activeNav } = Astro.props;
+
+const navItems = [
+  { id: 'dashboard', label: 'Dashboard', href: '/dashboard', icon: 'dashboard' },
+  { id: 'chat', label: 'Chat', href: '/chat', icon: 'chat_bubble' },
+  { id: 'strategies', label: 'Strategy', href: '/strategies', icon: 'trending_up' },
+  { id: 'tasks', label: 'Tasks', href: '/tasks', icon: 'checklist' },
+  { id: 'portfolio', label: 'Portfolio', href: '/portfolio', icon: 'cases' },
+  { id: 'market', label: 'Market', href: '/market', icon: 'candlestick_chart' },
+  { id: 'execution', label: 'Execution', href: '/execution', icon: 'swap_horiz' },
+  { id: 'reports', label: 'Reports', href: '/reports', icon: 'bar_chart' },
+  { id: 'activity', label: 'Activity', href: '/activity', icon: 'history' },
+  { id: 'community', label: 'Community', href: '/community', icon: 'group' },
+];
+---
+
+<aside
+  id="app-sidebar"
+  class="w-64 flex-shrink-0 flex flex-col bg-[var(--color-surface-alt)] border-r border-[var(--color-border)] max-lg:fixed max-lg:inset-y-0 max-lg:left-0 max-lg:z-50 max-lg:shadow-2xl"
+  style="transition:transform .3s cubic-bezier(.4,0,.2,1); transform:translateX(-100%); visibility:hidden"
+  data-sidebar-mobile
+>
+  <div class="flex flex-col gap-8 p-6">
+    <!-- Logo -->
+    <div class="flex flex-col">
+      <a href="/dashboard" class="text-white text-xl font-bold leading-normal tracking-tight hover:opacity-90 transition-opacity">
+        IntelliInvest
+      </a>
+      <p class="text-[var(--color-primary)] text-[10px] font-semibold uppercase tracking-widest mt-1">AI Advisor</p>
+    </div>
+
+    <!-- Nav Items -->
+    <nav class="flex flex-col gap-0.5" aria-label="Main navigation">
+      {navItems.map((item) => (
+        <a
+          href={item.href}
+          aria-current={activeNav === item.id ? 'page' : undefined}
+          class:list={[
+            'flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-200 group relative',
+            activeNav === item.id
+              ? 'bg-[var(--color-primary)]/10 text-[var(--color-primary)]'
+              : 'text-[var(--color-text-muted)] hover:bg-[var(--color-surface)] hover:text-white',
+          ]}
+        >
+          {activeNav === item.id && <span class="absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-4 rounded-r-full bg-[var(--color-primary)]"></span>}
+          <span class:list={[
+            'material-symbols-outlined text-xl transition-colors',
+            activeNav === item.id ? '' : 'group-hover:text-[var(--color-primary)]',
+          ]}>{item.icon}</span>
+          <span class:list={[activeNav === item.id ? 'font-semibold' : '']}>{item.label}</span>
+        </a>
+      ))}
+    </nav>
+  </div>
+
+  <!-- Settings -->
+  <div class="mt-auto">
+    <div class="px-6 pb-2">
+      <a
+        href="/settings"
+        aria-current={activeNav === 'settings' ? 'page' : undefined}
+        class:list={[
+          'flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-200 group relative',
+          activeNav === 'settings'
+            ? 'bg-[var(--color-primary)]/10 text-[var(--color-primary)]'
+            : 'text-[var(--color-text-muted)] hover:bg-[var(--color-surface)] hover:text-white',
+        ]}
+      >
+        {activeNav === 'settings' && <span class="absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-4 rounded-r-full bg-[var(--color-primary)]"></span>}
+        <span class="material-symbols-outlined text-xl group-hover:text-[var(--color-primary)] transition-colors">settings</span>
+        <span>Settings</span>
+      </a>
+    </div>
+
+    <!-- User Profile -->
+    <div class="p-6 border-t border-[var(--color-border)]">
+      <div class="flex items-center gap-3">
+        <div class="h-9 w-9 rounded-full bg-gradient-to-br from-[var(--color-primary)] to-[var(--color-secondary)] flex items-center justify-center text-white font-bold text-xs shadow-sm">
+          DU
+        </div>
+        <div class="flex flex-col">
+          <p class="text-sm font-medium text-white leading-tight">Demo User</p>
+          <p class="text-[10px] text-[var(--color-text-muted)] mt-0.5">Pro Plan</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<style is:global>
+  @media (min-width: 1024px) {
+    #app-sidebar {
+      transform: none !important;
+      visibility: visible !important;
+      position: static !important;
+    }
+    #sidebar-overlay {
+      display: none !important;
+    }
+  }
+</style>

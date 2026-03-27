@@ -1,0 +1,51 @@
+---
+import ProdLayout from '../layouts/ProdLayout.astro';
+import ConductDashboard from '../islands/ConductDashboard';
+import { IS_NEW_USER } from '../lib/auth-state';
+import EmptyState from '../components/EmptyState.astro';
+---
+
+<ProdLayout title="Execution Center" activeTab="conduct" activeNav="execution">
+  {IS_NEW_USER ? (
+    <div class="flex items-center justify-center min-h-[60vh] page-enter">
+      <EmptyState
+        icon="gavel"
+        title="No pending trade approvals"
+        description="When your AI generates trade recommendations, they'll appear here for your review and approval before execution."
+        ctaText="Chat with AI to Generate Trades"
+        ctaHref="/chat"
+      />
+    </div>
+  ) : (
+    <>
+      <ConductDashboard client:load />
+
+      <!-- Footer Status Bar -->
+      <div class="border-t border-[var(--color-border)] bg-[var(--color-surface-alt)] px-4 lg:px-8 py-2 flex items-center justify-between text-[10px] text-[var(--color-text-muted)]">
+        <div class="flex items-center gap-3">
+          <span>NYSE · NASDAQ</span>
+          <span class="text-[var(--color-border)]">|</span>
+          <span>Latency: 14ms</span>
+        </div>
+        <div class="flex items-center gap-3">
+          <a href="/settings?tab=trading" class="hover:text-[var(--color-heading)] transition-colors no-underline text-[var(--color-text-muted)]">Execution Terms</a>
+          <span class="text-[11px] font-mono" id="conduct-clock"></span>
+        </div>
+      </div>
+
+      <script>
+        const clock = document.getElementById('conduct-clock');
+        if (clock) {
+          const update = () => { clock.textContent = new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', second: '2-digit' }); };
+          update();
+          const intervalId = setInterval(update, 1000);
+          document.addEventListener('visibilitychange', () => {
+            if (document.hidden) clearInterval(intervalId);
+          });
+          window.addEventListener('beforeunload', () => clearInterval(intervalId));
+          document.addEventListener('astro:before-swap', () => clearInterval(intervalId), { once: true });
+        }
+      </script>
+    </>
+  )}
+</ProdLayout>

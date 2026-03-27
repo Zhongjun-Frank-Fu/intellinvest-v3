@@ -1,0 +1,445 @@
+---
+import ProdLayout from '../layouts/ProdLayout.astro';
+import AiRecommendation from '../components/AiRecommendation.astro';
+// Auth state: defaults to new-user (safe for SSG). Client-side resolveAuthState() will update.
+import { IS_NEW_USER } from '../lib/auth-state';
+const activeUser = { display_name: 'User' };
+const stats = { totalValue: '$0', dayChange: '$0', dayChangePct: '0%', totalReturn: '$0', totalReturnPct: '0%', goalsCount: 0, strategiesCount: 0, portfolioCount: 0, portfolioValue: 0, portfolioChange: 0, activeStrategies: 0, completedTasks: 0, totalTasks: 0, portfolioHealth: 0 };
+const tasks: any[] = [];
+const intents: any[] = [];
+const pendingIntents: any[] = [];
+const pendingTaskCount = 0;
+
+// Onboarding steps — all default to not-done; client-side script hydrates from API
+const gettingStartedSteps = [
+  { id: 'account',    label: 'Create your account',        icon: 'check_circle',         done: false },
+  { id: 'onboarding', label: 'Complete onboarding',        icon: 'check_circle',         done: false },
+  { id: 'goal',       label: 'Set your first investment goal', icon: 'flag',              done: false, href: '/chat?intent=set-goal&from=dashboard&source=system' },
+  { id: 'strategy',   label: 'Generate an AI strategy',    icon: 'trending_up',          done: false, href: '/chat' },
+  { id: 'portfolio',  label: 'Review your portfolio',      icon: 'cases',                done: false, href: '/portfolio' },
+  { id: 'task',       label: 'Complete your first task',   icon: 'checklist',            done: false, href: '/tasks' },
+];
+const completedCount = 0;
+
+const quickActions = [
+  { label: 'Chat with AI',      icon: 'chat_bubble',       href: '/chat',       color: 'var(--color-primary)' },
+  { label: 'Set a Goal',        icon: 'flag',              href: '/chat?intent=set-goal&from=dashboard&source=system', color: 'var(--color-accent)' },
+  { label: 'Explore Market',    icon: 'candlestick_chart', href: '/market',     color: 'var(--color-warning)' },
+  { label: 'Browse Community',  icon: 'group',             href: '/community',  color: 'var(--color-info, #6366f1)' },
+];
+---
+
+<ProdLayout title="Dashboard" activeTab="cabin" activeNav="dashboard">
+  <div class="p-4 lg:p-8 page-enter">
+    {/* Render BOTH branches; client-side resolveAuthState() toggles visibility */}
+      <!-- ═══ NEW USER: Welcome + Getting Started ═══ -->
+      <div id="dash-new-user" class="max-w-3xl mx-auto flex flex-col gap-6">
+
+        <!-- Welcome Hero -->
+        <div class="rounded-2xl border border-[var(--color-border)] bg-gradient-to-br from-[var(--color-surface)] via-[var(--color-surface)] to-[var(--color-primary)]/5 p-8 text-center relative overflow-hidden fade-up">
+          <div class="absolute -top-16 -right-16 w-48 h-48 bg-[var(--color-primary)]/5 rounded-full blur-3xl"></div>
+          <div class="absolute -bottom-12 -left-12 w-36 h-36 bg-[var(--color-accent)]/5 rounded-full blur-3xl"></div>
+          <div class="relative z-10">
+            <div class="w-16 h-16 rounded-2xl bg-[var(--color-primary)]/10 border border-[var(--color-primary)]/20 flex items-center justify-center mx-auto mb-4 float-subtle">
+              <span class="material-symbols-outlined text-3xl text-[var(--color-primary)]">waving_hand</span>
+            </div>
+            <h1 class="text-2xl font-bold text-[var(--color-heading)] mb-2">Welcome, {activeUser.display_name}!</h1>
+            <p class="text-sm text-[var(--color-text-muted)] max-w-md mx-auto">Your AI investment advisor is ready. Let's set up your investment journey step by step.</p>
+          </div>
+        </div>
+
+        <!-- Getting Started Checklist -->
+        <div class="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-6 fade-up" style="animation-delay: 80ms;" aria-label="Getting Started checklist">
+          <div class="flex items-center justify-between mb-5">
+            <div>
+              <h2 class="text-base font-bold text-[var(--color-heading)]">Getting Started</h2>
+              <p class="text-xs text-[var(--color-text-muted)] mt-0.5">Complete these steps to set up your portfolio</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <div class="w-24 h-2 bg-[var(--color-surface-inset)] rounded-full overflow-hidden">
+                <div class="h-full bg-[var(--color-primary)] rounded-full transition-all duration-500" role="progressbar" aria-valuenow={Math.round((completedCount / gettingStartedSteps.length) * 100)} aria-valuemin={0} aria-valuemax={100} style={`width: ${(completedCount / gettingStartedSteps.length) * 100}%`}></div>
+              </div>
+              <span class="text-xs font-semibold text-[var(--color-primary)]">{completedCount}/{gettingStartedSteps.length}</span>
+            </div>
+          </div>
+          <div class="space-y-1 stagger">
+            {gettingStartedSteps.map((step) => (
+              <div class:list={[
+                'flex items-center gap-3 px-4 py-3 rounded-lg transition-colors',
+                step.done
+                  ? 'bg-[var(--color-accent)]/5'
+                  : 'bg-[var(--color-surface-inset)] hover:bg-[var(--color-surface-inset)]/80 cursor-pointer',
+              ]}>
+                <span class:list={[
+                  'material-symbols-outlined text-xl',
+                  step.done ? 'text-[var(--color-accent)]' : 'text-[var(--color-border-hover)]',
+                ]} style={step.done ? "font-variation-settings: 'FILL' 1;" : ''}>
+                  {step.done ? 'check_circle' : 'radio_button_unchecked'}
+                </span>
+                <span class:list={[
+                  'text-sm font-medium flex-1',
+                  step.done ? 'text-[var(--color-text-muted)] line-through' : 'text-[var(--color-heading)]',
+                ]}>{step.label}</span>
+                {!step.done && step.href && (
+                  <div class="flex items-center gap-2">
+                    <button class="checklist-skip text-[10px] font-medium text-[var(--color-text-muted)] hover:text-[var(--color-heading)] transition-colors px-2 py-1 rounded btn-press" data-step={step.id}>Skip</button>
+                    <a href={step.href} class="text-xs font-semibold text-[var(--color-primary)] hover:text-[var(--color-heading)] transition-colors no-underline flex items-center gap-1 btn-press">
+                      Start <span class="material-symbols-outlined text-sm">arrow_forward</span>
+                    </a>
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="fade-up" style="animation-delay: 160ms;">
+          <h3 class="text-xs font-bold text-[var(--color-text-muted)] uppercase tracking-wider mb-3 px-1">Quick Actions</h3>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            {quickActions.map((action) => (
+              <a href={action.href} class="group flex flex-col items-center gap-2.5 p-5 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] hover:border-[var(--color-primary)]/40 hover:shadow-lg hover:shadow-[var(--color-primary)]/5 transition-all duration-200 no-underline text-center btn-press">
+                <div class="w-11 h-11 rounded-xl flex items-center justify-center transition-transform duration-300 group-hover:scale-110" style={`background: ${action.color}10;`}>
+                  <span class="material-symbols-outlined text-2xl transition-transform duration-300 group-hover:rotate-[-6deg]" style={`color: ${action.color};`}>{action.icon}</span>
+                </div>
+                <span class="text-xs font-semibold text-[var(--color-heading)]">{action.label}</span>
+              </a>
+            ))}
+          </div>
+        </div>
+
+        <!-- Helpful Tip -->
+        <div class="rounded-xl border border-[var(--color-primary)]/20 bg-[var(--color-primary)]/5 p-5 flex items-start gap-3 fade-up" style="animation-delay: 240ms;">
+          <span class="material-symbols-outlined text-xl text-[var(--color-primary)] mt-0.5">lightbulb</span>
+          <div>
+            <p class="text-sm font-semibold text-[var(--color-heading)] mb-1">Tip: Start with a goal</p>
+            <p class="text-xs text-[var(--color-text-muted)] leading-relaxed">Setting an investment goal helps your AI advisor generate personalized strategies and daily tasks. Try asking <a href="/chat" class="text-[var(--color-primary)] no-underline hover:underline font-medium">"Help me set up a retirement fund"</a> in chat.</p>
+          </div>
+        </div>
+      </div>
+      <!-- ═══ EXISTING USER: Normal Dashboard ═══ -->
+      <div id="dash-existing-user" class="flex flex-col lg:flex-row gap-6 max-w-7xl mx-auto" style="display:none">
+        <div class="flex-1 flex flex-col gap-6">
+          {pendingIntents.length > 0 && (
+            <div class="rounded-xl border border-[var(--color-warning)]/30 bg-[var(--color-warning)]/5 p-4 flex items-center gap-3 banner-enter" id="intent-banner">
+              <div class="w-10 h-10 rounded-full bg-[var(--color-warning)]/10 flex items-center justify-center flex-shrink-0">
+                <span class="material-symbols-outlined text-[var(--color-warning)] text-xl">gavel</span>
+              </div>
+              <div class="flex-1 min-w-0">
+                <p class="text-sm font-semibold text-[var(--color-heading)]">
+                  {pendingIntents.length} execution intent{pendingIntents.length > 1 ? 's' : ''} awaiting approval
+                </p>
+                <p class="text-xs text-[var(--color-text-muted)] mt-0.5">
+                  {pendingIntents.map(i => `${i.intent_type.toUpperCase()} ${i.quantity} ${i.symbol}`).join(' · ')}
+                </p>
+              </div>
+              <a href="/execution" class="px-3 py-1.5 bg-[var(--color-warning)] text-[var(--color-text-inverse,#000)] rounded-lg text-xs font-bold hover:opacity-90 transition-colors no-underline flex items-center gap-1 btn-press flex-shrink-0">
+                <span data-i18n="dash.review_btn">Review</span> <span class="material-symbols-outlined text-sm">arrow_forward</span>
+              </a>
+              <button onclick="document.getElementById('intent-banner').style.display='none'" class="text-[var(--color-text-muted)] hover:text-[var(--color-heading)] transition-colors flex-shrink-0 btn-press" aria-label="Dismiss">
+                <span class="material-symbols-outlined text-base">close</span>
+              </button>
+            </div>
+          )}
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 stagger">
+            <a href="/strategies" class="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-5 fade-up stat-card no-underline hover:border-[var(--color-primary)]/40 transition-colors block">
+              <p class="text-xs text-[var(--color-text-muted)]" data-i18n="dash.active_strategies">Active Strategies</p>
+              <div class="flex items-baseline gap-2 mt-1">
+                <p id="dash-stat-strategies" class="text-2xl font-bold text-[var(--color-heading)]">—</p>
+                <span class="text-xs font-medium text-[var(--color-accent)] bg-[var(--color-accent)]/10 px-2 py-0.5 rounded" data-i18n="dash.active">active</span>
+              </div>
+            </a>
+            <a href="/tasks" class="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-5 fade-up stat-card no-underline hover:border-[var(--color-primary)]/40 transition-colors block">
+              <p class="text-xs text-[var(--color-text-muted)]" data-i18n="dash.todays_tasks">Today's Tasks</p>
+              <div class="flex items-baseline gap-2 mt-1">
+                <p id="dash-stat-completed" class="text-2xl font-bold text-[var(--color-heading)]">—</p>
+                <span id="dash-stat-total" class="text-xs text-[var(--color-text-muted)]">/ —</span>
+                {pendingTaskCount > 0 && (
+                  <span class="text-[10px] font-medium text-[var(--color-warning)] bg-[var(--color-warning)]/10 px-1.5 py-0.5 rounded">{pendingTaskCount} <span data-i18n="dash.pending">pending</span></span>
+                )}
+              </div>
+            </a>
+            <a href="/portfolio" class="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-5 fade-up stat-card no-underline hover:border-[var(--color-primary)]/40 transition-colors block">
+              <div class="flex items-center gap-2">
+                <p class="text-xs text-[var(--color-text-muted)]" data-i18n="dash.portfolio_value">Portfolio Value</p>
+                <span class="flex items-center gap-0.5 text-[8px] bg-[var(--color-surface-inset)] px-1 py-0.5 rounded font-bold text-[var(--color-text-muted)]">
+                  <span class="material-symbols-outlined" style="font-size:10px">science</span>Paper
+                </span>
+              </div>
+              <div class="flex items-baseline gap-2 mt-1">
+                <p id="dash-stat-portfolio" class="text-2xl font-bold text-[var(--color-heading)]">$—</p>
+                <span id="dash-stat-pchange" class="text-xs font-medium text-[var(--color-accent)]"></span>
+              </div>
+            </a>
+          </div>
+
+          <div class="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-6">
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="text-lg font-semibold text-[var(--color-heading)]" data-i18n="dash.todays_tasks">Today's Tasks</h3>
+              <a href="/tasks" class="text-xs text-[var(--color-primary)] font-medium hover:text-[var(--color-heading)] transition-colors flex items-center gap-1 btn-press link-slide"><span data-i18n="dash.view_all">View All</span> <span class="material-symbols-outlined text-sm">arrow_forward</span></a>
+            </div>
+            <div class="flex items-center gap-3 mb-5">
+              <div class="flex-1 h-2 bg-[var(--color-surface-inset)] rounded-full overflow-hidden">
+                <div id="dash-progress-bar" class="h-full bg-[var(--color-primary)] rounded-full progress-bar" role="progressbar" style="width: 0%"></div>
+              </div>
+              <span id="dash-progress-label" class="text-xs text-[var(--color-text-muted)] font-medium">—/—</span>
+            </div>
+            <div id="dash-task-list" class="space-y-2">
+              <p class="text-sm text-[var(--color-text-muted)] text-center py-4">Loading tasks...</p>
+            </div>
+          </div>
+        </div>
+
+        <aside class="w-full lg:w-80 flex-shrink-0 flex flex-col gap-6">
+          <div class="rounded-xl border border-[var(--color-border)] bg-gradient-to-br from-[var(--color-surface)] to-[var(--color-surface-inset)] p-6 text-center relative overflow-hidden group">
+            <div class="absolute -top-10 -right-10 w-32 h-32 bg-[var(--color-accent)]/5 rounded-full blur-2xl group-hover:bg-[var(--color-accent)]/10 transition-all duration-500"></div>
+            <div class="relative w-24 h-24 mx-auto flex items-center justify-center mb-3">
+              <svg class="w-full h-full transform -rotate-90" viewBox="0 0 96 96">
+                <circle cx="48" cy="48" r="40" fill="none" stroke="var(--color-border-hover)" stroke-width="6" />
+                <circle id="dash-health-arc" cx="48" cy="48" r="40" fill="none" stroke="var(--color-accent)" stroke-width="6" stroke-linecap="round" stroke-dasharray="251.33" stroke-dashoffset="251.33" />
+              </svg>
+              <div class="absolute inset-0 flex flex-col items-center justify-center">
+                <span id="dash-health-score" class="text-2xl font-bold text-[var(--color-accent)]">—</span>
+                <p class="text-[8px] text-[var(--color-text-muted)] uppercase font-bold tracking-wider" data-i18n="dash.score">Score</p>
+              </div>
+            </div>
+            <h3 class="text-base font-semibold text-[var(--color-heading)] relative z-10" data-i18n="dash.portfolio_health">Portfolio Health</h3>
+            <p class="text-xs text-[var(--color-text-muted)] mt-1 relative z-10" data-i18n="dash.health_desc">Connect your portfolio to see health metrics</p>
+            <a href="/chat?intent=rebalance&from=dashboard&source=system" class="mt-3 pt-3 border-t border-[var(--color-border)] flex items-center gap-2 no-underline hover:opacity-80 transition-opacity">
+              <span class="material-symbols-outlined text-sm text-[var(--color-warning)]">warning</span>
+              <p class="text-[10px] text-[var(--color-warning)] font-medium"><span data-i18n="dash.tech_rebalance">Generate a strategy to receive AI recommendations</span> <span class="material-symbols-outlined text-xs align-middle">arrow_forward</span></p>
+            </a>
+          </div>
+          <AiRecommendation page="dashboard" />
+        </aside>
+      </div>
+  </div>
+<script>
+  // ─── Dashboard: resolve auth state → toggle view → hydrate stats from API ───
+  import { resolveAuthState } from '../lib/auth-state';
+  import { api } from '../lib/api-client';
+
+  document.addEventListener('astro:page-load', async () => {
+    const newEl = document.getElementById('dash-new-user');
+    const existEl = document.getElementById('dash-existing-user');
+    if (!newEl || !existEl) return;
+
+    const user = await resolveAuthState();
+    const isNew = !user || user.onboarding_status === 'pending';
+    newEl.style.display = isNew ? '' : 'none';
+    existEl.style.display = isNew ? 'none' : '';
+
+    // ─── Hydrate user display name in welcome hero ───
+    if (user?.display_name) {
+      const welcomeH1 = newEl.querySelector('h1');
+      if (welcomeH1) welcomeH1.textContent = `Welcome, ${user.display_name}!`;
+    }
+
+    // ─── Hydrate Getting Started checklist from real API data ───
+    if (isNew) {
+      try {
+        const [goalsResult, stratResult, portfolioResult] = await Promise.all([
+          api.goals.list(1, 1).catch(() => ({ items: [] })),
+          api.strategies.list(1, 1).catch(() => ({ items: [] })),
+          api.portfolio.list(1, 1).catch(() => ({ items: [] })),
+        ]);
+        const hasGoals = (goalsResult.items?.length ?? 0) > 0;
+        const hasStrategies = (stratResult.items?.length ?? 0) > 0;
+        const hasPortfolio = (portfolioResult.items?.length ?? 0) > 0;
+        const hasAccount = !!user;
+        const hasOnboarding = !!user && user.onboarding_status !== 'pending';
+
+        const stepStatus: Record<string, boolean> = {
+          account: hasAccount,
+          onboarding: hasOnboarding,
+          goal: hasGoals,
+          strategy: hasStrategies,
+          portfolio: hasPortfolio,
+          task: false, // will be true if any tasks completed
+        };
+
+        // Check if user has completed any tasks
+        try {
+          const taskStats = await api.tasks.stats('today').catch(() => ({ completed: 0 }));
+          const tsAny = (taskStats as any).stats ?? taskStats;
+          stepStatus.task = (tsAny.completed ?? 0) > 0;
+        } catch { /* ignore */ }
+
+        // Update checklist DOM
+        const stepsContainer = newEl.querySelector('[aria-label="Getting Started checklist"]');
+        if (stepsContainer) {
+          const rows = stepsContainer.querySelectorAll('.flex.items-center.gap-3.px-4.py-3');
+          const stepIds = ['account', 'onboarding', 'goal', 'strategy', 'portfolio', 'task'];
+          let doneCount = 0;
+          rows.forEach((row, idx) => {
+            const stepId = stepIds[idx];
+            if (!stepId || !stepStatus[stepId]) return;
+            doneCount++;
+            const icon = row.querySelector('.material-symbols-outlined');
+            const label = row.querySelector('.text-sm.font-medium');
+            const actions = row.querySelector('.flex.items-center.gap-2:last-child');
+            if (icon) {
+              icon.textContent = 'check_circle';
+              icon.className = 'material-symbols-outlined text-xl text-[var(--color-accent)]';
+              (icon as HTMLElement).style.fontVariationSettings = "'FILL' 1";
+            }
+            if (label) {
+              label.classList.add('text-[var(--color-text-muted)]', 'line-through');
+              label.classList.remove('text-[var(--color-heading)]');
+            }
+            if (actions) actions.innerHTML = '';
+            row.classList.remove('bg-[var(--color-surface-inset)]', 'hover:bg-[var(--color-surface-inset)]/80', 'cursor-pointer');
+            row.classList.add('bg-[var(--color-accent)]/5');
+          });
+          // Update progress bar and counter
+          const progressBar = stepsContainer.querySelector('[role="progressbar"]') as HTMLElement;
+          const counter = stepsContainer.querySelector('.text-xs.font-semibold.text-\\[var\\(--color-primary\\)\\]') as HTMLElement;
+          if (progressBar) {
+            const pct = Math.round((doneCount / stepIds.length) * 100);
+            progressBar.style.width = `${pct}%`;
+            progressBar.setAttribute('aria-valuenow', String(pct));
+          }
+          if (counter) counter.textContent = `${doneCount}/${stepIds.length}`;
+        }
+      } catch (err) {
+        console.warn('[dashboard] Getting Started hydration failed:', err);
+      }
+    }
+
+    // ─── Hydrate existing-user dashboard with API data ───
+    if (!isNew) {
+      const setText = (id: string, text: string) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = text;
+      };
+
+      try {
+        const [stratResult, taskStats, dailyResult, portfolioResult] = await Promise.all([
+          api.strategies.list(1, 50).catch(() => ({ items: [] })),
+          api.tasks.stats('today').catch(() => ({ total: 0, completed: 0, pending: 0, skipped: 0 })),
+          api.tasks.daily(1, 5).catch(() => ({ items: [] })),
+          api.portfolio.list(1, 10).catch(() => ({ items: [] })),
+        ]);
+
+        // Active strategies count
+        const activeCount = (stratResult.items as any[]).filter((s: any) => s.status === 'active').length;
+        setText('dash-stat-strategies', String(activeCount));
+
+        // Task stats
+        const stats = taskStats as Record<string, unknown>;
+        const taskStatsData = (stats.stats ?? stats) as { total: number; completed: number; pending: number };
+        const total = taskStatsData.total ?? 0;
+        const completed = taskStatsData.completed ?? 0;
+        const pct = total > 0 ? Math.round((completed / total) * 100) : 0;
+        setText('dash-stat-completed', String(completed));
+        setText('dash-stat-total', `/ ${total}`);
+        setText('dash-progress-label', `${completed}/${total}`);
+        const bar = document.getElementById('dash-progress-bar');
+        if (bar) bar.style.width = `${pct}%`;
+
+        // Portfolio value
+        const portfolios = (portfolioResult.items ?? []) as any[];
+        let totalValue = 0;
+        for (const p of portfolios) {
+          totalValue += Number(p.initialCash ?? p.initial_cash ?? 0);
+        }
+        setText('dash-stat-portfolio', `$${totalValue.toLocaleString('en-US', { minimumFractionDigits: 2 })}`);
+
+        // Portfolio health (simple heuristic: based on strategy + task completion)
+        const health = Math.min(100, activeCount * 20 + pct);
+        setText('dash-health-score', String(health));
+        const arc = document.getElementById('dash-health-arc');
+        if (arc) arc.setAttribute('stroke-dashoffset', String(251.33 * (1 - health / 100)));
+
+        // Today's task list
+        const taskList = document.getElementById('dash-task-list');
+        const dailyTasks = (dailyResult.items ?? []) as any[];
+        if (taskList) {
+          if (dailyTasks.length === 0) {
+            taskList.innerHTML = '<p class="text-sm text-[var(--color-text-muted)] text-center py-4">No tasks for today. <a href="/chat?intent=generate-tasks" class="text-[var(--color-primary)] no-underline hover:underline">Generate tasks</a></p>';
+          } else {
+            taskList.innerHTML = dailyTasks.map((dt: any) => {
+              const task = dt.task ?? dt;
+              const title = task.title ?? dt.title ?? '';
+              const status = dt.status ?? task.status ?? 'pending';
+              const actionType = task.action_type ?? task.actionType ?? '';
+              const icon = status === 'completed' ? 'check_circle' : status === 'skipped' ? 'remove_circle_outline' : 'radio_button_unchecked';
+              const iconColor = status === 'completed' ? 'text-[var(--color-accent)]' : 'text-[var(--color-text-muted)]';
+              const titleClass = status === 'completed' ? 'text-[var(--color-text-muted)] line-through' : 'text-[var(--color-heading)]';
+              return `<div class="flex items-center justify-between p-3 rounded-lg bg-[var(--color-surface-inset)] border border-[var(--color-border)]">
+                <div class="flex items-center gap-3">
+                  <span class="material-symbols-outlined text-lg ${iconColor}">${icon}</span>
+                  <div>
+                    <p class="text-sm font-medium ${titleClass}">${title}</p>
+                    ${actionType ? `<span class="text-[10px] text-[var(--color-primary)] bg-[var(--color-primary)]/10 px-1.5 py-0.5 rounded font-medium mt-0.5 inline-block">${actionType}</span>` : ''}
+                  </div>
+                </div>
+                ${status !== 'pending' ? `<span class="text-[10px] text-[var(--color-text-muted)]">${status}</span>` : ''}
+              </div>`;
+            }).join('');
+          }
+        }
+      } catch (err) {
+        console.warn('[dashboard] API hydration failed:', err);
+      }
+    }
+  });
+</script>
+<script>
+  // ─── Getting Started checklist skip buttons ───
+  (() => {
+    let completed = 0; // TODO: hydrate from API auth state
+    const total = 6;
+    const progressBar = document.querySelector('.h-full.bg-\\[var\\(--color-primary\\)\\].rounded-full') as HTMLElement | null;
+    const counterSpan = progressBar?.closest('.flex.items-center.gap-2')?.querySelector('.text-xs.font-semibold') as HTMLElement | null;
+
+    document.querySelectorAll('.checklist-skip').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const row = (btn as HTMLElement).closest('.flex.items-center.gap-3') as HTMLElement;
+        if (!row) return;
+        const icon = row.querySelector('.material-symbols-outlined');
+        const label = row.querySelector('.text-sm.font-medium');
+        const actions = (btn as HTMLElement).parentElement;
+
+        if (icon) {
+          icon.textContent = 'remove_circle_outline';
+          icon.className = 'material-symbols-outlined text-xl text-[var(--color-text-muted)]';
+        }
+        if (label) {
+          label.classList.add('line-through', 'text-[var(--color-text-muted)]');
+          label.classList.remove('text-[var(--color-heading)]');
+        }
+        if (actions) actions.innerHTML = '<span class="text-[10px] text-[var(--color-text-muted)]">skipped</span>';
+
+        row.classList.remove('bg-[var(--color-surface-inset)]', 'hover:bg-[var(--color-surface-inset)]/80', 'cursor-pointer');
+        row.classList.add('bg-transparent');
+
+        completed++;
+        if (progressBar) progressBar.style.width = `${(completed / total) * 100}%`;
+        if (counterSpan) counterSpan.textContent = `${completed}/${total}`;
+        (window as any).showToast?.('Step skipped', 'info');
+      });
+    });
+  })();
+
+  document.querySelectorAll('[data-task-actions]').forEach((actions) => {
+    actions.addEventListener('click', (e) => {
+      const btn = (e.target as HTMLElement).closest('button[data-action]') as HTMLButtonElement | null;
+      if (!btn) return;
+      const isDone = btn.dataset.action === 'done';
+      const row = actions.parentElement!;
+      const icon = row.querySelector('.material-symbols-outlined')!;
+      const title = row.querySelector('p')!;
+      icon.textContent = isDone ? 'check_circle' : 'remove_circle_outline';
+      icon.className = `material-symbols-outlined text-lg ${isDone ? 'text-[var(--color-accent)]' : 'text-[var(--color-text-muted)]'}`;
+      title.classList.add('line-through', 'text-[var(--color-text-muted)]');
+      title.classList.remove('text-[var(--color-heading)]');
+      actions.innerHTML = `<span class="text-[10px] ${isDone ? 'text-[var(--color-accent)]' : 'text-[var(--color-text-muted)]'}">${isDone ? 'completed' : 'skipped'}</span>`;
+      const _t = (window as any).__t__;
+      const msg = isDone ? (_t?.('dash.task_completed') ?? 'Task completed!') : (_t?.('dash.task_skipped') ?? 'Task skipped');
+      (window as any).showToast?.(msg, isDone ? 'success' : 'info');
+    });
+  });
+</script>
+</ProdLayout>

@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://intellinvest.dev/schemas/domain/order-result.schema.json",
+  "title": "OrderResult",
+  "description": "交易订单执行结果 — Portfolio Module canonical owner",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "order_request_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "external_order_id": {
+      "type": ["string", "null"],
+      "description": "Broker 端订单 ID"
+    },
+    "filled_quantity": {
+      "type": "string",
+      "pattern": "^[0-9]+(\\.[0-9]+)?$"
+    },
+    "filled_price": {
+      "type": "string",
+      "pattern": "^[0-9]+(\\.[0-9]+)?$"
+    },
+    "commission": {
+      "type": ["string", "null"],
+      "pattern": "^[0-9]+(\\.[0-9]+)?$"
+    },
+    "status": {
+      "type": "string",
+      "enum": ["filled", "partial", "cancelled", "rejected"]
+    },
+    "raw_response": {
+      "type": ["object", "null"],
+      "description": "Broker 原始响应",
+      "additionalProperties": true
+    },
+    "completed_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "required": ["id", "order_request_id", "filled_quantity", "filled_price", "status", "completed_at", "created_at"],
+  "additionalProperties": false
+}

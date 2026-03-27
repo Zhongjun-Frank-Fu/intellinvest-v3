@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IntelliInvest v1.1 — UI Screenshot Gallery</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Inter', sans-serif; background: #0f1923; color: #e2e8f0; }
+  .header { padding: 2rem; text-align: center; border-bottom: 1px solid #1e293b; }
+  .header h1 { font-size: 1.75rem; font-weight: 800; }
+  .header p { color: #94a3b8; margin-top: 0.5rem; font-size: 0.875rem; }
+  .tabs { display: flex; justify-content: center; gap: 0.5rem; padding: 1.5rem; flex-wrap: wrap; }
+  .tab { padding: 0.5rem 1rem; border-radius: 0.5rem; border: 1px solid #1e293b; background: transparent; color: #94a3b8; cursor: pointer; font-size: 0.75rem; font-weight: 600; }
+  .tab.active { background: #1978e5; color: white; border-color: #1978e5; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(400px, 1fr)); gap: 1.5rem; padding: 1.5rem; max-width: 1600px; margin: 0 auto; }
+  .card { border-radius: 0.75rem; border: 1px solid #1e293b; overflow: hidden; background: #1a2432; transition: transform 0.2s; }
+  .card:hover { transform: translateY(-2px); }
+  .card img { width: 100%; display: block; cursor: zoom-in; }
+  .card .info { padding: 0.75rem 1rem; display: flex; justify-content: space-between; align-items: center; }
+  .card .name { font-weight: 600; font-size: 0.875rem; text-transform: capitalize; }
+  .card .badge { font-size: 0.625rem; font-weight: 700; padding: 0.25rem 0.5rem; border-radius: 0.25rem; text-transform: uppercase; letter-spacing: 0.05em; }
+  .badge-desktop { background: #1978e515; color: #1978e5; }
+  .badge-mobile { background: #10b98115; color: #10b981; }
+  .badge-light { background: #f59e0b15; color: #f59e0b; }
+  .hidden { display: none; }
+  .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.9); z-index: 100; display: none; align-items: center; justify-content: center; cursor: zoom-out; }
+  .modal.open { display: flex; }
+  .modal img { max-width: 95vw; max-height: 95vh; object-fit: contain; border-radius: 0.5rem; }
+  .stats { display: flex; justify-content: center; gap: 2rem; padding: 0 1.5rem 1rem; }
+  .stat { text-align: center; }
+  .stat .num { font-size: 1.5rem; font-weight: 800; color: #1978e5; }
+  .stat .label { font-size: 0.625rem; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.1em; }
+</style>
+</head>
+<body>
+<div class="header">
+  <h1>IntelliInvest v1.1 UI Gallery</h1>
+  <p>Complete screenshot collection — Desktop, Mobile &amp; Light Mode</p>
+</div>
+<div class="stats">
+  <div class="stat"><div class="num">11</div><div class="label">Pages</div></div>
+  <div class="stat"><div class="num">33</div><div class="label">Screenshots</div></div>
+  <div class="stat"><div class="num">3</div><div class="label">Viewports</div></div>
+</div>
+<div class="tabs">
+  <button class="tab active" onclick="filter('all')">All (33)</button>
+  <button class="tab" onclick="filter('desktop')">Desktop (11)</button>
+  <button class="tab" onclick="filter('mobile')">Mobile (11)</button>
+  <button class="tab" onclick="filter('light')">Light Mode (11)</button>
+</div>
+<div class="grid" id="grid"></div>
+<div class="modal" id="modal" onclick="this.classList.remove('open')">
+  <img id="modal-img" src="" alt="">
+</div>
+<script>
+const pages = ['dashboard','strategies','tasks','portfolio','reports','market','chat','conduct','activity','community','settings'];
+const variants = [
+  { suffix: 'desktop', badge: 'Desktop', cls: 'badge-desktop' },
+  { suffix: 'mobile', badge: 'Mobile', cls: 'badge-mobile' },
+  { suffix: 'light', badge: 'Light', cls: 'badge-light' },
+];
+
+const grid = document.getElementById('grid');
+for (const v of variants) {
+  for (const p of pages) {
+    const file = `${p}-${v.suffix}.png`;
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.dataset.variant = v.suffix;
+    card.innerHTML = `
+      <img src="${file}" alt="${p} ${v.badge}" loading="lazy" onclick="openModal(this.src)">
+      <div class="info">
+        <span class="name">${p}</span>
+        <span class="badge ${v.cls}">${v.badge}</span>
+      </div>`;
+    grid.appendChild(card);
+  }
+}
+
+function filter(variant) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  event.target.classList.add('active');
+  document.querySelectorAll('.card').forEach(c => {
+    c.classList.toggle('hidden', variant !== 'all' && c.dataset.variant !== variant);
+  });
+}
+
+function openModal(src) {
+  document.getElementById('modal-img').src = src;
+  document.getElementById('modal').classList.add('open');
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://intellinvest.dev/schemas/ai/market-interpret-request.schema.json",
+  "title": "Market Interpret Request",
+  "description": "市场解读 AI 输入 — use_case: market.interpret",
+  "type": "object",
+  "properties": {
+    "raw_market_data": {
+      "type": "object",
+      "description": "原始市场数据",
+      "properties": {
+        "indices": { "type": "object", "additionalProperties": true },
+        "sector_performance": { "type": ["object", "null"], "additionalProperties": true },
+        "vix": { "type": ["number", "null"] },
+        "treasury_yields": { "type": ["object", "null"], "additionalProperties": true }
+      },
+      "required": ["indices"],
+      "additionalProperties": true
+    },
+    "news_items": {
+      "type": "array",
+      "description": "近期新闻列表",
+      "items": {
+        "type": "object",
+        "properties": {
+          "title": { "type": "string" },
+          "summary": { "type": ["string", "null"] },
+          "source_name": { "type": "string" },
+          "published_at": { "type": "string", "format": "date-time" },
+          "symbols": { "type": "array", "items": { "type": "string" }, "default": [] }
+        },
+        "required": ["title", "source_name", "published_at"],
+        "additionalProperties": false
+      },
+      "default": []
+    },
+    "previous_snapshot": {
+      "type": ["object", "null"],
+      "description": "前一次市场快照（对比用）",
+      "additionalProperties": true
+    }
+  },
+  "required": ["raw_market_data"],
+  "additionalProperties": false
+}

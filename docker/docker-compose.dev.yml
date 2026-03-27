@@ -1,0 +1,22 @@
+services:
+  redis:
+    image: redis:7-alpine
+    ports: ['6379:6379']
+    volumes: ['redis-data:/data']
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 10s
+      timeout: 5s
+      retries: 3
+
+  jaeger:
+    image: jaegertracing/all-in-one:1.54
+    ports:
+      - '16686:16686'   # Jaeger UI
+      - '4317:4317'     # gRPC OTLP
+      - '4318:4318'     # HTTP OTLP
+    environment:
+      COLLECTOR_OTLP_ENABLED: 'true'
+
+volumes:
+  redis-data:

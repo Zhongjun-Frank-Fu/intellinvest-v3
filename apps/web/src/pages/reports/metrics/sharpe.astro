@@ -1,0 +1,96 @@
+---
+import ProdLayout from '../../../layouts/ProdLayout.astro';
+import Breadcrumb from '../../../components/Breadcrumb.astro';
+
+const sharpeHistory = [
+  { month: 'Oct', value: 1.15 },
+  { month: 'Nov', value: 1.22 },
+  { month: 'Dec', value: 0.95 },
+  { month: 'Jan', value: 1.31 },
+  { month: 'Feb', value: 1.28 },
+  { month: 'Mar', value: 1.38 },
+];
+const maxSharpe = Math.max(...sharpeHistory.map(s => s.value));
+---
+
+<ProdLayout title="Sharpe Ratio — Reports" activeTab="cabin" activeNav="reports">
+<div class="p-4 lg:p-8 page-enter">
+  <div class="max-w-4xl mx-auto flex flex-col gap-6">
+    <Breadcrumb items={[{ label: 'Reports', href: '/reports' }, { label: 'Sharpe Ratio' }]} />
+
+    <div class="flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-lg bg-[var(--color-accent)]/10 flex items-center justify-center">
+          <span class="material-symbols-outlined text-lg text-[var(--color-accent)]">analytics</span>
+        </div>
+        <div>
+          <h1 class="text-xl font-bold text-[var(--color-heading)]">Sharpe Ratio</h1>
+          <p class="text-xs text-[var(--color-text-muted)]">Risk-adjusted return measurement</p>
+        </div>
+      </div>
+      <span class="text-2xl font-bold text-[var(--color-accent)] tabular-nums">1.38</span>
+    </div>
+
+    <!-- Sharpe Trend Chart -->
+    <div class="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-6">
+      <h2 class="text-sm font-semibold text-[var(--color-heading)] mb-4">Rolling Sharpe Ratio (6-month)</h2>
+      <div class="flex items-end gap-3 h-40">
+        {sharpeHistory.map((s) => (
+          <div class="flex-1 flex flex-col items-center gap-1">
+            <span class="text-[10px] font-semibold text-[var(--color-accent)] tabular-nums">{s.value}</span>
+            <div class="w-full flex justify-center h-28">
+              <div
+                class="w-8 rounded-t bg-[var(--color-accent)] bar-animate"
+                style={`height: ${(s.value / maxSharpe) * 100}%`}
+              ></div>
+            </div>
+            <span class="text-xs text-[var(--color-text-muted)]">{s.month}</span>
+          </div>
+        ))}
+      </div>
+      <div class="mt-4 flex items-center gap-2">
+        <div class="flex-1 h-px bg-[var(--color-border)]"></div>
+        <span class="text-[10px] text-[var(--color-text-muted)]">Sharpe > 1.0 = Good · > 1.5 = Excellent</span>
+        <div class="flex-1 h-px bg-[var(--color-border)]"></div>
+      </div>
+    </div>
+
+    <!-- Key Stats -->
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+      <div class="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4">
+        <p class="text-[10px] text-[var(--color-text-muted)] uppercase tracking-wider">Current</p>
+        <p class="text-lg font-bold text-[var(--color-accent)] mt-1 tabular-nums">1.38</p>
+      </div>
+      <div class="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4">
+        <p class="text-[10px] text-[var(--color-text-muted)] uppercase tracking-wider">6M Average</p>
+        <p class="text-lg font-bold text-[var(--color-heading)] mt-1 tabular-nums">1.22</p>
+      </div>
+      <div class="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4">
+        <p class="text-[10px] text-[var(--color-text-muted)] uppercase tracking-wider">Win Rate</p>
+        <p class="text-lg font-bold text-[var(--color-accent)] mt-1">68%</p>
+      </div>
+      <div class="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4">
+        <p class="text-[10px] text-[var(--color-text-muted)] uppercase tracking-wider">Information Ratio</p>
+        <p class="text-lg font-bold text-[var(--color-heading)] mt-1 tabular-nums">0.92</p>
+      </div>
+    </div>
+
+    <!-- AI Interpretation -->
+    <div class="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-5">
+      <div class="flex items-center gap-2 mb-3">
+        <span class="material-symbols-outlined text-sm text-[var(--color-primary)]">auto_awesome</span>
+        <h3 class="text-sm font-semibold text-[var(--color-heading)]">AI Analysis</h3>
+      </div>
+      <p class="text-xs text-[var(--color-text-muted)] leading-relaxed">Your Sharpe ratio of 1.38 indicates strong risk-adjusted returns. The upward trend over the past 6 months (from 1.15 to 1.38) shows improving efficiency. A ratio above 1.0 is considered good, and you're approaching the 1.5 threshold that marks excellent performance. Your 68% win rate complements this metric well, suggesting consistent positive trades rather than a few large winners.</p>
+    </div>
+
+    <a href="/chat?intent=discuss-performance&from=reports&source=system" class="flex items-center justify-between p-4 rounded-xl border border-[var(--color-primary)]/30 bg-[var(--color-primary)]/5 hover:bg-[var(--color-primary)]/10 transition-colors no-underline group">
+      <div class="flex items-center gap-3">
+        <span class="material-symbols-outlined text-lg text-[var(--color-primary)]">chat</span>
+        <p class="text-sm font-semibold text-[var(--color-heading)]">Discuss Performance with AI</p>
+      </div>
+      <span class="material-symbols-outlined text-sm text-[var(--color-primary)] group-hover:translate-x-1 transition-transform">arrow_forward</span>
+    </a>
+  </div>
+</div>
+</ProdLayout>

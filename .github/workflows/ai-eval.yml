@@ -1,0 +1,120 @@
+name: AI Evaluation
+
+on:
+  pull_request:
+    paths:
+      - 'packages/ai/src/prompts/**'
+      - 'evals/datasets/**'
+      - 'evals/evaluators/**'
+      - 'evals/metrics/**'
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'Evaluation mode'
+        required: true
+        default: 'ci'
+        type: choice
+        options:
+          - ci
+          - nightly
+
+jobs:
+  ai-eval:
+    name: AI Quality Evaluation
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 9
+
+      - name: Install Node dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build API
+        run: pnpm --filter @intellinvest/api build
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+          cache-dependency-path: 'evals/requirements.txt'
+
+      - name: Install Python dependencies
+        run: pip install -r evals/requirements.txt
+
+      - name: Start API server
+        run: |
+          cd apps/api && node dist/server.js &
+          sleep 5
+          curl -sf http://localhost:3001/v3/health || exit 1
+        env:
+          AI_PROVIDER: openai
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          DB_DRIVER: sqlite
+          SQLITE_PATH: ':memory:'
+          JWT_SECRET: eval-test-secret-key-32chars!!
+          HSM_V2_ENABLED: 'true'
+
+      - name: Run CI Evaluation
+        if: github.event.inputs.mode != 'nightly'
+        run: |
+          cd $GITHUB_WORKSPACE
+          python -m evals.runners.ci_runner \
+            --dataset chat_respond.json \
+            --max-cases 50 \
+            --max-tokens 50000 \
+            --save
+        env:
+          INTELLINVEST_API_URL: http://localhost:3001
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          PYTHONPATH: ${{ github.workspace }}
+
+      - name: Run Nightly Evaluation
+        if: github.event.inputs.mode == 'nightly'
+        run: |
+          cd $GITHUB_WORKSPACE
+          python -m evals.runners.nightly_runner \
+            --dataset chat_respond.json \
+            --max-tokens 500000 \
+            --save
+        env:
+          INTELLINVEST_API_URL: http://localhost:3001
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          PYTHONPATH: ${{ github.workspace }}
+
+      - name: Upload eval results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: eval-results
+          path: evals/reports/results/
+          retention-days: 30
+
+      - name: Post PR comment
+        if: github.event_name == 'pull_request' && always()
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const glob = require('glob');
+            const files = glob.sync('evals/reports/results/*.md');
+            if (files.length === 0) return;
+            const report = fs.readFileSync(files[files.length - 1], 'utf-8');
+            await github.rest.issues.createComment({
+              issue_number: context.issue.number,
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              body: report.slice(0, 65000), // GitHub comment limit
+            });

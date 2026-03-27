@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://intellinvest.dev/schemas/events/strategy-created.schema.json",
+  "title": "Strategy Version Created Event Payload",
+  "description": "strategy.version.created 事件 payload — Strategy Module 触发",
+  "type": "object",
+  "properties": {
+    "strategy_id": { "type": "string", "format": "uuid" },
+    "strategy_version_id": { "type": "string", "format": "uuid" },
+    "user_id": { "type": "string", "format": "uuid" },
+    "version": { "type": "integer", "minimum": 1 },
+    "strategy_name": { "type": "string" },
+    "is_revision": { "type": "boolean", "description": "是否为修订（vs 首次创建）" }
+  },
+  "required": ["strategy_id", "strategy_version_id", "user_id", "version", "strategy_name", "is_revision"],
+  "additionalProperties": false
+}

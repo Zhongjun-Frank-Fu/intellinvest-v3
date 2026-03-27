@@ -1,0 +1,481 @@
+---
+import ProdLayout from '../layouts/ProdLayout.astro';
+import AiRecommendation from '../components/AiRecommendation.astro';
+import EmptyState from '../components/EmptyState.astro';
+import PortfolioChart from '../islands/PortfolioChart';
+import PortfolioManager from '../islands/PortfolioManager';
+// Auth state: defaults to new-user (safe for SSG). Client-side resolveAuthState() will update.
+import { IS_NEW_USER } from '../lib/auth-state';
+const activeStats = { portfolioValue: 0, unrealizedPnl: 0, positionCount: 0, dayChange: 0 };
+const activePositions: any[] = [];
+---
+
+<style>
+  :root {
+    --chart-1: var(--color-primary);
+    --chart-2: var(--color-secondary);
+    --chart-3: var(--color-accent);
+    --chart-4: var(--color-warning);
+    --chart-5: #8b5cf6;
+    --chart-6: var(--color-text-muted);
+  }
+</style>
+<ProdLayout title="Portfolio" activeTab="cabin" activeNav="portfolio">
+  {IS_NEW_USER ? (
+  <Fragment>
+  <div class="p-4 lg:p-8 page-enter">
+
+    <!-- ═══ First-Time Choice Screen (no mode saved) ═══ -->
+    <div id="portfolio-choice" class="max-w-3xl mx-auto" style="display:none;">
+      <div class="flex flex-col items-center justify-center min-h-[40vh] text-center">
+        <div class="w-16 h-16 rounded-2xl bg-[var(--color-primary)]/10 flex items-center justify-center mb-5">
+          <span class="material-symbols-outlined text-4xl text-[var(--color-primary)]">cases</span>
+        </div>
+        <h2 class="text-xl font-bold text-[var(--color-heading)] mb-2">Get Started with Your Portfolio</h2>
+        <p class="text-sm text-[var(--color-text-muted)] max-w-md mb-6 leading-relaxed">Connect a brokerage to track real holdings, or start paper trading to practice risk-free.</p>
+        <div class="flex items-center gap-3">
+          <button id="choice-broker" class="px-5 py-2.5 rounded-lg bg-[var(--color-primary)] text-white text-sm font-medium hover:bg-[var(--color-primary-dark)] transition-colors shadow-sm btn-press btn-glow flex items-center gap-2">
+            <span class="material-symbols-outlined text-lg">link</span>
+            Connect Brokerage
+          </button>
+          <button id="choice-paper" class="px-5 py-2.5 rounded-lg border border-[var(--color-border)] text-sm font-medium text-[var(--color-heading)] hover:bg-[var(--color-surface-alt)] transition-colors btn-press flex items-center gap-2">
+            <span class="material-symbols-outlined text-lg">science</span>
+            Paper Trading
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ Main Portfolio View (shown after mode is selected) ═══ -->
+    <div id="portfolio-main" style="display:none;">
+      <div class="max-w-7xl mx-auto">
+
+        <!-- Tab Switcher -->
+        <div class="mb-5 fade-up">
+          <div class="flex items-center gap-1 p-1 rounded-xl bg-[var(--color-surface-inset)] border border-[var(--color-border)] w-fit">
+            <button id="tab-paper" class="portfolio-tab flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200">
+              <span class="material-symbols-outlined text-lg">science</span>
+              Paper Trading
+            </button>
+            <button id="tab-broker" class="portfolio-tab flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200">
+              <span class="material-symbols-outlined text-lg">link</span>
+              Connect Broker
+            </button>
+          </div>
+        </div>
+
+        <!-- Paper Trading Content -->
+        <div id="content-paper" style="display:none;">
+          <div class="flex flex-col lg:flex-row gap-6">
+            <!-- Left Column: PortfolioManager island -->
+            <div class="flex-1 flex flex-col gap-5">
+              <PortfolioManager client:visible emptyDemo />
+            </div>
+
+            <!-- Right Sidebar -->
+            <aside class="w-full lg:w-80 flex-shrink-0 flex flex-col gap-5 slide-in-right">
+              <!-- Quick Actions -->
+              <div class="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-5">
+                <h3 class="font-semibold text-[var(--color-heading)] mb-4" data-i18n="port.quick_actions">Quick Actions</h3>
+                <div class="grid grid-cols-2 gap-3">
+                  <button onclick="window.dispatchEvent(new CustomEvent('portfolio:create'))" class="flex flex-col items-center justify-center gap-2 p-3 rounded-lg bg-[var(--color-primary)]/10 hover:bg-[var(--color-primary)]/20 transition-all text-[var(--color-primary)] group btn-press btn-glow border border-[var(--color-primary)]/20 hover:border-[var(--color-primary)]/40">
+                    <span class="material-symbols-outlined group-hover:scale-110 group-hover:rotate-90 transition-transform duration-200">add_circle</span>
+                    <span class="text-xs font-medium">Create Portfolio</span>
+                  </button>
+                  <a href="/strategies" class="flex flex-col items-center justify-center gap-2 p-3 rounded-lg bg-[var(--color-surface-inset)] hover:bg-[var(--color-surface-raised)] transition-all text-[var(--color-text-muted)] hover:text-[var(--color-heading)] group btn-press no-underline hover:shadow-[0_2px_8px_rgba(0,0,0,0.12)]">
+                    <span class="material-symbols-outlined group-hover:text-[var(--color-primary)] transition-colors">trending_up</span>
+                    <span class="text-xs font-medium" data-i18n="port.strategies">Strategies</span>
+                  </a>
+                  <a href="/reports" class="flex flex-col items-center justify-center gap-2 p-3 rounded-lg bg-[var(--color-surface-inset)] hover:bg-[var(--color-surface-raised)] transition-all text-[var(--color-text-muted)] hover:text-[var(--color-heading)] group btn-press no-underline hover:shadow-[0_2px_8px_rgba(0,0,0,0.12)]">
+                    <span class="material-symbols-outlined group-hover:text-[var(--color-primary)] transition-colors">bar_chart</span>
+                    <span class="text-xs font-medium" data-i18n="port.reports">Reports</span>
+                  </a>
+                  <a href="/market" class="flex flex-col items-center justify-center gap-2 p-3 rounded-lg bg-[var(--color-surface-inset)] hover:bg-[var(--color-surface-raised)] transition-all text-[var(--color-text-muted)] hover:text-[var(--color-heading)] group btn-press no-underline hover:shadow-[0_2px_8px_rgba(0,0,0,0.12)]">
+                    <span class="material-symbols-outlined group-hover:text-[var(--color-primary)] transition-colors">monitoring</span>
+                    <span class="text-xs font-medium" data-i18n="port.market">Market</span>
+                  </a>
+                </div>
+              </div>
+
+              <!-- AI Analysis -->
+              <a href="/chat?intent=portfolio-review&from=portfolio&source=system" class="rounded-xl border border-[var(--color-primary)]/30 bg-[var(--color-primary)]/5 p-4 flex items-center gap-3 no-underline hover:bg-[var(--color-primary)]/10 hover:border-[var(--color-primary)]/50 hover:shadow-[var(--shadow-primary)] transition-all group">
+                <div class="w-10 h-10 rounded-lg bg-[var(--color-primary)]/15 flex items-center justify-center flex-shrink-0 group-hover:scale-105 transition-transform">
+                  <span class="material-symbols-outlined text-[var(--color-primary)]">auto_awesome</span>
+                </div>
+                <div class="flex-1">
+                  <p class="text-xs font-semibold text-[var(--color-heading)]" data-i18n="port.analyze_ai">Analyze Portfolio with AI</p>
+                  <p class="text-[10px] text-[var(--color-text-muted)]" data-i18n="port.analyze_ai_desc">Review holdings, risks, and get rebalance suggestions</p>
+                </div>
+                <span class="material-symbols-outlined text-[var(--color-primary)] text-lg opacity-0 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all">arrow_forward</span>
+              </a>
+
+              <!-- Allocation bars -->
+              <div class="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-6">
+                <h3 class="mb-4 font-semibold text-[var(--color-heading)]" data-i18n="port.allocation_breakdown">Allocation Breakdown</h3>
+                <PortfolioChart client:visible />
+              </div>
+
+              <AiRecommendation page="portfolio" />
+            </aside>
+          </div>
+        </div>
+
+        <!-- Broker Content -->
+        <div id="content-broker" style="display:none;">
+          <div class="max-w-2xl mx-auto">
+            <div class="flex flex-col items-center justify-center min-h-[50vh] text-center">
+              <div class="w-16 h-16 rounded-2xl bg-[var(--color-primary)]/10 flex items-center justify-center mb-5">
+                <span class="material-symbols-outlined text-4xl text-[var(--color-primary)]">account_balance</span>
+              </div>
+              <h2 class="text-xl font-bold text-[var(--color-heading)] mb-2">Connect Your Brokerage</h2>
+              <p class="text-sm text-[var(--color-text-muted)] max-w-md mb-6 leading-relaxed">Link your brokerage account to track real holdings, execute trades, and get AI-powered portfolio optimization.</p>
+
+              <div class="w-full max-w-md space-y-3 mb-6">
+                <button class="broker-connect-btn w-full flex items-center gap-4 p-4 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] text-left hover:border-[var(--color-primary)]/50 transition-colors group">
+                  <div class="w-12 h-12 rounded-xl bg-[var(--color-primary)]/10 flex items-center justify-center flex-shrink-0">
+                    <span class="text-sm font-bold text-[var(--color-primary)]">IB</span>
+                  </div>
+                  <div class="flex-1">
+                    <p class="text-sm font-semibold text-[var(--color-heading)]">Interactive Brokers</p>
+                    <p class="text-[10px] text-[var(--color-text-muted)]">Full trading access with real-time data</p>
+                  </div>
+                  <span class="text-xs font-medium text-[var(--color-accent)]">Available</span>
+                </button>
+                <button class="broker-connect-btn w-full flex items-center gap-4 p-4 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] text-left hover:border-[var(--color-primary)]/50 transition-colors group">
+                  <div class="w-12 h-12 rounded-xl bg-[var(--color-primary)]/10 flex items-center justify-center flex-shrink-0">
+                    <span class="text-sm font-bold text-[var(--color-primary)]">AL</span>
+                  </div>
+                  <div class="flex-1">
+                    <p class="text-sm font-semibold text-[var(--color-heading)]">Alpaca</p>
+                    <p class="text-[10px] text-[var(--color-text-muted)]">Commission-free trading API</p>
+                  </div>
+                  <span class="text-xs font-medium text-[var(--color-accent)]">Available</span>
+                </button>
+                <div class="w-full flex items-center gap-4 p-4 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] opacity-50">
+                  <div class="w-12 h-12 rounded-xl bg-[var(--color-surface-inset)] flex items-center justify-center flex-shrink-0">
+                    <span class="text-sm font-bold text-[var(--color-text-muted)]">TD</span>
+                  </div>
+                  <div class="flex-1">
+                    <p class="text-sm font-semibold text-[var(--color-heading)]">TD Ameritrade</p>
+                    <p class="text-[10px] text-[var(--color-text-muted)]">Full-service brokerage integration</p>
+                  </div>
+                  <span class="text-xs font-medium text-[var(--color-text-muted)]">Coming Soon</span>
+                </div>
+                <div class="w-full flex items-center gap-4 p-4 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] opacity-50">
+                  <div class="w-12 h-12 rounded-xl bg-[var(--color-surface-inset)] flex items-center justify-center flex-shrink-0">
+                    <span class="text-sm font-bold text-[var(--color-text-muted)]">RH</span>
+                  </div>
+                  <div class="flex-1">
+                    <p class="text-sm font-semibold text-[var(--color-heading)]">Robinhood</p>
+                    <p class="text-[10px] text-[var(--color-text-muted)]">Zero-commission stock trading</p>
+                  </div>
+                  <span class="text-xs font-medium text-[var(--color-text-muted)]">Coming Soon</span>
+                </div>
+              </div>
+
+              <p class="text-[10px] text-[var(--color-text-muted)]">Your credentials are encrypted and never stored on our servers.</p>
+            </div>
+          </div>
+        </div>
+
+      </div><!-- /max-w-7xl -->
+    </div><!-- /portfolio-main -->
+
+  </div><!-- /p-4 lg:p-8 -->
+
+  <script is:inline data-astro-rerun>
+    // ─── Portfolio Mode State Machine ─────────────────────────
+    // data-astro-rerun: forces re-execution after View Transitions (sidebar navigation).
+    // Without this, display:none elements stay hidden after DOM swap.
+    (function() {
+      var STORAGE_KEY = 'portfolioMode';
+      var BROKER_KEY = 'brokerConnected';
+
+      var choiceEl = document.getElementById('portfolio-choice');
+      var mainEl = document.getElementById('portfolio-main');
+      if (!choiceEl || !mainEl) return;
+
+      var paperEl = document.getElementById('content-paper');
+      var brokerEl = document.getElementById('content-broker');
+      var tabPaper = document.getElementById('tab-paper');
+      var tabBroker = document.getElementById('tab-broker');
+
+      var ACTIVE_TAB = 'bg-[var(--color-surface)] text-[var(--color-heading)] shadow-sm border border-[var(--color-border)]';
+      var INACTIVE_TAB = 'text-[var(--color-text-muted)] hover:text-[var(--color-text)] border border-transparent';
+
+      function setTabStyle(tab, active) {
+        tab.className = 'portfolio-tab flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 ' + (active ? ACTIVE_TAB : INACTIVE_TAB);
+      }
+
+      function showMode(mode) {
+        choiceEl.style.display = 'none';
+        mainEl.style.display = '';
+        if (mode === 'paper') {
+          paperEl.style.display = '';
+          brokerEl.style.display = 'none';
+          setTabStyle(tabPaper, true);
+          setTabStyle(tabBroker, false);
+        } else {
+          paperEl.style.display = 'none';
+          brokerEl.style.display = '';
+          setTabStyle(tabPaper, false);
+          setTabStyle(tabBroker, true);
+        }
+      }
+
+      function resolveInitialMode() {
+        var saved = null;
+        try { saved = localStorage.getItem(STORAGE_KEY); } catch(e) {}
+        var brokerConnected = false;
+        try { brokerConnected = localStorage.getItem(BROKER_KEY) === 'true'; } catch(e) {}
+        if (brokerConnected) return 'broker';
+        if (saved === 'paper' || saved === 'broker') return saved;
+        return null;
+      }
+
+      var initial = resolveInitialMode();
+      if (initial) {
+        showMode(initial);
+      } else {
+        choiceEl.style.display = '';
+        mainEl.style.display = 'none';
+      }
+
+      document.getElementById('choice-paper').addEventListener('click', function() {
+        try { localStorage.setItem(STORAGE_KEY, 'paper'); } catch(e) {}
+        showMode('paper');
+      });
+      document.getElementById('choice-broker').addEventListener('click', function() {
+        try { localStorage.setItem(STORAGE_KEY, 'broker'); } catch(e) {}
+        showMode('broker');
+      });
+      tabPaper.addEventListener('click', function() {
+        try { localStorage.setItem(STORAGE_KEY, 'paper'); } catch(e) {}
+        showMode('paper');
+      });
+      tabBroker.addEventListener('click', function() {
+        try { localStorage.setItem(STORAGE_KEY, 'broker'); } catch(e) {}
+        showMode('broker');
+      });
+      document.querySelectorAll('.broker-connect-btn').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+          window.showToast && window.showToast('Brokerage connection initiated — check your email for verification.', 'success');
+        });
+      });
+    })();
+  </script>
+  </Fragment>
+  ) : (
+  <!-- ═══ Existing User: Full Portfolio Dashboard (IS_NEW_USER = false) ═══ -->
+  <div class="p-4 lg:p-8 page-enter">
+  <div class="flex flex-col lg:flex-row gap-6 max-w-7xl mx-auto">
+    <!-- Left Column: Charts & Table -->
+    <div class="flex-1 flex flex-col gap-5">
+      <!-- Portfolio summary -->
+      <div class="grid grid-cols-1 gap-4 sm:grid-cols-4 stagger">
+        <div class="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-5 fade-up stat-card hover:border-[var(--color-primary)]/40 transition-colors">
+          <p class="text-sm text-[var(--color-text-muted)]" data-i18n="port.total_value">Total Value</p>
+          <p id="port-stat-value" class="mt-1 text-2xl font-bold text-[var(--color-heading)]">$—</p>
+        </div>
+        <div class="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-5 fade-up stat-card hover:border-[var(--color-primary)]/40 transition-colors">
+          <p class="text-sm text-[var(--color-text-muted)]" data-i18n="port.daily_change">Day Change</p>
+          <p id="port-stat-change" class="mt-1 text-2xl font-bold text-[var(--color-accent)]">$—</p>
+        </div>
+        <div class="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-5 fade-up stat-card hover:border-[var(--color-primary)]/40 transition-colors">
+          <p class="text-sm text-[var(--color-text-muted)]" data-i18n="port.unrealized_pnl">Unrealized P&L</p>
+          <p id="port-stat-pnl" class="mt-1 text-2xl font-bold text-[var(--color-accent)]">$—</p>
+        </div>
+        <div class="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-5 fade-up stat-card hover:border-[var(--color-primary)]/40 transition-colors">
+          <p class="text-sm text-[var(--color-text-muted)]" data-i18n="port.positions">Positions</p>
+          <p id="port-stat-positions" class="mt-1 text-2xl font-bold text-[var(--color-heading)]">—</p>
+        </div>
+      </div>
+
+      <!-- Charts Section -->
+      <div class="grid grid-cols-1 xl:grid-cols-2 gap-6">
+        <div class="p-6 rounded-xl bg-[var(--color-surface)] border border-[var(--color-border)] shadow-sm card-interactive">
+          <div class="flex justify-between items-start mb-6">
+            <div>
+              <h3 class="text-lg font-semibold text-[var(--color-heading)]" data-i18n="port.asset_allocation">Asset Allocation</h3>
+              <p class="text-sm text-[var(--color-text-muted)]" data-i18n="port.current_distribution">Current distribution</p>
+            </div>
+          </div>
+          <div class="flex flex-col sm:flex-row items-center gap-6">
+            <div class="relative w-32 h-32 sm:w-40 sm:h-40 flex-shrink-0">
+              <div class="w-full h-full rounded-full donut-animate" role="img" aria-label="Asset allocation: VTI 34%, AAPL 11%, NVDA 15%, BND 17%, MSFT 12%, BTC 12%" style="background: conic-gradient(var(--chart-1) 0% 34%, var(--chart-2) 34% 45%, var(--chart-3) 45% 60%, var(--chart-4) 60% 77%, var(--chart-5) 77% 89%, var(--chart-6) 89% 100%);"></div>
+              <div class="absolute inset-4 bg-[var(--color-surface)] rounded-full flex items-center justify-center">
+                <span class="text-xs text-[var(--color-text-muted)] font-medium">6 <span data-i18n="port.assets_count">Assets</span></span>
+              </div>
+            </div>
+            <div class="flex flex-col gap-2 flex-1">
+              {[{s:'VTI',c:1,p:'34%'},{s:'AAPL',c:2,p:'11%'},{s:'NVDA',c:3,p:'15%'},{s:'BND',c:4,p:'17%'},{s:'MSFT',c:5,p:'12%'},{s:'BTC',c:6,p:'12%'}].map(a => (
+                <div class="flex items-center justify-between">
+                  <div class="flex items-center gap-2"><span class={`w-3 h-3 rounded-full bg-[var(--chart-${a.c})]`}></span><span class="text-sm">{a.s}</span></div>
+                  <span class="text-sm font-bold text-[var(--color-heading)]">{a.p}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        <div class="p-6 rounded-xl bg-[var(--color-surface)] border border-[var(--color-border)] shadow-sm card-interactive">
+          <div class="flex justify-between items-start mb-6">
+            <div>
+              <h3 class="text-lg font-semibold text-[var(--color-heading)]" data-i18n="port.sector_diversification">Sector Diversification</h3>
+              <p class="text-sm text-[var(--color-text-muted)]" data-i18n="port.by_asset_type">By asset type</p>
+            </div>
+          </div>
+          <div class="h-40 flex items-end justify-between gap-4 pt-4" role="img" aria-label="Sector diversification chart">
+            {[{c:'primary',h:'55%',l:'Stock'},{c:'secondary',h:'50%',l:'ETF'},{c:'accent',h:'12%',l:'Crypto'}].map(b => (
+              <div class="flex flex-col items-center gap-2 w-full group">
+                <div class={`w-full bg-[var(--color-${b.c})]/20 rounded-t-sm h-full relative`}>
+                  <div class={`absolute bottom-0 left-0 right-0 bg-[var(--color-${b.c})] rounded-t-sm bar-animate`} style={`height:${b.h}`}></div>
+                </div>
+                <span class="text-xs text-[var(--color-text-muted)] font-medium">{b.l}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <!-- Holdings Table -->
+      <div class="rounded-xl bg-[var(--color-surface)] border border-[var(--color-border)] overflow-hidden shadow-sm">
+        <div class="px-6 py-4 border-b border-[var(--color-border)] flex justify-between items-center">
+          <h3 class="text-lg font-semibold text-[var(--color-heading)]" data-i18n="port.holdings">Holdings</h3>
+          <div class="flex gap-2">
+            <a href="/execution" class="px-3 py-1.5 text-xs font-medium bg-[var(--color-primary)] text-white rounded-lg hover:opacity-90 transition-colors btn-press btn-glow no-underline" data-i18n="port.buy_asset">Buy Asset</a>
+            <button id="export-csv-btn" class="px-3 py-1.5 text-xs font-medium border border-[var(--color-border)] text-[var(--color-text-muted)] rounded-lg hover:text-[var(--color-heading)] hover:border-[var(--color-text-muted)] transition-colors btn-press" data-i18n="port.export_csv">Export CSV</button>
+          </div>
+        </div>
+        {activePositions.length === 0 ? (
+          <EmptyState icon="cases" title="No holdings yet" description="Start investing to see your portfolio here." ctaText="Go to Execution" ctaHref="/execution" />
+        ) : (<Fragment>
+        <div class="hidden sm:block relative">
+          <div class="overflow-x-auto scroll-fade-right">
+            <table class="w-full text-left border-collapse min-w-[640px]">
+              <thead>
+                <tr class="bg-[var(--color-surface-inset)] text-[var(--color-text-muted)] text-xs uppercase tracking-wider">
+                  <th class="px-6 py-4 font-semibold" data-i18n="port.col_ticker">Ticker</th>
+                  <th class="px-6 py-4 font-semibold" data-i18n="port.col_type">Type</th>
+                  <th class="px-6 py-4 font-semibold text-right" data-i18n="port.col_quantity">Quantity</th>
+                  <th class="px-6 py-4 font-semibold text-right" data-i18n="port.col_price">Price</th>
+                  <th class="px-6 py-4 font-semibold text-right" data-i18n="port.col_value">Value</th>
+                  <th class="px-6 py-4 font-semibold text-right" data-i18n="port.col_pnl">P&L</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-[var(--color-border)] text-sm">
+                {activePositions.map((pos) => (
+                  <tr class="row-hover">
+                    <td class="px-6 py-4">
+                      <div class="flex items-center gap-2">
+                        <div class="w-8 h-8 rounded bg-[var(--color-border-hover)] flex items-center justify-center text-white font-bold text-xs">{pos.symbol.substring(0, 4)}</div>
+                        <span class="font-bold text-[var(--color-heading)]">{pos.symbol}</span>
+                      </div>
+                    </td>
+                    <td class="px-6 py-4 text-[var(--color-text-muted)]">{pos.asset_type}</td>
+                    <td class="px-6 py-4 text-right">{pos.quantity}</td>
+                    <td class="px-6 py-4 text-right">${parseFloat(pos.current_price).toLocaleString('en-US', { minimumFractionDigits: 2 })}</td>
+                    <td class="px-6 py-4 text-right font-medium text-[var(--color-heading)]">${parseFloat(pos.market_value).toLocaleString('en-US', { minimumFractionDigits: 2 })}</td>
+                    <td class="px-6 py-4 text-right">
+                      <span class={`px-2 py-1 rounded text-xs font-medium ${parseFloat(pos.unrealized_pnl) >= 0 ? 'text-[var(--color-accent)] bg-[var(--color-accent)]/10' : 'text-[var(--color-danger)] bg-[var(--color-danger)]/10'}`}>
+                        {parseFloat(pos.unrealized_pnl) >= 0 ? '+' : ''}${parseFloat(pos.unrealized_pnl).toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                      </span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="sm:hidden divide-y divide-[var(--color-border)]">
+          {activePositions.map((pos) => (
+            <div class="p-4 flex items-center gap-3">
+              <div class="w-10 h-10 rounded-lg bg-[var(--color-border-hover)] flex items-center justify-center text-white font-bold text-xs shrink-0">{pos.symbol.substring(0, 4)}</div>
+              <div class="flex-1 min-w-0">
+                <div class="flex items-center justify-between">
+                  <span class="font-bold text-[var(--color-heading)] text-sm">{pos.symbol}</span>
+                  <span class="text-sm font-medium text-[var(--color-heading)]">${parseFloat(pos.market_value).toLocaleString('en-US', { minimumFractionDigits: 2 })}</span>
+                </div>
+                <div class="flex items-center justify-between mt-1">
+                  <span class="text-xs text-[var(--color-text-muted)]">{pos.asset_type} &middot; {pos.quantity} <span data-i18n="common.shares">shares</span></span>
+                  <span class={`text-xs font-medium ${parseFloat(pos.unrealized_pnl) >= 0 ? 'text-[var(--color-accent)]' : 'text-[var(--color-danger)]'}`}>
+                    {parseFloat(pos.unrealized_pnl) >= 0 ? '+' : ''}${parseFloat(pos.unrealized_pnl).toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                  </span>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+        </Fragment>)}
+      </div>
+    </div>
+
+    <!-- Right Sidebar -->
+    <aside class="w-full lg:w-80 flex-shrink-0 flex flex-col gap-5 slide-in-right">
+      <div class="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-5">
+        <h3 class="font-semibold text-[var(--color-heading)] mb-4" data-i18n="port.quick_actions">Quick Actions</h3>
+        <div class="grid grid-cols-2 gap-3">
+          <button id="add-funds-btn" class="flex flex-col items-center justify-center gap-2 p-3 rounded-lg bg-[var(--color-surface-inset)] hover:bg-[var(--color-surface-raised)] transition-colors text-[var(--color-text-muted)] hover:text-[var(--color-heading)] group btn-press">
+            <span class="material-symbols-outlined group-hover:text-[var(--color-primary)]">add_circle</span>
+            <span class="text-xs font-medium" data-i18n="port.add_funds">Add Funds</span>
+          </button>
+          <a href="/strategies" class="flex flex-col items-center justify-center gap-2 p-3 rounded-lg bg-[var(--color-surface-inset)] hover:bg-[var(--color-surface-raised)] transition-colors text-[var(--color-text-muted)] hover:text-[var(--color-heading)] group btn-press no-underline">
+            <span class="material-symbols-outlined group-hover:text-[var(--color-primary)]">trending_up</span>
+            <span class="text-xs font-medium" data-i18n="port.strategies">Strategies</span>
+          </a>
+          <a href="/reports" class="flex flex-col items-center justify-center gap-2 p-3 rounded-lg bg-[var(--color-surface-inset)] hover:bg-[var(--color-surface-raised)] transition-colors text-[var(--color-text-muted)] hover:text-[var(--color-heading)] group btn-press no-underline">
+            <span class="material-symbols-outlined group-hover:text-[var(--color-primary)]">bar_chart</span>
+            <span class="text-xs font-medium" data-i18n="port.reports">Reports</span>
+          </a>
+          <a href="/market" class="flex flex-col items-center justify-center gap-2 p-3 rounded-lg bg-[var(--color-surface-inset)] hover:bg-[var(--color-surface-raised)] transition-colors text-[var(--color-text-muted)] hover:text-[var(--color-heading)] group btn-press no-underline">
+            <span class="material-symbols-outlined group-hover:text-[var(--color-primary)]">monitoring</span>
+            <span class="text-xs font-medium" data-i18n="port.market">Market</span>
+          </a>
+        </div>
+      </div>
+
+      <a href="/chat?intent=portfolio-review&from=portfolio&source=system" class="rounded-xl border border-[var(--color-primary)]/30 bg-[var(--color-primary)]/5 p-4 flex items-center gap-3 no-underline hover:bg-[var(--color-primary)]/10 transition-colors group">
+        <div class="w-10 h-10 rounded-lg bg-[var(--color-primary)]/15 flex items-center justify-center flex-shrink-0">
+          <span class="material-symbols-outlined text-[var(--color-primary)]">auto_awesome</span>
+        </div>
+        <div class="flex-1">
+          <p class="text-xs font-semibold text-[var(--color-heading)]" data-i18n="port.analyze_ai">Analyze Portfolio with AI</p>
+          <p class="text-[10px] text-[var(--color-text-muted)]" data-i18n="port.analyze_ai_desc">Review holdings, risks, and get rebalance suggestions</p>
+        </div>
+        <span class="material-symbols-outlined text-[var(--color-primary)] text-lg opacity-0 group-hover:opacity-100 transition-opacity">arrow_forward</span>
+      </a>
+
+      <div class="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-6">
+        <h3 class="mb-4 font-semibold text-[var(--color-heading)]" data-i18n="port.allocation_breakdown">Allocation Breakdown</h3>
+        <PortfolioChart client:visible />
+      </div>
+
+      <AiRecommendation page="portfolio" />
+    </aside>
+  </div>
+  </div>
+  <script>
+    document.getElementById('add-funds-btn')?.addEventListener('click', () => {
+      (window as any).showToast?.((window as any).__t__?.('port.funds_added') ?? 'Funds added to portfolio', 'success');
+    });
+
+    document.getElementById('export-csv-btn')?.addEventListener('click', () => {
+      const table = document.querySelector('table');
+      if (!table) return;
+      const rows = Array.from(table.querySelectorAll('tr'));
+      const csv = rows.map(row => {
+        const cells = Array.from(row.querySelectorAll('th, td'));
+        return cells.map(cell => `"${(cell.textContent ?? '').trim().replace(/"/g, '""')}"`).join(',');
+      }).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `portfolio-holdings-${new Date().toISOString().slice(0,10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      (window as any).showToast?.((window as any).__t__?.('port.csv_downloaded') ?? 'CSV downloaded', 'success');
+    });
+  </script>
+  )}
+</ProdLayout>

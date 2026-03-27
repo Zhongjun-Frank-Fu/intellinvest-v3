@@ -1,0 +1,27 @@
+---
+/**
+ * /strategies/:id → redirects to /strategies/detail?id=:id
+ *
+ * Previously used getStaticPaths() with mock data to pre-build pages.
+ * Now delegates to the API-driven StrategyDetail island via detail.astro.
+ *
+ * Data Architecture v0.2 — no more mock SSG.
+ */
+
+// Astro SSG requires getStaticPaths for dynamic routes.
+// Return empty array — at build time no pages are generated.
+// At runtime, the catch-all script below redirects to the detail page.
+export function getStaticPaths() {
+  return [];
+}
+---
+
+<script is:inline>
+  // Client-side redirect: extract ID from path and forward to query-param page
+  const id = window.location.pathname.split('/strategies/')[1]?.split('/')[0];
+  if (id) {
+    window.location.replace('/strategies/detail?id=' + encodeURIComponent(id));
+  } else {
+    window.location.replace('/strategies');
+  }
+</script>

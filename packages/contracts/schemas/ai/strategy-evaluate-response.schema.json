@@ -1,0 +1,75 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://intellinvest.dev/schemas/ai/strategy-evaluate-response.schema.json",
+  "title": "Strategy Evaluate Response",
+  "description": "策略契合度评估 AI 输出 — use_case: strategy.evaluate",
+  "type": "object",
+  "properties": {
+    "fitness_score": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100,
+      "description": "Overall fitness score (0-100)"
+    },
+    "grade": {
+      "type": "string",
+      "enum": ["A", "B", "C", "D", "F"],
+      "description": "Letter grade"
+    },
+    "summary": {
+      "type": "string",
+      "minLength": 1,
+      "description": "1-2 sentence fitness assessment"
+    },
+    "criteria": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "enum": [
+              "timeline_alignment",
+              "risk_appropriateness",
+              "asset_allocation_fit",
+              "amount_feasibility",
+              "constraint_compatibility"
+            ]
+          },
+          "score": { "type": "integer", "minimum": 0, "maximum": 100 },
+          "weight": { "type": "number", "minimum": 0, "maximum": 1 },
+          "detail": { "type": "string" }
+        },
+        "required": ["name", "score", "weight", "detail"],
+        "additionalProperties": false
+      },
+      "minItems": 5,
+      "maxItems": 5
+    },
+    "strengths": {
+      "type": "array",
+      "items": { "type": "string" },
+      "minItems": 1
+    },
+    "gaps": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "issue": { "type": "string" },
+          "severity": { "type": "string", "enum": ["high", "medium", "low"] },
+          "fix": { "type": "string" }
+        },
+        "required": ["issue", "severity", "fix"],
+        "additionalProperties": false
+      }
+    },
+    "recommendation": {
+      "type": "string",
+      "enum": ["keep", "refine", "replace"],
+      "description": "keep=good fit, refine=needs adjustments, replace=fundamentally misaligned"
+    }
+  },
+  "required": ["fitness_score", "grade", "summary", "criteria", "strengths", "gaps", "recommendation"],
+  "additionalProperties": false
+}

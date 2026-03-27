@@ -1,0 +1,10 @@
+---
+import ProdLayout from '../layouts/ProdLayout.astro';
+import GoalManager from '../islands/GoalManager';
+---
+
+<ProdLayout title="Investment Goals" activeTab="cabin" activeNav="goals">
+  <div class="p-4 lg:p-8 page-enter">
+    <GoalManager client:load />
+  </div>
+</ProdLayout>

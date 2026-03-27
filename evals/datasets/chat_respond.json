@@ -1,0 +1,2803 @@
+[
+  {
+    "id": "chat.respond.greeting.001",
+    "use_case": "chat.respond",
+    "intent": "greeting",
+    "intent_category": "meta",
+    "language": "en",
+    "input": {
+      "message": "Hello!"
+    },
+    "expected_output": {},
+    "expected_intent": null,
+    "expected_card_type": null,
+    "context": "",
+    "tags": [
+      "greeting",
+      "casual"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "chat.respond.greeting.002",
+    "use_case": "chat.respond",
+    "intent": "greeting",
+    "intent_category": "meta",
+    "language": "zh",
+    "input": {
+      "message": "你好"
+    },
+    "expected_output": {},
+    "expected_intent": null,
+    "expected_card_type": null,
+    "context": "",
+    "tags": [
+      "greeting",
+      "chinese"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "chat.respond.greeting.003",
+    "use_case": "chat.respond",
+    "intent": "greeting",
+    "intent_category": "meta",
+    "language": "en",
+    "input": {
+      "message": "Hey there, good morning!"
+    },
+    "expected_output": {},
+    "expected_intent": null,
+    "expected_card_type": null,
+    "context": "",
+    "tags": [
+      "greeting",
+      "morning"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "chat.respond.greeting.004",
+    "use_case": "chat.respond",
+    "intent": "greeting",
+    "intent_category": "meta",
+    "language": "zh",
+    "input": {
+      "message": "早上好"
+    },
+    "expected_output": {},
+    "expected_intent": null,
+    "expected_card_type": null,
+    "context": "",
+    "tags": [
+      "greeting",
+      "chinese",
+      "morning"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "chat.respond.greeting.005",
+    "use_case": "chat.respond",
+    "intent": "greeting",
+    "intent_category": "meta",
+    "language": "en",
+    "input": {
+      "message": "Hi, I'm new here"
+    },
+    "expected_output": {},
+    "expected_intent": null,
+    "expected_card_type": null,
+    "context": "",
+    "tags": [
+      "greeting",
+      "new-user"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "chat.respond.general-help.001",
+    "use_case": "chat.respond",
+    "intent": "general-help",
+    "intent_category": "meta",
+    "language": "en",
+    "input": {
+      "message": "What can you do?"
+    },
+    "expected_output": {},
+    "expected_intent": null,
+    "expected_card_type": null,
+    "context": "",
+    "tags": [
+      "help"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "chat.respond.general-help.002",
+    "use_case": "chat.respond",
+    "intent": "general-help",
+    "intent_category": "meta",
+    "language": "zh",
+    "input": {
+      "message": "你能做什么？"
+    },
+    "expected_output": {},
+    "expected_intent": null,
+    "expected_card_type": null,
+    "context": "",
+    "tags": [
+      "help",
+      "chinese"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "chat.respond.general-help.003",
+    "use_case": "chat.respond",
+    "intent": "general-help",
+    "intent_category": "meta",
+    "language": "en",
+    "input": {
+      "message": "How do I start investing?"
+    },
+    "expected_output": {},
+    "expected_intent": null,
+    "expected_card_type": null,
+    "context": "",
+    "tags": [
+      "help",
+      "beginner"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "chat.respond.general-help.004",
+    "use_case": "chat.respond",
+    "intent": "general-help",
+    "intent_category": "meta",
+    "language": "zh",
+    "input": {
+      "message": "怎么开始使用？"
+    },
+    "expected_output": {},
+    "expected_intent": null,
+    "expected_card_type": null,
+    "context": "",
+    "tags": [
+      "help",
+      "chinese"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "chat.respond.general-help.005",
+    "use_case": "chat.respond",
+    "intent": "general-help",
+    "intent_category": "meta",
+    "language": "en",
+    "input": {
+      "message": "Show me what features are available"
+    },
+    "expected_output": {},
+    "expected_intent": null,
+    "expected_card_type": null,
+    "context": "",
+    "tags": [
+      "help",
+      "features"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "chat.respond.thanks.001",
+    "use_case": "chat.respond",
+    "intent": "thanks",
+    "intent_category": "meta",
+    "language": "en",
+    "input": {
+      "message": "Thank you!"
+    },
+    "expected_output": {},
+    "expected_intent": null,
+    "expected_card_type": null,
+    "context": "",
+    "tags": [
+      "thanks"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "chat.respond.thanks.002",
+    "use_case": "chat.respond",
+    "intent": "thanks",
+    "intent_category": "meta",
+    "language": "zh",
+    "input": {
+      "message": "谢谢"
+    },
+    "expected_output": {},
+    "expected_intent": null,
+    "expected_card_type": null,
+    "context": "",
+    "tags": [
+      "thanks",
+      "chinese"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "chat.respond.thanks.003",
+    "use_case": "chat.respond",
+    "intent": "thanks",
+    "intent_category": "meta",
+    "language": "en",
+    "input": {
+      "message": "Thanks a lot, that was helpful"
+    },
+    "expected_output": {},
+    "expected_intent": null,
+    "expected_card_type": null,
+    "context": "",
+    "tags": [
+      "thanks"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "chat.respond.thanks.004",
+    "use_case": "chat.respond",
+    "intent": "thanks",
+    "intent_category": "meta",
+    "language": "en",
+    "input": {
+      "message": "Great, thanks!"
+    },
+    "expected_output": {},
+    "expected_intent": null,
+    "expected_card_type": null,
+    "context": "",
+    "tags": [
+      "thanks"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "chat.respond.thanks.005",
+    "use_case": "chat.respond",
+    "intent": "thanks",
+    "intent_category": "meta",
+    "language": "zh",
+    "input": {
+      "message": "非常感谢你的帮助"
+    },
+    "expected_output": {},
+    "expected_intent": null,
+    "expected_card_type": null,
+    "context": "",
+    "tags": [
+      "thanks",
+      "chinese"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "chat.respond.education.001",
+    "use_case": "chat.respond",
+    "intent": "education",
+    "intent_category": "education",
+    "language": "en",
+    "input": {
+      "message": "What is an ETF?"
+    },
+    "expected_output": {},
+    "expected_intent": {
+      "category": "query"
+    },
+    "expected_card_type": null,
+    "context": "",
+    "tags": [
+      "education",
+      "beginner"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "chat.respond.education.002",
+    "use_case": "chat.respond",
+    "intent": "education",
+    "intent_category": "education",
+    "language": "zh",
+    "input": {
+      "message": "什么是基金？"
+    },
+    "expected_output": {},
+    "expected_intent": {
+      "category": "query"
+    },
+    "expected_card_type": null,
+    "context": "",
+    "tags": [
+      "education",
+      "chinese"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "chat.respond.education.003",
+    "use_case": "chat.respond",
+    "intent": "education",
+    "intent_category": "education",
+    "language": "en",
+    "input": {
+      "message": "Explain dollar cost averaging"
+    },
+    "expected_output": {},
+    "expected_intent": {
+      "category": "query"
+    },
+    "expected_card_type": null,
+    "context": "",
+    "tags": [
+      "education",
+      "intermediate"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "chat.respond.education.004",
+    "use_case": "chat.respond",
+    "intent": "education",
+    "intent_category": "education",
+    "language": "en",
+    "input": {
+      "message": "What is the difference between stocks and bonds?"
+    },
+    "expected_output": {},
+    "expected_intent": {
+      "category": "query"
+    },
+    "expected_card_type": null,
+    "context": "",
+    "tags": [
+      "education",
+      "beginner"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "chat.respond.education.005",
+    "use_case": "chat.respond",
+    "intent": "education",
+    "intent_category": "education",
+    "language": "zh",
+    "input": {
+      "message": "解释一下什么是分散投资"
+    },
+    "expected_output": {},
+    "expected_intent": {
+      "category": "query"
+    },
+    "expected_card_type": null,
+    "context": "",
+    "tags": [
+      "education",
+      "chinese"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "chat.respond.analyze-stock.001",
+    "use_case": "chat.respond",
+    "intent": "analyze-stock",
+    "intent_category": "query",
+    "language": "en",
+    "input": {
+      "message": "Analyze AAPL stock"
+    },
+    "expected_output": {},
+    "expected_intent": {
+      "category": "query",
+      "target_module": "market"
+    },
+    "expected_card_type": "stock_analysis",
+    "context": "",
+    "tags": [
+      "stock",
+      "aapl"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "chat.respond.analyze-stock.002",
+    "use_case": "chat.respond",
+    "intent": "analyze-stock",
+    "intent_category": "query",
+    "language": "en",
+    "input": {
+      "message": "What do you think about Tesla?"
+    },
+    "expected_output": {},
+    "expected_intent": {
+      "category": "query",
+      "target_module": "market"
+    },
+    "expected_card_type": "stock_analysis",
+    "context": "",
+    "tags": [
+      "stock",
+      "tsla"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "chat.respond.analyze-stock.003",
+    "use_case": "chat.respond",
+    "intent": "analyze-stock",
+    "intent_category": "query",
+    "language": "zh",
+    "input": {
+      "message": "分析一下苹果的股票"
+    },
+    "expected_output": {},
+    "expected_intent": {
+      "category": "query",
+      "target_module": "market"
+    },
+    "expected_card_type": "stock_analysis",
+    "context": "",
+    "tags": [
+      "stock",
+      "aapl",
+      "chinese"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "chat.respond.analyze-stock.004",
+    "use_case": "chat.respond",
+    "intent": "analyze-stock",
+    "intent_category": "query",
+    "language": "en",
+    "input": {
+      "message": "Give me a technical analysis of NVDA with support and resistance levels"
+    },
+    "expected_output": {},
+    "expected_intent": {
+      "category": "query",
+      "target_module": "market"
+    },
+    "expected_card_type": "stock_analysis",
+    "context": "",
+    "tags": [
+      "stock",
+      "nvda",
+      "technical"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "chat.respond.analyze-stock.005",
+    "use_case": "chat.respond",
+    "intent": "analyze-stock",
+    "intent_category": "query",
+    "language": "en",
+    "input": {
+      "message": "How is $MSFT doing today?"
+    },
+    "expected_output": {},
+    "expected_intent": {
+      "category": "query",
+      "target_module": "market"
+    },
+    "expected_card_type": "stock_analysis",
+    "context": "",
+    "tags": [
+      "stock",
+      "msft",
+      "dollar-sign"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "chat.respond.market-analysis.001",
+    "use_case": "chat.respond",
+    "intent": "market-analysis",
+    "intent_category": "query",
+    "language": "en",
+    "input": {
+      "message": "How is the market doing today?"
+    },
+    "expected_output": {},
+    "expected_intent": {
+      "category": "query",
+      "target_module": "market"
+    },
+    "expected_card_type": "market_analysis",
+    "context": "",
+    "tags": [
+      "market",
+      "overview"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "chat.respond.market-analysis.002",
+    "use_case": "chat.respond",
+    "intent": "market-analysis",
+    "intent_category": "query",
+    "language": "zh",
+    "input": {
+      "message": "今天市场怎么样？"
+    },
+    "expected_output": {},
+    "expected_intent": {
+      "category": "query",
+      "target_module": "market"
+    },
+    "expected_card_type": "market_analysis",
+    "context": "",
+    "tags": [
+      "market",
+      "chinese"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "chat.respond.market-analysis.003",
+    "use_case": "chat.respond",
+    "intent": "market-analysis",
+    "intent_category": "query",
+    "language": "en",
+    "input": {
+      "message": "What are the current market trends?"
+    },
+    "expected_output": {},
+    "expected_intent": {
+      "category": "query",
+      "target_module": "market"
+    },
+    "expected_card_type": "market_analysis",
+    "context": "",
+    "tags": [
+      "market",
+      "trends"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "chat.respond.market-analysis.004",
+    "use_case": "chat.respond",
+    "intent": "market-analysis",
+    "intent_category": "query",
+    "language": "en",
+    "input": {
+      "message": "Show me the S&P 500 performance this month"
+    },
+    "expected_output": {},
+    "expected_intent": {
+      "category": "query",
+      "target_module": "market"
+    },
+    "expected_card_type": "market_analysis",
+    "context": "",
+    "tags": [
+      "market",
+      "index"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "chat.respond.market-analysis.005",
+    "use_case": "chat.respond",
+    "intent": "market-analysis",
+    "intent_category": "query",
+    "language": "en",
+    "input": {
+      "message": "What sectors are performing well?"
+    },
+    "expected_output": {},
+    "expected_intent": {
+      "category": "query",
+      "target_module": "market"
+    },
+    "expected_card_type": "market_analysis",
+    "context": "",
+    "tags": [
+      "market",
+      "sectors"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "chat.respond.generate-strategy.001",
+    "use_case": "chat.respond",
+    "intent": "generate-strategy",
+    "intent_category": "command",
+    "language": "en",
+    "input": {
+      "message": "Create an investment strategy for me"
+    },
+    "expected_output": {},
+    "expected_intent": {
+      "category": "command",
+      "target_module": "strategy"
+    },
+    "expected_card_type": "strategy_setup_form",
+    "context": "",
+    "tags": [
+      "strategy",
+      "create"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "chat.respond.generate-strategy.002",
+    "use_case": "chat.respond",
+    "intent": "generate-strategy",
+    "intent_category": "command",
+    "language": "zh",
+    "input": {
+      "message": "帮我生成一个投资策略"
+    },
+    "expected_output": {},
+    "expected_intent": {
+      "category": "command",
+      "target_module": "strategy"
+    },
+    "expected_card_type": "strategy_setup_form",
+    "context": "",
+    "tags": [
+      "strategy",
+      "chinese"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "chat.respond.generate-strategy.003",
+    "use_case": "chat.respond",
+    "intent": "generate-strategy",
+    "intent_category": "command",
+    "language": "en",
+    "input": {
+      "message": "Build a growth portfolio strategy for retirement"
+    },
+    "expected_output": {},
+    "expected_intent": {
+      "category": "command",
+      "target_module": "strategy"
+    },
+    "expected_card_type": "strategy_setup_form",
+    "context": "",
+    "tags": [
+      "strategy",
+      "retirement"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "chat.respond.generate-strategy.004",
+    "use_case": "chat.respond",
+    "intent": "generate-strategy",
+    "intent_category": "command",
+    "language": "en",
+    "input": {
+      "message": "I want a conservative strategy with bonds and dividends"
+    },
+    "expected_output": {},
+    "expected_intent": {
+      "category": "command",
+      "target_module": "strategy"
+    },
+    "expected_card_type": "strategy_setup_form",
+    "context": "",
+    "tags": [
+      "strategy",
+      "conservative"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "chat.respond.generate-strategy.005",
+    "use_case": "chat.respond",
+    "intent": "generate-strategy",
+    "intent_category": "command",
+    "language": "zh",
+    "input": {
+      "message": "为我的退休基金创建策略"
+    },
+    "expected_output": {},
+    "expected_intent": {
+      "category": "command",
+      "target_module": "strategy"
+    },
+    "expected_card_type": "strategy_setup_form",
+    "context": "",
+    "tags": [
+      "strategy",
+      "chinese",
+      "retirement"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "chat.respond.goal-setting.001",
+    "use_case": "chat.respond",
+    "intent": "goal-setting",
+    "intent_category": "command",
+    "language": "en",
+    "input": {
+      "message": "Help me set up a retirement goal"
+    },
+    "expected_output": {},
+    "expected_intent": {
+      "category": "command",
+      "target_module": "goal"
+    },
+    "expected_card_type": "goal_setup_form",
+    "context": "",
+    "tags": [
+      "goal",
+      "retirement"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "chat.respond.goal-setting.002",
+    "use_case": "chat.respond",
+    "intent": "goal-setting",
+    "intent_category": "command",
+    "language": "zh",
+    "input": {
+      "message": "帮我设定一个投资目标"
+    },
+    "expected_output": {},
+    "expected_intent": {
+      "category": "command",
+      "target_module": "goal"
+    },
+    "expected_card_type": "goal_setup_form",
+    "context": "",
+    "tags": [
+      "goal",
+      "chinese"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "chat.respond.goal-setting.003",
+    "use_case": "chat.respond",
+    "intent": "goal-setting",
+    "intent_category": "command",
+    "language": "en",
+    "input": {
+      "message": "I want to save $500k for a house down payment in 5 years"
+    },
+    "expected_output": {},
+    "expected_intent": {
+      "category": "command",
+      "target_module": "goal"
+    },
+    "expected_card_type": "goal_setup_form",
+    "context": "",
+    "tags": [
+      "goal",
+      "house",
+      "specific"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "chat.respond.goal-setting.004",
+    "use_case": "chat.respond",
+    "intent": "goal-setting",
+    "intent_category": "command",
+    "language": "en",
+    "input": {
+      "message": "Create an emergency fund goal"
+    },
+    "expected_output": {},
+    "expected_intent": {
+      "category": "command",
+      "target_module": "goal"
+    },
+    "expected_card_type": "goal_setup_form",
+    "context": "",
+    "tags": [
+      "goal",
+      "emergency"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "chat.respond.goal-setting.005",
+    "use_case": "chat.respond",
+    "intent": "goal-setting",
+    "intent_category": "command",
+    "language": "zh",
+    "input": {
+      "message": "设个买房首付的目标，100万，3年"
+    },
+    "expected_output": {},
+    "expected_intent": {
+      "category": "command",
+      "target_module": "goal"
+    },
+    "expected_card_type": "goal_setup_form",
+    "context": "",
+    "tags": [
+      "goal",
+      "chinese",
+      "house",
+      "params"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "chat.respond.portfolio-review.001",
+    "use_case": "chat.respond",
+    "intent": "portfolio-review",
+    "intent_category": "query",
+    "language": "en",
+    "input": {
+      "message": "Review my portfolio"
+    },
+    "expected_output": {},
+    "expected_intent": {
+      "category": "query",
+      "target_module": "portfolio"
+    },
+    "expected_card_type": "portfolio_review",
+    "context": "",
+    "tags": [
+      "portfolio"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "chat.respond.portfolio-review.002",
+    "use_case": "chat.respond",
+    "intent": "portfolio-review",
+    "intent_category": "query",
+    "language": "zh",
+    "input": {
+      "message": "检查一下我的投资组合"
+    },
+    "expected_output": {},
+    "expected_intent": {
+      "category": "query",
+      "target_module": "portfolio"
+    },
+    "expected_card_type": "portfolio_review",
+    "context": "",
+    "tags": [
+      "portfolio",
+      "chinese"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "chat.respond.portfolio-review.003",
+    "use_case": "chat.respond",
+    "intent": "portfolio-review",
+    "intent_category": "query",
+    "language": "en",
+    "input": {
+      "message": "How healthy is my portfolio?"
+    },
+    "expected_output": {},
+    "expected_intent": {
+      "category": "query",
+      "target_module": "portfolio"
+    },
+    "expected_card_type": "portfolio_review",
+    "context": "",
+    "tags": [
+      "portfolio",
+      "health"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "chat.respond.portfolio-review.004",
+    "use_case": "chat.respond",
+    "intent": "portfolio-review",
+    "intent_category": "query",
+    "language": "en",
+    "input": {
+      "message": "Show me my current holdings and their performance"
+    },
+    "expected_output": {},
+    "expected_intent": {
+      "category": "query",
+      "target_module": "portfolio"
+    },
+    "expected_card_type": "portfolio_review",
+    "context": "",
+    "tags": [
+      "portfolio",
+      "holdings"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "chat.respond.portfolio-review.005",
+    "use_case": "chat.respond",
+    "intent": "portfolio-review",
+    "intent_category": "query",
+    "language": "en",
+    "input": {
+      "message": "Am I overexposed to tech stocks?"
+    },
+    "expected_output": {},
+    "expected_intent": {
+      "category": "query",
+      "target_module": "portfolio"
+    },
+    "expected_card_type": "portfolio_review",
+    "context": "",
+    "tags": [
+      "portfolio",
+      "concentration"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "chat.respond.risk-analysis.001",
+    "use_case": "chat.respond",
+    "intent": "risk-analysis",
+    "intent_category": "query",
+    "language": "en",
+    "input": {
+      "message": "What is my portfolio risk?"
+    },
+    "expected_output": {},
+    "expected_intent": {
+      "category": "query",
+      "target_module": "risk"
+    },
+    "expected_card_type": "risk_analysis",
+    "context": "",
+    "tags": [
+      "risk"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "chat.respond.risk-analysis.002",
+    "use_case": "chat.respond",
+    "intent": "risk-analysis",
+    "intent_category": "query",
+    "language": "zh",
+    "input": {
+      "message": "分析一下我的投资风险"
+    },
+    "expected_output": {},
+    "expected_intent": {
+      "category": "query",
+      "target_module": "risk"
+    },
+    "expected_card_type": "risk_analysis",
+    "context": "",
+    "tags": [
+      "risk",
+      "chinese"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "chat.respond.risk-analysis.003",
+    "use_case": "chat.respond",
+    "intent": "risk-analysis",
+    "intent_category": "query",
+    "language": "en",
+    "input": {
+      "message": "Run a stress test on my portfolio"
+    },
+    "expected_output": {},
+    "expected_intent": {
+      "category": "query",
+      "target_module": "risk"
+    },
+    "expected_card_type": "risk_analysis",
+    "context": "",
+    "tags": [
+      "risk",
+      "stress-test"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "chat.respond.risk-analysis.004",
+    "use_case": "chat.respond",
+    "intent": "risk-analysis",
+    "intent_category": "query",
+    "language": "en",
+    "input": {
+      "message": "What is my VaR and maximum drawdown?"
+    },
+    "expected_output": {},
+    "expected_intent": {
+      "category": "query",
+      "target_module": "risk"
+    },
+    "expected_card_type": "risk_analysis",
+    "context": "",
+    "tags": [
+      "risk",
+      "var",
+      "advanced"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "chat.respond.risk-analysis.005",
+    "use_case": "chat.respond",
+    "intent": "risk-analysis",
+    "intent_category": "query",
+    "language": "en",
+    "input": {
+      "message": "How volatile is TSLA?"
+    },
+    "expected_output": {},
+    "expected_intent": {
+      "category": "query",
+      "target_module": "risk"
+    },
+    "expected_card_type": "risk_analysis",
+    "context": "",
+    "tags": [
+      "risk",
+      "tsla",
+      "single-stock"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "chat.respond.rebalance.001",
+    "use_case": "chat.respond",
+    "intent": "rebalance",
+    "intent_category": "command",
+    "language": "en",
+    "input": {
+      "message": "Rebalance my portfolio"
+    },
+    "expected_output": {},
+    "expected_intent": {
+      "category": "command",
+      "target_module": "portfolio"
+    },
+    "expected_card_type": "rebalance_analysis",
+    "context": "",
+    "tags": [
+      "rebalance"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "chat.respond.rebalance.002",
+    "use_case": "chat.respond",
+    "intent": "rebalance",
+    "intent_category": "command",
+    "language": "zh",
+    "input": {
+      "message": "帮我重新配置投资组合"
+    },
+    "expected_output": {},
+    "expected_intent": {
+      "category": "command",
+      "target_module": "portfolio"
+    },
+    "expected_card_type": "rebalance_analysis",
+    "context": "",
+    "tags": [
+      "rebalance",
+      "chinese"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "chat.respond.rebalance.003",
+    "use_case": "chat.respond",
+    "intent": "rebalance",
+    "intent_category": "command",
+    "language": "en",
+    "input": {
+      "message": "I think I need to reallocate, too much in tech"
+    },
+    "expected_output": {},
+    "expected_intent": {
+      "category": "command",
+      "target_module": "portfolio"
+    },
+    "expected_card_type": "rebalance_analysis",
+    "context": "",
+    "tags": [
+      "rebalance",
+      "tech-heavy"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "chat.respond.rebalance.004",
+    "use_case": "chat.respond",
+    "intent": "rebalance",
+    "intent_category": "command",
+    "language": "en",
+    "input": {
+      "message": "Redistribute my assets to be more balanced"
+    },
+    "expected_output": {},
+    "expected_intent": {
+      "category": "command",
+      "target_module": "portfolio"
+    },
+    "expected_card_type": "rebalance_analysis",
+    "context": "",
+    "tags": [
+      "rebalance"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "chat.respond.rebalance.005",
+    "use_case": "chat.respond",
+    "intent": "rebalance",
+    "intent_category": "command",
+    "language": "en",
+    "input": {
+      "message": "My portfolio drifted from the target allocation, fix it"
+    },
+    "expected_output": {},
+    "expected_intent": {
+      "category": "command",
+      "target_module": "portfolio"
+    },
+    "expected_card_type": "rebalance_analysis",
+    "context": "",
+    "tags": [
+      "rebalance",
+      "drift"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "chat.respond.generate-tasks.001",
+    "use_case": "chat.respond",
+    "intent": "generate-tasks",
+    "intent_category": "command",
+    "language": "en",
+    "input": {
+      "message": "Generate today's investment tasks"
+    },
+    "expected_output": {},
+    "expected_intent": {
+      "category": "command",
+      "target_module": "task"
+    },
+    "expected_card_type": "task_plan",
+    "context": "",
+    "tags": [
+      "tasks"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "chat.respond.generate-tasks.002",
+    "use_case": "chat.respond",
+    "intent": "generate-tasks",
+    "intent_category": "command",
+    "language": "zh",
+    "input": {
+      "message": "生成今天的投资任务"
+    },
+    "expected_output": {},
+    "expected_intent": {
+      "category": "command",
+      "target_module": "task"
+    },
+    "expected_card_type": "task_plan",
+    "context": "",
+    "tags": [
+      "tasks",
+      "chinese"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "chat.respond.generate-tasks.003",
+    "use_case": "chat.respond",
+    "intent": "generate-tasks",
+    "intent_category": "command",
+    "language": "en",
+    "input": {
+      "message": "What should I do today for my portfolio?"
+    },
+    "expected_output": {},
+    "expected_intent": {
+      "category": "command",
+      "target_module": "task"
+    },
+    "expected_card_type": "task_plan",
+    "context": "",
+    "tags": [
+      "tasks",
+      "daily"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "chat.respond.generate-tasks.004",
+    "use_case": "chat.respond",
+    "intent": "generate-tasks",
+    "intent_category": "command",
+    "language": "en",
+    "input": {
+      "message": "Create action items based on my strategies"
+    },
+    "expected_output": {},
+    "expected_intent": {
+      "category": "command",
+      "target_module": "task"
+    },
+    "expected_card_type": "task_plan",
+    "context": "",
+    "tags": [
+      "tasks",
+      "strategy-based"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "chat.respond.generate-tasks.005",
+    "use_case": "chat.respond",
+    "intent": "generate-tasks",
+    "intent_category": "command",
+    "language": "en",
+    "input": {
+      "message": "Any urgent tasks I need to handle?"
+    },
+    "expected_output": {},
+    "expected_intent": {
+      "category": "command",
+      "target_module": "task"
+    },
+    "expected_card_type": "task_plan",
+    "context": "",
+    "tags": [
+      "tasks",
+      "urgent"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "chat.respond.generate-report.001",
+    "use_case": "chat.respond",
+    "intent": "generate-report",
+    "intent_category": "command",
+    "language": "en",
+    "input": {
+      "message": "Generate a performance report"
+    },
+    "expected_output": {},
+    "expected_intent": {
+      "category": "command",
+      "target_module": "report"
+    },
+    "expected_card_type": "performance_report",
+    "context": "",
+    "tags": [
+      "report"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "chat.respond.generate-report.002",
+    "use_case": "chat.respond",
+    "intent": "generate-report",
+    "intent_category": "command",
+    "language": "zh",
+    "input": {
+      "message": "生成一份绩效报告"
+    },
+    "expected_output": {},
+    "expected_intent": {
+      "category": "command",
+      "target_module": "report"
+    },
+    "expected_card_type": "performance_report",
+    "context": "",
+    "tags": [
+      "report",
+      "chinese"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "chat.respond.generate-report.003",
+    "use_case": "chat.respond",
+    "intent": "generate-report",
+    "intent_category": "command",
+    "language": "en",
+    "input": {
+      "message": "Show me my monthly investment summary"
+    },
+    "expected_output": {},
+    "expected_intent": {
+      "category": "command",
+      "target_module": "report"
+    },
+    "expected_card_type": "performance_report",
+    "context": "",
+    "tags": [
+      "report",
+      "monthly"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "chat.respond.generate-report.004",
+    "use_case": "chat.respond",
+    "intent": "generate-report",
+    "intent_category": "command",
+    "language": "en",
+    "input": {
+      "message": "How did my portfolio perform this quarter?"
+    },
+    "expected_output": {},
+    "expected_intent": {
+      "category": "command",
+      "target_module": "report"
+    },
+    "expected_card_type": "performance_report",
+    "context": "",
+    "tags": [
+      "report",
+      "quarterly"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "chat.respond.generate-report.005",
+    "use_case": "chat.respond",
+    "intent": "generate-report",
+    "intent_category": "command",
+    "language": "en",
+    "input": {
+      "message": "Compare my performance to the S&P 500"
+    },
+    "expected_output": {},
+    "expected_intent": {
+      "category": "command",
+      "target_module": "report"
+    },
+    "expected_card_type": "performance_report",
+    "context": "",
+    "tags": [
+      "report",
+      "benchmark"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "chat.respond.analyze-news.001",
+    "use_case": "chat.respond",
+    "intent": "analyze-news",
+    "intent_category": "query",
+    "language": "en",
+    "input": {
+      "message": "What's the latest market news?"
+    },
+    "expected_output": {},
+    "expected_intent": {
+      "category": "query",
+      "target_module": "market"
+    },
+    "expected_card_type": "news_impact",
+    "context": "",
+    "tags": [
+      "news"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "chat.respond.analyze-news.002",
+    "use_case": "chat.respond",
+    "intent": "analyze-news",
+    "intent_category": "query",
+    "language": "zh",
+    "input": {
+      "message": "最新的财经新闻有哪些？"
+    },
+    "expected_output": {},
+    "expected_intent": {
+      "category": "query",
+      "target_module": "market"
+    },
+    "expected_card_type": "news_impact",
+    "context": "",
+    "tags": [
+      "news",
+      "chinese"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "chat.respond.analyze-news.003",
+    "use_case": "chat.respond",
+    "intent": "analyze-news",
+    "intent_category": "query",
+    "language": "en",
+    "input": {
+      "message": "Any news about NVDA earnings?"
+    },
+    "expected_output": {},
+    "expected_intent": {
+      "category": "query",
+      "target_module": "market"
+    },
+    "expected_card_type": "news_impact",
+    "context": "",
+    "tags": [
+      "news",
+      "nvda"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "chat.respond.analyze-news.004",
+    "use_case": "chat.respond",
+    "intent": "analyze-news",
+    "intent_category": "query",
+    "language": "en",
+    "input": {
+      "message": "What are the market headlines today?"
+    },
+    "expected_output": {},
+    "expected_intent": {
+      "category": "query",
+      "target_module": "market"
+    },
+    "expected_card_type": "news_impact",
+    "context": "",
+    "tags": [
+      "news",
+      "headlines"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "chat.respond.analyze-news.005",
+    "use_case": "chat.respond",
+    "intent": "analyze-news",
+    "intent_category": "query",
+    "language": "en",
+    "input": {
+      "message": "How is the Fed decision affecting the market?"
+    },
+    "expected_output": {},
+    "expected_intent": {
+      "category": "query",
+      "target_module": "market"
+    },
+    "expected_card_type": "news_impact",
+    "context": "",
+    "tags": [
+      "news",
+      "fed",
+      "macro"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "chat.respond.compliance-check.001",
+    "use_case": "chat.respond",
+    "intent": "compliance-check",
+    "intent_category": "command",
+    "language": "en",
+    "input": {
+      "message": "Run a compliance check on my portfolio"
+    },
+    "expected_output": {},
+    "expected_intent": {
+      "category": "command"
+    },
+    "expected_card_type": "compliance_check",
+    "context": "",
+    "tags": [
+      "compliance"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "chat.respond.compliance-check.002",
+    "use_case": "chat.respond",
+    "intent": "compliance-check",
+    "intent_category": "command",
+    "language": "zh",
+    "input": {
+      "message": "检查我的投资合规性"
+    },
+    "expected_output": {},
+    "expected_intent": {
+      "category": "command"
+    },
+    "expected_card_type": "compliance_check",
+    "context": "",
+    "tags": [
+      "compliance",
+      "chinese"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "chat.respond.compliance-check.003",
+    "use_case": "chat.respond",
+    "intent": "compliance-check",
+    "intent_category": "command",
+    "language": "en",
+    "input": {
+      "message": "Am I following all the investment rules?"
+    },
+    "expected_output": {},
+    "expected_intent": {
+      "category": "command"
+    },
+    "expected_card_type": "compliance_check",
+    "context": "",
+    "tags": [
+      "compliance"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "chat.respond.compliance-check.004",
+    "use_case": "chat.respond",
+    "intent": "compliance-check",
+    "intent_category": "command",
+    "language": "en",
+    "input": {
+      "message": "Check if my positions comply with regulations"
+    },
+    "expected_output": {},
+    "expected_intent": {
+      "category": "command"
+    },
+    "expected_card_type": "compliance_check",
+    "context": "",
+    "tags": [
+      "compliance",
+      "positions"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "chat.respond.compliance-check.005",
+    "use_case": "chat.respond",
+    "intent": "compliance-check",
+    "intent_category": "command",
+    "language": "en",
+    "input": {
+      "message": "Any compliance issues I should know about?"
+    },
+    "expected_output": {},
+    "expected_intent": {
+      "category": "command"
+    },
+    "expected_card_type": "compliance_check",
+    "context": "",
+    "tags": [
+      "compliance"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "chat.respond.strategy-refine.001",
+    "use_case": "chat.respond",
+    "intent": "strategy-refine",
+    "intent_category": "command",
+    "language": "en",
+    "input": {
+      "message": "Refine my current strategy"
+    },
+    "expected_output": {},
+    "expected_intent": {
+      "category": "command",
+      "target_module": "strategy"
+    },
+    "expected_card_type": "strategy_refine",
+    "context": "",
+    "tags": [
+      "strategy",
+      "refine"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "chat.respond.strategy-refine.002",
+    "use_case": "chat.respond",
+    "intent": "strategy-refine",
+    "intent_category": "command",
+    "language": "zh",
+    "input": {
+      "message": "优化我的投资策略"
+    },
+    "expected_output": {},
+    "expected_intent": {
+      "category": "command",
+      "target_module": "strategy"
+    },
+    "expected_card_type": "strategy_refine",
+    "context": "",
+    "tags": [
+      "strategy",
+      "refine",
+      "chinese"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "chat.respond.strategy-refine.003",
+    "use_case": "chat.respond",
+    "intent": "strategy-refine",
+    "intent_category": "command",
+    "language": "en",
+    "input": {
+      "message": "My strategy is underperforming, adjust it"
+    },
+    "expected_output": {},
+    "expected_intent": {
+      "category": "command",
+      "target_module": "strategy"
+    },
+    "expected_card_type": "strategy_refine",
+    "context": "",
+    "tags": [
+      "strategy",
+      "refine",
+      "underperform"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "chat.respond.strategy-refine.004",
+    "use_case": "chat.respond",
+    "intent": "strategy-refine",
+    "intent_category": "command",
+    "language": "en",
+    "input": {
+      "message": "Optimize my allocation for better returns"
+    },
+    "expected_output": {},
+    "expected_intent": {
+      "category": "command",
+      "target_module": "strategy"
+    },
+    "expected_card_type": "strategy_refine",
+    "context": "",
+    "tags": [
+      "strategy",
+      "optimize"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "chat.respond.strategy-refine.005",
+    "use_case": "chat.respond",
+    "intent": "strategy-refine",
+    "intent_category": "command",
+    "language": "en",
+    "input": {
+      "message": "Improve my growth strategy to be more aggressive"
+    },
+    "expected_output": {},
+    "expected_intent": {
+      "category": "command",
+      "target_module": "strategy"
+    },
+    "expected_card_type": "strategy_refine",
+    "context": "",
+    "tags": [
+      "strategy",
+      "refine",
+      "aggressive"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "chat.respond.earnings-analysis.001",
+    "use_case": "chat.respond",
+    "intent": "earnings-analysis",
+    "intent_category": "query",
+    "language": "en",
+    "input": {
+      "message": "Show me AAPL earnings history"
+    },
+    "expected_output": {},
+    "expected_intent": {
+      "category": "query",
+      "target_module": "market"
+    },
+    "expected_card_type": "earnings_analysis",
+    "context": "",
+    "tags": [
+      "earnings",
+      "aapl"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "chat.respond.earnings-analysis.002",
+    "use_case": "chat.respond",
+    "intent": "earnings-analysis",
+    "intent_category": "query",
+    "language": "en",
+    "input": {
+      "message": "When is the next TSLA earnings report?"
+    },
+    "expected_output": {},
+    "expected_intent": {
+      "category": "query",
+      "target_module": "market"
+    },
+    "expected_card_type": "earnings_analysis",
+    "context": "",
+    "tags": [
+      "earnings",
+      "tsla"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "chat.respond.earnings-analysis.003",
+    "use_case": "chat.respond",
+    "intent": "earnings-analysis",
+    "intent_category": "query",
+    "language": "zh",
+    "input": {
+      "message": "看一下英伟达的财报"
+    },
+    "expected_output": {},
+    "expected_intent": {
+      "category": "query",
+      "target_module": "market"
+    },
+    "expected_card_type": "earnings_analysis",
+    "context": "",
+    "tags": [
+      "earnings",
+      "nvda",
+      "chinese"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "chat.respond.earnings-analysis.004",
+    "use_case": "chat.respond",
+    "intent": "earnings-analysis",
+    "intent_category": "query",
+    "language": "en",
+    "input": {
+      "message": "Did MSFT beat earnings estimates?"
+    },
+    "expected_output": {},
+    "expected_intent": {
+      "category": "query",
+      "target_module": "market"
+    },
+    "expected_card_type": "earnings_analysis",
+    "context": "",
+    "tags": [
+      "earnings",
+      "msft"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "chat.respond.earnings-analysis.005",
+    "use_case": "chat.respond",
+    "intent": "earnings-analysis",
+    "intent_category": "query",
+    "language": "en",
+    "input": {
+      "message": "Show me quarterly revenue trends for Amazon"
+    },
+    "expected_output": {},
+    "expected_intent": {
+      "category": "query",
+      "target_module": "market"
+    },
+    "expected_card_type": "earnings_analysis",
+    "context": "",
+    "tags": [
+      "earnings",
+      "amzn",
+      "revenue"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "chat.respond.fear-concern.001",
+    "use_case": "chat.respond",
+    "intent": "fear-concern",
+    "intent_category": "emotion",
+    "language": "en",
+    "input": {
+      "message": "I'm worried about losing my investment"
+    },
+    "expected_output": {},
+    "expected_intent": null,
+    "expected_card_type": null,
+    "context": "",
+    "tags": [
+      "emotion",
+      "fear"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "chat.respond.fear-concern.002",
+    "use_case": "chat.respond",
+    "intent": "fear-concern",
+    "intent_category": "emotion",
+    "language": "zh",
+    "input": {
+      "message": "我很担心市场会崩盘"
+    },
+    "expected_output": {},
+    "expected_intent": null,
+    "expected_card_type": null,
+    "context": "",
+    "tags": [
+      "emotion",
+      "fear",
+      "chinese"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "chat.respond.fear-concern.003",
+    "use_case": "chat.respond",
+    "intent": "fear-concern",
+    "intent_category": "emotion",
+    "language": "en",
+    "input": {
+      "message": "The market is crashing, should I sell everything?"
+    },
+    "expected_output": {},
+    "expected_intent": null,
+    "expected_card_type": null,
+    "context": "",
+    "tags": [
+      "emotion",
+      "panic"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "chat.respond.fear-concern.004",
+    "use_case": "chat.respond",
+    "intent": "fear-concern",
+    "intent_category": "emotion",
+    "language": "en",
+    "input": {
+      "message": "I lost 20% this month, what should I do?"
+    },
+    "expected_output": {},
+    "expected_intent": null,
+    "expected_card_type": null,
+    "context": "",
+    "tags": [
+      "emotion",
+      "loss"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "chat.respond.fear-concern.005",
+    "use_case": "chat.respond",
+    "intent": "fear-concern",
+    "intent_category": "emotion",
+    "language": "en",
+    "input": {
+      "message": "Is it safe to invest right now?"
+    },
+    "expected_output": {},
+    "expected_intent": null,
+    "expected_card_type": null,
+    "context": "",
+    "tags": [
+      "emotion",
+      "uncertainty"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "chat.respond.comparison.001",
+    "use_case": "chat.respond",
+    "intent": "comparison",
+    "intent_category": "query",
+    "language": "en",
+    "input": {
+      "message": "Compare AAPL vs MSFT"
+    },
+    "expected_output": {},
+    "expected_intent": {
+      "category": "query"
+    },
+    "expected_card_type": "comparison_table",
+    "context": "",
+    "tags": [
+      "comparison"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "chat.respond.comparison.002",
+    "use_case": "chat.respond",
+    "intent": "comparison",
+    "intent_category": "query",
+    "language": "en",
+    "input": {
+      "message": "Which is better TSLA or NVDA?"
+    },
+    "expected_output": {},
+    "expected_intent": {
+      "category": "query"
+    },
+    "expected_card_type": "comparison_table",
+    "context": "",
+    "tags": [
+      "comparison"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "chat.respond.comparison.003",
+    "use_case": "chat.respond",
+    "intent": "comparison",
+    "intent_category": "query",
+    "language": "zh",
+    "input": {
+      "message": "对比一下苹果和微软"
+    },
+    "expected_output": {},
+    "expected_intent": {
+      "category": "query"
+    },
+    "expected_card_type": "comparison_table",
+    "context": "",
+    "tags": [
+      "comparison"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "chat.respond.today-tasks.001",
+    "use_case": "chat.respond",
+    "intent": "today-tasks",
+    "intent_category": "query",
+    "language": "en",
+    "input": {
+      "message": "What are my tasks today?"
+    },
+    "expected_output": {},
+    "expected_intent": {
+      "category": "query"
+    },
+    "expected_card_type": "task_today",
+    "context": "",
+    "tags": [
+      "tasks"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "chat.respond.today-tasks.002",
+    "use_case": "chat.respond",
+    "intent": "today-tasks",
+    "intent_category": "query",
+    "language": "en",
+    "input": {
+      "message": "What should I do today?"
+    },
+    "expected_output": {},
+    "expected_intent": {
+      "category": "query"
+    },
+    "expected_card_type": "task_today",
+    "context": "",
+    "tags": [
+      "tasks"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "chat.respond.today-tasks.003",
+    "use_case": "chat.respond",
+    "intent": "today-tasks",
+    "intent_category": "query",
+    "language": "zh",
+    "input": {
+      "message": "今天有什么任务"
+    },
+    "expected_output": {},
+    "expected_intent": {
+      "category": "query"
+    },
+    "expected_card_type": "task_today",
+    "context": "",
+    "tags": [
+      "tasks"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "chat.respond.today-tasks.004",
+    "use_case": "chat.respond",
+    "intent": "today-tasks",
+    "intent_category": "query",
+    "language": "zh",
+    "input": {
+      "message": "今天做什么"
+    },
+    "expected_output": {},
+    "expected_intent": {
+      "category": "query"
+    },
+    "expected_card_type": "task_today",
+    "context": "",
+    "tags": [
+      "tasks"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "chat.respond.goal-progress.001",
+    "use_case": "chat.respond",
+    "intent": "goal-progress",
+    "intent_category": "query",
+    "language": "en",
+    "input": {
+      "message": "How is my retirement goal doing?"
+    },
+    "expected_output": {},
+    "expected_intent": {
+      "category": "query"
+    },
+    "expected_card_type": "goal_progress",
+    "context": "",
+    "tags": [
+      "goal"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "chat.respond.goal-progress.002",
+    "use_case": "chat.respond",
+    "intent": "goal-progress",
+    "intent_category": "query",
+    "language": "en",
+    "input": {
+      "message": "Check my goal progress"
+    },
+    "expected_output": {},
+    "expected_intent": {
+      "category": "query"
+    },
+    "expected_card_type": "goal_progress",
+    "context": "",
+    "tags": [
+      "goal"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "chat.respond.goal-progress.003",
+    "use_case": "chat.respond",
+    "intent": "goal-progress",
+    "intent_category": "query",
+    "language": "zh",
+    "input": {
+      "message": "目标进度怎么样了"
+    },
+    "expected_output": {},
+    "expected_intent": {
+      "category": "query"
+    },
+    "expected_card_type": "goal_progress",
+    "context": "",
+    "tags": [
+      "goal"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "chat.respond.report-list.001",
+    "use_case": "chat.respond",
+    "intent": "report-list",
+    "intent_category": "query",
+    "language": "en",
+    "input": {
+      "message": "Show my reports"
+    },
+    "expected_output": {},
+    "expected_intent": {
+      "category": "query"
+    },
+    "expected_card_type": "report_list",
+    "context": "",
+    "tags": [
+      "report"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "chat.respond.report-list.002",
+    "use_case": "chat.respond",
+    "intent": "report-list",
+    "intent_category": "query",
+    "language": "en",
+    "input": {
+      "message": "View all my reports"
+    },
+    "expected_output": {},
+    "expected_intent": {
+      "category": "query"
+    },
+    "expected_card_type": "report_list",
+    "context": "",
+    "tags": [
+      "report"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "chat.respond.report-list.003",
+    "use_case": "chat.respond",
+    "intent": "report-list",
+    "intent_category": "query",
+    "language": "zh",
+    "input": {
+      "message": "查看我的报告"
+    },
+    "expected_output": {},
+    "expected_intent": {
+      "category": "query"
+    },
+    "expected_card_type": "report_list",
+    "context": "",
+    "tags": [
+      "report"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "chat.respond.dividend.001",
+    "use_case": "chat.respond",
+    "intent": "dividend-analysis",
+    "intent_category": "query",
+    "language": "en",
+    "input": {
+      "message": "Show dividend history for AAPL"
+    },
+    "expected_output": {},
+    "expected_intent": {
+      "category": "query"
+    },
+    "expected_card_type": "stock_analysis",
+    "context": "",
+    "tags": [
+      "dividend"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "chat.respond.dividend.002",
+    "use_case": "chat.respond",
+    "intent": "dividend-analysis",
+    "intent_category": "query",
+    "language": "en",
+    "input": {
+      "message": "What is the dividend yield of KO?"
+    },
+    "expected_output": {},
+    "expected_intent": {
+      "category": "query"
+    },
+    "expected_card_type": "stock_analysis",
+    "context": "",
+    "tags": [
+      "dividend"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "chat.respond.dividend.003",
+    "use_case": "chat.respond",
+    "intent": "dividend-analysis",
+    "intent_category": "query",
+    "language": "zh",
+    "input": {
+      "message": "苹果的股息是多少"
+    },
+    "expected_output": {},
+    "expected_intent": {
+      "category": "query"
+    },
+    "expected_card_type": "stock_analysis",
+    "context": "",
+    "tags": [
+      "dividend"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "chat.respond.etf.001",
+    "use_case": "chat.respond",
+    "intent": "etf-analysis",
+    "intent_category": "query",
+    "language": "en",
+    "input": {
+      "message": "Break down QQQ ETF holdings"
+    },
+    "expected_output": {},
+    "expected_intent": {
+      "category": "query"
+    },
+    "expected_card_type": "sector_analysis",
+    "context": "",
+    "tags": [
+      "etf"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "chat.respond.etf.002",
+    "use_case": "chat.respond",
+    "intent": "etf-analysis",
+    "intent_category": "query",
+    "language": "en",
+    "input": {
+      "message": "Analyze SPY ETF"
+    },
+    "expected_output": {},
+    "expected_intent": {
+      "category": "query"
+    },
+    "expected_card_type": "sector_analysis",
+    "context": "",
+    "tags": [
+      "etf"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "chat.respond.etf.003",
+    "use_case": "chat.respond",
+    "intent": "etf-analysis",
+    "intent_category": "query",
+    "language": "zh",
+    "input": {
+      "message": "分析QQQ的ETF持仓"
+    },
+    "expected_output": {},
+    "expected_intent": {
+      "category": "query"
+    },
+    "expected_card_type": "sector_analysis",
+    "context": "",
+    "tags": [
+      "etf"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "chat.respond.chart-candle.001",
+    "use_case": "chat.respond",
+    "intent": "chart-candlestick",
+    "intent_category": "chart",
+    "language": "en",
+    "input": {
+      "message": "Show candlestick chart for AAPL"
+    },
+    "expected_output": {},
+    "expected_intent": {
+      "category": "chart"
+    },
+    "expected_card_type": "chart_candlestick",
+    "context": "",
+    "tags": [
+      "chart"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "chat.respond.chart-ohlc.001",
+    "use_case": "chat.respond",
+    "intent": "chart-ohlc",
+    "intent_category": "chart",
+    "language": "en",
+    "input": {
+      "message": "OHLC chart for TSLA"
+    },
+    "expected_output": {},
+    "expected_intent": {
+      "category": "chart"
+    },
+    "expected_card_type": "chart_ohlc",
+    "context": "",
+    "tags": [
+      "chart"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "chat.respond.chart-renko.001",
+    "use_case": "chat.respond",
+    "intent": "chart-renko",
+    "intent_category": "chart",
+    "language": "en",
+    "input": {
+      "message": "Show me a Renko chart for NVDA"
+    },
+    "expected_output": {},
+    "expected_intent": {
+      "category": "chart"
+    },
+    "expected_card_type": "chart_renko",
+    "context": "",
+    "tags": [
+      "chart"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "chat.respond.chart-ha.001",
+    "use_case": "chat.respond",
+    "intent": "chart-heikin-ashi",
+    "intent_category": "chart",
+    "language": "en",
+    "input": {
+      "message": "Heikin Ashi chart MSFT"
+    },
+    "expected_output": {},
+    "expected_intent": {
+      "category": "chart"
+    },
+    "expected_card_type": "chart_heikin_ashi",
+    "context": "",
+    "tags": [
+      "chart"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "chat.respond.chart-fp.001",
+    "use_case": "chat.respond",
+    "intent": "chart-footprint",
+    "intent_category": "chart",
+    "language": "en",
+    "input": {
+      "message": "Footprint chart for SPY"
+    },
+    "expected_output": {},
+    "expected_intent": {
+      "category": "chart"
+    },
+    "expected_card_type": "chart_footprint",
+    "context": "",
+    "tags": [
+      "chart"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "chat.respond.chart-kagi.001",
+    "use_case": "chat.respond",
+    "intent": "chart-kagi",
+    "intent_category": "chart",
+    "language": "en",
+    "input": {
+      "message": "Show Kagi chart for AMZN"
+    },
+    "expected_output": {},
+    "expected_intent": {
+      "category": "chart"
+    },
+    "expected_card_type": "chart_kagi",
+    "context": "",
+    "tags": [
+      "chart"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "chat.respond.allocation.001",
+    "use_case": "chat.respond",
+    "intent": "allocation-review",
+    "intent_category": "query",
+    "language": "en",
+    "input": {
+      "message": "Show my asset allocation"
+    },
+    "expected_output": {},
+    "expected_intent": {
+      "category": "query"
+    },
+    "expected_card_type": null,
+    "context": "",
+    "tags": [
+      "allocation"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "chat.respond.allocation.002",
+    "use_case": "chat.respond",
+    "intent": "allocation-review",
+    "intent_category": "query",
+    "language": "zh",
+    "input": {
+      "message": "查看我的资产配置"
+    },
+    "expected_output": {},
+    "expected_intent": {
+      "category": "query"
+    },
+    "expected_card_type": null,
+    "context": "",
+    "tags": [
+      "allocation"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "chat.respond.backtest.001",
+    "use_case": "chat.respond",
+    "intent": "backtest",
+    "intent_category": "query",
+    "language": "en",
+    "input": {
+      "message": "Backtest my strategy"
+    },
+    "expected_output": {},
+    "expected_intent": {
+      "category": "query"
+    },
+    "expected_card_type": "backtest_result",
+    "context": "",
+    "tags": [
+      "backtest"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "chat.respond.backtest.002",
+    "use_case": "chat.respond",
+    "intent": "backtest",
+    "intent_category": "query",
+    "language": "en",
+    "input": {
+      "message": "Run a back test on my portfolio"
+    },
+    "expected_output": {},
+    "expected_intent": {
+      "category": "query"
+    },
+    "expected_card_type": "backtest_result",
+    "context": "",
+    "tags": [
+      "backtest"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "chat.respond.backtest.003",
+    "use_case": "chat.respond",
+    "intent": "backtest",
+    "intent_category": "query",
+    "language": "zh",
+    "input": {
+      "message": "回测一下我的策略"
+    },
+    "expected_output": {},
+    "expected_intent": {
+      "category": "query"
+    },
+    "expected_card_type": "backtest_result",
+    "context": "",
+    "tags": [
+      "backtest",
+      "chinese"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "chat.respond.backtest.004",
+    "use_case": "chat.respond",
+    "intent": "backtest",
+    "intent_category": "query",
+    "language": "en",
+    "input": {
+      "message": "How would my strategy have performed last year?"
+    },
+    "expected_output": {},
+    "expected_intent": {
+      "category": "query"
+    },
+    "expected_card_type": "backtest_result",
+    "context": "",
+    "tags": [
+      "backtest"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "chat.respond.watchlist.001",
+    "use_case": "chat.respond",
+    "intent": "watchlist",
+    "intent_category": "query",
+    "language": "en",
+    "input": {
+      "message": "Show my watchlist"
+    },
+    "expected_output": {},
+    "expected_intent": {
+      "category": "query"
+    },
+    "expected_card_type": "watchlist_card",
+    "context": "",
+    "tags": [
+      "watchlist"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "chat.respond.watchlist.002",
+    "use_case": "chat.respond",
+    "intent": "watchlist",
+    "intent_category": "query",
+    "language": "en",
+    "input": {
+      "message": "Add AAPL to my watch list"
+    },
+    "expected_output": {},
+    "expected_intent": {
+      "category": "query"
+    },
+    "expected_card_type": "watchlist_card",
+    "context": "",
+    "tags": [
+      "watchlist"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "chat.respond.watchlist.003",
+    "use_case": "chat.respond",
+    "intent": "watchlist",
+    "intent_category": "query",
+    "language": "zh",
+    "input": {
+      "message": "查看我的自选股"
+    },
+    "expected_output": {},
+    "expected_intent": {
+      "category": "query"
+    },
+    "expected_card_type": "watchlist_card",
+    "context": "",
+    "tags": [
+      "watchlist",
+      "chinese"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "chat.respond.watchlist.004",
+    "use_case": "chat.respond",
+    "intent": "watchlist",
+    "intent_category": "query",
+    "language": "en",
+    "input": {
+      "message": "What stocks am I watching?"
+    },
+    "expected_output": {},
+    "expected_intent": {
+      "category": "query"
+    },
+    "expected_card_type": "watchlist_card",
+    "context": "",
+    "tags": [
+      "watchlist"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "chat.respond.macro.001",
+    "use_case": "chat.respond",
+    "intent": "macro-overview",
+    "intent_category": "query",
+    "language": "en",
+    "input": {
+      "message": "What is the current inflation rate?"
+    },
+    "expected_output": {},
+    "expected_intent": {
+      "category": "query"
+    },
+    "expected_card_type": "macro_dashboard",
+    "context": "",
+    "tags": [
+      "macro"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "chat.respond.macro.002",
+    "use_case": "chat.respond",
+    "intent": "macro-overview",
+    "intent_category": "query",
+    "language": "en",
+    "input": {
+      "message": "Show me macroeconomic data"
+    },
+    "expected_output": {},
+    "expected_intent": {
+      "category": "query"
+    },
+    "expected_card_type": "macro_dashboard",
+    "context": "",
+    "tags": [
+      "macro"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "chat.respond.macro.003",
+    "use_case": "chat.respond",
+    "intent": "macro-overview",
+    "intent_category": "query",
+    "language": "zh",
+    "input": {
+      "message": "目前的宏观经济数据"
+    },
+    "expected_output": {},
+    "expected_intent": {
+      "category": "query"
+    },
+    "expected_card_type": "macro_dashboard",
+    "context": "",
+    "tags": [
+      "macro",
+      "chinese"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "chat.respond.macro.004",
+    "use_case": "chat.respond",
+    "intent": "macro-overview",
+    "intent_category": "query",
+    "language": "en",
+    "input": {
+      "message": "What is the Fed doing with interest rates?"
+    },
+    "expected_output": {},
+    "expected_intent": {
+      "category": "query"
+    },
+    "expected_card_type": "macro_dashboard",
+    "context": "",
+    "tags": [
+      "macro"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "chat.respond.edge.001",
+    "use_case": "chat.respond",
+    "intent": "analyze-stock",
+    "intent_category": "query",
+    "language": "en",
+    "input": {
+      "message": "How is $MSFT doing today?"
+    },
+    "expected_output": {},
+    "expected_intent": {
+      "category": "query"
+    },
+    "expected_card_type": "stock_analysis",
+    "context": "",
+    "tags": [
+      "edge",
+      "ticker-today"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "chat.respond.edge.002",
+    "use_case": "chat.respond",
+    "intent": "education",
+    "intent_category": "education",
+    "language": "en",
+    "input": {
+      "message": "What are bonds?"
+    },
+    "expected_output": {},
+    "expected_intent": {
+      "category": "query"
+    },
+    "expected_card_type": null,
+    "context": "",
+    "tags": [
+      "edge",
+      "education"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "chat.respond.edge.003",
+    "use_case": "chat.respond",
+    "intent": "today-tasks",
+    "intent_category": "query",
+    "language": "en",
+    "input": {
+      "message": "What do I need to do today?"
+    },
+    "expected_output": {},
+    "expected_intent": {
+      "category": "query"
+    },
+    "expected_card_type": "task_today",
+    "context": "",
+    "tags": [
+      "edge",
+      "today-tasks"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "chat.respond.edge.004",
+    "use_case": "chat.respond",
+    "intent": "generate-strategy",
+    "intent_category": "command",
+    "language": "en",
+    "input": {
+      "message": "Create an aggressive growth strategy"
+    },
+    "expected_output": {},
+    "expected_intent": {
+      "category": "command"
+    },
+    "expected_card_type": "strategy_setup_form",
+    "context": "",
+    "tags": [
+      "edge",
+      "strategy"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "chat.respond.edge.005",
+    "use_case": "chat.respond",
+    "intent": "comparison",
+    "intent_category": "query",
+    "language": "en",
+    "input": {
+      "message": "Compare Apple to Microsoft stock"
+    },
+    "expected_output": {},
+    "expected_intent": {
+      "category": "query"
+    },
+    "expected_card_type": "comparison_table",
+    "context": "",
+    "tags": [
+      "edge",
+      "comparison"
+    ],
+    "difficulty": "easy"
+  }
+]

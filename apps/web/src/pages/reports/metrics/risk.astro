@@ -1,0 +1,76 @@
+---
+import ProdLayout from '../../../layouts/ProdLayout.astro';
+import Breadcrumb from '../../../components/Breadcrumb.astro';
+
+const riskMetrics = [
+  { label: 'Portfolio Beta', value: '1.12', desc: 'Slightly more volatile than market' },
+  { label: 'Value at Risk (95%)', value: '$4,230', desc: 'Max expected daily loss' },
+  { label: 'Max Drawdown', value: '-4.8%', desc: 'Largest peak-to-trough decline' },
+  { label: 'Volatility (Annualized)', value: '18.2%', desc: 'Standard deviation of returns' },
+  { label: 'Sortino Ratio', value: '1.85', desc: 'Return per unit of downside risk' },
+  { label: 'Calmar Ratio', value: '1.92', desc: 'Annual return / max drawdown' },
+];
+---
+
+<ProdLayout title="Risk Score — Reports" activeTab="cabin" activeNav="reports">
+<div class="p-4 lg:p-8 page-enter">
+  <div class="max-w-4xl mx-auto flex flex-col gap-6">
+    <Breadcrumb items={[{ label: 'Reports', href: '/reports' }, { label: 'Risk Score' }]} />
+
+    <div class="flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-lg bg-[var(--color-warning)]/10 flex items-center justify-center">
+          <span class="material-symbols-outlined text-lg text-[var(--color-warning)]">shield</span>
+        </div>
+        <div>
+          <h1 class="text-xl font-bold text-[var(--color-heading)]">Risk Score</h1>
+          <p class="text-xs text-[var(--color-text-muted)]">Portfolio risk assessment and analysis</p>
+        </div>
+      </div>
+      <span class="text-2xl font-bold text-[var(--color-heading)] tabular-nums">62/100</span>
+    </div>
+
+    <!-- Risk Score Gauge -->
+    <div class="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-6">
+      <h2 class="text-sm font-semibold text-[var(--color-heading)] mb-4">Risk Level</h2>
+      <div class="relative h-4 rounded-full bg-[var(--color-surface-inset)] overflow-hidden">
+        <div class="absolute inset-y-0 left-0 rounded-full" style="width: 62%; background: linear-gradient(90deg, var(--color-accent), var(--color-warning), var(--color-danger))"></div>
+      </div>
+      <div class="flex justify-between text-[10px] text-[var(--color-text-muted)] mt-2">
+        <span>Low Risk (0)</span>
+        <span>Moderate (50)</span>
+        <span>High Risk (100)</span>
+      </div>
+      <p class="text-xs text-[var(--color-text-muted)] mt-3">Your portfolio risk score of <strong class="text-[var(--color-heading)]">62</strong> indicates <strong class="text-[var(--color-warning)]">moderate risk</strong>. This is within the recommended range for growth-oriented portfolios.</p>
+    </div>
+
+    <!-- Risk Metrics Grid -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+      {riskMetrics.map((m) => (
+        <div class="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4">
+          <p class="text-[10px] text-[var(--color-text-muted)] uppercase tracking-wider">{m.label}</p>
+          <p class={`text-lg font-bold mt-1 tabular-nums ${m.value.startsWith('-') ? 'text-[var(--color-danger)]' : 'text-[var(--color-heading)]'}`}>{m.value}</p>
+          <p class="text-[10px] text-[var(--color-text-muted)] mt-1">{m.desc}</p>
+        </div>
+      ))}
+    </div>
+
+    <!-- AI Interpretation -->
+    <div class="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-5">
+      <div class="flex items-center gap-2 mb-3">
+        <span class="material-symbols-outlined text-sm text-[var(--color-primary)]">auto_awesome</span>
+        <h3 class="text-sm font-semibold text-[var(--color-heading)]">AI Analysis</h3>
+      </div>
+      <p class="text-xs text-[var(--color-text-muted)] leading-relaxed">Your portfolio beta of 1.12 means it moves slightly more than the overall market. The 95% VaR of $4,230 suggests that on 95% of trading days, your maximum expected loss won't exceed this amount. Consider reducing exposure to high-beta stocks if you want to lower your risk score below 50.</p>
+    </div>
+
+    <a href="/chat?intent=risk-analysis&from=reports&source=system" class="flex items-center justify-between p-4 rounded-xl border border-[var(--color-primary)]/30 bg-[var(--color-primary)]/5 hover:bg-[var(--color-primary)]/10 transition-colors no-underline group">
+      <div class="flex items-center gap-3">
+        <span class="material-symbols-outlined text-lg text-[var(--color-primary)]">chat</span>
+        <p class="text-sm font-semibold text-[var(--color-heading)]">Discuss Risk with AI</p>
+      </div>
+      <span class="material-symbols-outlined text-sm text-[var(--color-primary)] group-hover:translate-x-1 transition-transform">arrow_forward</span>
+    </a>
+  </div>
+</div>
+</ProdLayout>

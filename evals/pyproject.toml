@@ -1,0 +1,36 @@
+[project]
+name = "intellinvest-evals"
+version = "0.1.0"
+description = "8-dimension AI evaluation framework for IntelliInvest"
+requires-python = ">=3.11"
+dependencies = [
+    # Core evaluation
+    "deepeval>=2.0.0",
+    "ragas>=0.2.0",
+    # Observability
+    "langfuse>=2.0.0",
+    # HTTP client
+    "requests>=2.31.0",
+    "httpx>=0.27.0",
+    # Data
+    "pandas>=2.0.0",
+    "pydantic>=2.0.0",
+    # Testing
+    "pytest>=8.0.0",
+    "pytest-asyncio>=0.23.0",
+]
+
+[project.optional-dependencies]
+full = [
+    "trulens-eval>=1.0.0",
+    "arize-phoenix>=5.0.0",
+    "evidently>=0.4.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["evaluators", "metrics"]
+asyncio_mode = "auto"
+
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.backends._legacy:_Backend"

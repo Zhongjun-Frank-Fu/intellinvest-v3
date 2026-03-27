@@ -1,0 +1,717 @@
+---
+import DemoV1Layout from '../layouts/DemoV1Layout.astro';
+---
+
+<DemoV1Layout title="AI Chat — Risk Assessment" activeTab="chat" activeNav="chat">
+  <div class="flex flex-col h-full">
+    <!-- Chat sub-header -->
+    <div class="flex items-center justify-between px-6 py-2 border-b border-[var(--color-border)] bg-[var(--color-surface)]/50">
+      <div class="flex items-center gap-3">
+        <span class="text-sm font-semibold text-[var(--color-heading)]">Risk Assessment</span>
+        <span class="bg-[var(--color-warning)]/15 text-[var(--color-warning)] text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wide">Risk Engine</span>
+      </div>
+      <div class="flex items-center gap-4">
+        <div class="flex items-center gap-1.5">
+          <div class="w-1.5 h-1.5 rounded-full bg-[var(--color-accent)] animate-pulse"></div>
+          <span class="text-[10px] font-bold text-[var(--color-text-muted)] uppercase tracking-tight">Live Risk</span>
+        </div>
+        <button onclick="window.showToast && window.showToast('Share link copied!', 'success')" class="text-[var(--color-text-muted)] hover:text-[var(--color-heading)] transition-colors btn-press">
+          <span class="material-symbols-outlined text-lg">ios_share</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Messages -->
+    <div class="flex-1 overflow-y-auto scroll-smooth p-6 space-y-8">
+
+      <!-- User Message 1 -->
+      <div class="flex items-start gap-4 max-w-4xl mx-auto msg-enter">
+        <div class="w-10 h-10 rounded-full bg-gradient-to-br from-[var(--color-primary)] to-[var(--color-secondary)] flex items-center justify-center shrink-0 text-white font-bold text-xs shadow-sm">DU</div>
+        <div class="bg-[var(--color-surface)] p-4 rounded-xl rounded-tl-none border border-[var(--color-border)] shadow-sm max-w-2xl">
+          <p class="text-[var(--color-text)] text-sm leading-relaxed">Run a comprehensive risk assessment on my portfolio. Include VaR analysis, stress tests, and correlation breakdown.</p>
+          <span class="text-[10px] text-[var(--color-text-muted)] mt-2 block">3:05 PM</span>
+        </div>
+      </div>
+
+      <!-- AI Response 1 — Risk Dashboard -->
+      <div class="flex items-start gap-4 max-w-4xl mx-auto msg-enter">
+        <div class="w-10 h-10 rounded-full bg-[var(--color-primary)] flex items-center justify-center shrink-0 text-white shadow-lg shadow-[var(--color-primary)]/20">
+          <span class="material-symbols-outlined">auto_awesome</span>
+        </div>
+        <div class="flex-1 space-y-4">
+          <div class="bg-[var(--color-surface)] p-5 rounded-xl rounded-tl-none border border-[var(--color-border)] shadow-sm max-w-2xl">
+            <h4 class="text-[var(--color-warning)] font-bold text-[10px] uppercase tracking-widest mb-3 flex items-center gap-2">
+              <span class="material-symbols-outlined text-sm">shield</span>
+              Comprehensive Risk Report
+              <span class="bg-[var(--color-surface-inset)] text-[var(--color-text-muted)] text-[8px] font-medium px-1.5 py-0.5 rounded ml-auto">D1:risk_assessment</span>
+            </h4>
+            <p class="text-[var(--color-text-muted)] text-sm leading-relaxed">
+              Risk analysis completed for your <span class="font-semibold text-[var(--color-heading)]">$88,434</span> portfolio. Overall risk rating: <span class="font-bold text-[var(--color-warning)]">Moderate-High</span>. Here's the full breakdown:
+            </p>
+          </div>
+
+          <!-- Risk Gauge Cards -->
+          <div class="grid grid-cols-2 gap-3 max-w-2xl">
+            <!-- VaR Card -->
+            <div class="bg-[var(--color-surface)] rounded-xl border border-[var(--color-border)] shadow-sm p-4">
+              <div class="flex items-center gap-2 mb-3">
+                <span class="material-symbols-outlined text-sm text-[var(--color-danger)]">speed</span>
+                <span class="text-[10px] font-bold text-[var(--color-text-muted)] uppercase tracking-wider">Value at Risk (95%)</span>
+              </div>
+              <!-- VaR Gauge -->
+              <div class="relative w-full h-4 bg-[var(--color-surface-inset)] rounded-full overflow-hidden mb-2">
+                <div class="absolute inset-y-0 left-0 rounded-full bg-gradient-to-r from-[var(--color-accent)] via-[var(--color-warning)] to-[var(--color-danger)]" style="width: 68%"></div>
+                <div class="absolute inset-y-0 left-[68%] w-0.5 bg-[var(--color-heading)]"></div>
+              </div>
+              <div class="flex justify-between items-baseline">
+                <span class="text-xl font-bold text-[var(--color-danger)]">-$2,653</span>
+                <span class="text-[10px] text-[var(--color-text-muted)]">1-day, 95% CI</span>
+              </div>
+              <p class="text-[10px] text-[var(--color-text-muted)] mt-1">3.0% of portfolio value</p>
+            </div>
+
+            <!-- CVaR Card -->
+            <div class="bg-[var(--color-surface)] rounded-xl border border-[var(--color-border)] shadow-sm p-4">
+              <div class="flex items-center gap-2 mb-3">
+                <span class="material-symbols-outlined text-sm text-[var(--color-danger)]">crisis_alert</span>
+                <span class="text-[10px] font-bold text-[var(--color-text-muted)] uppercase tracking-wider">Conditional VaR (99%)</span>
+              </div>
+              <div class="relative w-full h-4 bg-[var(--color-surface-inset)] rounded-full overflow-hidden mb-2">
+                <div class="absolute inset-y-0 left-0 rounded-full bg-gradient-to-r from-[var(--color-warning)] to-[var(--color-danger)]" style="width: 82%"></div>
+                <div class="absolute inset-y-0 left-[82%] w-0.5 bg-[var(--color-heading)]"></div>
+              </div>
+              <div class="flex justify-between items-baseline">
+                <span class="text-xl font-bold text-[var(--color-danger)]">-$4,421</span>
+                <span class="text-[10px] text-[var(--color-text-muted)]">1-day, 99% CI</span>
+              </div>
+              <p class="text-[10px] text-[var(--color-text-muted)] mt-1">5.0% of portfolio value</p>
+            </div>
+
+            <!-- Volatility Card -->
+            <div class="bg-[var(--color-surface)] rounded-xl border border-[var(--color-border)] shadow-sm p-4">
+              <div class="flex items-center gap-2 mb-3">
+                <span class="material-symbols-outlined text-sm text-[var(--color-warning)]">show_chart</span>
+                <span class="text-[10px] font-bold text-[var(--color-text-muted)] uppercase tracking-wider">Portfolio Volatility</span>
+              </div>
+              <div class="flex items-baseline gap-2">
+                <span class="text-xl font-bold text-[var(--color-warning)]">18.4%</span>
+                <span class="text-[10px] text-[var(--color-text-muted)]">annualized</span>
+              </div>
+              <div class="flex items-center gap-2 mt-2">
+                <span class="text-[10px] text-[var(--color-text-muted)]">vs S&P 500:</span>
+                <span class="text-[10px] font-bold text-[var(--color-warning)]">14.2%</span>
+                <span class="text-[10px] text-[var(--color-danger)]">(+4.2% excess)</span>
+              </div>
+            </div>
+
+            <!-- Beta Card -->
+            <div class="bg-[var(--color-surface)] rounded-xl border border-[var(--color-border)] shadow-sm p-4">
+              <div class="flex items-center gap-2 mb-3">
+                <span class="material-symbols-outlined text-sm text-[var(--color-primary)]">balance</span>
+                <span class="text-[10px] font-bold text-[var(--color-text-muted)] uppercase tracking-wider">Portfolio Beta</span>
+              </div>
+              <div class="flex items-baseline gap-2">
+                <span class="text-xl font-bold text-[var(--color-primary)]">1.24</span>
+                <span class="text-[10px] text-[var(--color-text-muted)]">vs S&P 500</span>
+              </div>
+              <p class="text-[10px] text-[var(--color-text-muted)] mt-2">Portfolio moves ~24% more than the market</p>
+            </div>
+          </div>
+
+          <!-- Stress Test Scenarios -->
+          <div class="bg-[var(--color-surface)] rounded-xl border border-[var(--color-border)] shadow-sm max-w-2xl p-5">
+            <h4 class="text-xs font-bold text-[var(--color-heading)] uppercase tracking-wider flex items-center gap-2 mb-4">
+              <span class="material-symbols-outlined text-sm text-[var(--color-danger)]">local_fire_department</span>
+              Stress Test Scenarios
+            </h4>
+            <div class="space-y-3">
+              {[
+                { scenario: '2020 COVID Crash', impact: -18420, pct: -20.8, severity: 'critical', icon: 'coronavirus' },
+                { scenario: '2022 Rate Hike Cycle', impact: -12240, pct: -13.8, severity: 'high', icon: 'trending_down' },
+                { scenario: 'Tech Sector -30%', impact: -15020, pct: -17.0, severity: 'critical', icon: 'memory' },
+                { scenario: 'Recession (GDP -2%)', impact: -9720, pct: -11.0, severity: 'high', icon: 'storefront' },
+                { scenario: 'Interest Rate +200bps', impact: -4860, pct: -5.5, severity: 'moderate', icon: 'percent' },
+                { scenario: 'USD Strengthening +10%', impact: -2210, pct: -2.5, severity: 'low', icon: 'currency_exchange' },
+              ].map((test) => (
+                <div class="flex items-center gap-3 p-3 rounded-lg bg-[var(--color-surface-inset)] border border-[var(--color-border)]">
+                  <span class="material-symbols-outlined text-lg text-[var(--color-text-muted)]">{test.icon}</span>
+                  <div class="flex-1 min-w-0">
+                    <span class="text-xs font-semibold text-[var(--color-heading)]">{test.scenario}</span>
+                  </div>
+                  <div class="text-right shrink-0">
+                    <span class={`text-xs font-bold ${test.severity === 'critical' ? 'text-[var(--color-danger)]' : test.severity === 'high' ? 'text-[var(--color-warning)]' : test.severity === 'moderate' ? 'text-[var(--color-primary)]' : 'text-[var(--color-text-muted)]'}`}>
+                      {test.pct}%
+                    </span>
+                    <p class="text-[10px] text-[var(--color-text-muted)]">${test.impact.toLocaleString()}</p>
+                  </div>
+                  <!-- Severity indicator -->
+                  <div class={`w-2 h-8 rounded-full ${test.severity === 'critical' ? 'bg-[var(--color-danger)]' : test.severity === 'high' ? 'bg-[var(--color-warning)]' : test.severity === 'moderate' ? 'bg-[var(--color-primary)]' : 'bg-[var(--color-text-muted)]'}`}></div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <!-- Correlation Matrix -->
+          <div class="bg-[var(--color-surface)] rounded-xl border border-[var(--color-border)] shadow-sm max-w-2xl p-5">
+            <h4 class="text-xs font-bold text-[var(--color-heading)] uppercase tracking-wider flex items-center gap-2 mb-4">
+              <span class="material-symbols-outlined text-sm text-[var(--color-primary)]">grid_view</span>
+              Correlation Heatmap
+            </h4>
+            <p class="text-[10px] text-[var(--color-text-muted)] mb-3">High correlation (>0.7) between holdings reduces diversification benefit</p>
+            <div class="overflow-x-auto">
+              <table class="w-full text-[10px]">
+                <thead>
+                  <tr>
+                    <th class="p-1.5"></th>
+                    {['AAPL', 'MSFT', 'NVDA', 'GOOGL', 'AMZN', 'BND'].map((t) => (
+                      <th class="p-1.5 text-center font-bold text-[var(--color-text-muted)]">{t}</th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {[
+                    { ticker: 'AAPL', vals: [1.00, 0.82, 0.78, 0.75, 0.68, -0.12] },
+                    { ticker: 'MSFT', vals: [0.82, 1.00, 0.85, 0.80, 0.72, -0.15] },
+                    { ticker: 'NVDA', vals: [0.78, 0.85, 1.00, 0.71, 0.65, -0.18] },
+                    { ticker: 'GOOGL', vals: [0.75, 0.80, 0.71, 1.00, 0.77, -0.10] },
+                    { ticker: 'AMZN', vals: [0.68, 0.72, 0.65, 0.77, 1.00, -0.08] },
+                    { ticker: 'BND', vals: [-0.12, -0.15, -0.18, -0.10, -0.08, 1.00] },
+                  ].map((row) => (
+                    <tr>
+                      <td class="p-1.5 font-bold text-[var(--color-heading)]">{row.ticker}</td>
+                      {row.vals.map((v) => {
+                        const bg = v === 1.00 ? 'bg-[var(--color-primary)]/30' :
+                                   v >= 0.8 ? 'bg-[var(--color-danger)]/30' :
+                                   v >= 0.7 ? 'bg-[var(--color-warning)]/25' :
+                                   v >= 0.5 ? 'bg-[var(--color-warning)]/10' :
+                                   v < 0 ? 'bg-[var(--color-accent)]/20' : 'bg-[var(--color-surface-inset)]';
+                        const textColor = v >= 0.8 ? 'text-[var(--color-danger)]' :
+                                         v >= 0.7 ? 'text-[var(--color-warning)]' :
+                                         v < 0 ? 'text-[var(--color-accent)]' : 'text-[var(--color-text)]';
+                        return (
+                          <td class={`p-1.5 text-center rounded ${bg}`}>
+                            <span class={`font-bold ${textColor}`}>{v.toFixed(2)}</span>
+                          </td>
+                        );
+                      })}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <div class="flex items-center gap-4 mt-3 justify-center">
+              <div class="flex items-center gap-1"><div class="w-3 h-3 rounded bg-[var(--color-accent)]/20"></div><span class="text-[9px] text-[var(--color-text-muted)]">Negative</span></div>
+              <div class="flex items-center gap-1"><div class="w-3 h-3 rounded bg-[var(--color-surface-inset)]"></div><span class="text-[9px] text-[var(--color-text-muted)]">Low</span></div>
+              <div class="flex items-center gap-1"><div class="w-3 h-3 rounded bg-[var(--color-warning)]/25"></div><span class="text-[9px] text-[var(--color-text-muted)]">High</span></div>
+              <div class="flex items-center gap-1"><div class="w-3 h-3 rounded bg-[var(--color-danger)]/30"></div><span class="text-[9px] text-[var(--color-text-muted)]">Very High</span></div>
+            </div>
+          </div>
+
+          <span class="text-[10px] text-[var(--color-text-muted)] block max-w-2xl">3:05 PM · Risk Analytics Engine v4.1</span>
+        </div>
+      </div>
+
+      <!-- User Message 2 -->
+      <div class="flex items-start gap-4 max-w-4xl mx-auto msg-enter">
+        <div class="w-10 h-10 rounded-full bg-gradient-to-br from-[var(--color-primary)] to-[var(--color-secondary)] flex items-center justify-center shrink-0 text-white font-bold text-xs shadow-sm">DU</div>
+        <div class="bg-[var(--color-surface)] p-4 rounded-xl rounded-tl-none border border-[var(--color-border)] shadow-sm max-w-2xl">
+          <p class="text-[var(--color-text)] text-sm leading-relaxed">The correlations are too high. What hedging options do I have to reduce portfolio risk?</p>
+          <span class="text-[10px] text-[var(--color-text-muted)] mt-2 block">3:08 PM</span>
+        </div>
+      </div>
+
+      <!-- AI Response 2 — Hedging Recommendations -->
+      <div class="flex items-start gap-4 max-w-4xl mx-auto msg-enter">
+        <div class="w-10 h-10 rounded-full bg-[var(--color-primary)] flex items-center justify-center shrink-0 text-white shadow-lg shadow-[var(--color-primary)]/20">
+          <span class="material-symbols-outlined">auto_awesome</span>
+        </div>
+        <div class="flex-1 space-y-4">
+          <div class="bg-[var(--color-surface)] p-5 rounded-xl rounded-tl-none border border-[var(--color-border)] shadow-sm max-w-2xl">
+            <h4 class="text-[var(--color-primary)] font-bold text-[10px] uppercase tracking-widest mb-3 flex items-center gap-2">
+              <span class="material-symbols-outlined text-sm">security</span>
+              Hedging Strategy Options
+            </h4>
+            <p class="text-[var(--color-text-muted)] text-sm leading-relaxed mb-4">
+              I've analyzed 3 hedging approaches ranked by cost-efficiency. Each targets your primary risk: <span class="font-semibold text-[var(--color-heading)]">high tech correlation (avg 0.78)</span>.
+            </p>
+
+            <!-- Option Cards -->
+            <div class="space-y-3">
+              {[
+                {
+                  rank: 1, recommended: true,
+                  title: 'Put Options on QQQ',
+                  description: 'Buy 3-month ATM puts on QQQ to hedge tech exposure. Provides downside protection with limited upside cost.',
+                  cost: '$1,240', costPct: '1.4%',
+                  varReduction: '-42%', newVar: '-$1,538',
+                  pros: ['Direct tech hedge', 'Limited max loss', 'Liquid market'],
+                  cons: ['Time decay', 'Premium cost'],
+                },
+                {
+                  rank: 2, recommended: false,
+                  title: 'Increase Bond Allocation (BND)',
+                  description: 'Shift 15% from equities to BND. Negative correlation (-0.15 avg) naturally dampens portfolio volatility.',
+                  cost: '$0', costPct: '0%',
+                  varReduction: '-28%', newVar: '-$1,910',
+                  pros: ['No cost', 'Yield income', 'Permanent hedge'],
+                  cons: ['Reduces upside', 'Opportunity cost'],
+                },
+                {
+                  rank: 3, recommended: false,
+                  title: 'VIX Call Spread',
+                  description: 'Buy VIX 20/30 call spread expiring 60 days. Profits from volatility spikes that typically hurt tech stocks.',
+                  cost: '$680', costPct: '0.77%',
+                  varReduction: '-35%', newVar: '-$1,724',
+                  pros: ['Tail risk protection', 'Low cost', 'Convex payoff'],
+                  cons: ['Complex', 'Timing sensitive', 'Contango risk'],
+                },
+              ].map((opt) => (
+                <div class={`rounded-xl border shadow-sm overflow-hidden ${opt.recommended ? 'border-[var(--color-primary)]/40 ring-1 ring-[var(--color-primary)]/20' : 'border-[var(--color-border)]'}`}>
+                  <div class={`px-4 py-2.5 flex items-center justify-between ${opt.recommended ? 'bg-[var(--color-primary)]/10' : 'bg-[var(--color-surface-inset)]'}`}>
+                    <div class="flex items-center gap-2">
+                      <span class={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold ${opt.recommended ? 'bg-[var(--color-primary)] text-white' : 'bg-[var(--color-surface)] text-[var(--color-text-muted)] border border-[var(--color-border)]'}`}>
+                        {opt.rank}
+                      </span>
+                      <span class="text-xs font-bold text-[var(--color-heading)]">{opt.title}</span>
+                    </div>
+                    {opt.recommended && (
+                      <span class="text-[10px] font-bold text-[var(--color-primary)] bg-[var(--color-primary)]/15 px-2 py-0.5 rounded-full">RECOMMENDED</span>
+                    )}
+                  </div>
+                  <div class="p-4">
+                    <p class="text-[10px] text-[var(--color-text-muted)] leading-relaxed mb-3">{opt.description}</p>
+                    <div class="grid grid-cols-3 gap-2 mb-3">
+                      <div class="bg-[var(--color-surface-inset)] rounded-lg p-2 text-center border border-[var(--color-border)]">
+                        <p class="text-[8px] text-[var(--color-text-muted)] uppercase">Cost</p>
+                        <p class="text-xs font-bold text-[var(--color-heading)]">{opt.cost}</p>
+                        <p class="text-[8px] text-[var(--color-text-muted)]">{opt.costPct} of portfolio</p>
+                      </div>
+                      <div class="bg-[var(--color-surface-inset)] rounded-lg p-2 text-center border border-[var(--color-border)]">
+                        <p class="text-[8px] text-[var(--color-text-muted)] uppercase">VaR Reduction</p>
+                        <p class="text-xs font-bold text-[var(--color-accent)]">{opt.varReduction}</p>
+                      </div>
+                      <div class="bg-[var(--color-surface-inset)] rounded-lg p-2 text-center border border-[var(--color-border)]">
+                        <p class="text-[8px] text-[var(--color-text-muted)] uppercase">New VaR</p>
+                        <p class="text-xs font-bold text-[var(--color-heading)]">{opt.newVar}</p>
+                      </div>
+                    </div>
+                    <div class="flex gap-4">
+                      <div>
+                        <p class="text-[8px] text-[var(--color-accent)] uppercase font-bold mb-1">Pros</p>
+                        {opt.pros.map((p) => (
+                          <div class="flex items-center gap-1 text-[10px] text-[var(--color-text-muted)]">
+                            <span class="material-symbols-outlined text-[var(--color-accent)] text-[10px]">add</span>{p}
+                          </div>
+                        ))}
+                      </div>
+                      <div>
+                        <p class="text-[8px] text-[var(--color-danger)] uppercase font-bold mb-1">Cons</p>
+                        {opt.cons.map((c) => (
+                          <div class="flex items-center gap-1 text-[10px] text-[var(--color-text-muted)]">
+                            <span class="material-symbols-outlined text-[var(--color-danger)] text-[10px]">remove</span>{c}
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                    {opt.recommended && (
+                      <button onclick="window.showToast && window.showToast('Hedge execution plan created!', 'success')" class="mt-3 w-full bg-[var(--color-primary)] hover:bg-[var(--color-primary-dark)] text-white text-xs font-bold py-2.5 rounded-lg transition-colors flex items-center justify-center gap-1 btn-press btn-glow">
+                        <span class="material-symbols-outlined text-sm">shield</span>
+                        Apply This Hedge
+                      </button>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <span class="text-[10px] text-[var(--color-text-muted)] mt-4 block">3:08 PM · Risk Analytics Engine v4.1</span>
+          </div>
+        </div>
+      </div>
+
+
+      <!-- Suggested Prompts -->
+      <div class="flex flex-wrap gap-2 max-w-4xl mx-auto px-14">
+        <button onclick="window.showToast && window.showToast('执行对冲建议', 'info')" class="text-xs px-3 py-1.5 rounded-full border border-[var(--color-primary)]/30 bg-[var(--color-primary)]/5 text-[var(--color-primary)] hover:bg-[var(--color-primary)]/15 transition-colors btn-press">
+          执行对冲建议
+        </button>
+        <button onclick="window.showToast && window.showToast('详细解释 VaR', 'info')" class="text-xs px-3 py-1.5 rounded-full border border-[var(--color-primary)]/30 bg-[var(--color-primary)]/5 text-[var(--color-primary)] hover:bg-[var(--color-primary)]/15 transition-colors btn-press">
+          详细解释 VaR
+        </button>
+        <button onclick="window.showToast && window.showToast('压力测试其他场景', 'info')" class="text-xs px-3 py-1.5 rounded-full border border-[var(--color-primary)]/30 bg-[var(--color-primary)]/5 text-[var(--color-primary)] hover:bg-[var(--color-primary)]/15 transition-colors btn-press">
+          压力测试其他场景
+        </button>
+      </div>
+    </div>
+
+    <!-- Input Area -->
+    <div class="p-5 bg-[var(--color-surface)] border-t border-[var(--color-border)]">
+      <div class="max-w-4xl mx-auto">
+        <div class="relative flex items-end gap-2 bg-[var(--color-surface-alt)] border border-[var(--color-border)] rounded-2xl p-2 focus-within:ring-2 focus-within:ring-[var(--color-primary)]/20 focus-within:border-[var(--color-primary)] transition-all">
+          <button onclick="window.showToast && window.showToast('File attachment coming soon', 'info')" class="p-2 text-[var(--color-text-muted)] hover:text-[var(--color-primary)] hover:bg-[var(--color-primary)]/10 rounded-xl transition-colors shrink-0 btn-press">
+            <span class="material-symbols-outlined">attach_file</span>
+          </button>
+          <textarea class="w-full bg-transparent border-none focus:ring-0 p-2 text-[var(--color-text)] text-sm resize-none max-h-32 placeholder-[var(--color-text-muted)] outline-none" placeholder="Ask about risk scenarios, hedging, or stress tests..." rows="1"></textarea>
+          <button id="chat-send-btn" class="p-2 bg-[var(--color-primary)] hover:bg-[var(--color-primary-dark)] text-white rounded-xl shadow-sm transition-all shrink-0 flex items-center justify-center btn-press btn-glow opacity-50 cursor-not-allowed" disabled>
+            <span class="material-symbols-outlined text-[20px]">send</span>
+          </button>
+        </div>
+        <p class="text-[10px] text-[var(--color-text-muted)] text-center mt-2">Risk models powered by Monte Carlo simulation · 10,000 scenarios</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const textarea = document.querySelector<HTMLTextAreaElement>('#chat-send-btn')?.closest('.relative')?.querySelector('textarea');
+    const sendBtn = document.getElementById('chat-send-btn') as HTMLButtonElement | null;
+    function updateSendState() {
+      if (!sendBtn || !textarea) return;
+      const hasText = textarea.value.trim().length > 0;
+      sendBtn.disabled = !hasText;
+      sendBtn.classList.toggle('opacity-50', !hasText);
+      sendBtn.classList.toggle('cursor-not-allowed', !hasText);
+    }
+    function escapeHtml(str: string): string {
+      const d = document.createElement('div');
+      d.appendChild(document.createTextNode(str));
+      return d.innerHTML;
+    }
+
+    function getTimeStr(): string {
+      const now = new Date();
+      let h = now.getHours();
+      const m = now.getMinutes().toString().padStart(2, '0');
+      const ampm = h >= 12 ? 'PM' : 'AM';
+      h = h % 12 || 12;
+      return `${h}:${m} ${ampm}`;
+    }
+
+    function pickTemplate(msg: string): string {
+      const lower = msg.toLowerCase();
+      const time = getTimeStr();
+
+      if (/hedge|对冲|protect|insurance/.test(lower)) {
+        return `<div class="flex items-start gap-4 max-w-4xl mx-auto msg-enter">
+        <div class="w-10 h-10 rounded-full bg-[var(--color-primary)] flex items-center justify-center shrink-0 text-white shadow-lg shadow-[var(--color-primary)]/20">
+          <span class="material-symbols-outlined">auto_awesome</span>
+        </div>
+        <div class="flex-1 space-y-4">
+          <div class="bg-[var(--color-surface)] p-5 rounded-xl rounded-tl-none border border-[var(--color-border)] shadow-sm max-w-2xl">
+            <h4 class="text-[var(--color-primary)] font-bold text-[10px] uppercase tracking-widest mb-3 flex items-center gap-2">
+              <span class="material-symbols-outlined text-sm">security</span>
+              Hedging Strategy Comparison
+              <span class="bg-[var(--color-surface-inset)] text-[var(--color-text-muted)] text-[8px] font-medium px-1.5 py-0.5 rounded ml-auto">D1:hedge_analysis</span>
+            </h4>
+            <p class="text-[var(--color-text-muted)] text-sm leading-relaxed mb-4">
+              Based on your portfolio risk profile, here are 3 hedging strategies ranked by cost-efficiency targeting your <span class="font-semibold text-[var(--color-heading)]">high tech correlation (avg 0.78)</span>.
+            </p>
+            <div class="space-y-3">
+              ${[
+                { rank: 1, rec: true, title: 'Put Options on QQQ', desc: 'Buy 3-month ATM puts on QQQ to hedge tech exposure. Provides downside protection with limited upside cost.', cost: '$1,240', costPct: '1.4%', varRed: '-42%', pros: ['Direct tech hedge','Limited max loss','Liquid market'], cons: ['Time decay','Premium cost'] },
+                { rank: 2, rec: false, title: 'Increase Bond Allocation (BND)', desc: 'Shift 15% from equities to BND. Negative correlation (-0.15 avg) naturally dampens portfolio volatility.', cost: '$0', costPct: '0%', varRed: '-28%', pros: ['No cost','Yield income','Permanent hedge'], cons: ['Reduces upside','Opportunity cost'] },
+                { rank: 3, rec: false, title: 'VIX Call Spread', desc: 'Buy VIX 20/30 call spread expiring 60 days. Profits from volatility spikes that typically hurt tech stocks.', cost: '$680', costPct: '0.77%', varRed: '-35%', pros: ['Tail risk protection','Low cost','Convex payoff'], cons: ['Complex','Timing sensitive','Contango risk'] }
+              ].map(o => `<div class="rounded-xl border shadow-sm overflow-hidden ${o.rec ? 'border-[var(--color-primary)]/40 ring-1 ring-[var(--color-primary)]/20' : 'border-[var(--color-border)]'}">
+                <div class="px-4 py-2.5 flex items-center justify-between ${o.rec ? 'bg-[var(--color-primary)]/10' : 'bg-[var(--color-surface-inset)]'}">
+                  <div class="flex items-center gap-2">
+                    <span class="w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold ${o.rec ? 'bg-[var(--color-primary)] text-white' : 'bg-[var(--color-surface)] text-[var(--color-text-muted)] border border-[var(--color-border)]'}">${o.rank}</span>
+                    <span class="text-xs font-bold text-[var(--color-heading)]">${o.title}</span>
+                  </div>
+                  ${o.rec ? '<span class="text-[10px] font-bold text-[var(--color-primary)] bg-[var(--color-primary)]/15 px-2 py-0.5 rounded-full">RECOMMENDED</span>' : ''}
+                </div>
+                <div class="p-4">
+                  <p class="text-[10px] text-[var(--color-text-muted)] leading-relaxed mb-3">${o.desc}</p>
+                  <div class="grid grid-cols-3 gap-2 mb-3">
+                    <div class="bg-[var(--color-surface-inset)] rounded-lg p-2 text-center border border-[var(--color-border)]">
+                      <p class="text-[8px] text-[var(--color-text-muted)] uppercase">Cost</p>
+                      <p class="text-xs font-bold text-[var(--color-heading)]">${o.cost}</p>
+                      <p class="text-[8px] text-[var(--color-text-muted)]">${o.costPct} of portfolio</p>
+                    </div>
+                    <div class="bg-[var(--color-surface-inset)] rounded-lg p-2 text-center border border-[var(--color-border)]">
+                      <p class="text-[8px] text-[var(--color-text-muted)] uppercase">VaR Reduction</p>
+                      <p class="text-xs font-bold text-[var(--color-accent)]">${o.varRed}</p>
+                    </div>
+                    <div class="bg-[var(--color-surface-inset)] rounded-lg p-2 text-center border border-[var(--color-border)]">
+                      <p class="text-[8px] text-[var(--color-text-muted)] uppercase">Effectiveness</p>
+                      <p class="text-xs font-bold text-[var(--color-heading)]">High</p>
+                    </div>
+                  </div>
+                  <div class="flex gap-4">
+                    <div>
+                      <p class="text-[8px] text-[var(--color-accent)] uppercase font-bold mb-1">Pros</p>
+                      ${o.pros.map(p => `<div class="flex items-center gap-1 text-[10px] text-[var(--color-text-muted)]"><span class="material-symbols-outlined text-[var(--color-accent)] text-[10px]">add</span>${p}</div>`).join('')}
+                    </div>
+                    <div>
+                      <p class="text-[8px] text-[var(--color-danger)] uppercase font-bold mb-1">Cons</p>
+                      ${o.cons.map(c => `<div class="flex items-center gap-1 text-[10px] text-[var(--color-text-muted)]"><span class="material-symbols-outlined text-[var(--color-danger)] text-[10px]">remove</span>${c}</div>`).join('')}
+                    </div>
+                  </div>
+                </div>
+              </div>`).join('')}
+            </div>
+          </div>
+          <div class="flex gap-2 max-w-2xl">
+            <a href="/demov1.1-chat?intent=risk-analysis" class="flex-1 bg-[var(--color-primary)] hover:bg-[var(--color-primary-dark)] text-white text-xs font-bold py-2.5 rounded-lg transition-colors flex items-center justify-center gap-1 btn-press btn-glow">
+              <span class="material-symbols-outlined text-sm">shield</span>Deep Risk Analysis
+            </a>
+            <a href="/demov1.1-portfolio" class="flex-1 bg-[var(--color-surface)] hover:bg-[var(--color-surface-inset)] text-[var(--color-heading)] text-xs font-bold py-2.5 rounded-lg border border-[var(--color-border)] transition-colors flex items-center justify-center gap-1 btn-press">
+              <span class="material-symbols-outlined text-sm">pie_chart</span>View Portfolio
+            </a>
+          </div>
+          <span class="text-[10px] text-[var(--color-text-muted)] block max-w-2xl">${time} · Risk Analytics Engine v4.1</span>
+        </div>
+      </div>`;
+      }
+
+      if (/stress|scenario|crash|black swan/.test(lower)) {
+        const scenarios = [
+          { scenario: '2008 Financial Crisis', impact: -26480, pct: -29.9, severity: 'critical', icon: 'account_balance' },
+          { scenario: '2020 COVID Crash', impact: -18420, pct: -20.8, severity: 'critical', icon: 'coronavirus' },
+          { scenario: '2022 Rate Hike Cycle', impact: -12240, pct: -13.8, severity: 'high', icon: 'trending_down' },
+          { scenario: 'Tech Sector -30%', impact: -15020, pct: -17.0, severity: 'critical', icon: 'memory' },
+          { scenario: 'Recession (GDP -2%)', impact: -9720, pct: -11.0, severity: 'high', icon: 'storefront' },
+          { scenario: 'Stagflation Scenario', impact: -7530, pct: -8.5, severity: 'moderate', icon: 'price_change' },
+        ];
+        return `<div class="flex items-start gap-4 max-w-4xl mx-auto msg-enter">
+        <div class="w-10 h-10 rounded-full bg-[var(--color-primary)] flex items-center justify-center shrink-0 text-white shadow-lg shadow-[var(--color-primary)]/20">
+          <span class="material-symbols-outlined">auto_awesome</span>
+        </div>
+        <div class="flex-1 space-y-4">
+          <div class="bg-[var(--color-surface)] p-5 rounded-xl rounded-tl-none border border-[var(--color-border)] shadow-sm max-w-2xl">
+            <h4 class="text-[var(--color-danger)] font-bold text-[10px] uppercase tracking-widest mb-3 flex items-center gap-2">
+              <span class="material-symbols-outlined text-sm">local_fire_department</span>
+              Stress Test Results
+              <span class="bg-[var(--color-surface-inset)] text-[var(--color-text-muted)] text-[8px] font-medium px-1.5 py-0.5 rounded ml-auto">D1:stress_test</span>
+            </h4>
+            <p class="text-[var(--color-text-muted)] text-sm leading-relaxed mb-4">
+              Monte Carlo simulation across <span class="font-semibold text-[var(--color-heading)]">10,000 scenarios</span> with 6 historical crisis replays on your <span class="font-semibold text-[var(--color-heading)]">$88,434</span> portfolio.
+            </p>
+            <div class="space-y-3">
+              ${scenarios.map(t => {
+                const sevColor = t.severity === 'critical' ? 'var(--color-danger)' : t.severity === 'high' ? 'var(--color-warning)' : 'var(--color-primary)';
+                const barWidth = Math.min(Math.abs(t.pct) / 30 * 100, 100);
+                return `<div class="flex items-center gap-3 p-3 rounded-lg bg-[var(--color-surface-inset)] border border-[var(--color-border)]">
+                  <span class="material-symbols-outlined text-lg text-[var(--color-text-muted)]">${t.icon}</span>
+                  <div class="flex-1 min-w-0">
+                    <span class="text-xs font-semibold text-[var(--color-heading)]">${t.scenario}</span>
+                    <div class="w-full h-1.5 bg-[var(--color-surface)] rounded-full mt-1 overflow-hidden">
+                      <div class="h-full rounded-full" style="width:${barWidth}%;background:${sevColor}"></div>
+                    </div>
+                  </div>
+                  <div class="text-right shrink-0">
+                    <span class="text-xs font-bold" style="color:${sevColor}">${t.pct}%</span>
+                    <p class="text-[10px] text-[var(--color-text-muted)]">$${t.impact.toLocaleString()}</p>
+                  </div>
+                  <div class="w-2 h-8 rounded-full" style="background:${sevColor}"></div>
+                </div>`;
+              }).join('')}
+            </div>
+          </div>
+          <div class="flex gap-2 max-w-2xl">
+            <a href="/demov1.1-chat?intent=risk-analysis" class="flex-1 bg-[var(--color-primary)] hover:bg-[var(--color-primary-dark)] text-white text-xs font-bold py-2.5 rounded-lg transition-colors flex items-center justify-center gap-1 btn-press btn-glow">
+              <span class="material-symbols-outlined text-sm">shield</span>Deep Risk Analysis
+            </a>
+            <a href="/demov1.1-portfolio" class="flex-1 bg-[var(--color-surface)] hover:bg-[var(--color-surface-inset)] text-[var(--color-heading)] text-xs font-bold py-2.5 rounded-lg border border-[var(--color-border)] transition-colors flex items-center justify-center gap-1 btn-press">
+              <span class="material-symbols-outlined text-sm">pie_chart</span>View Portfolio
+            </a>
+          </div>
+          <span class="text-[10px] text-[var(--color-text-muted)] block max-w-2xl">${time} · Risk Analytics Engine v4.1</span>
+        </div>
+      </div>`;
+      }
+
+      if (/correlation|相关性|diversif/.test(lower)) {
+        const tickers = ['AAPL','MSFT','NVDA','GOOGL','AMZN','BND'];
+        const matrix = [
+          [1.00,0.82,0.78,0.75,0.68,-0.12],
+          [0.82,1.00,0.85,0.80,0.72,-0.15],
+          [0.78,0.85,1.00,0.71,0.65,-0.18],
+          [0.75,0.80,0.71,1.00,0.77,-0.10],
+          [0.68,0.72,0.65,0.77,1.00,-0.08],
+          [-0.12,-0.15,-0.18,-0.10,-0.08,1.00],
+        ];
+        function cellStyle(v: number) {
+          const bg = v === 1.00 ? 'background:rgba(var(--color-primary-rgb,99,102,241),0.3)' :
+                     v >= 0.8 ? 'background:rgba(var(--color-danger-rgb,239,68,68),0.3)' :
+                     v >= 0.7 ? 'background:rgba(var(--color-warning-rgb,245,158,11),0.25)' :
+                     v >= 0.5 ? 'background:rgba(var(--color-warning-rgb,245,158,11),0.1)' :
+                     v < 0 ? 'background:rgba(var(--color-accent-rgb,16,185,129),0.2)' : '';
+          const color = v >= 0.8 ? 'color:var(--color-danger)' :
+                       v >= 0.7 ? 'color:var(--color-warning)' :
+                       v < 0 ? 'color:var(--color-accent)' : 'color:var(--color-text)';
+          return `${bg};${color}`;
+        }
+        return `<div class="flex items-start gap-4 max-w-4xl mx-auto msg-enter">
+        <div class="w-10 h-10 rounded-full bg-[var(--color-primary)] flex items-center justify-center shrink-0 text-white shadow-lg shadow-[var(--color-primary)]/20">
+          <span class="material-symbols-outlined">auto_awesome</span>
+        </div>
+        <div class="flex-1 space-y-4">
+          <div class="bg-[var(--color-surface)] p-5 rounded-xl rounded-tl-none border border-[var(--color-border)] shadow-sm max-w-2xl">
+            <h4 class="text-[var(--color-primary)] font-bold text-[10px] uppercase tracking-widest mb-3 flex items-center gap-2">
+              <span class="material-symbols-outlined text-sm">grid_view</span>
+              Correlation Matrix &amp; Diversification
+              <span class="bg-[var(--color-surface-inset)] text-[var(--color-text-muted)] text-[8px] font-medium px-1.5 py-0.5 rounded ml-auto">D1:correlation</span>
+            </h4>
+            <p class="text-[var(--color-text-muted)] text-sm leading-relaxed mb-3">
+              Diversification Score: <span class="font-bold text-[var(--color-warning)]">3.2/10</span> — Your portfolio has <span class="font-semibold text-[var(--color-danger)]">high concentration risk</span> in correlated tech assets.
+            </p>
+            <div class="overflow-x-auto">
+              <table class="w-full text-[10px]">
+                <thead><tr><th class="p-1.5"></th>${tickers.map(t => `<th class="p-1.5 text-center font-bold text-[var(--color-text-muted)]">${t}</th>`).join('')}</tr></thead>
+                <tbody>${matrix.map((row, i) => `<tr><td class="p-1.5 font-bold text-[var(--color-heading)]">${tickers[i]}</td>${row.map(v => `<td class="p-1.5 text-center rounded" style="${cellStyle(v)}"><span class="font-bold">${v.toFixed(2)}</span></td>`).join('')}</tr>`).join('')}</tbody>
+              </table>
+            </div>
+            <div class="flex items-center gap-4 mt-3 justify-center">
+              <div class="flex items-center gap-1"><div class="w-3 h-3 rounded bg-[var(--color-accent)]/20"></div><span class="text-[9px] text-[var(--color-text-muted)]">Negative</span></div>
+              <div class="flex items-center gap-1"><div class="w-3 h-3 rounded bg-[var(--color-surface-inset)]"></div><span class="text-[9px] text-[var(--color-text-muted)]">Low</span></div>
+              <div class="flex items-center gap-1"><div class="w-3 h-3 rounded bg-[var(--color-warning)]/25"></div><span class="text-[9px] text-[var(--color-text-muted)]">High</span></div>
+              <div class="flex items-center gap-1"><div class="w-3 h-3 rounded bg-[var(--color-danger)]/30"></div><span class="text-[9px] text-[var(--color-text-muted)]">Very High</span></div>
+            </div>
+            <div class="mt-4 p-3 rounded-lg bg-[var(--color-warning)]/10 border border-[var(--color-warning)]/20">
+              <div class="flex items-center gap-2 mb-1">
+                <span class="material-symbols-outlined text-sm text-[var(--color-warning)]">warning</span>
+                <span class="text-[10px] font-bold text-[var(--color-warning)] uppercase">Concentration Warning</span>
+              </div>
+              <p class="text-[10px] text-[var(--color-text-muted)]">5 of 6 holdings have correlation >0.65. Consider adding uncorrelated assets (commodities, REITs, international equities) to improve diversification.</p>
+            </div>
+          </div>
+          <div class="flex gap-2 max-w-2xl">
+            <a href="/demov1.1-chat?intent=risk-analysis" class="flex-1 bg-[var(--color-primary)] hover:bg-[var(--color-primary-dark)] text-white text-xs font-bold py-2.5 rounded-lg transition-colors flex items-center justify-center gap-1 btn-press btn-glow">
+              <span class="material-symbols-outlined text-sm">shield</span>Deep Risk Analysis
+            </a>
+            <a href="/demov1.1-portfolio" class="flex-1 bg-[var(--color-surface)] hover:bg-[var(--color-surface-inset)] text-[var(--color-heading)] text-xs font-bold py-2.5 rounded-lg border border-[var(--color-border)] transition-colors flex items-center justify-center gap-1 btn-press">
+              <span class="material-symbols-outlined text-sm">pie_chart</span>View Portfolio
+            </a>
+          </div>
+          <span class="text-[10px] text-[var(--color-text-muted)] block max-w-2xl">${time} · Risk Analytics Engine v4.1</span>
+        </div>
+      </div>`;
+      }
+
+      // Default: Risk Dashboard
+      return `<div class="flex items-start gap-4 max-w-4xl mx-auto msg-enter">
+        <div class="w-10 h-10 rounded-full bg-[var(--color-primary)] flex items-center justify-center shrink-0 text-white shadow-lg shadow-[var(--color-primary)]/20">
+          <span class="material-symbols-outlined">auto_awesome</span>
+        </div>
+        <div class="flex-1 space-y-4">
+          <div class="bg-[var(--color-surface)] p-5 rounded-xl rounded-tl-none border border-[var(--color-border)] shadow-sm max-w-2xl">
+            <h4 class="text-[var(--color-warning)] font-bold text-[10px] uppercase tracking-widest mb-3 flex items-center gap-2">
+              <span class="material-symbols-outlined text-sm">shield</span>
+              Risk Assessment Dashboard
+              <span class="bg-[var(--color-surface-inset)] text-[var(--color-text-muted)] text-[8px] font-medium px-1.5 py-0.5 rounded ml-auto">D1:risk_assessment</span>
+            </h4>
+            <p class="text-[var(--color-text-muted)] text-sm leading-relaxed">
+              Risk analysis completed for your <span class="font-semibold text-[var(--color-heading)]">$88,434</span> portfolio. Overall risk rating: <span class="font-bold text-[var(--color-warning)]">Moderate-High</span>.
+            </p>
+          </div>
+          <div class="grid grid-cols-2 gap-3 max-w-2xl">
+            <div class="bg-[var(--color-surface)] rounded-xl border border-[var(--color-border)] shadow-sm p-4">
+              <div class="flex items-center gap-2 mb-3">
+                <span class="material-symbols-outlined text-sm text-[var(--color-danger)]">speed</span>
+                <span class="text-[10px] font-bold text-[var(--color-text-muted)] uppercase tracking-wider">Value at Risk (95%)</span>
+              </div>
+              <div class="relative w-full h-4 bg-[var(--color-surface-inset)] rounded-full overflow-hidden mb-2">
+                <div class="absolute inset-y-0 left-0 rounded-full bg-gradient-to-r from-[var(--color-accent)] via-[var(--color-warning)] to-[var(--color-danger)]" style="width:68%"></div>
+                <div class="absolute inset-y-0 left-[68%] w-0.5 bg-[var(--color-heading)]"></div>
+              </div>
+              <div class="flex justify-between items-baseline">
+                <span class="text-xl font-bold text-[var(--color-danger)]">-$2,653</span>
+                <span class="text-[10px] text-[var(--color-text-muted)]">1-day, 95% CI</span>
+              </div>
+              <p class="text-[10px] text-[var(--color-text-muted)] mt-1">3.0% of portfolio value</p>
+            </div>
+            <div class="bg-[var(--color-surface)] rounded-xl border border-[var(--color-border)] shadow-sm p-4">
+              <div class="flex items-center gap-2 mb-3">
+                <span class="material-symbols-outlined text-sm text-[var(--color-danger)]">crisis_alert</span>
+                <span class="text-[10px] font-bold text-[var(--color-text-muted)] uppercase tracking-wider">Conditional VaR (99%)</span>
+              </div>
+              <div class="relative w-full h-4 bg-[var(--color-surface-inset)] rounded-full overflow-hidden mb-2">
+                <div class="absolute inset-y-0 left-0 rounded-full bg-gradient-to-r from-[var(--color-warning)] to-[var(--color-danger)]" style="width:82%"></div>
+                <div class="absolute inset-y-0 left-[82%] w-0.5 bg-[var(--color-heading)]"></div>
+              </div>
+              <div class="flex justify-between items-baseline">
+                <span class="text-xl font-bold text-[var(--color-danger)]">-$4,421</span>
+                <span class="text-[10px] text-[var(--color-text-muted)]">1-day, 99% CI</span>
+              </div>
+              <p class="text-[10px] text-[var(--color-text-muted)] mt-1">5.0% of portfolio value</p>
+            </div>
+            <div class="bg-[var(--color-surface)] rounded-xl border border-[var(--color-border)] shadow-sm p-4">
+              <div class="flex items-center gap-2 mb-3">
+                <span class="material-symbols-outlined text-sm text-[var(--color-warning)]">show_chart</span>
+                <span class="text-[10px] font-bold text-[var(--color-text-muted)] uppercase tracking-wider">Volatility / Beta</span>
+              </div>
+              <div class="flex items-baseline gap-2">
+                <span class="text-xl font-bold text-[var(--color-warning)]">18.4%</span>
+                <span class="text-[10px] text-[var(--color-text-muted)]">ann. vol</span>
+              </div>
+              <div class="flex items-center gap-2 mt-1">
+                <span class="text-[10px] text-[var(--color-text-muted)]">Beta:</span>
+                <span class="text-xs font-bold text-[var(--color-primary)]">1.24</span>
+                <span class="text-[10px] text-[var(--color-text-muted)]">vs S&P 500</span>
+              </div>
+            </div>
+            <div class="bg-[var(--color-surface)] rounded-xl border border-[var(--color-border)] shadow-sm p-4">
+              <div class="flex items-center gap-2 mb-3">
+                <span class="material-symbols-outlined text-sm text-[var(--color-accent)]">trending_up</span>
+                <span class="text-[10px] font-bold text-[var(--color-text-muted)] uppercase tracking-wider">Sharpe Ratio</span>
+              </div>
+              <div class="flex items-baseline gap-2">
+                <span class="text-xl font-bold text-[var(--color-accent)]">1.42</span>
+                <span class="text-[10px] text-[var(--color-text-muted)]">risk-adj return</span>
+              </div>
+              <div class="relative w-full h-3 bg-[var(--color-surface-inset)] rounded-full overflow-hidden mt-2">
+                <div class="absolute inset-y-0 left-0 rounded-full bg-gradient-to-r from-[var(--color-primary)] to-[var(--color-accent)]" style="width:71%"></div>
+              </div>
+              <p class="text-[10px] text-[var(--color-text-muted)] mt-1">Above average risk-adjusted performance</p>
+            </div>
+          </div>
+          <div class="flex gap-2 max-w-2xl">
+            <a href="/demov1.1-chat?intent=risk-analysis" class="flex-1 bg-[var(--color-primary)] hover:bg-[var(--color-primary-dark)] text-white text-xs font-bold py-2.5 rounded-lg transition-colors flex items-center justify-center gap-1 btn-press btn-glow">
+              <span class="material-symbols-outlined text-sm">shield</span>Deep Risk Analysis
+            </a>
+            <a href="/demov1.1-portfolio" class="flex-1 bg-[var(--color-surface)] hover:bg-[var(--color-surface-inset)] text-[var(--color-heading)] text-xs font-bold py-2.5 rounded-lg border border-[var(--color-border)] transition-colors flex items-center justify-center gap-1 btn-press">
+              <span class="material-symbols-outlined text-sm">pie_chart</span>View Portfolio
+            </a>
+          </div>
+          <span class="text-[10px] text-[var(--color-text-muted)] block max-w-2xl">${time} · Risk Analytics Engine v4.1</span>
+        </div>
+      </div>`;
+    }
+
+    function sendMessage() {
+      if (!textarea || !textarea.value.trim()) return;
+      const msg = textarea.value.trim();
+      const time = getTimeStr();
+      const container = document.querySelector('.overflow-y-auto.scroll-smooth');
+      if (!container) return;
+
+      // Append user bubble
+      const userDiv = document.createElement('div');
+      userDiv.innerHTML = `<div class="flex items-start gap-4 max-w-4xl mx-auto msg-enter">
+        <div class="w-10 h-10 rounded-full bg-gradient-to-br from-[var(--color-primary)] to-[var(--color-secondary)] flex items-center justify-center shrink-0 text-white font-bold text-xs shadow-sm">DU</div>
+        <div class="bg-[var(--color-surface)] p-4 rounded-xl rounded-tl-none border border-[var(--color-border)] shadow-sm max-w-2xl">
+          <p class="text-[var(--color-text)] text-sm leading-relaxed">${escapeHtml(msg)}</p>
+          <span class="text-[10px] text-[var(--color-text-muted)] mt-2 block">${time}</span>
+        </div>
+      </div>`;
+      container.appendChild(userDiv.firstElementChild!);
+
+      textarea.value = '';
+      textarea.style.height = 'auto';
+      updateSendState();
+
+      // Scroll to bottom
+      container.scrollTop = container.scrollHeight;
+
+      // Append AI response after delay
+      setTimeout(() => {
+        const aiDiv = document.createElement('div');
+        aiDiv.innerHTML = pickTemplate(msg);
+        container.appendChild(aiDiv.firstElementChild!);
+        container.scrollTop = container.scrollHeight;
+      }, 800);
+    }
+    sendBtn?.addEventListener('click', sendMessage);
+    textarea?.addEventListener('keydown', (e: KeyboardEvent) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); } });
+    textarea?.addEventListener('input', () => { if (textarea) { textarea.style.height = 'auto'; textarea.style.height = Math.min(textarea.scrollHeight, 128) + 'px'; updateSendState(); } });
+  </script>
+</DemoV1Layout>

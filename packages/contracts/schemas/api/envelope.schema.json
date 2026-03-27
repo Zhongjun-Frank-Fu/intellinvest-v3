@@ -1,0 +1,94 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://intellinvest.dev/schemas/api/envelope.schema.json",
+  "title": "API Response Envelope",
+  "description": "统一 API 响应信封，包含成功响应和错误响应两种变体",
+
+  "oneOf": [
+    { "$ref": "#/$defs/SuccessResponse" },
+    { "$ref": "#/$defs/ErrorResponse" }
+  ],
+
+  "$defs": {
+    "SuccessResponse": {
+      "type": "object",
+      "title": "API Success Response",
+      "description": "成功响应信封",
+      "properties": {
+        "success": {
+          "type": "boolean",
+          "const": true
+        },
+        "data": {
+          "description": "响应数据（由具体 endpoint 定义类型）"
+        },
+        "meta": {
+          "$ref": "#/$defs/ResponseMeta"
+        }
+      },
+      "required": ["success", "data", "meta"],
+      "additionalProperties": false
+    },
+
+    "ErrorResponse": {
+      "type": "object",
+      "title": "API Error Response",
+      "description": "错误响应信封",
+      "properties": {
+        "success": {
+          "type": "boolean",
+          "const": false
+        },
+        "error": {
+          "$ref": "error.schema.json"
+        },
+        "meta": {
+          "$ref": "#/$defs/ResponseMetaBase"
+        }
+      },
+      "required": ["success", "error", "meta"],
+      "additionalProperties": false
+    },
+
+    "ResponseMeta": {
+      "type": "object",
+      "description": "成功响应元数据",
+      "properties": {
+        "trace_id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "链路追踪 ID (UUID v7)"
+        },
+        "timestamp": {
+          "type": "string",
+          "format": "date-time",
+          "description": "响应时间 (ISO 8601)"
+        },
+        "pagination": {
+          "$ref": "pagination.schema.json#/$defs/PaginationMeta"
+        }
+      },
+      "required": ["trace_id", "timestamp"],
+      "additionalProperties": false
+    },
+
+    "ResponseMetaBase": {
+      "type": "object",
+      "description": "错误响应元数据（不含分页）",
+      "properties": {
+        "trace_id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "链路追踪 ID (UUID v7)"
+        },
+        "timestamp": {
+          "type": "string",
+          "format": "date-time",
+          "description": "响应时间 (ISO 8601)"
+        }
+      },
+      "required": ["trace_id", "timestamp"],
+      "additionalProperties": false
+    }
+  }
+}

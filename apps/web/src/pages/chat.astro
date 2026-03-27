@@ -1,0 +1,12 @@
+---
+import ProdLayout from '../layouts/ProdLayout.astro';
+import ChatPanel from '../islands/ChatPanel';
+---
+
+<ProdLayout title="AI Chat" activeTab="chat" activeNav="chat">
+  <!-- Inject API base URL for client-side scripts -->
+  <meta name="api-base-url" content={import.meta.env.PUBLIC_API_URL ?? 'http://localhost:3001'} />
+
+  <!-- Props are resolved client-side since SSG can't read URL params at build time -->
+  <ChatPanel client:load />
+</ProdLayout>

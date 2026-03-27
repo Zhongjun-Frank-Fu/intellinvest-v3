@@ -1,0 +1,27 @@
+---
+/**
+ * /strategies/detail?id=xxx — Strategy detail page
+ *
+ * SSG-compatible single page. The strategy ID is read from the URL
+ * query parameter (?id=xxx) by the StrategyDetail React island at runtime.
+ */
+import ProdLayout from '../../layouts/ProdLayout.astro';
+import StrategyDetail from '../../islands/StrategyDetail';
+import { IS_NEW_USER } from '../../lib/auth-state';
+---
+
+<ProdLayout title="Strategy Details" activeTab="cabin" activeNav="strategies">
+  <div class="p-4 lg:p-8 max-w-7xl mx-auto page-enter">
+    <!-- Breadcrumb -->
+    <nav class="flex items-center gap-1.5 text-xs text-[var(--color-text-muted)] mb-5">
+      <a href="/strategies" class="hover:text-[var(--color-heading)] transition-colors flex items-center gap-1">
+        <span class="material-symbols-outlined text-sm">trending_up</span>
+        Strategies
+      </a>
+      <span class="material-symbols-outlined text-[10px]">chevron_right</span>
+      <span id="strategy-breadcrumb-title" class="text-[var(--color-heading)] font-medium">Details</span>
+    </nav>
+
+    <StrategyDetail strategyId="" client:load />
+  </div>
+</ProdLayout>

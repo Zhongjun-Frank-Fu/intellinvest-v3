@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://intellinvest.dev/schemas/ai/strategy-generate-response.schema.json",
+  "title": "Strategy Generate Response",
+  "description": "策略生成 AI 输出 — use_case: strategy.generate",
+  "type": "object",
+  "properties": {
+    "methodology": {
+      "type": "string",
+      "minLength": 1,
+      "description": "投资方法论描述"
+    },
+    "asset_allocation": {
+      "type": "object",
+      "description": "资产配置方案",
+      "properties": {
+        "allocations": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "asset_class": { "type": "string" },
+              "target_pct": { "type": "number", "minimum": 0, "maximum": 100 },
+              "symbols": { "type": "array", "items": { "type": "string" } },
+              "rationale": { "type": "string" }
+            },
+            "required": ["asset_class", "target_pct", "symbols"],
+            "additionalProperties": false
+          },
+          "minItems": 1
+        }
+      },
+      "required": ["allocations"],
+      "additionalProperties": false
+    },
+    "risk_parameters": {
+      "type": "object",
+      "description": "风险参数",
+      "properties": {
+        "max_position_pct": { "type": "number", "minimum": 0, "maximum": 100 },
+        "stop_loss_pct": { "type": ["number", "null"] },
+        "max_drawdown_pct": { "type": ["number", "null"] },
+        "rebalance_threshold_pct": { "type": ["number", "null"] }
+      },
+      "required": ["max_position_pct"],
+      "additionalProperties": false
+    },
+    "constraints": {
+      "type": ["object", "null"],
+      "description": "约束条件",
+      "properties": {
+        "excluded_sectors": { "type": "array", "items": { "type": "string" }, "default": [] },
+        "excluded_symbols": { "type": "array", "items": { "type": "string" }, "default": [] },
+        "min_holding_period_days": { "type": ["integer", "null"], "minimum": 0 },
+        "max_trades_per_week": { "type": ["integer", "null"], "minimum": 0 }
+      },
+      "additionalProperties": false
+    },
+    "rationale": {
+      "type": "string",
+      "minLength": 1,
+      "description": "AI 生成的推理说明"
+    }
+  },
+  "required": ["methodology", "asset_allocation", "risk_parameters", "rationale"],
+  "additionalProperties": false
+}

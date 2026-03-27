@@ -1,0 +1,29 @@
+# IntelliInvest API — Cloudflare Workers configuration
+# Deploy: wrangler deploy
+# Dev: wrangler dev (not used — use `pnpm dev` with tsx instead)
+
+name = "intellinvest-api"
+main = "dist/server.js"
+compatibility_date = "2026-03-01"
+compatibility_flags = ["nodejs_compat"]
+
+[vars]
+SERVICE_NAME = "intellinvest-api"
+NODE_ENV = "production"
+
+# KV Namespaces (create via: wrangler kv namespace create CACHE_KV)
+# [[kv_namespaces]]
+# binding = "CACHE_KV"
+# id = "TODO_CREATE_IN_DASHBOARD"
+
+# Queues (create via: wrangler queues create task-generation)
+# [[queues.producers]]
+# queue = "task-generation"
+# binding = "TASK_QUEUE"
+
+# Secrets (set via: wrangler secret put JWT_SECRET)
+# Required secrets:
+#   JWT_SECRET
+#   ANTHROPIC_API_KEY
+#   OPENAI_API_KEY
+#   DATABASE_URL (Neon connection string)

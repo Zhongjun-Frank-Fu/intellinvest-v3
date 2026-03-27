@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://intellinvest.dev/schemas/events/tactic-generated.schema.json",
+  "title": "Tactic Batch Generated Event Payload",
+  "description": "tactic.batch.generated 事件 payload — Tactic & Task Module 触发",
+  "type": "object",
+  "properties": {
+    "strategy_version_id": { "type": "string", "format": "uuid" },
+    "user_id": { "type": "string", "format": "uuid" },
+    "tactic_ids": {
+      "type": "array",
+      "items": { "type": "string", "format": "uuid" },
+      "minItems": 1
+    },
+    "count": { "type": "integer", "minimum": 1 },
+    "ai_run_id": { "type": "string", "format": "uuid" }
+  },
+  "required": ["strategy_version_id", "user_id", "tactic_ids", "count", "ai_run_id"],
+  "additionalProperties": false
+}

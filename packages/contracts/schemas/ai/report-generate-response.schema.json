@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://intellinvest.dev/schemas/ai/report-generate-response.schema.json",
+  "title": "Report Generate Response",
+  "description": "报告生成 AI 输出 — use_case: report.generate。对应 CC-07 ReportContent 结构",
+  "type": "object",
+  "properties": {
+    "summary": {
+      "type": "string",
+      "minLength": 1,
+      "description": "概览摘要"
+    },
+    "performance_analysis": {
+      "type": "object",
+      "properties": {
+        "portfolio_return": { "type": "string", "description": "收益率分析" },
+        "benchmark_comparison": { "type": "string", "description": "对标比较" },
+        "top_performers": { "type": "array", "items": { "type": "string" }, "description": "表现最好的持仓" },
+        "underperformers": { "type": "array", "items": { "type": "string" }, "description": "表现最差的持仓" }
+      },
+      "required": ["portfolio_return", "benchmark_comparison", "top_performers", "underperformers"],
+      "additionalProperties": false
+    },
+    "task_analysis": {
+      "type": "object",
+      "properties": {
+        "execution_summary": { "type": "string", "description": "执行总结" },
+        "completion_assessment": { "type": "string", "description": "完成率评估" },
+        "deviation_analysis": { "type": "string", "description": "偏差分析" }
+      },
+      "required": ["execution_summary", "completion_assessment", "deviation_analysis"],
+      "additionalProperties": false
+    },
+    "market_context": {
+      "type": "object",
+      "properties": {
+        "market_summary": { "type": "string", "description": "市场概况" },
+        "sentiment_assessment": { "type": "string", "description": "情绪评估" },
+        "key_events": { "type": "array", "items": { "type": "string" }, "description": "关键事件" }
+      },
+      "required": ["market_summary", "sentiment_assessment", "key_events"],
+      "additionalProperties": false
+    },
+    "recommendations": {
+      "type": "object",
+      "properties": {
+        "strategy_adjustments": { "type": "array", "items": { "type": "string" }, "description": "策略调优建议" },
+        "task_improvements": { "type": "array", "items": { "type": "string" }, "description": "任务改进建议" },
+        "risk_alerts": { "type": "array", "items": { "type": "string" }, "description": "风险提醒" }
+      },
+      "required": ["strategy_adjustments", "task_improvements", "risk_alerts"],
+      "additionalProperties": false
+    },
+    "metrics": {
+      "type": "object",
+      "properties": {
+        "overall_score": { "type": "number", "minimum": 0, "maximum": 100, "description": "综合评分" },
+        "discipline_score": { "type": "number", "minimum": 0, "maximum": 100, "description": "纪律性评分" },
+        "performance_score": { "type": "number", "minimum": 0, "maximum": 100, "description": "业绩评分" }
+      },
+      "required": ["overall_score", "discipline_score", "performance_score"],
+      "additionalProperties": false
+    }
+  },
+  "required": ["summary", "performance_analysis", "task_analysis", "market_context", "recommendations", "metrics"],
+  "additionalProperties": false
+}

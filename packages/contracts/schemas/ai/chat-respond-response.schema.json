@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://intellinvest.dev/schemas/ai/chat-respond-response.schema.json",
+  "title": "Chat Respond Response",
+  "description": "Chat 响应规划 AI 输出 — use_case: chat.respond。AI 判断意图并路由到业务模块命令",
+  "type": "object",
+  "properties": {
+    "response_text": {
+      "type": "string",
+      "minLength": 1,
+      "description": "给用户的回复文本"
+    },
+    "intent": {
+      "type": "object",
+      "description": "识别的用户意图",
+      "properties": {
+        "category": {
+          "type": "string",
+          "enum": ["query", "command", "conversation", "unclear"],
+          "description": "意图分类"
+        },
+        "target_module": {
+          "type": ["string", "null"],
+          "description": "目标业务模块"
+        },
+        "target_command": {
+          "type": ["string", "null"],
+          "description": "目标命令"
+        },
+        "confidence": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "意图识别置信度"
+        }
+      },
+      "required": ["category", "confidence"],
+      "additionalProperties": false
+    },
+    "suggested_actions": {
+      "type": "array",
+      "description": "建议的后续操作",
+      "items": {
+        "type": "object",
+        "properties": {
+          "action_type": { "type": "string", "description": "操作类型" },
+          "label": { "type": "string", "description": "操作标签" },
+          "parameters": { "type": ["object", "null"], "additionalProperties": true }
+        },
+        "required": ["action_type", "label"],
+        "additionalProperties": false
+      },
+      "default": []
+    },
+    "requires_confirmation": {
+      "type": "boolean",
+      "default": false,
+      "description": "是否需要用户确认后再执行"
+    },
+    "card_data": {
+      "oneOf": [
+        { "$ref": "card-data.schema.json" },
+        { "type": "null" }
+      ],
+      "description": "结构化卡片数据（可选）。当 AI 回复涉及持仓/策略/市场/图表等可视化内容时返回"
+    }
+  },
+  "required": ["response_text", "intent"],
+  "additionalProperties": false
+}

@@ -1,0 +1,174 @@
+/** Twelve Data adapter — technical indicators + fallback quotes. */
+
+import type {
+  TechnicalIndicatorAdapter,
+  MarketDataAdapter,
+  HealthCheckResult,
+} from './market-data-adapter.js';
+import { AdapterError } from './market-data-adapter.js';
+import type {
+  RawQuote,
+  RawMarketData,
+  RawSectorPerformance,
+  RawMover,
+  RawTechnicalIndicators,
+} from './market-data-types.js';
+
+export interface TwelveDataConfig {
+  apiKey: string;
+  baseUrl?: string;
+  timeoutMs?: number;
+}
+
+const DEFAULT_BASE = 'https://api.twelvedata.com';
+const DEFAULT_TIMEOUT = 8_000;
+
+async function tdFetch<T>(base: string, path: string, apiKey: string, timeout: number): Promise<T> {
+  const sep = path.includes('?') ? '&' : '?';
+  const url = `${base}${path}${sep}apikey=${apiKey}`;
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeout);
+  try {
+    const res = await fetch(url, { signal: controller.signal });
+    if (!res.ok) throw new AdapterError('twelve_data', `HTTP_${res.status}`, `TwelveData returned ${res.status}`);
+    const json = (await res.json()) as Record<string, unknown>;
+    if (json.status === 'error') throw new AdapterError('twelve_data', 'API_ERROR', String(json.message));
+    return json as T;
+  } catch (err) {
+    if (err instanceof AdapterError) throw err;
+    throw new AdapterError('twelve_data', 'FETCH_ERROR', String(err), err);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+export class TwelveDataIndicatorAdapter implements TechnicalIndicatorAdapter {
+  readonly name = 'twelve_data';
+  readonly priority = 1;
+  private base: string;
+  private key: string;
+  private timeout: number;
+
+  constructor(config: TwelveDataConfig) {
+    this.key = config.apiKey;
+    this.base = config.baseUrl ?? DEFAULT_BASE;
+    this.timeout = config.timeoutMs ?? DEFAULT_TIMEOUT;
+  }
+
+  async fetchIndicators(symbol: string, _indicators: string[]): Promise<RawTechnicalIndicators> {
+    // Fetch SMA, RSI, MACD in parallel
+    const [sma20, sma50, sma200, rsi, macd] = await Promise.allSettled([
+      tdFetch<TdIndicatorResponse>(this.base, `/sma?symbol=${symbol}&interval=1day&time_period=20`, this.key, this.timeout),
+      tdFetch<TdIndicatorResponse>(this.base, `/sma?symbol=${symbol}&interval=1day&time_period=50`, this.key, this.timeout),
+      tdFetch<TdIndicatorResponse>(this.base, `/sma?symbol=${symbol}&interval=1day&time_period=200`, this.key, this.timeout),
+      tdFetch<TdIndicatorResponse>(this.base, `/rsi?symbol=${symbol}&interval=1day&time_period=14`, this.key, this.timeout),
+      tdFetch<TdMacdResponse>(this.base, `/macd?symbol=${symbol}&interval=1day`, this.key, this.timeout),
+    ]);
+
+    const result: RawTechnicalIndicators = {
+      symbol,
+      timestamp: new Date().toISOString(),
+    };
+
+    if (sma20.status === 'fulfilled') result.sma20 = parseFloat(sma20.value.values?.[0]?.sma ?? '0');
+    if (sma50.status === 'fulfilled') result.sma50 = parseFloat(sma50.value.values?.[0]?.sma ?? '0');
+    if (sma200.status === 'fulfilled') result.sma200 = parseFloat(sma200.value.values?.[0]?.sma ?? '0');
+    if (rsi.status === 'fulfilled') result.rsi14 = parseFloat(rsi.value.values?.[0]?.rsi ?? '0');
+    if (macd.status === 'fulfilled') {
+      const m = macd.value.values?.[0];
+      if (m) result.macd = { value: parseFloat(m.macd), signal: parseFloat(m.macd_signal), histogram: parseFloat(m.macd_hist) };
+    }
+
+    return result;
+  }
+
+  async healthCheck(): Promise<HealthCheckResult> {
+    const start = Date.now();
+    try {
+      await tdFetch<unknown>(this.base, '/sma?symbol=AAPL&interval=1day&time_period=20', this.key, 5_000);
+      return { healthy: true, latencyMs: Date.now() - start };
+    } catch {
+      return { healthy: false, latencyMs: Date.now() - start };
+    }
+  }
+}
+
+/** TwelveData as a fallback MarketDataAdapter — quote only, sectors/movers not supported. */
+export class TwelveDataQuoteFallback implements MarketDataAdapter {
+  readonly name = 'twelve_data';
+  readonly priority = 2; // fallback
+  private base: string;
+  private key: string;
+  private timeout: number;
+
+  constructor(config: TwelveDataConfig) {
+    this.key = config.apiKey;
+    this.base = config.baseUrl ?? DEFAULT_BASE;
+    this.timeout = config.timeoutMs ?? DEFAULT_TIMEOUT;
+  }
+
+  async fetchQuote(symbol: string): Promise<RawQuote> {
+    const data = await tdFetch<TdQuoteResponse>(this.base, `/quote?symbol=${symbol}`, this.key, this.timeout);
+    return {
+      symbol: data.symbol,
+      price: parseFloat(data.close),
+      change: parseFloat(data.change),
+      changePct: parseFloat(data.percent_change),
+      volume: parseInt(data.volume, 10),
+      dayHigh: parseFloat(data.high),
+      dayLow: parseFloat(data.low),
+      open: parseFloat(data.open),
+      previousClose: parseFloat(data.previous_close),
+      timestamp: data.datetime,
+    };
+  }
+
+  async fetchQuotes(symbols: string[]): Promise<RawQuote[]> {
+    return Promise.all(symbols.map((s) => this.fetchQuote(s)));
+  }
+
+  async fetchSnapshot(): Promise<RawMarketData> {
+    throw new AdapterError('twelve_data', 'NOT_SUPPORTED', 'TwelveData does not support index snapshot');
+  }
+
+  async fetchSectorPerformance(): Promise<RawSectorPerformance[]> {
+    throw new AdapterError('twelve_data', 'NOT_SUPPORTED', 'TwelveData does not support sector performance');
+  }
+
+  async fetchMarketMovers(): Promise<{ gainers: RawMover[]; losers: RawMover[] }> {
+    throw new AdapterError('twelve_data', 'NOT_SUPPORTED', 'TwelveData does not support market movers');
+  }
+
+  async healthCheck(): Promise<HealthCheckResult> {
+    const start = Date.now();
+    try {
+      await tdFetch<unknown>(this.base, '/quote?symbol=AAPL', this.key, 5_000);
+      return { healthy: true, latencyMs: Date.now() - start };
+    } catch {
+      return { healthy: false, latencyMs: Date.now() - start };
+    }
+  }
+}
+
+// ── TwelveData response types (internal) ──
+
+interface TdIndicatorResponse {
+  values?: Array<{ sma?: string; rsi?: string }>;
+}
+
+interface TdMacdResponse {
+  values?: Array<{ macd: string; macd_signal: string; macd_hist: string }>;
+}
+
+interface TdQuoteResponse {
+  symbol: string;
+  close: string;
+  change: string;
+  percent_change: string;
+  volume: string;
+  high: string;
+  low: string;
+  open: string;
+  previous_close: string;
+  datetime: string;
+}

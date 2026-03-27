@@ -1,0 +1,64 @@
+@import "tailwindcss";
+
+@theme {
+  /* ── Brand ─────────────────────────────────── */
+  --color-primary: #1978e5;
+  --color-primary-dark: #1460c2;
+  --color-primary-light: #3b8eed;
+  --color-secondary: #0ea5e9;
+  --color-accent: #10b981;
+  --color-accent-dark: #059669;
+  --color-danger: #ef4444;
+  --color-warning: #f59e0b;
+  --color-purple: #8b5cf6;
+
+  /* ── Surfaces (dark → light) ───────────────── */
+  --color-surface-inset: #0f1923;    /* recessed panels, inner cards      */
+  --color-surface-alt: #111822;      /* page background                   */
+  --color-surface: #1a2432;          /* card / sidebar background         */
+  --color-surface-raised: #1e293b;   /* elevated elements                 */
+
+  /* ── Borders ───────────────────────────────── */
+  --color-border: #1e293b;           /* default border                    */
+  --color-border-hover: #334155;     /* interactive hover                 */
+  --color-border-muted: #475569;     /* subtle / secondary borders        */
+
+  /* ── Text ──────────────────────────────────── */
+  --color-text: #e2e8f0;
+  --color-text-muted: #94a3b8;
+  --color-text-faint: #64748b;       /* legends, captions, disabled       */
+
+  /* ── Sidebar ───────────────────────────────── */
+  --color-sidebar-bg: #111822;
+  --color-sidebar-text: #94a3b8;
+  --color-sidebar-active: #1978e5;
+
+  /* ── Typography ────────────────────────────── */
+  --font-family-display: "Inter", sans-serif;
+}
+
+/* ── Mobile safety ─────────────────────────── */
+html, body {
+  overflow-x: hidden;
+  -webkit-text-size-adjust: 100%;
+}
+
+img, video, svg {
+  max-width: 100%;
+  height: auto;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--color-border-hover);
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-border-muted);
+}

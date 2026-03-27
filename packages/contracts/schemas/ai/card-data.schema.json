@@ -1,0 +1,245 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://intellinvest.dev/schemas/ai/card-data.schema.json",
+  "title": "Card Data",
+  "description": "Chat AI 响应中的结构化卡片数据。card_type 决定 data 的具体结构，前端 CardRenderer 根据 card_type 分发渲染",
+  "type": "object",
+  "properties": {
+    "card_type": {
+      "type": "string",
+      "enum": [
+        "strategy_report",
+        "portfolio_review",
+        "rebalance_analysis",
+        "risk_analysis",
+        "market_analysis",
+        "performance_report",
+        "compliance_check",
+        "task_plan",
+        "strategy_refine",
+        "stock_analysis",
+        "news_impact",
+        "earnings_analysis",
+        "sector_analysis",
+        "momentum_scan",
+        "chart_candlestick",
+        "chart_ohlc",
+        "chart_renko",
+        "chart_heikin_ashi",
+        "chart_footprint",
+        "chart_kagi",
+        "goal_setup_form",
+        "goal_edit_form",
+        "goal_created",
+        "goal_list",
+        "goal_progress",
+        "goal_updated",
+        "goal_advice",
+        "goal_refine_preview",
+        "strategy_setup_form",
+        "strategy_setup_result",
+        "strategy_edit_form",
+        "strategy_fitness",
+        "task_today",
+        "task_generated",
+        "task_completed",
+        "task_summary",
+        "task_create_form",
+        "task_edit_form",
+        "report_list",
+        "report_generated",
+        "report_comparison",
+        "dividend_analysis",
+        "backtest_result",
+        "macro_dashboard",
+        "comparison_table",
+        "prompt_guide",
+        "tactic_list",
+        "tactic_detail",
+        "tactic_generated"
+      ],
+      "description": "卡片类型，决定 data 字段的结构和前端渲染组件"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "description": "卡片标题"
+    },
+    "subtitle": {
+      "type": "string",
+      "description": "卡片副标题（可选）"
+    },
+    "data": {
+      "type": "object",
+      "description": "卡片数据，结构由 card_type 决定",
+      "additionalProperties": true
+    }
+  },
+  "required": ["card_type", "title", "data"],
+  "additionalProperties": false,
+
+  "$defs": {
+    "HoldingRow": {
+      "type": "object",
+      "properties": {
+        "ticker": { "type": "string" },
+        "name": { "type": "string" },
+        "shares": { "type": "number" },
+        "price": { "type": "number" },
+        "value": { "type": "number" },
+        "pnl_pct": { "type": "number" },
+        "weight": { "type": "number" }
+      },
+      "required": ["ticker", "name", "price"]
+    },
+    "AllocationItem": {
+      "type": "object",
+      "properties": {
+        "category": { "type": "string" },
+        "weight": { "type": "number" },
+        "change": { "type": "number" },
+        "tickers": { "type": "array", "items": { "type": "string" } }
+      },
+      "required": ["category", "weight"]
+    },
+    "SectorItem": {
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "ticker": { "type": "string" },
+        "change_pct": { "type": "number" },
+        "volume": { "type": "string", "enum": ["Low", "Med", "High"] }
+      },
+      "required": ["name", "change_pct"]
+    },
+    "EarningsEvent": {
+      "type": "object",
+      "properties": {
+        "ticker": { "type": "string" },
+        "name": { "type": "string" },
+        "date": { "type": "string" },
+        "time": { "type": "string" },
+        "est_eps": { "type": "string" },
+        "est_revenue": { "type": "string" },
+        "whisper": { "type": "string" },
+        "surprise_pct": { "type": "string" },
+        "sentiment": { "type": "string" },
+        "options_implied_move": { "type": "string" },
+        "relevance": { "type": "string" }
+      },
+      "required": ["ticker", "name", "date"]
+    },
+    "StressScenario": {
+      "type": "object",
+      "properties": {
+        "scenario": { "type": "string" },
+        "impact_pct": { "type": "number" },
+        "probability": { "type": "string" }
+      },
+      "required": ["scenario", "impact_pct"]
+    },
+    "MomentumSignal": {
+      "type": "object",
+      "properties": {
+        "ticker": { "type": "string" },
+        "name": { "type": "string" },
+        "price": { "type": "number" },
+        "change_pct": { "type": "number" },
+        "rsi": { "type": "number" },
+        "signal": { "type": "string", "enum": ["strong_buy", "buy", "neutral", "sell", "strong_sell"] },
+        "volume_trend": { "type": "string" }
+      },
+      "required": ["ticker", "signal"]
+    },
+    "TaskItem": {
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "type": { "type": "string" },
+        "priority": { "type": "string", "enum": ["high", "medium", "low"] },
+        "ticker": { "type": "string" },
+        "action": { "type": "string" },
+        "quantity": { "type": "number" },
+        "rationale": { "type": "string" }
+      },
+      "required": ["title", "type"]
+    },
+    "AttributionItem": {
+      "type": "object",
+      "properties": {
+        "source": { "type": "string" },
+        "contribution_pct": { "type": "number" },
+        "direction": { "type": "string", "enum": ["positive", "negative"] }
+      },
+      "required": ["source", "contribution_pct"]
+    },
+    "NewsItem": {
+      "type": "object",
+      "properties": {
+        "headline": { "type": "string" },
+        "source": { "type": "string" },
+        "sentiment": { "type": "string", "enum": ["bullish", "bearish", "neutral"] },
+        "impact": { "type": "string" },
+        "tickers": { "type": "array", "items": { "type": "string" } }
+      },
+      "required": ["headline", "sentiment"]
+    },
+    "TechnicalIndicator": {
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "value": { "type": "number" },
+        "signal": { "type": "string" },
+        "description": { "type": "string" }
+      },
+      "required": ["name", "value", "signal"]
+    },
+    "Candle": {
+      "type": "object",
+      "properties": {
+        "date": { "type": "string" },
+        "open": { "type": "number" },
+        "high": { "type": "number" },
+        "low": { "type": "number" },
+        "close": { "type": "number" },
+        "volume": { "type": "number" }
+      },
+      "required": ["open", "high", "low", "close"]
+    },
+    "RenkoBrick": {
+      "type": "object",
+      "properties": {
+        "price": { "type": "number" },
+        "direction": { "type": "string", "enum": ["up", "down"] }
+      },
+      "required": ["price", "direction"]
+    },
+    "FootprintLevel": {
+      "type": "object",
+      "properties": {
+        "price": { "type": "number" },
+        "bid_volume": { "type": "number" },
+        "ask_volume": { "type": "number" }
+      },
+      "required": ["price", "bid_volume", "ask_volume"]
+    },
+    "KagiLine": {
+      "type": "object",
+      "properties": {
+        "price": { "type": "number" },
+        "direction": { "type": "string", "enum": ["yang", "yin"] }
+      },
+      "required": ["price", "direction"]
+    },
+    "ComplianceItem": {
+      "type": "object",
+      "properties": {
+        "rule": { "type": "string" },
+        "status": { "type": "string", "enum": ["pass", "fail", "warning"] },
+        "detail": { "type": "string" }
+      },
+      "required": ["rule", "status"]
+    }
+  }
+}

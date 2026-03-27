@@ -1,0 +1,128 @@
+# ═══════════════════════════════════════════════════════════════════
+# IntelliInvest v3 — Production Docker Compose
+# ADR-001 §5: Docker Compose for local/staging/production deployment
+# ═══════════════════════════════════════════════════════════════════
+
+services:
+  # ── PostgreSQL 16 ─────────────────────────────────────────────
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: intellinvest
+      POSTGRES_USER: intellinvest
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-intellinvest-dev}
+    ports:
+      - '5432:5432'
+    volumes:
+      - pg-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U intellinvest']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  # ── Redis 7 ───────────────────────────────────────────────────
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: redis-server --maxmemory 128mb --maxmemory-policy allkeys-lru
+    ports:
+      - '6379:6379'
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
+
+  # ── API Server ────────────────────────────────────────────────
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    ports:
+      - '3001:3001'
+    environment:
+      NODE_ENV: production
+      PORT: 3001
+      LOG_LEVEL: info
+      SERVICE_NAME: intellinvest-api
+
+      # Database
+      DB_DRIVER: pg
+      DATABASE_URL: postgres://intellinvest:${POSTGRES_PASSWORD:-intellinvest-dev}@postgres:5432/intellinvest
+
+      # Redis
+      REDIS_URL: redis://redis:6379
+      EVENT_BUS_IMPL: redis
+
+      # Auth
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET must be set (min 32 chars)}
+      JWT_EXPIRY: ${JWT_EXPIRY:-15m}
+      REFRESH_TOKEN_EXPIRY: ${REFRESH_TOKEN_EXPIRY:-7d}
+
+      # AI
+      AI_PROVIDER: ${AI_PROVIDER:-anthropic}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      AI_RATE_LIMIT_MAX: ${AI_RATE_LIMIT_MAX:-20}
+      AI_RATE_LIMIT_WINDOW_MS: ${AI_RATE_LIMIT_WINDOW_MS:-60000}
+      AI_BUDGET_DAILY_TOKENS: ${AI_BUDGET_DAILY_TOKENS:-100000}
+      AI_BUDGET_MONTHLY_TOKENS: ${AI_BUDGET_MONTHLY_TOKENS:-2000000}
+
+      # Market Data
+      MARKET_DATA_PROVIDER: ${MARKET_DATA_PROVIDER:-mock}
+      MARKET_SYNC_ENABLED: ${MARKET_SYNC_ENABLED:-false}
+      FMP_API_KEY: ${FMP_API_KEY:-}
+      TWELVE_DATA_API_KEY: ${TWELVE_DATA_API_KEY:-}
+      FINNHUB_API_KEY: ${FINNHUB_API_KEY:-}
+      ALPHA_VANTAGE_API_KEY: ${ALPHA_VANTAGE_API_KEY:-}
+      MASSIVE_API_KEY: ${MASSIVE_API_KEY:-}
+      MARKETAUX_API_KEY: ${MARKETAUX_API_KEY:-}
+      NEWSDATA_API_KEY: ${NEWSDATA_API_KEY:-}
+
+      # Broker
+      BROKER_PROVIDER: ${BROKER_PROVIDER:-mock}
+      ALPACA_API_KEY: ${ALPACA_API_KEY:-}
+      ALPACA_SECRET_KEY: ${ALPACA_SECRET_KEY:-}
+      ALPACA_BASE_URL: ${ALPACA_BASE_URL:-https://paper-api.alpaca.markets}
+
+      # Feature Flags
+      FF_CSRF_ENABLED: ${FF_CSRF_ENABLED:-true}
+      FF_COMMUNITY_ENABLED: ${FF_COMMUNITY_ENABLED:-false}
+      FF_STREAMING_ENABLED: ${FF_STREAMING_ENABLED:-true}
+      HSM_V2_ENABLED: ${HSM_V2_ENABLED:-false}
+
+      # Streaming
+      STREAM_BUS_DRIVER: ${STREAM_BUS_DRIVER:-memory}
+      KAFKA_BROKERS: ${KAFKA_BROKERS:-}
+
+      # Secrets
+      SECRETS_PROVIDER: ${SECRETS_PROVIDER:-env}
+
+      # Observability
+      OTEL_ENABLED: ${OTEL_ENABLED:-false}
+      OTEL_EXPORTER_ENDPOINT: ${OTEL_EXPORTER_ENDPOINT:-}
+
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ['CMD', 'curl', '-f', 'http://localhost:3001/v3/health']
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 20s
+
+volumes:
+  pg-data:
+    driver: local
+  redis-data:
+    driver: local

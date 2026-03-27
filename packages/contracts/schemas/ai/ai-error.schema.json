@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://intellinvest.dev/schemas/ai/ai-error.schema.json",
+  "title": "AI Error",
+  "description": "AI Orchestrator 错误信封，用于 AI 调用失败时的结构化错误返回",
+  "type": "object",
+  "properties": {
+    "error_code": {
+      "type": "string",
+      "pattern": "^E[0-9]{4}$",
+      "description": "AI 相关错误码",
+      "examples": ["E5001", "E5002", "E5003", "E5010", "E5020"]
+    },
+    "message": {
+      "type": "string",
+      "minLength": 1,
+      "description": "人类可读错误描述"
+    },
+    "use_case": {
+      "type": "string",
+      "description": "触发错误的 AI use case"
+    },
+    "provider_id": {
+      "type": "string",
+      "description": "出错的 provider 标识"
+    },
+    "retry_count": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "已重试次数"
+    },
+    "fallback_attempted": {
+      "type": "boolean",
+      "description": "是否尝试过 fallback"
+    },
+    "ai_run_id": {
+      "type": "string",
+      "format": "uuid",
+      "description": "关联的 AIRun 记录 ID（如果已创建）"
+    },
+    "trace_id": {
+      "type": "string",
+      "format": "uuid",
+      "description": "链路追踪 ID"
+    },
+    "details": {
+      "type": "object",
+      "description": "错误详情（schema validation errors 等）",
+      "additionalProperties": true
+    }
+  },
+  "required": ["error_code", "message", "use_case"],
+  "additionalProperties": false
+}

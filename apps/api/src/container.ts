@@ -1,0 +1,331 @@
+import { createDb, type DatabaseClient } from '@intellinvest/domain';
+import { InProcessEventBus, PersistingEventBus, type IEventBus } from '@intellinvest/domain/events';
+import {
+  UserRepository,
+  GoalRepository,
+  StrategyRepository,
+  DailyTaskRepository,
+  PortfolioRepository,
+  TacticRepository,
+  ExecutionRepository,
+  MarketRepository,
+  NotificationRepository,
+  ReportRepository,
+  ConnectorRepository,
+  SettingsRepository,
+  CommunityRepository,
+  MemoryRepository,
+  ConversationRepository,
+  // Data Architecture v0.2
+  OhlcvRepository,
+  FinancialsRepository,
+  CompanyProfileRepository,
+  AnalystRatingRepository,
+  EarningsCalendarRepository,
+  EconomicIndicatorRepository,
+  EventRepository,
+  PortfolioSnapshotRepository,
+  PromptRepository,
+  FeatureFlagRepository,
+  AuditRepository,
+  AiTaskRunRepository,
+  EvalRepository,
+  SemanticContextRepository,
+} from '@intellinvest/domain/repositories';
+import { parseEnv, createDbConfig, type Env } from '@intellinvest/config';
+import {
+  AIOrchestrator,
+  ProviderRegistry,
+  AnthropicProvider,
+  OpenAIProvider,
+  createDefaultPromptRegistry,
+  TokenTracker,
+  BudgetChecker,
+} from '@intellinvest/ai';
+import { type BrokerAdapter, createBrokerAdapter, type MarketAdapterManager, createMarketAdapterManager } from '@intellinvest/connectors';
+import { createStreamBus, type StreamBus } from '@intellinvest/streaming';
+import { InMemorySessionStore, type ISessionStore } from '@intellinvest/domain/session';
+import { RateLimiter, type IRateLimiter } from './utils/rate-limiter.js';
+import { InMemoryRevocationStore, type ITokenRevocationStore } from './utils/token-revocation.js';
+import { InMemoryAiTaskQueue, type IAiTaskQueue } from './utils/ai-task-queue.js';
+import { createTelemetry, type Telemetry } from './utils/telemetry.js';
+import { AnomalyEngine } from './services/anomaly-engine.js';
+
+export interface Container {
+  env: Env;
+  db: DatabaseClient;
+  eventBus: IEventBus;
+  userRepo: UserRepository;
+  goalRepo: GoalRepository;
+  strategyRepo: StrategyRepository;
+  dailyTaskRepo: DailyTaskRepository;
+  portfolioRepo: PortfolioRepository;
+  tacticRepo: TacticRepository;
+  executionRepo: ExecutionRepository;
+  marketRepo: MarketRepository;
+  notificationRepo: NotificationRepository;
+  reportRepo: ReportRepository;
+  connectorRepo: ConnectorRepository;
+  settingsRepo: SettingsRepository;
+  communityRepo: CommunityRepository;
+  memoryRepo: MemoryRepository;
+  conversationRepo: ConversationRepository;
+  // Data Architecture v0.2
+  ohlcvRepo: OhlcvRepository;
+  financialsRepo: FinancialsRepository;
+  companyProfileRepo: CompanyProfileRepository;
+  analystRatingRepo: AnalystRatingRepository;
+  earningsCalendarRepo: EarningsCalendarRepository;
+  economicIndicatorRepo: EconomicIndicatorRepository;
+  eventRepo: EventRepository;
+  portfolioSnapshotRepo: PortfolioSnapshotRepository;
+  promptRepo: PromptRepository;
+  featureFlagRepo: FeatureFlagRepository;
+  auditRepo: AuditRepository;
+  aiTaskRunRepo: AiTaskRunRepository;
+  evalRepo: EvalRepository;
+  semanticContextRepo: SemanticContextRepository;
+  orchestrator?: AIOrchestrator;
+  aiTaskQueue: IAiTaskQueue;
+  broker: BrokerAdapter;
+  marketAdapters: MarketAdapterManager;
+  aiRateLimiter: IRateLimiter;
+  revocationStore?: ITokenRevocationStore;
+  sessionStore: ISessionStore;
+  streamBus: StreamBus;
+  telemetry: Telemetry;
+  anomalyEngine?: AnomalyEngine;
+}
+
+export async function createContainer(
+  envOverride?: Record<string, string | undefined>,
+): Promise<Container> {
+  const env = parseEnv(envOverride);
+  const telemetry = createTelemetry(env);
+  const dbConfig = createDbConfig(env);
+  const db = createDb(dbConfig);
+  // Data Architecture v0.2 — new repos
+  const ohlcvRepo = new OhlcvRepository(db);
+  const financialsRepo = new FinancialsRepository(db);
+  const companyProfileRepo = new CompanyProfileRepository(db);
+  const analystRatingRepo = new AnalystRatingRepository(db);
+  const earningsCalendarRepo = new EarningsCalendarRepository(db);
+  const economicIndicatorRepo = new EconomicIndicatorRepository(db);
+  const eventRepo = new EventRepository(db);
+  const portfolioSnapshotRepo = new PortfolioSnapshotRepository(db);
+  const promptRepo = new PromptRepository(db);
+  const featureFlagRepo = new FeatureFlagRepository(db);
+  const auditRepo = new AuditRepository(db);
+  const aiTaskRunRepo = new AiTaskRunRepository(db);
+  const evalRepo = new EvalRepository(db);
+  const semanticContextRepo = new SemanticContextRepository(db);
+
+  // Event bus — select implementation based on EVENT_BUS_IMPL (T-003)
+  let innerBus: IEventBus;
+  if (env.EVENT_BUS_IMPL === 'redis' && env.REDIS_URL) {
+    try {
+      const { default: IORedis } = await import('ioredis');
+      const { RedisEventBus } = await import('@intellinvest/domain/events');
+      const redisClient = new IORedis(env.REDIS_URL);
+      innerBus = new RedisEventBus(redisClient as unknown as import('@intellinvest/domain/events').RedisLike);
+    } catch {
+      console.warn('[container] Redis event bus unavailable, falling back to in-process');
+      innerBus = new InProcessEventBus();
+    }
+  } else {
+    innerBus = new InProcessEventBus();
+  }
+  const eventBus = new PersistingEventBus(eventRepo, innerBus);
+
+  const userRepo = new UserRepository(db);
+  const goalRepo = new GoalRepository(db);
+  const strategyRepo = new StrategyRepository(db);
+  const dailyTaskRepo = new DailyTaskRepository(db);
+  const portfolioRepo = new PortfolioRepository(db);
+  const tacticRepo = new TacticRepository(db);
+  const executionRepo = new ExecutionRepository(db);
+  const marketRepo = new MarketRepository(db);
+  const notificationRepo = new NotificationRepository(db);
+  const reportRepo = new ReportRepository(db);
+  const connectorRepo = new ConnectorRepository(db);
+  const settingsRepo = new SettingsRepository(db);
+  const communityRepo = new CommunityRepository(db);
+  const memoryRepo = new MemoryRepository(db);
+  const conversationRepo = new ConversationRepository(db);
+  // Rate limiter — Redis-backed when REDIS_URL is set (T-002)
+  let aiRateLimiter: IRateLimiter;
+  if (env.REDIS_URL) {
+    try {
+      const { default: IORedis } = await import('ioredis');
+      const { RedisRateLimiter } = await import('./utils/redis-rate-limiter.js');
+      const redisClient = new IORedis(env.REDIS_URL);
+      aiRateLimiter = new RedisRateLimiter(redisClient, env.AI_RATE_LIMIT_MAX, env.AI_RATE_LIMIT_WINDOW_MS);
+    } catch {
+      console.warn('[container] Redis rate limiter unavailable, falling back to in-memory');
+      aiRateLimiter = new RateLimiter(env.AI_RATE_LIMIT_MAX, env.AI_RATE_LIMIT_WINDOW_MS);
+    }
+  } else {
+    aiRateLimiter = new RateLimiter(env.AI_RATE_LIMIT_MAX, env.AI_RATE_LIMIT_WINDOW_MS);
+  }
+
+  // Token revocation store (T-004)
+  let revocationStore: ITokenRevocationStore | undefined;
+  if (env.REDIS_URL) {
+    try {
+      const { default: IORedis } = await import('ioredis');
+      const { RedisRevocationStore } = await import('./utils/token-revocation.js');
+      const redisClient = new IORedis(env.REDIS_URL);
+      revocationStore = new RedisRevocationStore(redisClient);
+    } catch {
+      console.warn('[container] Redis revocation store unavailable, falling back to in-memory');
+      revocationStore = new InMemoryRevocationStore();
+    }
+  } else {
+    revocationStore = new InMemoryRevocationStore();
+  }
+
+  // Shared logger instance (used by SessionStore, AnomalyEngine)
+  const consoleLogger = {
+    info: (obj: Record<string, unknown>, msg?: string) => console.log(msg ?? '', obj),
+    warn: (obj: Record<string, unknown>, msg?: string) => console.warn(msg ?? '', obj),
+    error: (obj: Record<string, unknown>, msg?: string) => console.error(msg ?? '', obj),
+  };
+
+  // P0-1: Session Store — Redis-backed with fallback (ADR-010)
+  let sessionStore: ISessionStore;
+  if (env.SESSION_STORE_DRIVER === 'redis' && env.REDIS_URL) {
+    try {
+      const { default: IORedis } = await import('ioredis');
+      const { RedisSessionStore } = await import('@intellinvest/domain/session');
+      const { WriteThroughSessionStore } = await import('@intellinvest/domain/session');
+      const redisClient = new IORedis(env.REDIS_URL);
+      const redisStore = new RedisSessionStore(redisClient, env.SESSION_STORE_TTL_MS);
+      const memFallback = new InMemorySessionStore();
+      const dbPersist = async (convId: string, state: unknown) => {
+        await conversationRepo.updateSessionState(convId, JSON.stringify(state));
+      };
+      sessionStore = new WriteThroughSessionStore(redisStore, memFallback, dbPersist, consoleLogger);
+    } catch {
+      console.warn('[container] Redis session store unavailable, falling back to in-memory');
+      sessionStore = new InMemorySessionStore();
+    }
+  } else {
+    sessionStore = new InMemorySessionStore();
+  }
+
+  // v0.13 — StreamBus (InMemory for dev, Kafka for production)
+  const streamBus = createStreamBus({
+    driver: env.STREAM_BUS_DRIVER,
+    brokers: env.KAFKA_BROKERS?.split(','),
+    clientId: env.SERVICE_NAME,
+  });
+
+  // Wire up broker adapter based on BROKER_PROVIDER env var
+  const broker = createBrokerAdapter({
+    provider: env.BROKER_PROVIDER,
+    alpaca: env.ALPACA_API_KEY
+      ? { apiKey: env.ALPACA_API_KEY, secretKey: env.ALPACA_SECRET_KEY ?? '', baseUrl: env.ALPACA_BASE_URL }
+      : undefined,
+  });
+
+  // Wire up market data adapters based on MARKET_DATA_PROVIDER env var
+  const marketAdapters = createMarketAdapterManager({
+    provider: env.MARKET_DATA_PROVIDER,
+    fmp: env.FMP_API_KEY ? { apiKey: env.FMP_API_KEY } : undefined,
+    twelveData: env.TWELVE_DATA_API_KEY ? { apiKey: env.TWELVE_DATA_API_KEY } : undefined,
+    finnhub: env.FINNHUB_API_KEY ? { apiKey: env.FINNHUB_API_KEY } : undefined,
+    alphaVantage: env.ALPHA_VANTAGE_API_KEY ? { apiKey: env.ALPHA_VANTAGE_API_KEY } : undefined,
+    massive: env.MASSIVE_API_KEY ? { apiKey: env.MASSIVE_API_KEY } : undefined,
+    marketaux: env.MARKETAUX_API_KEY ? { apiKey: env.MARKETAUX_API_KEY } : undefined,
+    newsdata: env.NEWSDATA_API_KEY ? { apiKey: env.NEWSDATA_API_KEY } : undefined,
+  });
+
+  // Wire up AI orchestrator when API keys are available.
+  // Register BOTH providers when keys exist; AI_PROVIDER determines which is primary (tried first).
+  // This ensures Claude model PromptSpecs work even when AI_PROVIDER=openai, and vice versa.
+  let orchestrator: AIOrchestrator | undefined;
+  try {
+    const providers = new ProviderRegistry();
+
+    // Build both provider instances
+    const anthropicProvider = env.ANTHROPIC_API_KEY ? new AnthropicProvider(env.ANTHROPIC_API_KEY) : null;
+    const openaiProvider = env.OPENAI_API_KEY ? new OpenAIProvider(env.OPENAI_API_KEY) : null;
+
+    // Register primary first (determines fallback order)
+    if (env.AI_PROVIDER === 'openai') {
+      if (openaiProvider) providers.register(openaiProvider);
+      if (anthropicProvider) providers.register(anthropicProvider);
+    } else {
+      // Default: anthropic primary
+      if (anthropicProvider) providers.register(anthropicProvider);
+      if (openaiProvider) providers.register(openaiProvider);
+    }
+
+    if (providers.all.length > 0) {
+      const prompts = createDefaultPromptRegistry();
+      const tracker = new TokenTracker(db);
+      const budgetChecker = new BudgetChecker(tracker, {
+        daily_tokens: env.AI_BUDGET_DAILY_TOKENS,
+        monthly_tokens: env.AI_BUDGET_MONTHLY_TOKENS,
+      });
+      orchestrator = new AIOrchestrator(providers, prompts, tracker, budgetChecker);
+    }
+  } catch (err) {
+    // Log AI init failure — endpoints return 503 when orchestrator is undefined
+    const msg = err instanceof Error ? err.message : String(err);
+    console.warn(`[container] AI orchestrator disabled: ${msg}. Set valid API keys to enable AI features.`);
+  }
+
+  // T-005: AI task queue (in-memory for now; BullMQ/Redis upgrade path)
+  const aiTaskQueue = new InMemoryAiTaskQueue(aiTaskRunRepo, orchestrator, telemetry);
+
+  // T-012: Anomaly detection engine — subscribes to security-relevant events
+  const anomalyEngine = new AnomalyEngine(eventBus, auditRepo, consoleLogger);
+  anomalyEngine.start();
+
+  return {
+    env,
+    db,
+    eventBus,
+    userRepo,
+    goalRepo,
+    strategyRepo,
+    dailyTaskRepo,
+    portfolioRepo,
+    tacticRepo,
+    executionRepo,
+    marketRepo,
+    notificationRepo,
+    reportRepo,
+    connectorRepo,
+    settingsRepo,
+    communityRepo,
+    memoryRepo,
+    conversationRepo,
+    // Data Architecture v0.2
+    ohlcvRepo,
+    financialsRepo,
+    companyProfileRepo,
+    analystRatingRepo,
+    earningsCalendarRepo,
+    economicIndicatorRepo,
+    eventRepo,
+    portfolioSnapshotRepo,
+    promptRepo,
+    featureFlagRepo,
+    auditRepo,
+    aiTaskRunRepo,
+    evalRepo,
+    semanticContextRepo,
+    orchestrator,
+    aiTaskQueue,
+    broker,
+    marketAdapters,
+    aiRateLimiter,
+    revocationStore,
+    sessionStore,
+    streamBus,
+    telemetry,
+    anomalyEngine,
+  };
+}

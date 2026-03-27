@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://intellinvest.dev/schemas/domain/connector-account.schema.json",
+  "title": "ConnectorAccount",
+  "description": "外部连接器账户 — Connector Hub Module canonical owner",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "user_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "connector_type": {
+      "type": "string",
+      "enum": ["broker", "email", "messaging"]
+    },
+    "provider_name": {
+      "type": "string",
+      "minLength": 1,
+      "description": "供应商名称（alpaca, gmail 等）"
+    },
+    "status": {
+      "type": "string",
+      "enum": ["connected", "disconnected", "error"],
+      "default": "disconnected"
+    },
+    "credentials_ref": {
+      "type": "string",
+      "minLength": 1,
+      "description": "密钥引用（不存明文）"
+    },
+    "metadata": {
+      "type": ["object", "null"],
+      "description": "连接器元数据",
+      "additionalProperties": true
+    },
+    "last_synced_at": {
+      "type": ["string", "null"],
+      "format": "date-time"
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "required": ["id", "user_id", "connector_type", "provider_name", "status", "credentials_ref", "created_at", "updated_at"],
+  "additionalProperties": false
+}

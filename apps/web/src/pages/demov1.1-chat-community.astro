@@ -1,0 +1,482 @@
+---
+import DemoV1Layout from '../layouts/DemoV1Layout.astro';
+---
+
+<DemoV1Layout title="AI Chat — Community" activeTab="chat" activeNav="chat">
+  <div class="flex flex-col h-full">
+    <!-- Chat sub-header -->
+    <div class="flex items-center justify-between px-6 py-2 border-b border-[var(--color-border)] bg-[var(--color-surface)]/50">
+      <div class="flex items-center gap-3">
+        <span class="text-sm font-semibold text-[var(--color-heading)]">Community & Strategy Workshop</span>
+        <span class="bg-[var(--color-accent)]/15 text-[var(--color-accent)] text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wide">Community</span>
+      </div>
+      <div class="flex items-center gap-4">
+        <button onclick="window.showToast && window.showToast('Share link copied!', 'success')" class="text-[var(--color-text-muted)] hover:text-[var(--color-heading)] transition-colors btn-press">
+          <span class="material-symbols-outlined text-lg">ios_share</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Messages -->
+    <div class="flex-1 overflow-y-auto scroll-smooth p-6 space-y-8">
+
+      <!-- User Message 1 -->
+      <div class="flex items-start gap-4 max-w-4xl mx-auto msg-enter">
+        <div class="w-10 h-10 rounded-full bg-gradient-to-br from-[var(--color-primary)] to-[var(--color-secondary)] flex items-center justify-center shrink-0 text-white font-bold text-xs shadow-sm">DU</div>
+        <div class="bg-[var(--color-surface)] p-4 rounded-xl rounded-tl-none border border-[var(--color-border)] shadow-sm max-w-2xl">
+          <p class="text-[var(--color-text)] text-sm leading-relaxed">How are my published strategies performing in the community? And show me what's trending in the strategy workshop.</p>
+          <span class="text-[10px] text-[var(--color-text-muted)] mt-2 block">4:20 PM</span>
+        </div>
+      </div>
+
+      <!-- AI Response 1 — Community Status (CC-13 §4 D3 format) -->
+      <div class="flex items-start gap-4 max-w-4xl mx-auto msg-enter">
+        <div class="w-10 h-10 rounded-full bg-[var(--color-primary)] flex items-center justify-center shrink-0 text-white shadow-lg shadow-[var(--color-primary)]/20">
+          <span class="material-symbols-outlined">auto_awesome</span>
+        </div>
+        <div class="flex-1 space-y-4">
+          <div class="bg-[var(--color-surface)] p-5 rounded-xl rounded-tl-none border border-[var(--color-border)] shadow-sm max-w-2xl">
+            <h4 class="text-[var(--color-accent)] font-bold text-[10px] uppercase tracking-widest mb-3 flex items-center gap-2">
+              <span class="material-symbols-outlined text-sm">groups</span>
+              Your Community Overview
+              <span class="bg-[var(--color-surface-inset)] text-[var(--color-text-muted)] text-[8px] font-medium px-1.5 py-0.5 rounded ml-auto">D3:community_my_status</span>
+            </h4>
+
+            <!-- Summary Stats -->
+            <div class="grid grid-cols-4 gap-3 mb-5">
+              <div class="bg-[var(--color-surface-inset)] rounded-lg p-3 text-center border border-[var(--color-border)]">
+                <p class="text-[10px] text-[var(--color-text-muted)] uppercase">Published</p>
+                <p class="text-xl font-bold text-[var(--color-heading)]">3</p>
+                <p class="text-[10px] text-[var(--color-text-muted)]">strategies</p>
+              </div>
+              <div class="bg-[var(--color-surface-inset)] rounded-lg p-3 text-center border border-[var(--color-border)]">
+                <p class="text-[10px] text-[var(--color-text-muted)] uppercase">Total Clones</p>
+                <p class="text-xl font-bold text-[var(--color-accent)]">142</p>
+                <p class="text-[10px] text-[var(--color-accent)]">+18 this week</p>
+              </div>
+              <div class="bg-[var(--color-surface-inset)] rounded-lg p-3 text-center border border-[var(--color-border)]">
+                <p class="text-[10px] text-[var(--color-text-muted)] uppercase">Avg Rating</p>
+                <p class="text-xl font-bold text-[var(--color-warning)]">4.6</p>
+                <p class="text-[10px] text-[var(--color-text-muted)]">/ 5.0</p>
+              </div>
+              <div class="bg-[var(--color-surface-inset)] rounded-lg p-3 text-center border border-[var(--color-border)]">
+                <p class="text-[10px] text-[var(--color-text-muted)] uppercase">Rank</p>
+                <p class="text-xl font-bold text-[var(--color-primary)]">#24</p>
+                <p class="text-[10px] text-[var(--color-accent)]">↑ 8 spots</p>
+              </div>
+            </div>
+
+            <!-- My Published Strategies -->
+            <p class="text-[10px] uppercase font-bold text-[var(--color-text-faint)] tracking-wider mb-3">Your Published Strategies</p>
+            <div class="space-y-2.5">
+              {[
+                { name: 'Dividend Growth Compounder', clones: 89, rating: 4.8, reviews: 34, return: '+14.2%', trend: 'up', badge: 'Top 10' },
+                { name: 'Tech Sector Rotation', clones: 41, rating: 4.5, reviews: 18, return: '+22.1%', trend: 'up', badge: null },
+                { name: 'Conservative Bond Ladder', clones: 12, rating: 4.2, reviews: 6, return: '+5.8%', trend: 'flat', badge: null },
+              ].map((s) => (
+                <div class="p-3 rounded-lg bg-[var(--color-surface-inset)] border border-[var(--color-border)] hover:border-[var(--color-border-hover)] transition-colors">
+                  <div class="flex items-start justify-between mb-2">
+                    <div class="flex items-center gap-2">
+                      <span class="text-xs font-bold text-[var(--color-heading)]">{s.name}</span>
+                      {s.badge && (
+                        <span class="text-[8px] font-bold text-[var(--color-warning)] bg-[var(--color-warning)]/15 px-1.5 py-0.5 rounded-full">{s.badge}</span>
+                      )}
+                    </div>
+                    <span class="text-xs font-bold text-[var(--color-accent)]">{s.return}</span>
+                  </div>
+                  <div class="flex items-center gap-4 text-[10px] text-[var(--color-text-muted)]">
+                    <span class="flex items-center gap-1">
+                      <span class="material-symbols-outlined text-[10px]">content_copy</span>
+                      {s.clones} clones
+                    </span>
+                    <span class="flex items-center gap-1">
+                      <span class="material-symbols-outlined text-[10px] text-[var(--color-warning)]">star</span>
+                      {s.rating} ({s.reviews} reviews)
+                    </span>
+                    <span class="flex items-center gap-1">
+                      <span class={`material-symbols-outlined text-[10px] ${s.trend === 'up' ? 'text-[var(--color-accent)]' : 'text-[var(--color-text-muted)]'}`}>
+                        {s.trend === 'up' ? 'trending_up' : 'trending_flat'}
+                      </span>
+                      {s.trend === 'up' ? 'Growing' : 'Stable'}
+                    </span>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <span class="text-[10px] text-[var(--color-text-muted)] mt-4 block">4:20 PM · Community Analytics</span>
+          </div>
+
+          <!-- Trending Strategies -->
+          <div class="bg-[var(--color-surface)] rounded-xl border border-[var(--color-border)] shadow-sm max-w-2xl p-5">
+            <h4 class="text-xs font-bold text-[var(--color-heading)] uppercase tracking-wider flex items-center gap-2 mb-4">
+              <span class="material-symbols-outlined text-sm text-[var(--color-warning)]">local_fire_department</span>
+              Trending in Strategy Workshop
+            </h4>
+
+            <div class="space-y-3">
+              {[
+                { rank: 1, name: 'AI Momentum Alpha', author: 'QuantMaster', clones: 234, rating: 4.9, return: '+28.4%', tags: ['AI', 'Momentum'], matchScore: 85 },
+                { rank: 2, name: 'ESG Value Blend', author: 'GreenInvestor', clones: 187, rating: 4.7, return: '+11.2%', tags: ['ESG', 'Value'], matchScore: 72 },
+                { rank: 3, name: 'Global Macro Diversified', author: 'MacroTrader42', clones: 156, rating: 4.6, return: '+16.8%', tags: ['Macro', 'Global'], matchScore: 68 },
+                { rank: 4, name: 'Dividend Aristocrats Plus', author: 'IncomeSeeker', clones: 143, rating: 4.8, return: '+9.4%', tags: ['Dividend', 'Quality'], matchScore: 91 },
+              ].map((s) => (
+                <div class="flex items-start gap-3 p-3 rounded-lg bg-[var(--color-surface-inset)] border border-[var(--color-border)]">
+                  <span class={`w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold shrink-0 ${
+                    s.rank === 1 ? 'bg-[var(--color-warning)]/20 text-[var(--color-warning)]' :
+                    s.rank === 2 ? 'bg-[var(--color-text-muted)]/20 text-[var(--color-text-muted)]' :
+                    'bg-[var(--color-surface)] text-[var(--color-text-muted)] border border-[var(--color-border)]'
+                  }`}>#{s.rank}</span>
+                  <div class="flex-1 min-w-0">
+                    <div class="flex items-center gap-2 mb-1">
+                      <span class="text-xs font-bold text-[var(--color-heading)]">{s.name}</span>
+                      <span class="text-[8px] text-[var(--color-text-muted)]">by {s.author}</span>
+                    </div>
+                    <div class="flex items-center gap-3 text-[10px] text-[var(--color-text-muted)]">
+                      <span>{s.clones} clones</span>
+                      <span class="flex items-center gap-0.5">
+                        <span class="material-symbols-outlined text-[10px] text-[var(--color-warning)]">star</span>
+                        {s.rating}
+                      </span>
+                      <span class="text-[var(--color-accent)] font-semibold">{s.return}</span>
+                      {s.tags.map((tag) => (
+                        <span class="bg-[var(--color-primary)]/10 text-[var(--color-primary)] px-1.5 py-0.5 rounded text-[8px] font-bold">{tag}</span>
+                      ))}
+                    </div>
+                  </div>
+                  <div class="text-right shrink-0">
+                    <div class="flex items-center gap-1">
+                      <span class="material-symbols-outlined text-[10px] text-[var(--color-primary)]">fingerprint</span>
+                      <span class="text-[10px] font-bold text-[var(--color-primary)]">{s.matchScore}%</span>
+                    </div>
+                    <span class="text-[8px] text-[var(--color-text-muted)]">match</span>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <!-- Navigate CTA -->
+            <div class="mt-4 p-3 rounded-lg bg-[var(--color-primary)]/5 border border-[var(--color-primary)]/15 flex items-center justify-between">
+              <p class="text-[10px] text-[var(--color-text-muted)]">
+                <span class="font-semibold text-[var(--color-heading)]">"Dividend Aristocrats Plus"</span> has a 91% match with your risk profile and investment goals.
+              </p>
+              <button onclick="window.showToast && window.showToast('Opening strategy details...', 'info')" class="text-[10px] font-bold text-[var(--color-primary)] bg-[var(--color-primary)]/10 px-3 py-1.5 rounded-lg hover:bg-[var(--color-primary)]/20 transition-colors btn-press shrink-0 ml-3">
+                View Details
+              </button>
+            </div>
+          </div>
+
+          <!-- Recent Reviews on my strategies -->
+          <div class="bg-[var(--color-surface)] rounded-xl border border-[var(--color-border)] shadow-sm max-w-2xl p-5">
+            <h4 class="text-xs font-bold text-[var(--color-heading)] uppercase tracking-wider flex items-center gap-2 mb-4">
+              <span class="material-symbols-outlined text-sm text-[var(--color-primary)]">rate_review</span>
+              Recent Reviews on Your Strategies
+            </h4>
+
+            <div class="space-y-3">
+              {[
+                { author: 'InvestorPro', avatar: 'IP', strategy: 'Dividend Growth Compounder', rating: 5, comment: 'Excellent strategy! Consistent returns over 6 months. The rebalancing logic is well thought out.', time: '2 hours ago' },
+                { author: 'WealthBuilder', avatar: 'WB', strategy: 'Tech Sector Rotation', rating: 4, comment: 'Good concept, but the rotation frequency could be higher for volatile periods.', time: '1 day ago' },
+              ].map((review) => (
+                <div class="p-3 rounded-lg bg-[var(--color-surface-inset)] border border-[var(--color-border)]">
+                  <div class="flex items-center gap-2 mb-2">
+                    <div class="w-6 h-6 rounded-full bg-gradient-to-br from-[var(--color-secondary)] to-[var(--color-primary)] flex items-center justify-center text-white text-[8px] font-bold">{review.avatar}</div>
+                    <span class="text-xs font-semibold text-[var(--color-heading)]">{review.author}</span>
+                    <span class="text-[10px] text-[var(--color-text-muted)]">on {review.strategy}</span>
+                    <span class="text-[10px] text-[var(--color-text-muted)] ml-auto">{review.time}</span>
+                  </div>
+                  <div class="flex items-center gap-0.5 mb-1.5">
+                    {Array.from({ length: 5 }).map((_, i) => (
+                      <span class={`material-symbols-outlined text-xs ${i < review.rating ? 'text-[var(--color-warning)]' : 'text-[var(--color-surface)]'}`}>star</span>
+                    ))}
+                  </div>
+                  <p class="text-[10px] text-[var(--color-text-muted)] leading-relaxed">{review.comment}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+
+
+      <!-- Suggested Prompts -->
+      <div class="flex flex-wrap gap-2 max-w-4xl mx-auto px-14">
+        <button onclick="window.showToast && window.showToast('浏览热门策略', 'info')" class="text-xs px-3 py-1.5 rounded-full border border-[var(--color-primary)]/30 bg-[var(--color-primary)]/5 text-[var(--color-primary)] hover:bg-[var(--color-primary)]/15 transition-colors btn-press">
+          浏览热门策略
+        </button>
+        <button onclick="window.showToast && window.showToast('发布新策略', 'info')" class="text-xs px-3 py-1.5 rounded-full border border-[var(--color-primary)]/30 bg-[var(--color-primary)]/5 text-[var(--color-primary)] hover:bg-[var(--color-primary)]/15 transition-colors btn-press">
+          发布新策略
+        </button>
+        <button onclick="window.showToast && window.showToast('查看评价详情', 'info')" class="text-xs px-3 py-1.5 rounded-full border border-[var(--color-primary)]/30 bg-[var(--color-primary)]/5 text-[var(--color-primary)] hover:bg-[var(--color-primary)]/15 transition-colors btn-press">
+          查看评价详情
+        </button>
+      </div>
+    </div>
+
+    <!-- Input Area -->
+    <div class="p-5 bg-[var(--color-surface)] border-t border-[var(--color-border)]">
+      <div class="max-w-4xl mx-auto">
+        <div class="relative flex items-end gap-2 bg-[var(--color-surface-alt)] border border-[var(--color-border)] rounded-2xl p-2 focus-within:ring-2 focus-within:ring-[var(--color-primary)]/20 focus-within:border-[var(--color-primary)] transition-all">
+          <button onclick="window.showToast && window.showToast('File attachment coming soon', 'info')" class="p-2 text-[var(--color-text-muted)] hover:text-[var(--color-primary)] hover:bg-[var(--color-primary)]/10 rounded-xl transition-colors shrink-0 btn-press">
+            <span class="material-symbols-outlined">attach_file</span>
+          </button>
+          <textarea class="w-full bg-transparent border-none focus:ring-0 p-2 text-[var(--color-text)] text-sm resize-none max-h-32 placeholder-[var(--color-text-muted)] outline-none" placeholder="Ask about your published strategies or browse the workshop..." rows="1"></textarea>
+          <button id="chat-send-btn" class="p-2 bg-[var(--color-primary)] hover:bg-[var(--color-primary-dark)] text-white rounded-xl shadow-sm transition-all shrink-0 flex items-center justify-center btn-press btn-glow opacity-50 cursor-not-allowed" disabled>
+            <span class="material-symbols-outlined text-[20px]">send</span>
+          </button>
+        </div>
+        <p class="text-[10px] text-[var(--color-text-muted)] text-center mt-2">Community data from Strategy Workshop · Publish/clone actions require visiting the community page</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const textarea = document.querySelector<HTMLTextAreaElement>('#chat-send-btn')?.closest('.relative')?.querySelector('textarea');
+    const sendBtn = document.getElementById('chat-send-btn') as HTMLButtonElement | null;
+    function updateSendState() {
+      if (!sendBtn || !textarea) return;
+      const hasText = textarea.value.trim().length > 0;
+      sendBtn.disabled = !hasText;
+      sendBtn.classList.toggle('opacity-50', !hasText);
+      sendBtn.classList.toggle('cursor-not-allowed', !hasText);
+    }
+    function escapeHtml(str: string): string {
+      const div = document.createElement('div');
+      div.appendChild(document.createTextNode(str));
+      return div.innerHTML;
+    }
+
+    function getTimeStr(): string {
+      const now = new Date();
+      const h = now.getHours();
+      const m = now.getMinutes().toString().padStart(2, '0');
+      const ampm = h >= 12 ? 'PM' : 'AM';
+      return `${h % 12 || 12}:${m} ${ampm}`;
+    }
+
+    function pickTemplate(msg: string): string {
+      const lower = msg.toLowerCase();
+      const time = getTimeStr();
+
+      if (/trending|热门|popular|top/.test(lower)) {
+        const strategies = [
+          { rank: 1, name: 'AI Momentum Alpha', author: 'QuantMaster', clones: 234, rating: 4.9, ret: '+28.4%', matchScore: 85 },
+          { rank: 2, name: 'ESG Value Blend', author: 'GreenInvestor', clones: 187, rating: 4.7, ret: '+11.2%', matchScore: 72 },
+          { rank: 3, name: 'Global Macro Diversified', author: 'MacroTrader42', clones: 156, rating: 4.6, ret: '+16.8%', matchScore: 68 },
+          { rank: 4, name: 'Dividend Aristocrats Plus', author: 'IncomeSeeker', clones: 143, rating: 4.8, ret: '+9.4%', matchScore: 91 },
+        ];
+        const rows = strategies.map(s => {
+          const rankClass = s.rank === 1
+            ? 'bg-[var(--color-warning)]/20 text-[var(--color-warning)]'
+            : s.rank === 2
+              ? 'bg-[var(--color-text-muted)]/20 text-[var(--color-text-muted)]'
+              : 'bg-[var(--color-surface)] text-[var(--color-text-muted)] border border-[var(--color-border)]';
+          return `<div class="flex items-start gap-3 p-3 rounded-lg bg-[var(--color-surface-inset)] border border-[var(--color-border)]">
+            <span class="w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold shrink-0 ${rankClass}">#${s.rank}</span>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center gap-2 mb-1">
+                <span class="text-xs font-bold text-[var(--color-heading)]">${escapeHtml(s.name)}</span>
+                <span class="text-[8px] text-[var(--color-text-muted)]">by ${escapeHtml(s.author)}</span>
+              </div>
+              <div class="flex items-center gap-3 text-[10px] text-[var(--color-text-muted)]">
+                <span>${s.clones} clones</span>
+                <span class="flex items-center gap-0.5"><span class="material-symbols-outlined text-[10px] text-[var(--color-warning)]">star</span>${s.rating}</span>
+                <span class="text-[var(--color-accent)] font-semibold">${s.ret}</span>
+              </div>
+            </div>
+            <div class="text-right shrink-0">
+              <div class="flex items-center gap-1">
+                <span class="material-symbols-outlined text-[10px] text-[var(--color-primary)]">fingerprint</span>
+                <span class="text-[10px] font-bold text-[var(--color-primary)]">${s.matchScore}%</span>
+              </div>
+              <span class="text-[8px] text-[var(--color-text-muted)]">match</span>
+            </div>
+          </div>`;
+        }).join('');
+        return `<div class="bg-[var(--color-surface)] p-5 rounded-xl rounded-tl-none border border-[var(--color-border)] shadow-sm max-w-2xl">
+          <h4 class="text-[var(--color-accent)] font-bold text-[10px] uppercase tracking-widest mb-3 flex items-center gap-2">
+            <span class="material-symbols-outlined text-sm text-[var(--color-warning)]">local_fire_department</span>
+            Trending in Strategy Workshop
+            <span class="bg-[var(--color-surface-inset)] text-[var(--color-text-muted)] text-[8px] font-medium px-1.5 py-0.5 rounded ml-auto">D3:community_trending</span>
+          </h4>
+          <div class="space-y-3">${rows}</div>
+          <div class="mt-4 p-3 rounded-lg bg-[var(--color-primary)]/5 border border-[var(--color-primary)]/15 flex items-center justify-between">
+            <p class="text-[10px] text-[var(--color-text-muted)]"><span class="font-semibold text-[var(--color-heading)]">"Dividend Aristocrats Plus"</span> has a 91% match with your profile.</p>
+            <a href="/demov1.1-community" class="text-[10px] font-bold text-[var(--color-primary)] bg-[var(--color-primary)]/10 px-3 py-1.5 rounded-lg hover:bg-[var(--color-primary)]/20 transition-colors btn-press shrink-0 ml-3">Browse All</a>
+          </div>
+          <span class="text-[10px] text-[var(--color-text-muted)] mt-4 block">${time} · Community Analytics</span>
+        </div>`;
+      }
+
+      if (/publish|发布|share|create/.test(lower)) {
+        return `<div class="bg-[var(--color-surface)] p-5 rounded-xl rounded-tl-none border border-[var(--color-border)] shadow-sm max-w-2xl">
+          <h4 class="text-[var(--color-accent)] font-bold text-[10px] uppercase tracking-widest mb-3 flex items-center gap-2">
+            <span class="material-symbols-outlined text-sm">publish</span>
+            Strategy Publishing Guide
+            <span class="bg-[var(--color-surface-inset)] text-[var(--color-text-muted)] text-[8px] font-medium px-1.5 py-0.5 rounded ml-auto">D3:community_publish</span>
+          </h4>
+          <p class="text-xs text-[var(--color-text-muted)] mb-4">Complete the checklist below before publishing your strategy to the community.</p>
+          <div class="space-y-2 mb-4">
+            <div class="flex items-center gap-2 p-2.5 rounded-lg bg-[var(--color-surface-inset)] border border-[var(--color-border)]">
+              <span class="material-symbols-outlined text-sm text-[var(--color-accent)]">check_circle</span>
+              <span class="text-xs text-[var(--color-heading)] font-semibold">Strategy Title &amp; Description</span>
+              <span class="text-[8px] text-[var(--color-accent)] ml-auto font-bold">Required</span>
+            </div>
+            <div class="flex items-center gap-2 p-2.5 rounded-lg bg-[var(--color-surface-inset)] border border-[var(--color-border)]">
+              <span class="material-symbols-outlined text-sm text-[var(--color-accent)]">check_circle</span>
+              <span class="text-xs text-[var(--color-heading)] font-semibold">Backtest Results (min 6 months)</span>
+              <span class="text-[8px] text-[var(--color-accent)] ml-auto font-bold">Required</span>
+            </div>
+            <div class="flex items-center gap-2 p-2.5 rounded-lg bg-[var(--color-surface-inset)] border border-[var(--color-border)]">
+              <span class="material-symbols-outlined text-sm text-[var(--color-warning)]">radio_button_unchecked</span>
+              <span class="text-xs text-[var(--color-heading)] font-semibold">Risk Disclosure Statement</span>
+              <span class="text-[8px] text-[var(--color-warning)] ml-auto font-bold">Recommended</span>
+            </div>
+          </div>
+          <div class="p-3 rounded-lg bg-[var(--color-surface-inset)] border border-dashed border-[var(--color-border)] mb-4">
+            <p class="text-[10px] uppercase font-bold text-[var(--color-text-faint)] tracking-wider mb-2">Preview Card</p>
+            <div class="flex items-center justify-between">
+              <div>
+                <p class="text-xs font-bold text-[var(--color-heading)]">Your New Strategy</p>
+                <p class="text-[10px] text-[var(--color-text-muted)]">by You · Draft</p>
+              </div>
+              <span class="text-xs font-bold text-[var(--color-accent)]">+0.0%</span>
+            </div>
+          </div>
+          <div class="p-3 rounded-lg bg-[var(--color-accent)]/5 border border-[var(--color-accent)]/15">
+            <p class="text-[10px] text-[var(--color-text-muted)]"><span class="font-semibold text-[var(--color-heading)]">Estimated Reach:</span> ~1,200 community members based on your strategy's tags and sector.</p>
+          </div>
+          <div class="mt-4 flex gap-2">
+            <a href="/demov1.1-community" class="text-[10px] font-bold text-white bg-[var(--color-primary)] px-4 py-1.5 rounded-lg hover:bg-[var(--color-primary-dark)] transition-colors btn-press">Start Publishing</a>
+          </div>
+          <span class="text-[10px] text-[var(--color-text-muted)] mt-4 block">${time} · Community Analytics</span>
+        </div>`;
+      }
+
+      if (/review|评价|feedback|comment/.test(lower)) {
+        const reviews = [
+          { author: 'InvestorPro', avatar: 'IP', strategy: 'Dividend Growth Compounder', rating: 5, comment: 'Excellent strategy! Consistent returns over 6 months. The rebalancing logic is well thought out.', time: '2 hours ago', reply: 'Thank them for the detailed feedback' },
+          { author: 'WealthBuilder', avatar: 'WB', strategy: 'Tech Sector Rotation', rating: 4, comment: 'Good concept, but the rotation frequency could be higher for volatile periods.', time: '1 day ago', reply: 'Acknowledge the suggestion and mention upcoming update' },
+        ];
+        const rows = reviews.map(r => {
+          const stars = Array.from({ length: 5 }, (_, i) =>
+            `<span class="material-symbols-outlined text-xs ${i < r.rating ? 'text-[var(--color-warning)]' : 'text-[var(--color-surface)]'}">star</span>`
+          ).join('');
+          return `<div class="p-3 rounded-lg bg-[var(--color-surface-inset)] border border-[var(--color-border)]">
+            <div class="flex items-center gap-2 mb-2">
+              <div class="w-6 h-6 rounded-full bg-gradient-to-br from-[var(--color-secondary)] to-[var(--color-primary)] flex items-center justify-center text-white text-[8px] font-bold">${escapeHtml(r.avatar)}</div>
+              <span class="text-xs font-semibold text-[var(--color-heading)]">${escapeHtml(r.author)}</span>
+              <span class="text-[10px] text-[var(--color-text-muted)]">on ${escapeHtml(r.strategy)}</span>
+              <span class="text-[10px] text-[var(--color-text-muted)] ml-auto">${escapeHtml(r.time)}</span>
+            </div>
+            <div class="flex items-center gap-0.5 mb-1.5">${stars}</div>
+            <p class="text-[10px] text-[var(--color-text-muted)] leading-relaxed mb-2">${escapeHtml(r.comment)}</p>
+            <div class="flex items-center gap-2 pt-2 border-t border-[var(--color-border)]">
+              <span class="material-symbols-outlined text-[10px] text-[var(--color-primary)]">reply</span>
+              <span class="text-[10px] text-[var(--color-primary)] font-medium">Suggested reply: ${escapeHtml(r.reply)}</span>
+            </div>
+          </div>`;
+        }).join('');
+        return `<div class="bg-[var(--color-surface)] p-5 rounded-xl rounded-tl-none border border-[var(--color-border)] shadow-sm max-w-2xl">
+          <h4 class="text-[var(--color-accent)] font-bold text-[10px] uppercase tracking-widest mb-3 flex items-center gap-2">
+            <span class="material-symbols-outlined text-sm text-[var(--color-primary)]">rate_review</span>
+            Recent Reviews on Your Strategies
+            <span class="bg-[var(--color-surface-inset)] text-[var(--color-text-muted)] text-[8px] font-medium px-1.5 py-0.5 rounded ml-auto">D3:community_reviews</span>
+          </h4>
+          <div class="space-y-3">${rows}</div>
+          <div class="mt-4">
+            <a href="/demov1.1-community" class="text-[10px] font-bold text-[var(--color-primary)] bg-[var(--color-primary)]/10 px-3 py-1.5 rounded-lg hover:bg-[var(--color-primary)]/20 transition-colors btn-press">View All Reviews</a>
+          </div>
+          <span class="text-[10px] text-[var(--color-text-muted)] mt-4 block">${time} · Community Analytics</span>
+        </div>`;
+      }
+
+      // Default: Community overview
+      return `<div class="bg-[var(--color-surface)] p-5 rounded-xl rounded-tl-none border border-[var(--color-border)] shadow-sm max-w-2xl">
+        <h4 class="text-[var(--color-accent)] font-bold text-[10px] uppercase tracking-widest mb-3 flex items-center gap-2">
+          <span class="material-symbols-outlined text-sm">groups</span>
+          Your Community Overview
+          <span class="bg-[var(--color-surface-inset)] text-[var(--color-text-muted)] text-[8px] font-medium px-1.5 py-0.5 rounded ml-auto">D3:community_my_status</span>
+        </h4>
+        <div class="grid grid-cols-4 gap-3 mb-5">
+          <div class="bg-[var(--color-surface-inset)] rounded-lg p-3 text-center border border-[var(--color-border)]">
+            <p class="text-[10px] text-[var(--color-text-muted)] uppercase">Published</p>
+            <p class="text-xl font-bold text-[var(--color-heading)]">3</p>
+            <p class="text-[10px] text-[var(--color-text-muted)]">strategies</p>
+          </div>
+          <div class="bg-[var(--color-surface-inset)] rounded-lg p-3 text-center border border-[var(--color-border)]">
+            <p class="text-[10px] text-[var(--color-text-muted)] uppercase">Total Clones</p>
+            <p class="text-xl font-bold text-[var(--color-accent)]">142</p>
+            <p class="text-[10px] text-[var(--color-accent)]">+18 this week</p>
+          </div>
+          <div class="bg-[var(--color-surface-inset)] rounded-lg p-3 text-center border border-[var(--color-border)]">
+            <p class="text-[10px] text-[var(--color-text-muted)] uppercase">Avg Rating</p>
+            <p class="text-xl font-bold text-[var(--color-warning)]">4.6</p>
+            <p class="text-[10px] text-[var(--color-text-muted)]">/ 5.0</p>
+          </div>
+          <div class="bg-[var(--color-surface-inset)] rounded-lg p-3 text-center border border-[var(--color-border)]">
+            <p class="text-[10px] text-[var(--color-text-muted)] uppercase">Rank</p>
+            <p class="text-xl font-bold text-[var(--color-primary)]">#24</p>
+            <p class="text-[10px] text-[var(--color-accent)]">&uarr; 8 spots</p>
+          </div>
+        </div>
+        <p class="text-[10px] uppercase font-bold text-[var(--color-text-faint)] tracking-wider mb-3">Your Strategy Performance</p>
+        <div class="space-y-2">
+          <div class="p-3 rounded-lg bg-[var(--color-surface-inset)] border border-[var(--color-border)]">
+            <div class="flex items-start justify-between mb-1"><span class="text-xs font-bold text-[var(--color-heading)]">Dividend Growth Compounder</span><span class="text-xs font-bold text-[var(--color-accent)]">+14.2%</span></div>
+            <div class="flex items-center gap-4 text-[10px] text-[var(--color-text-muted)]"><span>89 clones</span><span class="flex items-center gap-0.5"><span class="material-symbols-outlined text-[10px] text-[var(--color-warning)]">star</span>4.8</span><span class="text-[var(--color-accent)]">Growing</span></div>
+          </div>
+          <div class="p-3 rounded-lg bg-[var(--color-surface-inset)] border border-[var(--color-border)]">
+            <div class="flex items-start justify-between mb-1"><span class="text-xs font-bold text-[var(--color-heading)]">Tech Sector Rotation</span><span class="text-xs font-bold text-[var(--color-accent)]">+22.1%</span></div>
+            <div class="flex items-center gap-4 text-[10px] text-[var(--color-text-muted)]"><span>41 clones</span><span class="flex items-center gap-0.5"><span class="material-symbols-outlined text-[10px] text-[var(--color-warning)]">star</span>4.5</span><span class="text-[var(--color-accent)]">Growing</span></div>
+          </div>
+        </div>
+        <div class="mt-4 p-3 rounded-lg bg-[var(--color-primary)]/5 border border-[var(--color-primary)]/15">
+          <p class="text-[10px] text-[var(--color-text-muted)]"><span class="font-semibold text-[var(--color-heading)]">Tip:</span> Strategies with detailed descriptions get 3x more clones. Try updating your risk disclosures.</p>
+          <a href="/demov1.1-community" class="text-[10px] font-bold text-[var(--color-primary)] mt-1 inline-block">Visit Community &rarr;</a>
+        </div>
+        <span class="text-[10px] text-[var(--color-text-muted)] mt-4 block">${time} · Community Analytics</span>
+      </div>`;
+    }
+
+    function sendMessage() {
+      if (!textarea || !textarea.value.trim()) return;
+      const msg = textarea.value.trim();
+      const time = getTimeStr();
+      const chatContainer = document.querySelector('.overflow-y-auto.scroll-smooth');
+      if (!chatContainer) return;
+
+      // Append user bubble
+      const userDiv = document.createElement('div');
+      userDiv.className = 'flex items-start gap-4 max-w-4xl mx-auto msg-enter';
+      userDiv.innerHTML = `
+        <div class="w-10 h-10 rounded-full bg-gradient-to-br from-[var(--color-primary)] to-[var(--color-secondary)] flex items-center justify-center shrink-0 text-white font-bold text-xs shadow-sm">DU</div>
+        <div class="bg-[var(--color-surface)] p-4 rounded-xl rounded-tl-none border border-[var(--color-border)] shadow-sm max-w-2xl">
+          <p class="text-[var(--color-text)] text-sm leading-relaxed">${escapeHtml(msg)}</p>
+          <span class="text-[10px] text-[var(--color-text-muted)] mt-2 block">${time}</span>
+        </div>`;
+      chatContainer.appendChild(userDiv);
+
+      textarea.value = '';
+      textarea.style.height = 'auto';
+      updateSendState();
+      chatContainer.scrollTo({ top: chatContainer.scrollHeight, behavior: 'smooth' });
+
+      // AI response after delay
+      setTimeout(() => {
+        const aiDiv = document.createElement('div');
+        aiDiv.className = 'flex items-start gap-4 max-w-4xl mx-auto msg-enter';
+        aiDiv.innerHTML = `
+          <div class="w-10 h-10 rounded-full bg-[var(--color-primary)] flex items-center justify-center shrink-0 text-white shadow-lg shadow-[var(--color-primary)]/20">
+            <span class="material-symbols-outlined">auto_awesome</span>
+          </div>
+          <div class="flex-1 space-y-4">${pickTemplate(msg)}</div>`;
+        chatContainer.appendChild(aiDiv);
+        chatContainer.scrollTo({ top: chatContainer.scrollHeight, behavior: 'smooth' });
+      }, 800);
+    }
+    sendBtn?.addEventListener('click', sendMessage);
+    textarea?.addEventListener('keydown', (e: KeyboardEvent) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); } });
+    textarea?.addEventListener('input', () => { if (textarea) { textarea.style.height = 'auto'; textarea.style.height = Math.min(textarea.scrollHeight, 128) + 'px'; updateSendState(); } });
+  </script>
+</DemoV1Layout>

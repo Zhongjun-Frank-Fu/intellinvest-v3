@@ -1,0 +1,81 @@
+[
+  {
+    "id": "multi.interrupt.001",
+    "flow_id": "strategy-generation",
+    "description": "User aborts mid-flow with 'cancel'",
+    "turns": [
+      {
+        "role": "user",
+        "message": "Create a new strategy for me",
+        "expected_core_state": "collecting",
+        "expected_slots_filled": [],
+        "expected_response_contains": ["strategy"]
+      },
+      {
+        "role": "user",
+        "message": "cancel",
+        "expected_core_state": "idle",
+        "expected_slots_filled": [],
+        "expected_response_contains": []
+      }
+    ],
+    "expected_final_state": "idle",
+    "expected_state_transitions": ["collecting", "idle"],
+    "tags": ["interrupt", "abort"]
+  },
+  {
+    "id": "multi.interrupt.002",
+    "flow_id": "strategy-generation",
+    "description": "User requests backtrack with 'go back'",
+    "turns": [
+      {
+        "role": "user",
+        "message": "Generate an investment strategy",
+        "expected_core_state": "collecting",
+        "expected_slots_filled": [],
+        "expected_response_contains": ["strategy"]
+      },
+      {
+        "role": "user",
+        "message": "Retirement, aggressive",
+        "expected_core_state": "collecting",
+        "expected_slots_filled": ["goal_title", "risk_tolerance"],
+        "expected_response_contains": []
+      },
+      {
+        "role": "user",
+        "message": "go back",
+        "expected_core_state": "collecting",
+        "expected_slots_filled": [],
+        "expected_response_contains": []
+      }
+    ],
+    "expected_final_state": "collecting",
+    "expected_state_transitions": ["collecting", "collecting", "collecting"],
+    "tags": ["interrupt", "backtrack"]
+  },
+  {
+    "id": "multi.interrupt.003",
+    "flow_id": "strategy-generation",
+    "description": "Chinese abort mid-flow",
+    "turns": [
+      {
+        "role": "user",
+        "message": "帮我生成策略",
+        "expected_core_state": "collecting",
+        "expected_slots_filled": [],
+        "expected_response_contains": []
+      },
+      {
+        "role": "user",
+        "message": "算了不要了",
+        "expected_core_state": "idle",
+        "expected_slots_filled": [],
+        "expected_response_contains": []
+      }
+    ],
+    "expected_final_state": "idle",
+    "expected_state_transitions": ["collecting", "idle"],
+    "tags": ["interrupt", "abort", "chinese"]
+  }
+]

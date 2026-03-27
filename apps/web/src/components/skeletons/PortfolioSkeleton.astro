@@ -1,0 +1,20 @@
+---
+import StatCardSkeleton from './StatCardSkeleton.astro';
+import ChartSkeleton from './ChartSkeleton.astro';
+---
+
+<div class="space-y-6">
+  <!-- Stat cards row -->
+  <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
+    <StatCardSkeleton />
+    <StatCardSkeleton />
+    <StatCardSkeleton />
+    <StatCardSkeleton />
+  </div>
+
+  <!-- Charts row -->
+  <div class="grid grid-cols-1 xl:grid-cols-2 gap-6">
+    <ChartSkeleton />
+    <ChartSkeleton />
+  </div>
+</div>

@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://intellinvest.dev/schemas/domain/ai-run.schema.json",
+  "title": "AIRun",
+  "description": "AI 运行记录 — AI Orchestration Module canonical owner。记录每次 AI 调用的完整追踪",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "trace_id": {
+      "type": "string",
+      "format": "uuid",
+      "description": "链路追踪 ID"
+    },
+    "use_case": {
+      "type": "string",
+      "description": "AI use case 标识"
+    },
+    "prompt_id": {
+      "type": "string",
+      "description": "使用的 prompt 标识"
+    },
+    "prompt_version": {
+      "type": "string",
+      "description": "使用的 prompt 版本"
+    },
+    "provider_id": {
+      "type": "string",
+      "description": "使用的 provider 标识"
+    },
+    "model_id": {
+      "type": "string",
+      "description": "使用的模型标识"
+    },
+    "input_hash": {
+      "type": "string",
+      "description": "输入 hash（不存原文）"
+    },
+    "output_valid": {
+      "type": "boolean",
+      "description": "输出是否通过 schema 校验"
+    },
+    "fallback_used": {
+      "type": "boolean",
+      "default": false
+    },
+    "latency_ms": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "token_input": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "token_output": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "error_message": {
+      "type": ["string", "null"]
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "required": ["id", "trace_id", "use_case", "prompt_id", "prompt_version", "provider_id", "model_id", "input_hash", "output_valid", "latency_ms", "token_input", "token_output", "created_at"],
+  "additionalProperties": false
+}
