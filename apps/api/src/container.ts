@@ -45,10 +45,12 @@ import {
 import { type BrokerAdapter, createBrokerAdapter, type MarketAdapterManager, createMarketAdapterManager } from '@intellinvest/connectors';
 import { createStreamBus, type StreamBus } from '@intellinvest/streaming';
 import { InMemorySessionStore, type ISessionStore } from '@intellinvest/domain/session';
+import { InMemoryTokenBudget, type ITokenBudget } from '@intellinvest/domain/budget';
 import { RateLimiter, type IRateLimiter } from './utils/rate-limiter.js';
 import { InMemoryRevocationStore, type ITokenRevocationStore } from './utils/token-revocation.js';
 import { InMemoryAiTaskQueue, type IAiTaskQueue } from './utils/ai-task-queue.js';
 import { createTelemetry, type Telemetry } from './utils/telemetry.js';
+import { createAppLogger, toMinimalLogger } from './utils/logger.js';
 import { AnomalyEngine } from './services/anomaly-engine.js';
 
 export interface Container {
@@ -92,6 +94,7 @@ export interface Container {
   aiRateLimiter: IRateLimiter;
   revocationStore?: ITokenRevocationStore;
   sessionStore: ISessionStore;
+  tokenBudget: ITokenBudget;
   streamBus: StreamBus;
   telemetry: Telemetry;
   anomalyEngine?: AnomalyEngine;
@@ -184,12 +187,13 @@ export async function createContainer(
     revocationStore = new InMemoryRevocationStore();
   }
 
-  // Shared logger instance (used by SessionStore, AnomalyEngine)
-  const consoleLogger = {
-    info: (obj: Record<string, unknown>, msg?: string) => console.log(msg ?? '', obj),
-    warn: (obj: Record<string, unknown>, msg?: string) => console.warn(msg ?? '', obj),
-    error: (obj: Record<string, unknown>, msg?: string) => console.error(msg ?? '', obj),
-  };
+  // Shared Pino logger (used by SessionStore, AnomalyEngine, pre-Fastify code)
+  const appLogger = createAppLogger({
+    level: env.LOG_LEVEL,
+    serviceName: env.SERVICE_NAME,
+    nodeEnv: env.NODE_ENV,
+  });
+  const consoleLogger = toMinimalLogger(appLogger);
 
   // P0-1: Session Store — Redis-backed with fallback (ADR-010)
   let sessionStore: ISessionStore;
@@ -211,6 +215,22 @@ export async function createContainer(
     }
   } else {
     sessionStore = new InMemorySessionStore();
+  }
+
+  // P0-1: Token Budget — Redis-backed atomic counter (ADR-010)
+  let tokenBudget: ITokenBudget;
+  if (env.FF_REDIS_TOKEN_BUDGET && env.REDIS_URL) {
+    try {
+      const { default: IORedis } = await import('ioredis');
+      const { RedisTokenBudget } = await import('@intellinvest/domain/budget');
+      const redisClient = new IORedis(env.REDIS_URL);
+      tokenBudget = new RedisTokenBudget(redisClient, env.AI_BUDGET_DAILY_TOKENS, env.AI_BUDGET_MONTHLY_TOKENS);
+    } catch {
+      console.warn('[container] Redis token budget unavailable, falling back to in-memory');
+      tokenBudget = new InMemoryTokenBudget(env.AI_BUDGET_DAILY_TOKENS, env.AI_BUDGET_MONTHLY_TOKENS);
+    }
+  } else {
+    tokenBudget = new InMemoryTokenBudget(env.AI_BUDGET_DAILY_TOKENS, env.AI_BUDGET_MONTHLY_TOKENS);
   }
 
   // v0.13 — StreamBus (InMemory for dev, Kafka for production)
@@ -324,6 +344,7 @@ export async function createContainer(
     aiRateLimiter,
     revocationStore,
     sessionStore,
+    tokenBudget,
     streamBus,
     telemetry,
     anomalyEngine,

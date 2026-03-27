@@ -40,6 +40,14 @@ export async function buildApp(
   const secrets = await loadSecrets(secretsProvider);
   const mergedEnv: Record<string, string | undefined> = { ...secrets, ...envOverride };
 
+  // T11-02: Initialize OTel SDK before any HTTP instrumentation
+  const { initOtel } = await import('./utils/telemetry.js');
+  await initOtel({
+    OTEL_ENABLED: mergedEnv.OTEL_ENABLED === 'true',
+    OTEL_EXPORTER_ENDPOINT: mergedEnv.OTEL_EXPORTER_ENDPOINT ?? process.env.OTEL_EXPORTER_ENDPOINT,
+    SERVICE_NAME: mergedEnv.SERVICE_NAME ?? process.env.SERVICE_NAME,
+  });
+
   const container = await createContainer(mergedEnv);
   // Wait for SQLite pragmas to finish before accepting any requests
   await dbReady;

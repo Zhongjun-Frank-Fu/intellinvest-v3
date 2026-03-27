@@ -3,8 +3,8 @@
 export { parseEnv, envSchema, createDbConfig } from './env.js';
 export type { Env, DbConfigLite } from './env.js';
 
-export { loadSecrets, EnvSecretsProvider } from './secrets.js';
-export type { SecretsProvider } from './secrets.js';
+export { loadSecrets, createSecretsProvider, EnvSecretsProvider, CloudflareSecretsProvider } from './secrets.js';
+export type { ISecretsProvider, SecretsProvider } from './secrets.js';
 
 // Business rule constants
 export {

@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
+import { withErrorBoundary } from './ErrorBoundary';
 import { api, ApiError } from '../lib/api-client';
 
 // ─── Types ───────────────────────────────────────────────
@@ -84,7 +85,7 @@ function toast(msg: string, type: 'success' | 'error' | 'info' = 'success') {
 
 // ─── Main Component ──────────────────────────────────────
 
-export default function GoalManager(_props: GoalManagerProps) {
+function GoalManagerInner(_props: GoalManagerProps) {
   const [goals, setGoals] = useState<Goal[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -938,3 +939,5 @@ function GoalCard({
     </div>
   );
 }
+
+export default withErrorBoundary(GoalManagerInner, 'GoalManager');

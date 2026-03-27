@@ -9,6 +9,7 @@
  *   Community → Community
  */
 import BaseLayout from './BaseLayout.astro';
+import AuthGuard from '../components/AuthGuard.astro';
 import Toast from '../islands/Toast.tsx';
 import SidebarToggle from '../islands/SidebarToggle.tsx';
 import ThemeToggle from '../islands/ThemeToggle.tsx';
@@ -290,6 +291,7 @@ const currentPath = Astro.url.pathname.replace(/\/$/, '') || '/';
       </div>
     </main>
   </div>
+  <AuthGuard />
   <Toast client:idle />
   <!-- i18n dict: loaded once, cached by browser (instead of ~60KB inlined per page).
        defer: non-blocking download; runs before DOMContentLoaded, before Astro module scripts. -->

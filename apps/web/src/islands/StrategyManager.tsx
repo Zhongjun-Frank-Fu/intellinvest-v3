@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
+import { withErrorBoundary } from './ErrorBoundary';
 import { api, ApiError } from '../lib/api-client';
 
 // ─── Types ───────────────────────────────────────────────
@@ -152,7 +153,7 @@ function formatDate(iso: string): string {
 
 // ─── Main Component ─────────────────────────────────────
 
-export default function StrategyManager(_props: StrategyManagerProps) {
+function StrategyManagerInner(_props: StrategyManagerProps) {
   const [goals, setGoals] = useState<Goal[]>([]);
   const [strategies, setStrategies] = useState<Strategy[]>([]);
   const [loading, setLoading] = useState(true);
@@ -1019,3 +1020,5 @@ function GenerateModal({ goals, strategies, selectedGoalId, risk, generating, on
     </div>
   );
 }
+
+export default withErrorBoundary(StrategyManagerInner, 'StrategyManager');

@@ -1,0 +1,37 @@
+---
+/**
+ * T12-02: Client-side auth guard for protected pages.
+ *
+ * Drop this component into any page that requires authentication.
+ * On page load, checks for auth token. If missing/expired, redirects to /login
+ * with a `redirect` param so the user returns after login.
+ *
+ * Usage in a .astro page:
+ *   <AuthGuard />
+ */
+---
+
+<script>
+  import { resolveAuthState } from '../lib/auth-state';
+
+  async function checkAuth() {
+    // Skip guard on public pages (safety — this component shouldn't be on public pages)
+    const publicPaths = ['/', '/login', '/register', '/forgot-password', '/reset-password'];
+    const path = window.location.pathname.replace(/\/+$/, '') || '/';
+    if (publicPaths.includes(path) || path.startsWith('/demov1.1-')) return;
+
+    const user = await resolveAuthState();
+    if (!user) {
+      const redirect = encodeURIComponent(window.location.pathname + window.location.search);
+      window.location.replace(`/login?redirect=${redirect}`);
+    }
+  }
+
+  // Run immediately on page load
+  checkAuth();
+
+  // Also run on Astro client-side navigation (View Transitions)
+  document.addEventListener('astro:page-load', () => {
+    checkAuth();
+  });
+</script>

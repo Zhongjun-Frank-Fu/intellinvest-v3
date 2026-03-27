@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { withErrorBoundary } from './ErrorBoundary';
 import {
   computeSectorWeights,
   computeRiskMetrics,
@@ -76,7 +77,7 @@ interface PortfolioDashboardProps {
 
 // ─── Main Component ─────────────────────────────────────────
 
-export default function PortfolioDashboard(props: PortfolioDashboardProps) {
+function PortfolioDashboardInner(props: PortfolioDashboardProps) {
   const { portfolio, positions, linkedStrategyName } = props;
   const [timeRange, setTimeRange] = useState<TimeRange>('1M');
   const [sortField, setSortField] = useState<string>('weight');
@@ -991,3 +992,5 @@ function AISummaryPanel({ summary }: { summary: AISummaryData }) {
     </div>
   );
 }
+
+export default withErrorBoundary(PortfolioDashboardInner, 'PortfolioDashboard');

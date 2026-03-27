@@ -15,6 +15,7 @@
 
 import type { FastifyRequest } from 'fastify';
 import type { Container } from '../../container.js';
+import type { SpanStatusCode } from '../../utils/telemetry.js';
 import type { SessionState, PageResult, CardDirective } from './hsm/types.js';
 import { createInitialState, migrateState } from './hsm/types.js';
 import { CoreState } from './hsm/core-states.js';
@@ -255,8 +256,38 @@ export async function processStreamMessage(
   request: FastifyRequest,
   formData?: Record<string, unknown>,
 ): Promise<BridgeResult> {
+  const { tracer } = container.telemetry;
+  const rootSpan = tracer.startSpan('chat.stream', {
+    'user.id': request.user.sub,
+    'conv.id': conversationId,
+  });
+
+  try {
+    return await _processStreamMessageInner(message, conversationId, container, request, formData, rootSpan);
+  } catch (err) {
+    rootSpan.setStatus({ code: 2 as SpanStatusCode, message: err instanceof Error ? err.message : String(err) });
+    throw err;
+  } finally {
+    rootSpan.end();
+  }
+}
+
+async function _processStreamMessageInner(
+  message: string,
+  conversationId: string,
+  container: Container,
+  request: FastifyRequest,
+  formData: Record<string, unknown> | undefined,
+  rootSpan: import('../../utils/telemetry.js').Span,
+): Promise<BridgeResult> {
+  const { tracer } = container.telemetry;
+
   // ── Step 1: Load session state ─────────────────────────────────────
-  let sessionState = await loadSessionState(conversationId, container);
+  let sessionState = await tracer.withSpan('chat.session.load', async (span) => {
+    const state = await loadSessionState(conversationId, container);
+    span.setAttribute('source', state.turn_id === 0 ? 'new' : 'cache');
+    return state;
+  });
   sessionState.turn_id = (sessionState.turn_id ?? 0) + 1;
   sessionState.last_user_utterance = message;
 
@@ -303,12 +334,19 @@ export async function processStreamMessage(
   const ruleConfidence = topIntentEvent?.confidence ?? 0;
 
   if (ruleConfidence < AI_CONFIRM_THRESHOLD || ruleIntent === null) {
-    const fallback = await confirmIntentWithAI(
-      message, ruleIntent, ruleConfidence, enrichedContext,
-      container.orchestrator ?? null,
-      request.user.sub, request.traceId,
-      container.aiRateLimiter,
-    );
+    const fallback = await tracer.withSpan('chat.ai.call', async (aiSpan) => {
+      aiSpan.setAttribute('ai.rule_intent', ruleIntent ?? 'none');
+      aiSpan.setAttribute('ai.rule_confidence', ruleConfidence);
+      const fb = await confirmIntentWithAI(
+        message, ruleIntent, ruleConfidence, enrichedContext,
+        container.orchestrator ?? null,
+        request.user.sub, request.traceId,
+        container.aiRateLimiter,
+      );
+      aiSpan.setAttribute('ai.called', fb.ai_called ? 1 : 0);
+      if (fb.intent) aiSpan.setAttribute('ai.resolved_intent', fb.intent);
+      return fb;
+    });
 
     if (fallback.ai_called && fallback.event) {
       // AI confirmed a structured intent — inject into events
@@ -337,11 +375,26 @@ export async function processStreamMessage(
   const transition = transitionEngine.evaluate(sessionState, evalResult.events, routingContext);
   let newState = transition.new_state;
 
+  // OTel: record HSM transition
+  const hsmSpan = tracer.startSpan('chat.hsm.transition', {
+    'hsm.from_state': String(sessionState.core_state),
+    'hsm.to_state': String(newState.core_state),
+    'hsm.intent': evalResult.detected_intent ?? 'none',
+    'hsm.action': transition.response_directive.action,
+  });
+  hsmSpan.end();
+
   // ── Step 5b: Update focus stack (A+C: Dialog Focus Tracker) ────────
   if (enrichedContext) {
     const turnTickers = enrichedContext.tickers.map((t) => t.ticker);
     const turnSectors = enrichedContext.sectors.map((s) => s.code);
+    const focusSpan = tracer.startSpan('chat.focus_stack.update', {
+      'focus.tickers': turnTickers.join(','),
+      'focus.sectors': turnSectors.join(','),
+    });
     const newFocusStack = updateFocusStack(newState, turnTickers, turnSectors, evalResult.detected_intent);
+    focusSpan.setAttribute('focus.stack_depth', newFocusStack.length);
+    focusSpan.end();
     newState = { ...newState, focus_stack: newFocusStack };
   }
   // Also inject anaphora-resolved tickers if any
@@ -396,6 +449,8 @@ export async function processStreamMessage(
   const summaryContext = renderSummaryForAI(newState.conversation_summary ?? null);
 
   // ── Step 8: Directive-based routing ────────────────────────────────
+  rootSpan.setAttribute('chat.intent', evalResult.detected_intent ?? 'none');
+  rootSpan.setAttribute('chat.action', transition.response_directive.action);
   const msgLanguage = detectLanguage(message);
 
   // CTIE: Extract intent confidence from semantic events for card inference
@@ -835,10 +890,18 @@ export async function persistStreamState(
   container: Container,
   request: FastifyRequest,
 ): Promise<void> {
+  const span = container.telemetry.tracer.startSpan('chat.session.persist', {
+    'conv.id': conversationId,
+    'session.turn_id': String(state.turn_id),
+  });
   try {
     // Write to SessionStore (Redis L0 + async DB write-through via WriteThroughSessionStore)
     await container.sessionStore.set(conversationId, state);
+    span.setStatus({ code: 1 as SpanStatusCode });
   } catch (err) {
+    span.setStatus({ code: 2 as SpanStatusCode, message: err instanceof Error ? err.message : String(err) });
     request.log.warn({ err }, '[stream-bridge] Failed to persist session state');
+  } finally {
+    span.end();
   }
 }

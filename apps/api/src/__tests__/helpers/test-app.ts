@@ -36,6 +36,8 @@ import {
   SemanticContextRepository,
 } from '@intellinvest/domain/repositories';
 import { InProcessEventBus, PersistingEventBus } from '@intellinvest/domain/events';
+import { InMemorySessionStore } from '@intellinvest/domain/session';
+import { InMemoryTokenBudget } from '@intellinvest/domain/budget';
 import type { Env } from '@intellinvest/config';
 import type { Container } from '../../container.js';
 import type { DatabaseClient } from '@intellinvest/domain';
@@ -1002,6 +1004,8 @@ export async function createFullTestApp(opts?: { withAI?: boolean }) {
     broker: new MockBrokerAdapter(),
     marketAdapters: createMarketAdapterManager({ provider: 'mock' }),
     aiRateLimiter: new RateLimiter(20, 60_000),
+    sessionStore: new InMemorySessionStore(),
+    tokenBudget: new InMemoryTokenBudget(100_000, 2_000_000),
     revocationStore: new InMemoryRevocationStore(),
     streamBus: { publish: async () => {}, subscribe: async () => {}, createStream: async function* () {}, disconnect: async () => {}, isHealthy: async () => true } as unknown as Container['streamBus'],
     telemetry: createNoopTelemetry(),

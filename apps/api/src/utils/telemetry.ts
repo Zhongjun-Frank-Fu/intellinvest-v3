@@ -205,6 +205,72 @@ async function createOtelTelemetry(serviceName: string): Promise<Telemetry> {
   }
 }
 
+// ── OTel SDK Initialization ──
+
+/**
+ * Initialize the OpenTelemetry Node SDK for tracing + metrics export.
+ *
+ * MUST be called before any HTTP/Fastify imports for auto-instrumentation
+ * to hook into Node's module loading.
+ *
+ * When OTEL_ENABLED=false (default), this is a no-op.
+ */
+export async function initOtel(env: {
+  OTEL_ENABLED?: boolean;
+  OTEL_EXPORTER_ENDPOINT?: string;
+  SERVICE_NAME?: string;
+}): Promise<void> {
+  if (!env.OTEL_ENABLED) return;
+
+  const serviceName = env.SERVICE_NAME ?? 'intellinvest-api';
+  const endpoint = env.OTEL_EXPORTER_ENDPOINT ?? 'http://localhost:4318';
+
+  try {
+    const sdkModuleId = '@opentelemetry/sdk-node';
+    const resourceModuleId = '@opentelemetry/resources';
+    const semconvModuleId = '@opentelemetry/semantic-conventions';
+    const otlpTraceModuleId = '@opentelemetry/exporter-trace-otlp-http';
+    const otlpMetricsModuleId = '@opentelemetry/exporter-metrics-otlp-http';
+    const autoModuleId = '@opentelemetry/auto-instrumentations-node';
+
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const [sdkMod, resourceMod, semconvMod, traceMod, metricsMod, autoMod]: any[] = await Promise.all([
+      import(/* webpackIgnore: true */ sdkModuleId),
+      import(/* webpackIgnore: true */ resourceModuleId),
+      import(/* webpackIgnore: true */ semconvModuleId),
+      import(/* webpackIgnore: true */ otlpTraceModuleId),
+      import(/* webpackIgnore: true */ otlpMetricsModuleId),
+      import(/* webpackIgnore: true */ autoModuleId),
+    ]);
+
+    const resource = new resourceMod.Resource({
+      [semconvMod.ATTR_SERVICE_NAME ?? 'service.name']: serviceName,
+    });
+
+    const sdk = new sdkMod.NodeSDK({
+      resource,
+      traceExporter: new traceMod.OTLPTraceExporter({ url: `${endpoint}/v1/traces` }),
+      metricReader: new metricsMod.OTLPMetricExporter({ url: `${endpoint}/v1/metrics` }),
+      instrumentations: [autoMod.getNodeAutoInstrumentations({
+        '@opentelemetry/instrumentation-fs': { enabled: false },
+      })],
+    });
+
+    sdk.start();
+    console.info(`[telemetry] OTel SDK started — service: ${serviceName}, exporter: ${endpoint}`);
+
+    // Graceful shutdown
+    process.on('SIGTERM', () => {
+      sdk.shutdown().catch(console.error);
+    });
+  } catch (err) {
+    console.warn(
+      '[telemetry] OTel SDK init failed — tracing disabled. Install OTel packages to enable.',
+      err instanceof Error ? err.message : err,
+    );
+  }
+}
+
 // ── Factory ──
 
 /**

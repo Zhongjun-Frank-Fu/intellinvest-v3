@@ -1308,4 +1308,5 @@ function ChatPanel(props: ChatPanelProps) {
   );
 }
 
-export default React.memo(ChatPanel);
+import { withErrorBoundary } from './ErrorBoundary';
+export default withErrorBoundary(React.memo(ChatPanel), 'ChatPanel');

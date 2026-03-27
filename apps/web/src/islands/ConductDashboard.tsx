@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
+import { withErrorBoundary } from './ErrorBoundary';
 import { api } from '../lib/api-client';
 // mock-data dependency removed — all data from API (Data Architecture v0.2)
 
@@ -57,7 +58,7 @@ function estValue(symbol: string, quantity: string): number {
 }
 
 /** @deprecated demo prop removed — all data from API */
-export default function ConductDashboard(_props: { demo?: boolean }) {
+function ConductDashboardInner(_props: { demo?: boolean }) {
   const [proposed, setProposed] = useState<ExecutionIntent[]>([]);
   const [approved, setApproved] = useState<ExecutionIntent[]>([]);
   const [rejected, setRejected] = useState<ExecutionIntent[]>([]);
@@ -497,3 +498,5 @@ function IntentCard({
     </div>
   );
 }
+
+export default withErrorBoundary(ConductDashboardInner, 'ConductDashboard');

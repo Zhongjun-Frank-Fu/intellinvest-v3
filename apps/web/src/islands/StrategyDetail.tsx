@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { withErrorBoundary } from './ErrorBoundary';
 import { api, ApiError } from '../lib/api-client';
 import type { StrategyMetrics, VersionComparison, RefinePreviewData } from '../lib/api-client';
 import StrategyPortfolioLink from './StrategyPortfolioLink';
@@ -149,7 +150,7 @@ function resolveId(prop: string): string {
 
 // ─── Main Component ─────────────────────────────────────
 
-export default function StrategyDetail({ strategyId: idProp, demo = false }: StrategyDetailProps) {
+function StrategyDetailInner({ strategyId: idProp, demo = false }: StrategyDetailProps) {
   const [id] = useState(() => resolveId(idProp));
 
   const [strategy, setStrategy] = useState<StrategyData | null>(null);
@@ -1593,3 +1594,5 @@ export default function StrategyDetail({ strategyId: idProp, demo = false }: Str
     </div>
   );
 }
+
+export default withErrorBoundary(StrategyDetailInner, 'StrategyDetail');

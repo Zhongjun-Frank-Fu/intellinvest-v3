@@ -197,7 +197,9 @@ function showToast(msg: string, type: 'success' | 'error' = 'success') {
 
 // ─── Main Component ──────────────────────────────────────
 
-export default function PortfolioManager(_props: PortfolioManagerProps) {
+import { withErrorBoundary } from './ErrorBoundary';
+
+function PortfolioManagerInner(_props: PortfolioManagerProps) {
   const [portfolios, setPortfolios] = useState<NormalizedPortfolio[]>([]);
   const [positions, setPositions] = useState<NormalizedPosition[]>([]);
   const [loading, setLoading] = useState(true);
@@ -945,3 +947,5 @@ export default function PortfolioManager(_props: PortfolioManagerProps) {
     </div>
   );
 }
+
+export default withErrorBoundary(PortfolioManagerInner, 'PortfolioManager');

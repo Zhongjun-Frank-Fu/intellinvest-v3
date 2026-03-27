@@ -10,6 +10,7 @@
  */
 
 import { useState, useEffect, useMemo, useCallback } from 'react';
+import { withErrorBoundary } from './ErrorBoundary';
 import { api } from '../lib/api-client';
 // TODO: All task data fetched from API — mock-data dependency removed
 
@@ -172,7 +173,7 @@ function showToast(msg: string, type: 'success' | 'info' = 'success') {
 // ─── Main Component ─────────────────────────────────────
 
 /** @deprecated demo prop — will be removed once API integration is complete */
-export default function TaskManager({ demo = false, showStrategySelector = false }: TaskManagerProps) {
+function TaskManagerInner({ demo = false, showStrategySelector = false }: TaskManagerProps) {
   const [tasks, setTasks] = useState<TaskItem[]>([]);
   const [upcoming, setUpcoming] = useState<TaskItem[]>([]);
   const [loading, setLoading] = useState(true);
@@ -1076,3 +1077,5 @@ function TaskCard({
     </div>
   );
 }
+
+export default withErrorBoundary(TaskManagerInner, 'TaskManager');

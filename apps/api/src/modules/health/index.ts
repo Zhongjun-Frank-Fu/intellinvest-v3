@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ok } from '../../utils/envelope.js';
-import { sql, gte, eq } from 'drizzle-orm';
+import { gte } from 'drizzle-orm';
 import { aiRuns } from '@intellinvest/domain/schema';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -22,10 +22,48 @@ export const healthModule: ModuleDefinition = {
     });
 
     app.get('/', async (request) => {
+      const startMs = Date.now();
+      const checks: Record<string, 'ok' | 'degraded' | 'unavailable'> = {};
+
+      // DB check (critical)
+      if (container.db) {
+        try {
+          await container.db.select({ id: aiRuns.id }).from(aiRuns).limit(1);
+          checks.db = 'ok';
+        } catch {
+          checks.db = 'unavailable';
+        }
+      }
+
+      // Session store check (non-critical)
+      if (container.sessionStore) {
+        try {
+          const sessionOk = await container.sessionStore.isHealthy();
+          checks.session_store = sessionOk ? 'ok' : 'degraded';
+        } catch {
+          checks.session_store = 'degraded';
+        }
+      }
+
+      // AI orchestrator — informational only, does not affect overall status
+      checks.ai = container.orchestrator ? 'ok' : 'unavailable';
+
+      // Overall status: only DB is critical; session degradation is warning; AI is optional
+      const criticalDown = checks.db === 'unavailable';
+      const nonCriticalDegraded = checks.session_store === 'degraded';
+      const overallStatus = criticalDown
+        ? 'unhealthy'
+        : nonCriticalDegraded
+          ? 'degraded'
+          : 'ok';
+
       return ok(request, {
-        status: 'ok',
+        status: overallStatus,
         timestamp: new Date().toISOString(),
         version: pkg.version,
+        uptime_s: Math.floor(process.uptime()),
+        checks,
+        response_ms: Date.now() - startMs,
       });
     });
 
