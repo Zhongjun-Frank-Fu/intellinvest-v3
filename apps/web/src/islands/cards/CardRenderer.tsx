@@ -94,13 +94,16 @@ interface CardRendererProps {
 }
 
 export function CardRenderer({ cardData }: CardRendererProps) {
+  // Guard: card_data from DB history may be incomplete
+  if (!cardData || !cardData.card_type) return null;
+
   // 1. Try React component (CARD_MAP)
   const Component = CARD_MAP[cardData.card_type];
   if (Component) {
     return (
       <Component
-        data={cardData.data}
-        title={cardData.title}
+        data={cardData.data ?? {}}
+        title={cardData.title ?? ''}
         subtitle={cardData.subtitle}
       />
     );

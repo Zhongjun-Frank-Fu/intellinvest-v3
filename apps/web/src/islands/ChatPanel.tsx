@@ -532,18 +532,25 @@ function AssistantMessage({ msg, apiReady, onSendMessage }: { msg: ChatMessage; 
         });
         result.push({ cardData: cd, cardId: id });
       }
-    } else if (msg.card_data) {
+    } else if (msg.card_data && typeof msg.card_data === 'object') {
       // Single card — prefer server card_id (two-phase) over client-generated
-      const id = generateCardId((msg.card_data as any).card_id);
-      cardDataStore.put(id, {
-        card_type: (msg.card_data as any).card_type,
-        title: (msg.card_data as any).title ?? '',
-        subtitle: (msg.card_data as any).subtitle,
-        data: (msg.card_data as any).data,
-        suggested_actions: msg.suggested_actions as unknown as Array<Record<string, unknown>>,
-        timestamp: Date.now(),
-      });
-      result.push({ cardData: msg.card_data as unknown as CardData, cardId: id });
+      // Guard: card_data from DB history may lack card_type — skip rendering if invalid
+      const cd = msg.card_data as any;
+      const cardType = cd.card_type;
+      if (!cardType) {
+        // Invalid/incomplete card_data — skip rather than crash
+      } else {
+        const id = generateCardId(cd.card_id);
+        cardDataStore.put(id, {
+          card_type: cardType,
+          title: cd.title ?? '',
+          subtitle: cd.subtitle,
+          data: cd.data ?? {},
+          suggested_actions: msg.suggested_actions as unknown as Array<Record<string, unknown>>,
+          timestamp: Date.now(),
+        });
+        result.push({ cardData: { ...cd, title: cd.title ?? '', data: cd.data ?? {} } as unknown as CardData, cardId: id });
+      }
     }
     return result;
   }, [msg.card_data, (msg as any)._cards]);
@@ -1129,9 +1136,9 @@ function ChatPanel(props: ChatPanelProps) {
           const cardEvt = event as any;
           const cardPayload = {
             card_type: cardEvt.card_type,
-            title: cardEvt.title,
+            title: cardEvt.title ?? '',
             subtitle: cardEvt.subtitle,
-            data: cardEvt.data,
+            data: cardEvt.data ?? {},
             suggested_actions: cardEvt.suggested_actions,
           };
           // Try cross-turn update first (updates existing card in-place)
@@ -1183,7 +1190,7 @@ function ChatPanel(props: ChatPanelProps) {
           const shellEntity: CardEntityState = {
             card_id: she.card_id,
             card_type: she.card_type,
-            title: she.title,
+            title: she.title ?? '',
             subtitle: she.subtitle ?? null,
             status: 'shell' as const,
             shell_data: she.shell_data ?? {},
@@ -1269,7 +1276,7 @@ function ChatPanel(props: ChatPanelProps) {
             ? allCards[allCards.length - 1]
             : null;
           const finalCardData = cardFromStream
-            ? { card_type: cardFromStream.card_type, title: cardFromStream.title, data: cardFromStream.data, card_id: (cardFromStream as any).card_id }
+            ? { card_type: cardFromStream.card_type, title: cardFromStream.title ?? '', data: cardFromStream.data ?? {}, card_id: (cardFromStream as any).card_id }
             : null;
           const assistantMsg: any = {
             id: `msg-${Date.now()}-ai`, role: 'assistant',
