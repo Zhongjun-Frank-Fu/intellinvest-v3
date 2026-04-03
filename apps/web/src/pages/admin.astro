@@ -1,0 +1,83 @@
+---
+/**
+ * Admin Dashboard — P04-S15
+ *
+ * Full analytics dashboard for admin users.
+ * Requires admin role — redirects non-admin users.
+ * 7 widget islands: SystemHealth, IntentHeatmap, QualityTrend,
+ * CardUsageRank, AiCostChart, AlertHistory, UserActivity
+ */
+import ProdLayout from '../layouts/ProdLayout.astro';
+import SystemHealth from '../islands/admin/SystemHealth';
+import IntentHeatmap from '../islands/admin/IntentHeatmap';
+import QualityTrend from '../islands/admin/QualityTrend';
+import CardUsageRank from '../islands/admin/CardUsageRank';
+import AiCostChart from '../islands/admin/AiCostChart';
+import AlertHistory from '../islands/admin/AlertHistory';
+import UserActivity from '../islands/admin/UserActivity';
+---
+
+<ProdLayout title="Admin Dashboard" activeTab="settings" activeNav="admin">
+  <div class="space-y-6">
+    <!-- Header -->
+    <div class="flex items-center justify-between">
+      <div>
+        <h1 class="text-xl font-semibold text-text">Admin Dashboard</h1>
+        <p class="text-sm text-text-secondary">System analytics and monitoring</p>
+      </div>
+      <div id="admin-status" class="text-xs text-text-secondary">
+        Loading...
+      </div>
+    </div>
+
+    <!-- Row 1: System Health (full width) -->
+    <SystemHealth client:load />
+
+    <!-- Row 2: Intent + Quality (2-column) -->
+    <div class="grid gap-6 lg:grid-cols-2">
+      <IntentHeatmap client:load />
+      <QualityTrend client:load />
+    </div>
+
+    <!-- Row 3: Cards + AI Cost (2-column) -->
+    <div class="grid gap-6 lg:grid-cols-2">
+      <CardUsageRank client:load />
+      <AiCostChart client:load />
+    </div>
+
+    <!-- Row 4: Alerts + User Activity (2-column) -->
+    <div class="grid gap-6 lg:grid-cols-2">
+      <AlertHistory client:load />
+      <UserActivity client:load />
+    </div>
+  </div>
+</ProdLayout>
+
+<script>
+  // Admin role check — redirect non-admins
+  import { resolveAuthState } from '../lib/auth-state.js';
+
+  async function checkAdmin() {
+    const statusEl = document.getElementById('admin-status');
+    try {
+      const auth = await resolveAuthState();
+      if (!auth?.user) {
+        window.location.href = '/login';
+        return;
+      }
+      if ((auth.user as any).role !== 'admin') {
+        window.location.href = '/dashboard';
+        return;
+      }
+      if (statusEl) {
+        statusEl.textContent = `Logged in as ${auth.user.email}`;
+      }
+    } catch {
+      if (statusEl) {
+        statusEl.textContent = 'Auth check failed';
+      }
+    }
+  }
+
+  checkAdmin();
+</script>

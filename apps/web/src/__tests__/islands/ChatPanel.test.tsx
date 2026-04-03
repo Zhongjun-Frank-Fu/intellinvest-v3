@@ -102,3 +102,73 @@ describe('ChatPanel', () => {
     expect(screen.getByPlaceholderText('Message IntelliInvest AI...')).toBeInTheDocument();
   });
 });
+
+describe('ChatPanel — Extended', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    global.IntersectionObserver = vi.fn().mockImplementation(() => ({
+      observe: vi.fn(),
+      unobserve: vi.fn(),
+      disconnect: vi.fn(),
+    }));
+    global.fetch = vi.fn().mockResolvedValue({ ok: false });
+  });
+
+  it('renders in demo mode with demo prop', () => {
+    render(<ChatPanel demo />);
+    expect(screen.getByText('What can I help you with?')).toBeInTheDocument();
+  });
+
+  it('renders with initialIntent prop', () => {
+    render(<ChatPanel initialIntent="analyze" initialTicker="AAPL" />);
+    expect(screen.getByPlaceholderText('Message IntelliInvest AI...')).toBeInTheDocument();
+  });
+
+  it('renders with conversationId prop', () => {
+    render(<ChatPanel conversationId="conv-123" />);
+    expect(screen.getByPlaceholderText('Message IntelliInvest AI...')).toBeInTheDocument();
+  });
+
+  it('input field is enabled in idle state', () => {
+    render(<ChatPanel />);
+    const input = screen.getByPlaceholderText('Message IntelliInvest AI...');
+    expect(input).not.toBeDisabled();
+  });
+
+  it('does not show any messages initially', () => {
+    const { container } = render(<ChatPanel />);
+    // No message bubbles rendered in empty state
+    const messageBubbles = container.querySelectorAll('[data-testid="message-bubble"]');
+    expect(messageBubbles.length).toBe(0);
+  });
+
+  it('renders suggestion chips as clickable buttons', () => {
+    render(<ChatPanel />);
+    const goalChip = screen.getByText('Set a goal');
+    // The text is in a span inside a button
+    const button = goalChip.closest('button');
+    expect(button).not.toBeNull();
+  });
+
+  it('renders multiple suggestion categories', () => {
+    render(<ChatPanel />);
+    // Should have multiple suggestion chips
+    expect(screen.getByText('Set a goal')).toBeInTheDocument();
+    expect(screen.getByText('Analyze AAPL')).toBeInTheDocument();
+  });
+
+  it('mounts without errors with no props', () => {
+    expect(() => render(<ChatPanel />)).not.toThrow();
+  });
+
+  it('mounts without errors with all optional props', () => {
+    expect(() => render(
+      <ChatPanel
+        demo
+        initialIntent="goal"
+        initialTicker="MSFT"
+        conversationId="conv-test"
+      />
+    )).not.toThrow();
+  });
+});

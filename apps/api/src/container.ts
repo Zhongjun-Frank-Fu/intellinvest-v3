@@ -98,6 +98,12 @@ export interface Container {
   streamBus: StreamBus;
   telemetry: Telemetry;
   anomalyEngine?: AnomalyEngine;
+  // P04 consumers (optional, enabled by FF flags)
+  alertConsumer?: import('./consumers/alert-consumer.js').AlertConsumer;
+  userProfileConsumer?: import('./consumers/user-profile-consumer.js').UserProfileConsumer;
+  // P02 services (optional, enabled by FF flags)
+  sessionService?: import('./services/session/session-service.js').SessionService;
+  orchestratorService?: import('./services/orchestrator/orchestrator-service.js').OrchestratorService;
 }
 
 export async function createContainer(
@@ -303,7 +309,16 @@ export async function createContainer(
   const anomalyEngine = new AnomalyEngine(eventBus, auditRepo, consoleLogger);
   anomalyEngine.start();
 
-  return {
+  // P04: Consumers (behind FF flags)
+  let alertConsumer: Container['alertConsumer'];
+  let userProfileConsumer: Container['userProfileConsumer'];
+
+  // P02-S7-T07: SessionService + OrchestratorService (behind FF flags)
+  let sessionService: Container['sessionService'];
+  let orchestratorService: Container['orchestratorService'];
+
+  // Container object (needed by services that reference it)
+  const container: Container = {
     env,
     db,
     eventBus,
@@ -348,5 +363,52 @@ export async function createContainer(
     streamBus,
     telemetry,
     anomalyEngine,
+    alertConsumer,
+    userProfileConsumer,
+    sessionService,
+    orchestratorService,
   };
+
+  // Lazily instantiate services when FF flags are enabled
+  if (env.FF_SESSION_SERVICE_ENABLED) {
+    const { SessionService } = await import('./services/session/session-service.js');
+    container.sessionService = new SessionService({
+      container,
+      streamBus: env.FF_STREAM_EVENTS_ENABLED ? streamBus : undefined,
+    });
+
+    const { OrchestratorService } = await import('./services/orchestrator/orchestrator-service.js');
+    container.orchestratorService = new OrchestratorService(container);
+  }
+
+  // P04: Alert consumer — subscribes to Flink alert topics
+  if (env.FF_FLINK_ALERTS_ENABLED && env.KAFKA_BROKERS) {
+    const { AlertConsumer } = await import('./consumers/alert-consumer.js');
+    container.alertConsumer = new AlertConsumer(streamBus, notificationRepo, consoleLogger);
+  }
+
+  // P04: User profile consumer — Kafka→Redis bridge
+  if (env.FF_USER_PROFILE_ENRICHMENT && env.KAFKA_BROKERS && env.REDIS_URL) {
+    try {
+      const { default: IORedis } = await import('ioredis');
+      const { UserProfileConsumer } = await import('./consumers/user-profile-consumer.js');
+      const profileRedis = new IORedis(env.REDIS_URL);
+      container.userProfileConsumer = new UserProfileConsumer(
+        streamBus,
+        profileRedis as any,
+        consoleLogger,
+      );
+    } catch {
+      console.warn('[container] User profile consumer unavailable — Redis connection failed');
+    }
+  }
+
+  // P02-S6-T02: Start EventStreamBridge when streaming events are enabled
+  if (env.FF_STREAM_EVENTS_ENABLED) {
+    const { EventStreamBridge } = await import('@intellinvest/domain/events');
+    const bridge = new EventStreamBridge(eventBus, streamBus);
+    bridge.start();
+  }
+
+  return container;
 }

@@ -75,3 +75,59 @@ describe('StrategyWorkspace', () => {
     expect(screen.getByText('Retry')).toBeInTheDocument();
   });
 });
+
+describe('StrategyWorkspace — Extended', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it('shows empty state text for zero strategies', async () => {
+    mockedApi.strategies.list.mockResolvedValue({
+      items: [],
+      total: 0, page: 1, pageSize: 20, hasNext: false,
+    });
+
+    render(<StrategyWorkspace />);
+
+    await waitFor(() => {
+      expect(screen.getByText('No strategies yet')).toBeInTheDocument();
+    });
+    expect(screen.getByText(/Create an investment goal first/)).toBeInTheDocument();
+  });
+
+  it('calls strategies.list on mount', async () => {
+    mockedApi.strategies.list.mockResolvedValue({
+      items: [], total: 0, page: 1, pageSize: 20, hasNext: false,
+    });
+
+    render(<StrategyWorkspace />);
+
+    await waitFor(() => {
+      expect(mockedApi.strategies.list).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  it('renders without crashing when component mounts', () => {
+    mockedApi.strategies.list.mockReturnValue(new Promise(() => {}));
+    expect(() => render(<StrategyWorkspace />)).not.toThrow();
+  });
+
+  it('shows loading skeleton before API responds', () => {
+    mockedApi.strategies.list.mockReturnValue(new Promise(() => {}));
+
+    const { container } = render(<StrategyWorkspace />);
+    const skeletons = container.querySelectorAll('.animate-pulse');
+    expect(skeletons.length).toBeGreaterThan(0);
+  });
+
+  it('shows error state for rejected promise with custom message', async () => {
+    mockedApi.strategies.list.mockRejectedValue(new Error('Rate limit exceeded'));
+
+    render(<StrategyWorkspace />);
+
+    await waitFor(() => {
+      expect(screen.getByText(/Rate limit exceeded/)).toBeInTheDocument();
+    });
+    expect(screen.getByText('Retry')).toBeInTheDocument();
+  });
+});

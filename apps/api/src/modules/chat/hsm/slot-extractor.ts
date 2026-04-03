@@ -187,26 +187,49 @@ export function extractTimeHorizon(msg: string): { value: string; confidence: nu
 /**
  * Extract a goal title from a message.
  * Looks for patterns like "goal is X", "目标是X", or common goal names.
+ *
+ * Matching priority:
+ *   1. Explicit naming: "goal is Retirement Fund", "目标叫退休基金"
+ *   2. Goal-type phrases: "退休基金目标", "a retirement goal"
+ *   3. Known keywords: "退休", "retirement", "买房"
  */
 export function extractGoalTitle(msg: string): { value: string; confidence: number } | null {
-  // Explicit patterns
+  // 1. Explicit patterns: "goal is X", "目标是X", "目标叫X", "名字是X"
   const explicitPatterns = [
-    /(?:目标是|goal is|目标叫|for)\s*[：:"]?\s*(.+?)(?:[，。,.\n]|$)/i,
+    /(?:目标是|goal\s+is|目标叫|目标名[称字]?(?:是|叫)|goal\s+name\s+is|for)\s*[：:"""]?\s*(.+?)(?:[，。,.""\n]|$)/i,
   ];
   for (const p of explicitPatterns) {
     const match = msg.match(p);
     if (match?.[1]?.trim()) return { value: match[1].trim(), confidence: 0.85 };
   }
 
-  // Known goal type keywords
+  // 2. Goal-type phrases: "退休基金目标", "create a retirement goal"
+  const goalPhrasePatterns = [
+    /(?:创建|设立|新建|建立|create|set\s+up|make)\s*(?:一个|个)?\s*(.{2,15}?)(?:目标|基金|计划|goal|fund|plan)/i,
+    /(.{2,15}?)(?:目标|基金|计划|goal|fund|plan)\s*(?:创建|设立|设置)/i,
+  ];
+  for (const p of goalPhrasePatterns) {
+    const match = msg.match(p);
+    if (match?.[1]?.trim()) {
+      const raw = match[1].trim();
+      // Clean up: remove leading "的", "a", "an", "my"
+      const cleaned = raw.replace(/^(?:的|a\s+|an\s+|my\s+)/i, '').trim();
+      if (cleaned.length >= 2) return { value: cleaned, confidence: 0.8 };
+    }
+  }
+
+  // 3. Known goal type keywords → canonical English titles
   const goalKeywords: Record<string, string> = {
     '退休': 'Retirement Fund', 'retirement': 'Retirement Fund',
-    '买房': 'House Down Payment', 'house': 'House Down Payment',
-    '教育': 'Education Fund', 'education': 'Education Fund',
+    '买房': 'House Down Payment', 'house': 'House Down Payment', 'down payment': 'House Down Payment',
+    '教育': 'Education Fund', 'education': 'Education Fund', 'college': 'Education Fund',
     '应急': 'Emergency Fund', 'emergency': 'Emergency Fund',
     '储蓄': 'Savings', 'savings': 'Savings',
-    '养老': 'Retirement Fund', '创业': 'Business Fund',
-    '旅行': 'Travel Fund', 'travel': 'Travel Fund',
+    '养老': 'Retirement Fund', '创业': 'Business Fund', 'business': 'Business Fund',
+    '旅行': 'Travel Fund', 'travel': 'Travel Fund', 'vacation': 'Travel Fund',
+    '子女': 'Children Education Fund', '婚礼': 'Wedding Fund', 'wedding': 'Wedding Fund',
+    '投资': 'Investment Goal', 'investment': 'Investment Goal',
+    '财务自由': 'Financial Freedom', 'financial freedom': 'Financial Freedom',
   };
   const lower = msg.toLowerCase();
   for (const [keyword, title] of Object.entries(goalKeywords)) {
@@ -218,24 +241,91 @@ export function extractGoalTitle(msg: string): { value: string; confidence: numb
 
 /**
  * Extract a date from a message.
- * Supports: YYYY-MM-DD, "3 years", "5年后", "2030"
+ * Supports: YYYY-MM-DD, MM/DD/YYYY, DD/MM/YYYY, Chinese dates, "3 years", "5年后", "2030"
+ *
+ * Priority order (most specific first):
+ *   1. ISO date (YYYY-MM-DD)
+ *   2. Chinese full date (2026年5月1日)
+ *   3. Chinese year-month (2026年5月)
+ *   4. US date format (MM/DD/YYYY or M/D/YYYY)
+ *   5. Relative "by May 2026", "before 2026-05"
+ *   6. Relative "N years" / "N年后"
+ *   7. Year only (2026) — lowest priority to avoid swallowing partial Chinese dates
  */
 export function extractDate(msg: string): { value: string; confidence: number } | null {
-  // ISO date
+  // 1. ISO date: 2026-05-01
   const isoMatch = msg.match(/\b(\d{4}-\d{2}-\d{2})\b/);
   if (isoMatch) return { value: isoMatch[1]!, confidence: 0.95 };
 
-  // Year only
-  const yearMatch = msg.match(/\b(20[2-9]\d)\b/);
-  if (yearMatch) return { value: `${yearMatch[1]}-12-31`, confidence: 0.8 };
+  // 2. Chinese full date: 2026年5月1日 / 2026年05月01日
+  const zhFullMatch = msg.match(/(\d{4})\s*年\s*(\d{1,2})\s*月\s*(\d{1,2})\s*[日号]/);
+  if (zhFullMatch) {
+    const [, y, m, d] = zhFullMatch;
+    return { value: `${y}-${m!.padStart(2, '0')}-${d!.padStart(2, '0')}`, confidence: 0.95 };
+  }
 
-  // Relative: "N years" / "N年"
-  const relMatch = msg.match(/(\d+)\s*(?:years?|年)/i);
+  // 3. Chinese year-month: 2026年5月 (without day)
+  const zhYmMatch = msg.match(/(\d{4})\s*年\s*(\d{1,2})\s*月(?!\s*\d)/);
+  if (zhYmMatch) {
+    const [, y, m] = zhYmMatch;
+    return { value: `${y}-${m!.padStart(2, '0')}-01`, confidence: 0.9 };
+  }
+
+  // 4. US date: 05/01/2026 or 5/1/2026
+  const usDateMatch = msg.match(/\b(\d{1,2})\/(\d{1,2})\/(\d{4})\b/);
+  if (usDateMatch) {
+    const [, m, d, y] = usDateMatch;
+    const month = parseInt(m!, 10);
+    const day = parseInt(d!, 10);
+    if (month >= 1 && month <= 12 && day >= 1 && day <= 31) {
+      return { value: `${y}-${m!.padStart(2, '0')}-${d!.padStart(2, '0')}`, confidence: 0.9 };
+    }
+  }
+
+  // 5. English month patterns: "by May 2026", "before June 1, 2026"
+  const MONTHS: Record<string, string> = {
+    january: '01', february: '02', march: '03', april: '04', may: '05', june: '06',
+    july: '07', august: '08', september: '09', october: '10', november: '11', december: '12',
+    jan: '01', feb: '02', mar: '03', apr: '04', jun: '06', jul: '07', aug: '08', sep: '09', oct: '10', nov: '11', dec: '12',
+  };
+  const enMonthDayMatch = msg.match(/(?:by|before|until|on)\s+(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\s+(\d{1,2})(?:st|nd|rd|th)?(?:\s*,?\s*(\d{4}))?/i);
+  if (enMonthDayMatch) {
+    const monthStr = enMonthDayMatch[1]!.toLowerCase();
+    const day = enMonthDayMatch[2]!;
+    const year = enMonthDayMatch[3] ?? String(new Date().getFullYear());
+    const monthNum = MONTHS[monthStr];
+    if (monthNum) {
+      return { value: `${year}-${monthNum}-${day.padStart(2, '0')}`, confidence: 0.9 };
+    }
+  }
+
+  // 6. Relative: "N years" / "N年后"
+  const relMatch = msg.match(/(\d+)\s*(?:years?|年)\s*(?:later|from now|后|以后)?/i);
   if (relMatch) {
     const years = parseInt(relMatch[1]!, 10);
     const target = new Date();
     target.setFullYear(target.getFullYear() + years);
     return { value: target.toISOString().split('T')[0]!, confidence: 0.75 };
+  }
+
+  // 7. Chinese year only: 2026年 (no month follows)
+  const zhYearOnlyMatch = msg.match(/(\d{4})\s*年(?!\s*\d)/);
+  if (zhYearOnlyMatch) {
+    return { value: `${zhYearOnlyMatch[1]}-12-31`, confidence: 0.8 };
+  }
+
+  // 8. Year only (lowest priority): 2026
+  const yearMatch = msg.match(/\b(20[2-9]\d)\b/);
+  if (yearMatch) {
+    // Make sure it's not part of a Chinese date that we might have missed
+    const idx = msg.indexOf(yearMatch[1]!);
+    const afterYear = msg.slice(idx + yearMatch[1]!.length);
+    if (/^\s*年/.test(afterYear)) {
+      // "2026年..." — Chinese date, but month parsing above didn't match
+      // Return year-end as fallback
+      return { value: `${yearMatch[1]}-12-31`, confidence: 0.7 };
+    }
+    return { value: `${yearMatch[1]}-12-31`, confidence: 0.8 };
   }
 
   return null;

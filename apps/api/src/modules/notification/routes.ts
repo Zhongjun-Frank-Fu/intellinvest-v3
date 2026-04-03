@@ -3,6 +3,7 @@ import type { DomainEvent } from '@intellinvest/domain/events';
 import type { Container } from '../../container.js';
 import { ok, fail } from '../../utils/envelope.js';
 import { parsePagination, paginationOffset } from '../../utils/pagination.js';
+import { sseCorsHeaders } from '../../utils/sse-cors.js';
 
 export async function notificationRoutes(app: FastifyInstance, container: Container) {
   const { notificationRepo } = container;
@@ -44,11 +45,13 @@ export async function notificationRoutes(app: FastifyInstance, container: Contai
 
   // GET /v3/notifications/stream — SSE endpoint for real-time notifications
   app.get('/stream', { onRequest: [app.authenticate] }, async (request, reply) => {
+    // CORS via sseCorsHeaders — reply.raw bypasses @fastify/cors
     reply.raw.writeHead(200, {
       'Content-Type': 'text/event-stream',
       'Cache-Control': 'no-cache',
       Connection: 'keep-alive',
       'X-Trace-Id': request.traceId,
+      ...sseCorsHeaders(request.headers.origin as string | undefined),
     });
 
     // Send initial unread count

@@ -14,6 +14,8 @@
  *   - Fire-and-forget for non-critical effects
  *   - Ordered execution (critical before non-critical)
  *
+ * P02-S5-T03: Refactored from module-level Map to DI-injectable class.
+ *
  * Principle: "Side effects are explicit, retriable, and compensatable."
  */
 
@@ -87,64 +89,100 @@ export const RETRY_LIGHT: RetryPolicy = { max_retries: 1, backoff_ms: 500, max_b
 export const RETRY_STANDARD: RetryPolicy = { max_retries: 2, backoff_ms: 1000, max_backoff_ms: 5000 };
 export const RETRY_HEAVY: RetryPolicy = { max_retries: 3, backoff_ms: 2000, max_backoff_ms: 15000 };
 
-// ─── Registry ────────────────────────────────────────────────────────────────
+// ─── Registry Class ──────────────────────────────────────────────────────────
 
-const registry = new Map<string, SideEffectDefinition>();
+export class SideEffectRegistry {
+  private effects = new Map<string, SideEffectDefinition>();
 
-/**
- * Register a side effect handler.
- */
-export function registerSideEffect(def: SideEffectDefinition): void {
-  if (registry.has(def.id)) {
-    throw new Error(`[side-effects] Duplicate side effect ID: ${def.id}`);
+  register(def: SideEffectDefinition): void {
+    if (this.effects.has(def.id)) {
+      throw new Error(`[side-effects] Duplicate side effect ID: ${def.id}`);
+    }
+    this.effects.set(def.id, def);
   }
-  registry.set(def.id, def);
-}
 
-/**
- * Find all side effects triggered by a state transition.
- */
-export function findTriggeredEffects(
-  previousState: SessionState,
-  newState: SessionState,
-): SideEffectDefinition[] {
-  const results: SideEffectDefinition[] = [];
+  /**
+   * Find all side effects triggered by a state transition.
+   */
+  findTriggered(
+    previousState: SessionState,
+    newState: SessionState,
+  ): SideEffectDefinition[] {
+    const results: SideEffectDefinition[] = [];
 
-  for (const def of registry.values()) {
-    const { trigger } = def;
+    for (const def of this.effects.values()) {
+      const { trigger } = def;
 
-    // Check on_enter
-    if (trigger.on_enter && newState.core_state === trigger.on_enter && previousState.core_state !== trigger.on_enter) {
-      if (!trigger.guard || trigger.guard(newState)) {
-        results.push(def);
-        continue;
-      }
-    }
-
-    // Check on_exit
-    if (trigger.on_exit && previousState.core_state === trigger.on_exit && newState.core_state !== trigger.on_exit) {
-      if (!trigger.guard || trigger.guard(newState)) {
-        results.push(def);
-        continue;
-      }
-    }
-
-    // Check on_transition
-    if (trigger.on_transition) {
-      if (previousState.core_state === trigger.on_transition.from && newState.core_state === trigger.on_transition.to) {
+      // Check on_enter
+      if (trigger.on_enter && newState.core_state === trigger.on_enter && previousState.core_state !== trigger.on_enter) {
         if (!trigger.guard || trigger.guard(newState)) {
           results.push(def);
           continue;
         }
       }
+
+      // Check on_exit
+      if (trigger.on_exit && previousState.core_state === trigger.on_exit && newState.core_state !== trigger.on_exit) {
+        if (!trigger.guard || trigger.guard(newState)) {
+          results.push(def);
+          continue;
+        }
+      }
+
+      // Check on_transition
+      if (trigger.on_transition) {
+        if (previousState.core_state === trigger.on_transition.from && newState.core_state === trigger.on_transition.to) {
+          if (!trigger.guard || trigger.guard(newState)) {
+            results.push(def);
+            continue;
+          }
+        }
+      }
     }
+
+    // Sort by priority (lower first), critical before non-critical
+    return results.sort((a, b) => {
+      if (a.critical !== b.critical) return a.critical ? -1 : 1;
+      return a.priority - b.priority;
+    });
   }
 
-  // Sort by priority (lower first), critical before non-critical
-  return results.sort((a, b) => {
-    if (a.critical !== b.critical) return a.critical ? -1 : 1;
-    return a.priority - b.priority;
-  });
+  /** Get all registered effect IDs (for debugging) */
+  getIds(): string[] {
+    return Array.from(this.effects.keys());
+  }
+
+  /** Clear all registrations (for testing) */
+  clear(): void {
+    this.effects.clear();
+  }
+}
+
+// ─── Default Singleton + Backward-Compatible Module-Level API ────────────────
+
+export const defaultSideEffectRegistry = new SideEffectRegistry();
+
+/** @deprecated Use SideEffectRegistry instance methods. */
+export function registerSideEffect(def: SideEffectDefinition): void {
+  defaultSideEffectRegistry.register(def);
+}
+
+/** @deprecated Use SideEffectRegistry instance methods. */
+export function findTriggeredEffects(
+  previousState: SessionState,
+  newState: SessionState,
+): SideEffectDefinition[] {
+  return defaultSideEffectRegistry.findTriggered(previousState, newState);
+}
+
+/** @deprecated Use SideEffectRegistry instance methods. */
+export function clearSideEffects(): void {
+  defaultSideEffectRegistry.clear();
+}
+
+/** @deprecated Use SideEffectRegistry instance methods. */
+export function getRegisteredEffectIds(): string[] {
+  return defaultSideEffectRegistry.getIds();
 }
 
 // ─── Executor ────────────────────────────────────────────────────────────────
@@ -313,15 +351,3 @@ registerSideEffect({
   critical: false,
   priority: 50,
 });
-
-// ─── Utility exports ─────────────────────────────────────────────────────────
-
-/** Clear all registrations (for testing) */
-export function clearSideEffects(): void {
-  registry.clear();
-}
-
-/** Get all registered effect IDs (for debugging) */
-export function getRegisteredEffectIds(): string[] {
-  return Array.from(registry.keys());
-}

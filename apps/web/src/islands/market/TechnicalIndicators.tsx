@@ -16,7 +16,15 @@ interface IndicatorData {
   sma_50?: number;
   sma_200?: number;
   rsi_14?: number;
-  macd?: { value: number; signal: number; histogram: number };
+  macd?: { value: number | string; signal: number | string; histogram: number | string };
+}
+
+/** Safely format a numeric-ish value to fixed decimals */
+function safeFixed(v: unknown, digits = 2): string {
+  if (typeof v === 'number' && Number.isFinite(v)) return v.toFixed(digits);
+  const n = Number(v);
+  if (Number.isFinite(n)) return n.toFixed(digits);
+  return String(v ?? '—');
 }
 
 interface Props {
@@ -35,7 +43,7 @@ function rsiSignal(rsi: number): { label: string; color: string; icon: string } 
 
 function macdSignal(macd: IndicatorData['macd']): { label: string; color: string } {
   if (!macd) return { label: '—', color: 'var(--color-text-muted)' };
-  if (macd.histogram > 0) return { label: 'Bullish', color: 'var(--color-accent)' };
+  if (Number(macd.histogram) > 0) return { label: 'Bullish', color: 'var(--color-accent)' };
   return { label: 'Bearish', color: 'var(--color-danger)' };
 }
 
@@ -166,9 +174,9 @@ export default function TechnicalIndicators({ symbol = 'AAPL' }: Props) {
                 </span>
               </div>
               <div className="text-right text-[10px] tabular-nums">
-                <span className="text-[var(--color-heading)] font-bold">{data.macd.value.toFixed(2)}</span>
+                <span className="text-[var(--color-heading)] font-bold">{safeFixed(data.macd.value)}</span>
                 <span className="text-[var(--color-text-muted)] mx-1">/</span>
-                <span className="text-[var(--color-text-muted)]">{data.macd.signal.toFixed(2)}</span>
+                <span className="text-[var(--color-text-muted)]">{safeFixed(data.macd.signal)}</span>
               </div>
             </div>
           )}

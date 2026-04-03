@@ -13,6 +13,8 @@ dist
 .next
 .astro
 apps/web
+packages/ui
+packages/testing
 coverage
 **/__tests__
 *.test.ts

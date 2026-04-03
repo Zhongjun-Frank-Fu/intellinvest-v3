@@ -338,8 +338,8 @@ describe('API interface tests', () => {
       });
       expect(res.statusCode).toBe(201);
       const body = res.json();
-      // Extra fields should not appear in response
-      expect(body.data.user.role).toBeUndefined();
+      // Extra fields should not escalate privileges — role is always 'user' for new registrations
+      expect(body.data.user.role).toBe('user');
       expect(body.data.user.is_superuser).toBeUndefined();
     });
 

@@ -1,0 +1,4 @@
+# Cloudflare Pages redirects
+# SPA fallback for client-side routing (Astro view transitions)
+# Only triggers for paths that don't match a static file
+/*  /index.html  200

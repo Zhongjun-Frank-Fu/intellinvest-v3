@@ -101,10 +101,23 @@ async function main() {
   // Start background market data sync scheduler (gated by MARKET_SYNC_ENABLED)
   const scheduler = createMarketSyncScheduler(container, null, app.log);
 
+  // P04: Start Kafka consumers (behind FF flags)
+  if (container.alertConsumer) {
+    container.alertConsumer.start();
+    app.log.info('AlertConsumer started');
+  }
+  if (container.userProfileConsumer) {
+    container.userProfileConsumer.start();
+    app.log.info('UserProfileConsumer started');
+  }
+
   for (const signal of ['SIGINT', 'SIGTERM'] as const) {
     process.on(signal, async () => {
       app.log.info(`Received ${signal}, shutting down...`);
       scheduler?.stop();
+      // P04: Stop Kafka consumers
+      if (container.alertConsumer) await container.alertConsumer.stop();
+      if (container.userProfileConsumer) await container.userProfileConsumer.stop();
       await app.close();
       process.exit(0);
     });

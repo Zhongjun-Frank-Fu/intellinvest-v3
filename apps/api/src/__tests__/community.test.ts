@@ -368,3 +368,64 @@ describe('Community module', () => {
     });
   });
 });
+
+describe('Community — Extended', () => {
+  let app2: FastifyInstance;
+  let token2: string;
+  let userId2: string;
+
+  beforeAll(async () => {
+    ({ app: app2 } = await createFullTestApp());
+    const result = await registerAndLogin(app2, 'community-ext@test.com');
+    token2 = result.token;
+    userId2 = result.user.id;
+  });
+  afterAll(async () => { await app2.close(); });
+
+  const auth2 = () => ({ authorization: `Bearer ${token2}` });
+
+  it('GET /v3/community supports pagination params', async () => {
+    const res = await app2.inject({
+      method: 'GET',
+      url: '/v3/community?page=1&pageSize=5',
+    });
+    expect(res.statusCode).toBe(200);
+    const body = res.json();
+    expect(body.meta.pagination).toBeDefined();
+    expect(body.meta.pagination.page).toBe(1);
+  });
+
+  it('GET /v3/community supports search query', async () => {
+    const res = await app2.inject({
+      method: 'GET',
+      url: '/v3/community?search=growth',
+    });
+    expect(res.statusCode).toBe(200);
+  });
+
+  it('POST /v3/community/publish requires auth', async () => {
+    const res = await app2.inject({
+      method: 'POST',
+      url: '/v3/community/publish',
+      payload: { strategy_id: 'x', title: 'T', risk_level: 'high' },
+    });
+    expect(res.statusCode).toBe(401);
+  });
+
+  it('POST /v3/community/:id/reviews requires auth', async () => {
+    const res = await app2.inject({
+      method: 'POST',
+      url: '/v3/community/some-id/reviews',
+      payload: { rating: 3 },
+    });
+    expect(res.statusCode).toBe(401);
+  });
+
+  it('POST /v3/community/:id/clone requires auth', async () => {
+    const res = await app2.inject({
+      method: 'POST',
+      url: '/v3/community/some-id/clone',
+    });
+    expect(res.statusCode).toBe(401);
+  });
+});

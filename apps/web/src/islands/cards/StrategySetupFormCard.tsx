@@ -79,7 +79,8 @@ const STRATEGY_FIELDS: FormFieldDef[] = [
 ];
 
 export function StrategySetupFormCard({ data, title, subtitle }: Props) {
-  const collected = (data.collected ?? {}) as Record<string, unknown>;
+  // Unified key: 'collected', with fallback to legacy 'prefill' / 'prefilled'
+  const collected = (data.collected ?? data.prefill ?? data.prefilled ?? {}) as Record<string, unknown>;
   const confidence = typeof data.confidence === 'number' ? data.confidence : 0;
 
   return (

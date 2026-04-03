@@ -49,6 +49,7 @@ import validateDomainStrategyVersionSchema from "../../schemas/domain/strategy-v
 import validateDomainStrategySchema from "../../schemas/domain/strategy.schema.json" with { type: "json" };
 import validateDomainTacticSchema from "../../schemas/domain/tactic.schema.json" with { type: "json" };
 import validateDomainTaskSchema from "../../schemas/domain/task.schema.json" with { type: "json" };
+import validateDomainTechnicalIndicatorSchema from "../../schemas/domain/technical-indicator.schema.json" with { type: "json" };
 import validateDomainUserGoalSchema from "../../schemas/domain/user-goal.schema.json" with { type: "json" };
 import validateDomainUserSchema from "../../schemas/domain/user.schema.json" with { type: "json" };
 import validateEventsConnectorActionSentSchema from "../../schemas/events/connector-action-sent.schema.json" with { type: "json" };
@@ -118,6 +119,7 @@ ajv.addSchema(validateDomainStrategyVersionSchema);
 ajv.addSchema(validateDomainStrategySchema);
 ajv.addSchema(validateDomainTacticSchema);
 ajv.addSchema(validateDomainTaskSchema);
+ajv.addSchema(validateDomainTechnicalIndicatorSchema);
 ajv.addSchema(validateDomainUserGoalSchema);
 ajv.addSchema(validateDomainUserSchema);
 ajv.addSchema(validateEventsConnectorActionSentSchema);
@@ -176,6 +178,7 @@ export const validateDomainStrategyVersion = ajv.compile(validateDomainStrategyV
 export const validateDomainStrategy = ajv.compile(validateDomainStrategySchema);
 export const validateDomainTactic = ajv.compile(validateDomainTacticSchema);
 export const validateDomainTask = ajv.compile(validateDomainTaskSchema);
+export const validateDomainTechnicalIndicator = ajv.compile(validateDomainTechnicalIndicatorSchema);
 export const validateDomainUserGoal = ajv.compile(validateDomainUserGoalSchema);
 export const validateDomainUser = ajv.compile(validateDomainUserSchema);
 export const validateEventsConnectorActionSent = ajv.compile(validateEventsConnectorActionSentSchema);
@@ -235,6 +238,7 @@ export const validators = {
   "domain.strategy": validateDomainStrategy,
   "domain.tactic": validateDomainTactic,
   "domain.task": validateDomainTask,
+  "domain.technical-indicator": validateDomainTechnicalIndicator,
   "domain.user-goal": validateDomainUserGoal,
   "domain.user": validateDomainUser,
   "events.connector-action-sent": validateEventsConnectorActionSent,

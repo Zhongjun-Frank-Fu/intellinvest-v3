@@ -16,16 +16,30 @@
 
 export type NormalizedEvent =
   | StreamStartEvent
+  | StreamSessionEvent
   | StreamTextEvent
   | StreamEmotionEvent
   | StreamDoneEvent
   | StreamErrorEvent
   | StateUpdateEvent
   | ToolStatusEvent
-  | StreamCardEvent;
+  | StreamCardEvent
+  | StreamCardDirectiveEvent
+  | StreamCardsCompleteEvent
+  | StreamCardPatchEvent
+  | StreamCardShellEvent
+  | StreamCardDataEvent
+  | StreamCardUpdateEvent;
 
 export interface StreamStartEvent {
   type: 'stream.start';
+  timestamp: number;
+}
+
+/** Session info event — sent early so client knows conversation_id before stream completes */
+export interface StreamSessionEvent {
+  type: 'stream.session';
+  conversation_id: string;
   timestamp: number;
 }
 
@@ -99,6 +113,66 @@ export interface StreamCardEvent {
   data: Record<string, unknown>;
   /** Suggested actions specific to this card */
   suggested_actions?: Array<{ icon: string; label: string; href?: string; action_type?: string; primary?: boolean }>;
+  timestamp: number;
+}
+
+/** P02-S8-T09: Multi-card directive — append/replace a card in the stream card stack */
+export interface StreamCardDirectiveEvent {
+  type: 'stream.card_directive';
+  directive: 'append' | 'replace';
+  slot: number;
+  card_type: string;
+  data: Record<string, unknown>;
+  timestamp: number;
+}
+
+/** P02-S8-T09: All cards for this turn have been emitted */
+export interface StreamCardsCompleteEvent {
+  type: 'stream.cards_complete';
+  total: number;
+  timestamp: number;
+}
+
+/** P02-S8-T09: Patch an existing card in-place (dot-path set) */
+export interface StreamCardPatchEvent {
+  type: 'stream.card_patch';
+  slot: number;
+  patch: Record<string, unknown>;
+  timestamp: number;
+}
+
+/** Two-phase card shell — emitted before AI stream with skeleton data */
+export interface StreamCardShellEvent {
+  type: 'stream.card_shell';
+  card_id: string;
+  card_type: string;
+  title: string;
+  subtitle?: string | null;
+  status: 'shell';
+  shell_data: Record<string, unknown>;
+  expected_fields: string[];
+  timestamp: number;
+}
+
+/** Continuous form collection — update an existing form card with new CFC data */
+export interface StreamCardUpdateEvent {
+  type: 'stream.card_update';
+  card_type: string;
+  data: Record<string, unknown>;
+  timestamp: number;
+}
+
+/** Two-phase card data — emitted after AI stream with full extracted data */
+export interface StreamCardDataEvent {
+  type: 'stream.card_data';
+  card_id: string;
+  data: Record<string, unknown>;
+  data_source: string;
+  status: 'ready';
+  /** AI-generated title (overrides shell title if present) */
+  title?: string;
+  /** AI-generated subtitle */
+  subtitle?: string;
   timestamp: number;
 }
 
@@ -269,6 +343,12 @@ export class StreamNormalizer {
     const now = Date.now();
 
     switch (eventType) {
+      case 'session':
+        if (typeof data.conversation_id === 'string') {
+          this.onEvent({ type: 'stream.session', conversation_id: data.conversation_id, timestamp: now });
+        }
+        break;
+
       case 'emotion':
         if (typeof data.emotion === 'string') {
           this.onEvent({ type: 'stream.emotion', emotion: data.emotion, timestamp: now });
@@ -288,6 +368,13 @@ export class StreamNormalizer {
         break;
 
       case 'done': {
+        // Guard: only process the first 'done' event — backend may emit duplicates
+        // when AI provider sends done chunk without usage stats (lastUsage stays falsy,
+        // triggering fallback done after the stream loop)
+        if (this.doneEmitted) {
+          console.warn('[StreamNormalizer] Ignoring duplicate done event');
+          break;
+        }
         this.doneEmitted = true;
         // Server may provide display_text (extracted response_text from JSON output)
         // Use it to replace raw JSON with clean human-readable text
@@ -414,6 +501,79 @@ export class StreamNormalizer {
         });
         break;
       }
+
+      // P02-S8-T09: Multi-card SSE protocol events
+      case 'card_directive':
+        this.onEvent({
+          type: 'stream.card_directive',
+          directive: (data.directive as 'append' | 'replace') ?? 'append',
+          slot: (data.slot as number) ?? 0,
+          card_type: (data.card_type as string) ?? 'unknown',
+          data: (data.data as Record<string, unknown>) ?? {},
+          timestamp: now,
+        });
+        break;
+
+      case 'cards_complete':
+        this.onEvent({
+          type: 'stream.cards_complete',
+          total: (data.total as number) ?? 0,
+          timestamp: now,
+        });
+        break;
+
+      case 'card_patch':
+        this.onEvent({
+          type: 'stream.card_patch',
+          slot: (data.slot as number) ?? 0,
+          patch: (data.patch as Record<string, unknown>) ?? {},
+          timestamp: now,
+        });
+        break;
+
+      // ── Two-phase card events (FF_TWO_PHASE_CARDS) ──
+
+      case 'card_shell':
+        if (typeof data.card_id === 'string' && typeof data.card_type === 'string') {
+          this.onEvent({
+            type: 'stream.card_shell',
+            card_id: data.card_id,
+            card_type: data.card_type,
+            title: (data.title as string) ?? '',
+            subtitle: (data.subtitle as string | null) ?? null,
+            status: 'shell',
+            shell_data: (data.shell_data as Record<string, unknown>) ?? {},
+            expected_fields: (data.expected_fields as string[]) ?? [],
+            timestamp: now,
+          });
+        }
+        break;
+
+      case 'card_data':
+        if (typeof data.card_id === 'string') {
+          this.onEvent({
+            type: 'stream.card_data',
+            card_id: data.card_id,
+            data: (data.data as Record<string, unknown>) ?? {},
+            data_source: (data.data_source as string) ?? 'unknown',
+            status: 'ready',
+            title: (data.title as string | undefined),
+            subtitle: (data.subtitle as string | undefined),
+            timestamp: now,
+          });
+        }
+        break;
+
+      case 'card_update':
+        if (typeof data.card_type === 'string') {
+          this.onEvent({
+            type: 'stream.card_update',
+            card_type: data.card_type,
+            data: (data.data as Record<string, unknown>) ?? {},
+            timestamp: now,
+          });
+        }
+        break;
 
       default:
         // Unknown event type — gracefully ignored (forward compatibility)

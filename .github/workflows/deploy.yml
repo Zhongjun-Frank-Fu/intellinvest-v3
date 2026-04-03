@@ -1,0 +1,140 @@
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      target:
+        description: "Deploy target"
+        required: true
+        default: "all"
+        type: choice
+        options:
+          - all
+          - web
+          - api
+
+concurrency:
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  # Gate: CI must pass before deploying
+  ci:
+    uses: ./.github/workflows/ci.yml
+    secrets: inherit
+
+  # ─── Frontend: Astro SSG → Cloudflare Pages ───
+  deploy-web:
+    name: Deploy Web (CF Pages)
+    needs: ci
+    if: >-
+      github.event_name == 'push' ||
+      github.event.inputs.target == 'all' ||
+      github.event.inputs.target == 'web'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    permissions:
+      contents: read
+      deployments: write
+
+    env:
+      JWT_SECRET: ci-build-placeholder
+      ANTHROPIC_API_KEY: sk-build-placeholder
+      OPENAI_API_KEY: sk-build-placeholder
+      DB_DRIVER: sqlite
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build library packages
+        run: |
+          pnpm --filter @intellinvest/contracts build
+          pnpm --filter @intellinvest/config build
+          pnpm --filter @intellinvest/domain build
+          pnpm --filter @intellinvest/streaming build
+          pnpm --filter @intellinvest/ai build
+          pnpm --filter @intellinvest/connectors build
+
+      - name: Build web (SSG)
+        run: pnpm --filter @intellinvest/web build
+        env:
+          PUBLIC_API_URL: ${{ vars.PUBLIC_API_URL }}
+
+      - name: Deploy to Cloudflare Pages
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy apps/web/dist/ --project-name=intellinvest-web --commit-dirty=true
+
+  # ─── Backend: Fastify → Fly.io Container ───
+  deploy-api:
+    name: Deploy API (Fly.io)
+    needs: ci
+    if: >-
+      github.event_name == 'push' ||
+      github.event.inputs.target == 'all' ||
+      github.event.inputs.target == 'api'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: superfly/flyctl-actions/setup-flyctl@master
+
+      - name: Deploy to Fly.io
+        run: flyctl deploy --remote-only
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+
+  # ─── Post-deploy: Health check ───
+  verify:
+    name: Post-deploy Verification
+    needs: [deploy-web, deploy-api]
+    if: always() && (needs.deploy-api.result == 'success' || needs.deploy-web.result == 'success')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Wait for services to stabilize
+        run: sleep 15
+
+      - name: Check API health
+        if: needs.deploy-api.result == 'success'
+        run: |
+          STATUS=$(curl -s -o /dev/null -w "%{http_code}" \
+            --max-time 10 \
+            "https://intellinvest-api.fly.dev/v3/health")
+          echo "API health: HTTP $STATUS"
+          if [ "$STATUS" != "200" ]; then
+            echo "::error::API health check failed (HTTP $STATUS)"
+            exit 1
+          fi
+
+      - name: Check Web availability
+        if: needs.deploy-web.result == 'success'
+        run: |
+          STATUS=$(curl -s -o /dev/null -w "%{http_code}" \
+            --max-time 10 \
+            "https://intellinvest-web.pages.dev")
+          echo "Web: HTTP $STATUS"
+          if [ "$STATUS" != "200" ]; then
+            echo "::error::Web health check failed (HTTP $STATUS)"
+            exit 1
+          fi

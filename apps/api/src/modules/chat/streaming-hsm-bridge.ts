@@ -23,6 +23,7 @@ import { TransitionEngine } from './hsm/transition-engine.js';
 import { flowResolver, FlowResolverAdapter } from './hsm/flow-resolver-adapter.js';
 import { evaluate as semanticEvaluate } from './hsm/semantic-evaluator.js';
 import { executeTool, getToolForFlow } from './hsm/tool-executor.js';
+import { LocalToolBackend } from './hsm/tool-execution-backend.js';
 import { planResponse } from './hsm/output-planner.js';
 import { findTriggeredEffects, executeEffects, type SideEffectContext } from './hsm/side-effects.js';
 import { getFlow } from './hsm/flow-registry.js';
@@ -36,6 +37,9 @@ import { updateSummary, renderSummaryForAI } from '../../services/conversation-s
 import { getExpectedCardTypeHint } from './hsm/card-expectations.js';
 import { inferCardType, formatCardHint, type CardInference } from './hsm/card-type-inferrer.js';
 import { collectCardFields, toFormPrefill, type CollectedCardFields } from './hsm/card-field-collector.js';
+import { extractConfirmation } from './hsm/slot-extractor.js';
+import { createCardShell, type CardShell } from './card-entity.js';
+import { IntentLogger } from './hsm/intent-logger.js';
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -90,6 +94,15 @@ export interface BridgeResult {
   collected_card_fields?: CollectedCardFields;
   /** P2-3: Detected language of the user message ('zh' | 'en' | 'mixed') */
   detected_language?: 'zh' | 'en' | 'mixed';
+  /** Two-phase card: shell to emit before AI stream (FF_TWO_PHASE_CARDS) */
+  card_shell?: CardShell;
+  /** Continuous form collection: updated form data to re-emit (when user provides more info) */
+  form_collection_update?: {
+    card_type: string;
+    collected: Record<string, unknown>;
+    confidence: number;
+    flow_id: string;
+  };
 }
 
 // ─── Form Type → Flow Mapping ────────────────────────────────────────────────
@@ -233,6 +246,7 @@ function getPresetResponse(intent: string | null, message: string): string {
 // ─── Singleton Transition Engine ─────────────────────────────────────────────
 
 const transitionEngine = new TransitionEngine(flowResolver);
+let intentLogger: IntentLogger | null = null;
 
 // ─── Bridge Core ─────────────────────────────────────────────────────────────
 
@@ -311,8 +325,78 @@ async function _processStreamMessageInner(
     sessionState = { ...sessionState, pending_form: null };
   }
 
+  // ── Step 3b: Continuous form collection ────────────────────────────
+  // When a form is pending and the user sends a text message (not form data),
+  // re-collect CFC from the new message and update the form with merged data.
+  // This enables the "Collecting Information" state: the form stays alive
+  // while the user provides additional context across multiple messages.
+  let formCollectionUpdate: {
+    card_type: string;
+    collected: Record<string, unknown>;
+    confidence: number;
+    flow_id: string;
+  } | undefined;
+
+  if (sessionState.pending_form && !formData) {
+    const pendingFormType = sessionState.pending_form.form_type;
+    const pendingFlowId = sessionState.pending_form.target_flow;
+
+    // Run semantic evaluation early to get enriched context for CFC
+    const preEvalResult = semanticEvaluate(message, sessionState, sessionState.parameters);
+    const preEnriched = preEvalResult.enriched_context;
+
+    if (preEnriched) {
+      // CFC Phase 1: re-collect from the follow-up message
+      const followUpFields = collectCardFields(pendingFormType, preEnriched, message);
+
+      if (Object.keys(followUpFields.fields).length > 0) {
+        // Convert to prefill values
+        const newPrefill = toFormPrefill(followUpFields, 0.65);
+        // Merge with existing params (new values override old)
+        const mergedParams = { ...sessionState.parameters, ...newPrefill };
+        sessionState = { ...sessionState, parameters: mergedParams };
+
+        // Map CFC field names to form field keys
+        const mappedFields = mapCfcFieldsToFormKeys(pendingFormType, mergedParams);
+        const confidence = computePrefillConfidence(pendingFormType, mappedFields);
+
+        formCollectionUpdate = {
+          card_type: pendingFormType,
+          collected: mappedFields,
+          confidence,
+          flow_id: pendingFlowId,
+        };
+
+        // Keep pending_form alive — don't clear it
+        // The form remains in "Collecting Information" state
+      }
+    }
+
+    // Check if user wants to abandon the form (explicit negation or topic change)
+    const confirmation = extractConfirmation(message);
+    if (confirmation && !confirmation.affirmed) {
+      // User cancelled — clear pending form
+      sessionState = { ...sessionState, pending_form: null, active_flow: null, active_page: null };
+      formCollectionUpdate = undefined;
+    }
+  }
+
   // ── Step 4: Semantic evaluation ────────────────────────────────────
   const evalResult = semanticEvaluate(message, sessionState, sessionState.parameters);
+
+  // ── Step 4a: Intent miss logging (fire-and-forget) ─────────────────
+  if (!intentLogger) intentLogger = new IntentLogger(container.db);
+  const _ilTopEvent = evalResult.events.find(e => e.type === 'IntentDetected');
+  intentLogger.log({
+    message,
+    detectedIntent: evalResult.detected_intent,
+    confidence: _ilTopEvent?.confidence ?? 0,
+    coreState: sessionState.core_state,
+    aiFallbackUsed: !evalResult.detected_intent,
+    language: detectLanguage(message) === 'zh' ? 'zh' : 'en',
+    conversationId: conversationId ?? undefined,
+    userId: request.user.sub,
+  });
 
   // ── Step 4b: Extract enriched context for downstream use ──────────
   const enrichedContext = evalResult.enriched_context;
@@ -472,6 +556,12 @@ async function _processStreamMessageInner(
         ? collectCardFields(cardInference.card_type, evalResult.enriched_context, message)
         : undefined;
 
+      // Two-phase card: build shell for immediate emission before AI stream
+      const cardShell = container.env.FF_TWO_PHASE_CARDS && cardInference?.card_type
+        ? createCardShell(cardInference.card_type, collectedFields, enrichedContextSummary)
+        : undefined;
+
+
       if (transition.response_directive.use_ai) {
         // AI streaming needed — return control to the streaming route
         return {
@@ -491,6 +581,8 @@ async function _processStreamMessageInner(
           card_inference: cardInference ?? undefined,
           collected_card_fields: collectedFields,
           detected_language: msgLanguage,
+          card_shell: cardShell,
+          form_collection_update: formCollectionUpdate,
         };
       }
 
@@ -509,6 +601,7 @@ async function _processStreamMessageInner(
         card_inference: cardInference ?? undefined,
         collected_card_fields: collectedFields,
         detected_language: msgLanguage,
+        card_shell: cardShell,
       };
     }
 
@@ -525,9 +618,9 @@ async function _processStreamMessageInner(
           ? collectCardFields(formCardType, evalResult.enriched_context, message)
           : undefined;
 
-        // Merge CFC pre-fill into existing params
+        // Merge CFC pre-fill into existing params (lower threshold for form pre-fill)
         const prefillFromText = askCollectedFields
-          ? toFormPrefill(askCollectedFields, 0.7)
+          ? toFormPrefill(askCollectedFields, 0.65)
           : {};
         const mergedParams = { ...newState.parameters, ...prefillFromText };
 
@@ -553,6 +646,7 @@ async function _processStreamMessageInner(
         response_text: responsePlan.prompt_hint,
         cards: cards.length > 0 ? cards : undefined,
         needs_ai_stream: false,
+        form_collection_update: formCollectionUpdate,
       };
     }
 
@@ -597,7 +691,12 @@ async function _processStreamMessageInner(
         const toolResult = await executeTool({
           toolName,
           input: newState.confirmed_params,
-          context: { userId: request.user.sub, traceId: request.traceId, container, request },
+          context: {
+            userId: request.user.sub,
+            traceId: request.traceId,
+            toolBackend: new LocalToolBackend(container.orchestrator!),
+            request,
+          },
           maxRetries: 2,
           timeoutMs: 30_000,
         });
@@ -663,13 +762,47 @@ async function _processStreamMessageInner(
 }
 
 /**
+ * Emit card shell SSE event for two-phase card delivery.
+ * Called before AI streaming begins (FF_TWO_PHASE_CARDS).
+ */
+export function emitCardShell(sse: SSEWriter, shell: CardShell): void {
+  sse('card_shell', {
+    card_id: shell.card_id,
+    card_type: shell.card_type,
+    title: shell.title,
+    subtitle: shell.subtitle ?? null,
+    status: shell.status,
+    shell_data: shell.shell_data,
+    expected_fields: shell.expected_fields,
+  });
+}
+
+/**
  * Emit structured card SSE events from a BridgeResult.
  * Called by the streaming route after processStreamMessage().
  */
-export function emitCardEvents(sse: SSEWriter, result: BridgeResult): void {
+export function emitCardEvents(sse: SSEWriter, result: BridgeResult, multiCardSSE = false): void {
   // Emit structured cards (new protocol)
   if (result.cards && result.cards.length > 0) {
-    for (const card of result.cards) {
+    for (let i = 0; i < result.cards.length; i++) {
+      const card = result.cards[i]!;
+
+      // P02-S7-T06: Multi-card SSE protocol — emit card_directive + legacy card events
+      if (multiCardSSE) {
+        sse('card_directive', {
+          directive: 'append',
+          slot: i,
+          card_type: card.card_type,
+          data: {
+            title: card.title ?? null,
+            subtitle: card.subtitle ?? null,
+            data: card.data,
+            suggested_actions: card.suggested_actions ?? [],
+          },
+        });
+      }
+
+      // Always emit legacy 'card' event for backward compat
       sse('card', {
         card_type: card.card_type,
         title: card.title ?? null,
@@ -677,6 +810,11 @@ export function emitCardEvents(sse: SSEWriter, result: BridgeResult): void {
         data: card.data,
         suggested_actions: card.suggested_actions ?? [],
       });
+    }
+
+    // P02-S7-T06: Emit cards_complete after all cards
+    if (multiCardSSE) {
+      sse('cards_complete', { total: result.cards.length });
     }
   }
 
@@ -816,6 +954,152 @@ async function loadSessionState(conversationId: string, container: Container): P
   return createInitialState('user');
 }
 
+// ─── CFC → Form Field Key Mapping ───────────────────────────────────────────
+
+/**
+ * Map CFC extracted field names to frontend form field keys.
+ * CFC uses descriptive names (e.g. `goal_title`), but form components
+ * define their own field keys (e.g. `title`). This layer bridges the gap.
+ */
+const CFC_TO_FORM_KEY_MAP: Record<string, Record<string, string>> = {
+  goal_setup_form: {
+    goal_title: 'title',
+    // target_amount, target_date, risk_tolerance → same keys, no mapping needed
+  },
+  strategy_setup_form: {
+    // goal_title stays as goal_title (StrategySetupFormCard uses goal_title)
+    // risk_tolerance, target_amount, target_date, investment_horizon → same keys
+  },
+  task_create_form: {
+    task_title: 'title',
+    deadline: 'due_date',
+    priority: 'category',     // CFC 'priority' maps to form 'category' (must/should/optional)
+  },
+};
+
+/** Priority keyword → form category value mapping (task_create_form) */
+const PRIORITY_TO_CATEGORY: Record<string, string> = {
+  high: 'must', urgent: 'must', critical: 'must', '高': 'must', '紧急': 'must',
+  medium: 'should', '中': 'should',
+  low: 'optional', '低': 'optional',
+};
+
+/** Priority keyword → numeric P1-P5 value mapping (goal_setup_form) */
+const PRIORITY_TO_NUMERIC: Record<string, string> = {
+  '最高': '1', highest: '1', critical: '1', urgent: '1', '紧急': '1', p1: '1',
+  '高': '2', high: '2', p2: '2',
+  '中': '3', '中等': '3', medium: '3', normal: '3', p3: '3',
+  '低': '4', low: '4', p4: '4',
+  '最低': '5', lowest: '5', p5: '5',
+};
+
+/** Risk tolerance keyword → form select value normalization (strategy_setup_form) */
+const RISK_TO_FORM: Record<string, string> = {
+  '保守': 'conservative', conservative: 'conservative', '稳健': 'conservative',
+  '中等': 'moderate', moderate: 'moderate', balanced: 'moderate', '平衡': 'moderate',
+  '激进': 'aggressive', aggressive: 'aggressive', '进取': 'aggressive', '积极': 'aggressive',
+};
+
+/** Investment horizon keyword → form select value normalization (strategy_setup_form) */
+const HORIZON_TO_FORM: Record<string, string> = {
+  '短': 'short', '短期': 'short', short: 'short', 'short-term': 'short',
+  '中': 'medium', '中期': 'medium', medium: 'medium', 'medium-term': 'medium',
+  '长': 'long', '长期': 'long', long: 'long', 'long-term': 'long',
+};
+
+/** Experience level keyword → form select value normalization (strategy_setup_form) */
+const EXPERIENCE_TO_FORM: Record<string, string> = {
+  '新手': 'beginner', '初学': 'beginner', beginner: 'beginner', novice: 'beginner', '入门': 'beginner',
+  '有经验': 'intermediate', '中级': 'intermediate', intermediate: 'intermediate',
+  '资深': 'advanced', '高级': 'advanced', '专业': 'advanced', advanced: 'advanced', expert: 'advanced', professional: 'advanced',
+};
+
+/** Action type keyword → form select value normalization (task_create_form) */
+const ACTION_TO_FORM: Record<string, string> = {
+  '买入': 'buy', '购买': 'buy', '买': 'buy', buy: 'buy', purchase: 'buy',
+  '卖出': 'sell', '卖': 'sell', sell: 'sell',
+  '持有': 'hold', '观望': 'hold', hold: 'hold',
+  '监控': 'monitor', monitor: 'monitor',
+  '再平衡': 'rebalance', rebalance: 'rebalance',
+  '研究': 'research', '分析': 'research', research: 'research', analyze: 'research',
+  '提醒': 'alert', '设置提醒': 'alert', alert: 'alert',
+};
+
+/**
+ * Normalization rules: cardType → fieldKey → value lookup map.
+ * Applied after key mapping to ensure AI-returned values match form select options.
+ */
+const VALUE_NORMALIZERS: Record<string, Record<string, Record<string, string>>> = {
+  goal_setup_form: {
+    priority: PRIORITY_TO_NUMERIC,
+  },
+  task_create_form: {
+    category: PRIORITY_TO_CATEGORY,  // after key remap: priority → category
+    action_type: ACTION_TO_FORM,
+  },
+  strategy_setup_form: {
+    risk_tolerance: RISK_TO_FORM,
+    investment_horizon: HORIZON_TO_FORM,
+    experience_level: EXPERIENCE_TO_FORM,
+  },
+};
+
+export function mapCfcFieldsToFormKeys(
+  cardType: string,
+  params: Record<string, unknown>,
+): Record<string, unknown> {
+  const keyMap = CFC_TO_FORM_KEY_MAP[cardType];
+  if (Object.keys(params).length === 0) return { ...params };
+
+  const normalizers = VALUE_NORMALIZERS[cardType] ?? {};
+  const mapped: Record<string, unknown> = {};
+
+  for (const [cfcKey, value] of Object.entries(params)) {
+    const formKey = keyMap?.[cfcKey] ?? cfcKey;
+
+    // Apply value normalization if a normalizer exists for this form field
+    const normalizer = normalizers[formKey];
+    if (normalizer && typeof value === 'string') {
+      const normalized = normalizer[value.toLowerCase()];
+      if (normalized) {
+        mapped[formKey] = normalized;
+      } else {
+        // For priority→numeric, fallback to '3' if unrecognized; otherwise keep original
+        mapped[formKey] = (cardType === 'goal_setup_form' && formKey === 'priority' && !/^[1-5]$/.test(value))
+          ? '3' : value;
+      }
+    } else {
+      mapped[formKey] = value;
+    }
+  }
+  return mapped;
+}
+
+/**
+ * Compute a 0-1 confidence score for pre-fill progress bar.
+ * Based on how many form fields were filled by CFC.
+ */
+const FORM_REQUIRED_FIELDS: Record<string, string[]> = {
+  goal_setup_form: ['title'],
+  strategy_setup_form: ['goal_title', 'risk_tolerance'],
+  task_create_form: ['title', 'action_type'],
+};
+const FORM_ALL_FIELDS: Record<string, string[]> = {
+  goal_setup_form: ['title', 'target_amount', 'target_date', 'priority', 'description'],
+  strategy_setup_form: ['goal_title', 'risk_tolerance', 'target_amount', 'target_date', 'investment_horizon', 'experience_level', 'preferred_assets'],
+  task_create_form: ['title', 'action_type', 'target_asset', 'target_quantity', 'due_date', 'category', 'description'],
+};
+
+function computePrefillConfidence(
+  cardType: string,
+  mappedFields: Record<string, unknown>,
+): number {
+  const allFields = FORM_ALL_FIELDS[cardType];
+  if (!allFields || allFields.length === 0) return 0;
+  const filledCount = allFields.filter(f => mappedFields[f] != null && mappedFields[f] !== '').length;
+  return Math.round((filledCount / allFields.length) * 100) / 100;
+}
+
 // ─── Form Card Builder ───────────────────────────────────────────────────────
 
 const FLOW_TO_FORM_CARD: Record<string, string> = {
@@ -844,12 +1128,12 @@ function buildFormCardForFlow(
     'strategy-generation': {
       card_type: 'strategy_setup_form',
       title: 'Strategy Setup',
-      fields: ['risk_tolerance', 'investment_horizon', 'target_amount', 'tickers', 'sectors'],
+      fields: ['goal_title', 'risk_tolerance', 'investment_horizon', 'target_amount', 'target_date', 'experience_level', 'preferred_assets', 'tickers', 'sectors'],
     },
     'goal-management': {
       card_type: 'goal_setup_form',
       title: 'Goal Setup',
-      fields: ['goal_title', 'target_amount', 'target_date', 'risk_tolerance'],
+      fields: ['goal_title', 'target_amount', 'target_date', 'priority', 'description', 'risk_tolerance'],
     },
     'portfolio-operation': {
       card_type: 'portfolio_setup_form',
@@ -864,21 +1148,136 @@ function buildFormCardForFlow(
     'task-management': {
       card_type: 'task_create_form',
       title: 'Task Setup',
-      fields: ['task_type'],
+      fields: ['task_title', 'action_type', 'target_asset', 'target_quantity', 'deadline', 'priority', 'description'],
     },
   };
 
   const config = formCards[flowId];
   if (!config) return null;
 
+  // Map CFC field names → form field keys (CFC extracts with different names than form expects)
+  const mapped = mapCfcFieldsToFormKeys(config.card_type, existingParams);
+
   return {
     card_type: config.card_type,
     title: config.title,
     data: {
       fields: config.fields,
-      prefill: existingParams,
+      collected: mapped,
+      confidence: computePrefillConfidence(config.card_type, mapped),
     },
   };
+}
+
+/**
+ * Build structured card_data for query-only intents that AI may not return cards for.
+ * This ensures `today-tasks`, `goal-progress`, `report-list`, etc. always produce cards
+ * by querying the database directly (zero additional AI tokens).
+ *
+ * Ported from chat-handler-v2.ts to achieve full pipeline parity.
+ */
+export async function buildQueryIntentCard(
+  intent: string,
+  userId: string,
+  container: Container,
+): Promise<Record<string, unknown> | null> {
+  const today = new Date().toISOString().slice(0, 10);
+
+  try {
+    switch (intent) {
+      case 'today-tasks': {
+        const rows = await container.dailyTaskRepo.findByDateAndUser(userId, today, 20, 0);
+        const taskItems = rows.map((r) => ({
+          daily_task_id: String(r.dailyTask.id),
+          title: String(r.task.title),
+          action_type: String(r.task.actionType),
+          target_asset: (r.task.targetAsset as string | null) ?? null,
+          target_quantity: (r.task.targetQuantity as string | null) ?? null,
+          category: String(r.dailyTask.category),
+          status: String(r.dailyTask.status),
+          strategy_name: null,
+          rationale: (r.task.description as string | null) ?? null,
+        }));
+        let completed = 0, skipped = 0, pending = 0;
+        for (const r of rows) {
+          const s = String(r.dailyTask.status);
+          if (s === 'completed') completed++;
+          else if (s === 'skipped') skipped++;
+          else pending++;
+        }
+        const total = rows.length;
+        return {
+          card_type: 'task_today',
+          title: '今日任务',
+          data: {
+            date: today,
+            tasks: taskItems,
+            stats: { total, completed, pending, skipped, completion_pct: total > 0 ? Math.round((completed / total) * 100) : 0 },
+          },
+        };
+      }
+
+      case 'goal-progress': {
+        const goals = await container.goalRepo.findByUserId(userId, 10, 0);
+        if (goals.length === 0) return null;
+        const goal = goals[0] as Record<string, unknown>;
+        const target = Number(goal.targetAmount ?? 0);
+        const simulated = target > 0 ? Math.round(target * (0.15 + Math.random() * 0.35)) : 0;
+        const progressPct = target > 0 ? Math.round((simulated / target) * 100) : 0;
+        const targetDate = goal.targetDate ? String(goal.targetDate) : null;
+        const daysRemaining = targetDate
+          ? Math.max(0, Math.ceil((new Date(targetDate).getTime() - Date.now()) / 86400000))
+          : null;
+        return {
+          card_type: 'goal_progress',
+          title: `${goal.title} — 目标进度`,
+          data: {
+            goal_id: goal.id,
+            title: goal.title,
+            target_amount: target,
+            current_amount: simulated,
+            progress_pct: progressPct,
+            target_date: targetDate,
+            days_remaining: daysRemaining,
+            status: goal.status,
+            is_simulated: true,
+          },
+        };
+      }
+
+      case 'report-list': {
+        const reports = await container.reportRepo.findByUserId(userId, 10, 0);
+        if (reports.length === 0) return null;
+        const typeLabels: Record<string, string> = { daily: '日报', weekly: '周报', monthly: '月报', strategy_review: '策略回顾' };
+        const reportItems = reports.map((r: Record<string, unknown>) => {
+          let overallScore: number | null = null;
+          if (r.content) {
+            try { overallScore = Number(JSON.parse(String(r.content)).metrics?.overall_score ?? null); } catch { /* ignore */ }
+          }
+          return {
+            id: String(r.id),
+            report_type: String(r.reportType),
+            type_label: typeLabels[String(r.reportType)] ?? String(r.reportType),
+            period: `${r.periodStart} ~ ${r.periodEnd}`,
+            overall_score: overallScore,
+            status: String(r.status),
+            created_at: String(r.createdAt),
+          };
+        });
+        return {
+          card_type: 'report_list',
+          title: '最近报告',
+          data: { reports: reportItems, total: reports.length },
+        };
+      }
+
+      default:
+        return null;
+    }
+  } catch (err) {
+    console.warn('[stream-bridge] buildQueryIntentCard failed for', intent, ':', err instanceof Error ? err.message : err);
+    return null;
+  }
 }
 
 /**

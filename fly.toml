@@ -1,0 +1,67 @@
+# IntelliInvest API — Fly.io deployment configuration
+# First-time: fly launch --no-deploy
+# Deploy: fly deploy
+# Logs: fly logs
+# SSH: fly ssh console
+
+app = "intellinvest-api"
+primary_region = "sin"
+
+[build]
+  dockerfile = "Dockerfile"
+
+[http_service]
+  internal_port = 3001
+  force_https = true
+  auto_stop_machines = "suspend"
+  auto_start_machines = true
+  min_machines_running = 1
+
+  [http_service.concurrency]
+    type = "requests"
+    hard_limit = 250
+    soft_limit = 200
+
+[checks]
+  [checks.health]
+    port = 3001
+    type = "http"
+    interval = "30s"
+    timeout = "5s"
+    grace_period = "10s"
+    method = "GET"
+    path = "/v3/health"
+
+[env]
+  NODE_ENV = "production"
+  DB_DRIVER = "pg"
+  PORT = "3001"
+  SERVICE_NAME = "intellinvest-api"
+  LOG_LEVEL = "info"
+  AI_PROVIDER = "openai"
+  MARKET_DATA_PROVIDER = "live"
+  SESSION_STORE_DRIVER = "memory"
+  STREAM_BUS_DRIVER = "memory"
+  FF_STREAMING_ENABLED = "true"
+  FF_TWO_PHASE_CARDS = "true"
+  HSM_V2_ENABLED = "true"
+
+# Secrets (set via: fly secrets set KEY=VALUE)
+# Required:
+#   DATABASE_URL          — Neon PostgreSQL connection string
+#   JWT_SECRET            — JWT signing secret
+#   ANTHROPIC_API_KEY     — Anthropic Claude API key
+#   OPENAI_API_KEY        — OpenAI API key
+#   FINNHUB_API_KEY       — Finnhub market data
+#   TWELVE_DATA_API_KEY   — Twelve Data market data
+#   FMP_API_KEY           — Financial Modeling Prep
+#   ALPACA_API_KEY        — Alpaca broker (paper trading)
+#   ALPACA_SECRET_KEY     — Alpaca broker secret
+#
+# Optional:
+#   REDIS_URL             — Redis for shared state (defaults to memory)
+#   OTEL_EXPORTER_ENDPOINT — OpenTelemetry collector
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "512mb"

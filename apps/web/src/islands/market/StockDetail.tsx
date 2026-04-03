@@ -4,7 +4,8 @@ import { getApiBaseUrl } from '../../lib/api-client';
 const API = () => `${getApiBaseUrl()}/v3/market`;
 
 interface Quote { symbol: string; price: string; change: string; changePct: string; volume: number; marketCap?: string; peRatio?: string; dayHigh?: string; dayLow?: string; open?: string; previousClose?: string }
-interface Indicator { sma_20?: number; sma_50?: number; sma_200?: number; rsi_14?: number; macd?: { value: number; signal: number; histogram: number } }
+interface Indicator { sma_20?: number; sma_50?: number; sma_200?: number; rsi_14?: number; macd?: { value: number | string; signal: number | string; histogram: number | string } }
+function safeFixed(v: unknown, digits = 2): string { if (typeof v === 'number' && Number.isFinite(v)) return v.toFixed(digits); const n = Number(v); if (Number.isFinite(n)) return n.toFixed(digits); return String(v ?? '—'); }
 interface News { id: string; title: string; summary: string; sourceName: string; publishedAt: string; sentiment: string; symbols: string[] }
 
 function normalizeQuote(q: any): Quote {
@@ -123,7 +124,7 @@ export default function StockDetail() {
             <div className="space-y-2 text-xs">
               {[['SMA 20', indicators.sma_20], ['SMA 50', indicators.sma_50], ['SMA 200', indicators.sma_200]].map(([l, v]) => (
                 <div key={l as string} className="flex justify-between px-2.5 py-2 rounded-lg bg-[var(--color-surface-inset)]">
-                  <span className="text-[var(--color-text-muted)]">{l}</span><span className="font-bold text-[var(--color-heading)] tabular-nums">{(v as number)?.toFixed(2) ?? '—'}</span>
+                  <span className="text-[var(--color-text-muted)]">{l}</span><span className="font-bold text-[var(--color-heading)] tabular-nums">{safeFixed(v, 2)}</span>
                 </div>
               ))}
               {rsi != null && (
@@ -135,13 +136,13 @@ export default function StockDetail() {
                   <div className="relative w-full h-1.5 rounded-full bg-gradient-to-r from-[var(--color-danger)] via-[var(--color-warning)] to-[var(--color-accent)]">
                     <div className="absolute top-[-2px] w-0.5 h-2.5 bg-[var(--color-heading)] rounded-full" style={{ left: `${rsi}%` }} />
                   </div>
-                  <div className="text-center mt-1 font-bold text-[var(--color-heading)] tabular-nums">{rsi.toFixed(1)}</div>
+                  <div className="text-center mt-1 font-bold text-[var(--color-heading)] tabular-nums">{safeFixed(rsi, 1)}</div>
                 </div>
               )}
               {indicators.macd && (
                 <div className="flex justify-between px-2.5 py-2 rounded-lg bg-[var(--color-surface-inset)]">
                   <span className="text-[var(--color-text-muted)]">MACD</span>
-                  <span className="font-bold tabular-nums" style={{ color: indicators.macd.histogram > 0 ? 'var(--color-accent)' : 'var(--color-danger)' }}>{indicators.macd.value.toFixed(2)} / {indicators.macd.signal.toFixed(2)}</span>
+                  <span className="font-bold tabular-nums" style={{ color: Number(indicators.macd.histogram) > 0 ? 'var(--color-accent)' : 'var(--color-danger)' }}>{safeFixed(indicators.macd.value)} / {safeFixed(indicators.macd.signal)}</span>
                 </div>
               )}
             </div>

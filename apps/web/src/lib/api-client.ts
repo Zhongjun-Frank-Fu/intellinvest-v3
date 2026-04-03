@@ -490,7 +490,7 @@ export const api = {
     linkStrategy: (id: string, strategyId: string) =>
       request<{ portfolio: Portfolio }>(`/portfolios/${id}/link-strategy`, { method: 'POST', body: JSON.stringify({ strategy_id: strategyId }) }),
     unlinkStrategy: (id: string) =>
-      request<{ portfolio: Portfolio }>(`/portfolios/${id}/unlink-strategy`, { method: 'POST' }),
+      request<{ portfolio: Portfolio }>(`/portfolios/${id}/link-strategy`, { method: 'DELETE' }),
   },
 
   execution: {

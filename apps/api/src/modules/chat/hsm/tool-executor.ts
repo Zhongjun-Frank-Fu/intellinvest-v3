@@ -10,15 +10,17 @@
  *   - Compensation on failure (rollback side effects)
  *   - Progress reporting via callback (for SSE state events)
  *
+ * P02-S5-T03: ToolHandlerRegistry class + backward-compatible module-level API.
+ *
  * Principle: "Tool calls must enter explicit wait state."
  */
 
-import type { Container } from '../../../container.js';
 import type { FastifyRequest } from 'fastify';
 import { createToolCall, isToolTimedOut, type ToolCallState } from './core-states.js';
 import { toolResult, type SemanticEvent } from './events.js';
+import type { IToolExecutionBackend } from './tool-execution-backend.js';
 
-// ─── Tool Registry ───────────────────────────────────────────────────────────
+// ─── Tool Handler Registry ──────────────────────────────────────────────────
 
 export type ToolHandler = (
   input: Record<string, unknown>,
@@ -28,7 +30,7 @@ export type ToolHandler = (
 export interface ToolContext {
   userId: string;
   traceId: string;
-  container: Container;
+  toolBackend: IToolExecutionBackend;
   request: FastifyRequest;
 }
 
@@ -46,25 +48,49 @@ export type ProgressCallback = (event: {
   data?: Record<string, unknown>;
 }) => void;
 
-const toolHandlers = new Map<string, ToolHandler>();
+export class ToolHandlerRegistry {
+  private handlers = new Map<string, ToolHandler>();
 
-/**
- * Register a tool handler.
- * Tool names map to specific backend operations (strategy generation, report, etc.)
- */
+  register(name: string, handler: ToolHandler): void {
+    this.handlers.set(name, handler);
+  }
+
+  get(name: string): ToolHandler | undefined {
+    return this.handlers.get(name);
+  }
+
+  has(name: string): boolean {
+    return this.handlers.has(name);
+  }
+
+  clear(): void {
+    this.handlers.clear();
+  }
+}
+
+// ─── Default Singleton + Backward-Compatible API ─────────────────────────────
+
+export const defaultToolHandlerRegistry = new ToolHandlerRegistry();
+
+/** @deprecated Use ToolHandlerRegistry instance methods. */
 export function registerToolHandler(name: string, handler: ToolHandler): void {
-  toolHandlers.set(name, handler);
+  defaultToolHandlerRegistry.register(name, handler);
+}
+
+/** @deprecated Use ToolHandlerRegistry instance methods. */
+export function hasToolHandler(name: string): boolean {
+  return defaultToolHandlerRegistry.has(name);
 }
 
 // ─── Built-in Tool Handlers ──────────────────────────────────────────────────
 
 registerToolHandler('strategy.generate', async (input, ctx) => {
   try {
-    const result = await ctx.container.orchestrator!.execute({
-      use_case: 'strategy.generate',
-      input,
-      user_id: ctx.userId,
-      trace_id: ctx.traceId,
+    const result = await ctx.toolBackend.execute({
+      useCase: 'strategy.generate',
+      payload: input,
+      userId: ctx.userId,
+      traceId: ctx.traceId,
     });
     return { success: true, data: result.output as Record<string, unknown> };
   } catch (err) {
@@ -74,11 +100,11 @@ registerToolHandler('strategy.generate', async (input, ctx) => {
 
 registerToolHandler('report.generate', async (input, ctx) => {
   try {
-    const result = await ctx.container.orchestrator!.execute({
-      use_case: 'report.generate',
-      input,
-      user_id: ctx.userId,
-      trace_id: ctx.traceId,
+    const result = await ctx.toolBackend.execute({
+      useCase: 'report.generate',
+      payload: input,
+      userId: ctx.userId,
+      traceId: ctx.traceId,
     });
     return { success: true, data: result.output as Record<string, unknown> };
   } catch (err) {
@@ -104,6 +130,8 @@ export interface ExecuteToolOptions {
   timeoutMs?: number;
   /** Progress callback for SSE events */
   onProgress?: ProgressCallback;
+  /** Optional custom registry (defaults to module singleton) */
+  registry?: ToolHandlerRegistry;
 }
 
 export interface ExecuteToolResult {
@@ -129,9 +157,10 @@ export async function executeTool(options: ExecuteToolOptions): Promise<ExecuteT
     maxRetries = 2,
     timeoutMs = 30_000,
     onProgress,
+    registry = defaultToolHandlerRegistry,
   } = options;
 
-  const handler = toolHandlers.get(toolName);
+  const handler = registry.get(toolName);
   if (!handler) {
     const state = createToolCall(toolName, `req-${Date.now()}`, timeoutMs, maxRetries);
     state.status = 'error';
@@ -244,9 +273,4 @@ export function getToolForFlow(flowId: string): string | null {
     'portfolio-operation': 'market.fetch',
   };
   return FLOW_TOOL_MAP[flowId] ?? null;
-}
-
-/** Check if a tool handler exists */
-export function hasToolHandler(name: string): boolean {
-  return toolHandlers.has(name);
 }

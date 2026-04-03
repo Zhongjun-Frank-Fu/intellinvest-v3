@@ -80,7 +80,9 @@ const TASK_CREATE_FIELDS: FormFieldDef[] = [
 ];
 
 export function TaskCreateFormCard({ data, title, subtitle }: Props) {
-  const prefilled = (data.prefilled ?? {}) as Record<string, unknown>;
+  // Unified: read 'collected' (new backend key), with fallback to legacy 'prefilled' / 'prefill'
+  const prefilled = (data.collected ?? data.prefilled ?? data.prefill ?? {}) as Record<string, unknown>;
+  const confidence = typeof data.confidence === 'number' ? data.confidence : 0;
   const strategyId = data.strategy_id ? String(data.strategy_id) : undefined;
 
   return (
@@ -94,6 +96,7 @@ export function TaskCreateFormCard({ data, title, subtitle }: Props) {
       initialValues={prefilled}
       submitLabel="Create Task"
       submitIcon="add_circle"
+      progress={confidence}
       meta={{ _setup_type: 'task', ...(strategyId ? { strategy_id: strategyId } : {}) }}
     />
   );

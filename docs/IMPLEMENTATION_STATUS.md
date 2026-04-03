@@ -3,7 +3,7 @@
 | 字段 | 值 |
 |------|------|
 | 状态 | Active |
-| 审计日期 | 2026-03-26 |
+| 审计日期 | 2026-03-30 |
 | 整体完成度 | ~98% |
 
 ---
@@ -114,7 +114,8 @@
 | Sprint | 任务 | 预估 |
 |--------|------|------|
 | S8 | CI pipeline 端到端验证 | 0.5d |
-| S8 | wrangler.toml 验证 + dry-run | 0.5d |
+| S8 | ~~wrangler.toml 验证 + dry-run~~ | ~~0.5d~~ | ✅ wrangler.toml (Pages) + fly.toml + deploy.yml 已就位 |
+| S8 | 部署计划文档 | — | ✅ docs/DEPLOYMENT_PLAN.md — 混合架构 (CF Pages + Fly.io + Neon) |
 | S9 | Playwright E2E（注册→策略→任务→完成） | 2d |
 | S9 | packages/testing 工厂 + fixtures | 1d |
 | S10 | autocannon benchmark p95 | 0.5d |

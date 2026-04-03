@@ -1,8 +1,11 @@
 /**
  * Flow Registration — Registers all flows at module startup.
+ *
+ * P02-S5-T03: Accepts optional FlowRegistry for DI.
+ * Falls back to defaultFlowRegistry for backward compatibility.
  */
 
-import { registerFlow } from '../flow-registry.js';
+import { type FlowRegistry, registerFlow, defaultFlowRegistry } from '../flow-registry.js';
 import { greetingFlow } from './greeting.flow.js';
 import { strategyGenerationFlow } from './strategy-generation.flow.js';
 import {
@@ -19,19 +22,20 @@ import { portfolioOperationFlow } from './portfolio-operation.flow.js';
 
 /**
  * Register all HSM flows.
- * Must be called once at module startup (e.g., in chatRoutes initialization).
+ * @param registry - Optional FlowRegistry instance (defaults to module-level singleton).
  */
-export function registerAllFlows(): void {
-  registerFlow(greetingFlow);
-  registerFlow(strategyGenerationFlow);
-  registerFlow(stockAnalysisFlow);
-  registerFlow(marketAnalysisFlow);
-  registerFlow(riskAnalysisFlow);
-  registerFlow(educationFlow);
-  registerFlow(chartFlow);
+export function registerAllFlows(registry?: FlowRegistry): void {
+  const r = registry ?? defaultFlowRegistry;
+  r.register(greetingFlow);
+  r.register(strategyGenerationFlow);
+  r.register(stockAnalysisFlow);
+  r.register(marketAnalysisFlow);
+  r.register(riskAnalysisFlow);
+  r.register(educationFlow);
+  r.register(chartFlow);
 
-  registerFlow(goalManagementFlow);
-  registerFlow(taskManagementFlow);
-  registerFlow(reportGenerationFlow);
-  registerFlow(portfolioOperationFlow);
+  r.register(goalManagementFlow);
+  r.register(taskManagementFlow);
+  r.register(reportGenerationFlow);
+  r.register(portfolioOperationFlow);
 }

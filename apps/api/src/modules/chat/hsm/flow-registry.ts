@@ -1,55 +1,98 @@
 /**
  * Flow Registry — Central registry for all HSM flow definitions.
  *
- * Flows are registered at module startup. The session router looks up
- * flows by intent key to determine which flow to activate.
+ * P02-S5-T03: Refactored from module-level Maps to DI-injectable class.
+ * Backward-compatible module-level functions delegate to defaultFlowRegistry.
  */
 
 import type { FlowDefinition } from './types.js';
 
-const flows = new Map<string, FlowDefinition>();
-const intentIndex = new Map<string, string>(); // intent → flowId
+// ─── Registry Class ──────────────────────────────────────────────────────────
 
-/**
- * Register a flow definition.
- * Builds an intent→flow index for fast lookup.
- */
-export function registerFlow(flow: FlowDefinition): void {
-  if (flows.has(flow.id)) {
-    throw new Error(`[hsm] Duplicate flow ID: ${flow.id}`);
-  }
-  flows.set(flow.id, flow);
-  for (const intent of flow.intents) {
-    if (intentIndex.has(intent)) {
-      throw new Error(`[hsm] Intent "${intent}" already mapped to flow "${intentIndex.get(intent)}", cannot map to "${flow.id}"`);
+export class FlowRegistry {
+  private flows = new Map<string, FlowDefinition>();
+  private intentIndex = new Map<string, string>(); // intent → flowId
+
+  /**
+   * Register a flow definition.
+   * Builds an intent→flow index for fast lookup.
+   */
+  register(flow: FlowDefinition): void {
+    if (this.flows.has(flow.id)) {
+      throw new Error(`[hsm] Duplicate flow ID: ${flow.id}`);
     }
-    intentIndex.set(intent, flow.id);
+    this.flows.set(flow.id, flow);
+    for (const intent of flow.intents) {
+      if (this.intentIndex.has(intent)) {
+        throw new Error(`[hsm] Intent "${intent}" already mapped to flow "${this.intentIndex.get(intent)}", cannot map to "${flow.id}"`);
+      }
+      this.intentIndex.set(intent, flow.id);
+    }
+  }
+
+  /** Look up a flow by its ID. */
+  getById(flowId: string): FlowDefinition | undefined {
+    return this.flows.get(flowId);
+  }
+
+  /** Look up a flow by intent key. */
+  getByIntent(intent: string): FlowDefinition | undefined {
+    const flowId = this.intentIndex.get(intent);
+    return flowId ? this.flows.get(flowId) : undefined;
+  }
+
+  /** Get all registered flow IDs. */
+  getAllIds(): string[] {
+    return Array.from(this.flows.keys());
+  }
+
+  /** Get all registered flows. */
+  get all(): FlowDefinition[] {
+    return Array.from(this.flows.values());
+  }
+
+  /** Get all registered intent→flow mappings (for debugging). */
+  getIntentIndex(): ReadonlyMap<string, string> {
+    return this.intentIndex;
+  }
+
+  /** Clear all registrations (for testing). */
+  clear(): void {
+    this.flows.clear();
+    this.intentIndex.clear();
   }
 }
 
-/** Look up a flow by its ID. */
+// ─── Default Singleton + Backward-Compatible Module-Level API ────────────────
+
+export const defaultFlowRegistry = new FlowRegistry();
+
+/** @deprecated Use FlowRegistry instance methods. Delegates to defaultFlowRegistry. */
+export function registerFlow(flow: FlowDefinition): void {
+  defaultFlowRegistry.register(flow);
+}
+
+/** @deprecated Use FlowRegistry instance methods. Delegates to defaultFlowRegistry. */
 export function getFlow(flowId: string): FlowDefinition | undefined {
-  return flows.get(flowId);
+  return defaultFlowRegistry.getById(flowId);
 }
 
-/** Look up a flow by intent key. */
+/** @deprecated Use FlowRegistry instance methods. Delegates to defaultFlowRegistry. */
 export function getFlowByIntent(intent: string): FlowDefinition | undefined {
-  const flowId = intentIndex.get(intent);
-  return flowId ? flows.get(flowId) : undefined;
+  return defaultFlowRegistry.getByIntent(intent);
 }
 
-/** Get all registered flow IDs. */
+/** @deprecated Use FlowRegistry instance methods. Delegates to defaultFlowRegistry. */
 export function getAllFlowIds(): string[] {
-  return Array.from(flows.keys());
+  return defaultFlowRegistry.getAllIds();
 }
 
-/** Get all registered intent→flow mappings (for debugging). */
+/** @deprecated Use FlowRegistry instance methods. Delegates to defaultFlowRegistry. */
 export function getIntentIndex(): ReadonlyMap<string, string> {
-  return intentIndex;
+  return defaultFlowRegistry.getIntentIndex();
 }
 
-/** Clear all registrations (for testing). */
+/** @deprecated Use FlowRegistry instance methods. Delegates to defaultFlowRegistry. */
 export function clearRegistry(): void {
-  flows.clear();
-  intentIndex.clear();
+  defaultFlowRegistry.clear();
 }

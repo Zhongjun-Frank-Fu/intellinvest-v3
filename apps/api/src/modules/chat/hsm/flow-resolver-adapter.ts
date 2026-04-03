@@ -1,13 +1,13 @@
 /**
- * FlowResolver Adapter — Bridges the existing FlowRegistry to the TransitionEngine.
+ * FlowResolver Adapter — Bridges FlowRegistry to TransitionEngine's IFlowResolver.
  *
- * The TransitionEngine requires a FlowResolver interface for flow lookups.
- * This adapter implements that interface using the existing flow-registry.ts functions.
+ * P02-S5-T04: Now accepts FlowRegistry via constructor for DI.
+ * Falls back to defaultFlowRegistry for backward compatibility.
  */
 
-import type { FlowResolver } from './transition-engine.js';
+import type { IFlowResolver } from './flow-resolver.js';
 import type { FlowDefinition } from './types.js';
-import { getFlow, getFlowByIntent } from './flow-registry.js';
+import { type FlowRegistry, defaultFlowRegistry } from './flow-registry.js';
 import { PAGE } from './types.js';
 
 /**
@@ -21,13 +21,19 @@ const MULTI_STEP_FLOWS = new Set([
   'task-management',
 ]);
 
-export class FlowResolverAdapter implements FlowResolver {
+export class FlowResolverAdapter implements IFlowResolver {
+  private registry: FlowRegistry;
+
+  constructor(registry?: FlowRegistry) {
+    this.registry = registry ?? defaultFlowRegistry;
+  }
+
   findByIntent(intent: string): FlowDefinition | null {
-    return getFlowByIntent(intent) ?? null;
+    return this.registry.getByIntent(intent) ?? null;
   }
 
   getFlow(flowId: string): FlowDefinition | null {
-    return getFlow(flowId) ?? null;
+    return this.registry.getById(flowId) ?? null;
   }
 
   flowRequiresParams(flowId: string): boolean {
@@ -35,13 +41,13 @@ export class FlowResolverAdapter implements FlowResolver {
     if (MULTI_STEP_FLOWS.has(flowId)) return true;
 
     // Fallback: check if the flow has a COLLECTING page
-    const flow = getFlow(flowId);
+    const flow = this.registry.getById(flowId);
     if (!flow) return false;
     return flow.pages[PAGE.COLLECTING] !== undefined;
   }
 
   getMissingParams(flowId: string, pageId: string, currentParams: Record<string, unknown>): string[] {
-    const flow = getFlow(flowId);
+    const flow = this.registry.getById(flowId);
     if (!flow) return [];
 
     const page = flow.pages[pageId];
@@ -53,5 +59,5 @@ export class FlowResolverAdapter implements FlowResolver {
   }
 }
 
-/** Singleton instance */
+/** Singleton instance (uses defaultFlowRegistry) */
 export const flowResolver = new FlowResolverAdapter();

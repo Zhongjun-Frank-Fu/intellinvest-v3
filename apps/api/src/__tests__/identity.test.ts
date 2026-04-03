@@ -293,4 +293,167 @@ describe('Identity module', () => {
       expect(body.meta.timestamp).toBeDefined();
     });
   });
+
+  // ─── Password Change ────────────────────────────────────
+
+  describe('Identity — Password Change', () => {
+    let pwToken: string;
+    const pwEmail = 'pwchange@example.com';
+    const originalPassword = 'securepass123';
+    const newPassword = 'newsecurepass456';
+
+    beforeAll(async () => {
+      ({ token: pwToken } = await registerAndLogin(app, pwEmail, originalPassword));
+    });
+
+    it('POST /v3/identity/password/change with correct current password → 200', async () => {
+      const res = await app.inject({
+        method: 'POST',
+        url: '/v3/identity/password/change',
+        headers: { authorization: `Bearer ${pwToken}` },
+        payload: { current_password: originalPassword, new_password: newPassword },
+      });
+      expect(res.statusCode).toBe(200);
+      expect(res.json().success).toBe(true);
+      expect(res.json().data.message).toBeDefined();
+    });
+
+    it('POST /v3/identity/password/change with wrong current password → 400', async () => {
+      // Re-register to get a fresh token (previous password was changed)
+      const { token: freshToken } = await registerAndLogin(app, 'pwwrong@example.com');
+      const res = await app.inject({
+        method: 'POST',
+        url: '/v3/identity/password/change',
+        headers: { authorization: `Bearer ${freshToken}` },
+        payload: { current_password: 'totallyWrongPassword', new_password: 'doesntmatter123' },
+      });
+      expect(res.statusCode).toBe(400);
+      expect(res.json().success).toBe(false);
+      expect(res.json().error.code).toBe('INVALID_PASSWORD');
+    });
+
+    it('POST /v3/identity/password/change without auth → 401', async () => {
+      const res = await app.inject({
+        method: 'POST',
+        url: '/v3/identity/password/change',
+        payload: { current_password: 'x', new_password: 'y12345678' },
+      });
+      expect(res.statusCode).toBe(401);
+    });
+
+    it('new password works on next login', async () => {
+      // The first user changed password from originalPassword to newPassword
+      const res = await app.inject({
+        method: 'POST',
+        url: '/v3/identity/login',
+        payload: { email: pwEmail, password: newPassword },
+      });
+      expect(res.statusCode).toBe(200);
+      expect(res.json().data.token).toBeDefined();
+    });
+  });
+
+  // ─── Settings ────────────────────────────────────────────
+
+  describe('Identity — Settings', () => {
+    let settingsToken: string;
+
+    beforeAll(async () => {
+      ({ token: settingsToken } = await registerAndLogin(app, 'settings@example.com'));
+    });
+
+    it('GET /v3/identity/settings → 200 with settings object', async () => {
+      const res = await app.inject({
+        method: 'GET',
+        url: '/v3/identity/settings',
+        headers: { authorization: `Bearer ${settingsToken}` },
+      });
+      expect(res.statusCode).toBe(200);
+      expect(res.json().success).toBe(true);
+      expect(res.json().data.settings).toBeDefined();
+    });
+
+    it('PATCH /v3/identity/settings with valid data → 200', async () => {
+      const res = await app.inject({
+        method: 'PATCH',
+        url: '/v3/identity/settings',
+        headers: { authorization: `Bearer ${settingsToken}` },
+        payload: { theme: 'dark', language: 'zh', currency: 'CNY' },
+      });
+      expect(res.statusCode).toBe(200);
+      expect(res.json().success).toBe(true);
+      expect(res.json().data.settings).toBeDefined();
+    });
+
+    it('PATCH /v3/identity/settings with invalid theme → 400', async () => {
+      const res = await app.inject({
+        method: 'PATCH',
+        url: '/v3/identity/settings',
+        headers: { authorization: `Bearer ${settingsToken}` },
+        payload: { theme: 'neon' },
+      });
+      expect(res.statusCode).toBe(400);
+    });
+
+    it('GET /v3/identity/settings without auth → 401', async () => {
+      const res = await app.inject({
+        method: 'GET',
+        url: '/v3/identity/settings',
+      });
+      expect(res.statusCode).toBe(401);
+    });
+  });
+
+  // ─── Session & Account ──────────────────────────────────
+
+  describe('Identity — Session', () => {
+    it('POST /v3/identity/logout → clears session', async () => {
+      const { token: logoutToken } = await registerAndLogin(app, 'logout@example.com');
+      const res = await app.inject({
+        method: 'POST',
+        url: '/v3/identity/logout',
+        headers: { authorization: `Bearer ${logoutToken}` },
+      });
+      expect(res.statusCode).toBe(200);
+      expect(res.json().data.message).toBe('Logged out successfully');
+    });
+
+    it('PATCH /v3/identity/me with display_name → updated', async () => {
+      const { token: nameToken } = await registerAndLogin(app, 'rename-session@example.com');
+      const res = await app.inject({
+        method: 'PATCH',
+        url: '/v3/identity/me',
+        headers: { authorization: `Bearer ${nameToken}` },
+        payload: { display_name: 'Session User Renamed' },
+      });
+      expect(res.statusCode).toBe(200);
+      expect(res.json().data.user.displayName).toBe('Session User Renamed');
+    });
+
+    it('DELETE /v3/identity/me → account deletion started', async () => {
+      const { token: deleteToken } = await registerAndLogin(app, 'delete-me@example.com');
+      const res = await app.inject({
+        method: 'DELETE',
+        url: '/v3/identity/me',
+        headers: { authorization: `Bearer ${deleteToken}` },
+      });
+      expect(res.statusCode).toBe(200);
+      expect(res.json().data.message).toContain('deletion');
+      expect(res.json().data.deletion_date).toBeDefined();
+    });
+
+    it('POST /v3/identity/export → returns export data', async () => {
+      const { token: exportToken } = await registerAndLogin(app, 'export@example.com');
+      const res = await app.inject({
+        method: 'POST',
+        url: '/v3/identity/export',
+        headers: { authorization: `Bearer ${exportToken}` },
+      });
+      expect(res.statusCode).toBe(200);
+      expect(res.json().data.export).toBeDefined();
+      expect(res.json().data.export.user).toBeDefined();
+      expect(res.json().data.export.settings).toBeDefined();
+      expect(res.json().data.export.exported_at).toBeDefined();
+    });
+  });
 });

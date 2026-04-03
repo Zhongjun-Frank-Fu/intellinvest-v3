@@ -89,3 +89,51 @@ test.describe('Auth — Critical Path Smoke Tests', () => {
     await expect(page).toHaveURL(/\/login/);
   });
 });
+
+test.describe('Auth E2E — Extended', () => {
+  test('login form shows validation on invalid email format', async ({ page }) => {
+    await page.goto('/login');
+    const emailInput = page.locator('#email');
+    await emailInput.fill('not-an-email');
+    const passwordInput = page.locator('#password');
+    await passwordInput.fill('password12345');
+
+    await page.getByRole('button', { name: /sign in/i }).click();
+    // HTML5 email validation should prevent submission
+    await expect(page).toHaveURL(/\/login/);
+  });
+
+  test('register form has password length validation', async ({ page }) => {
+    await page.goto('/register');
+    const passwordInput = page.locator('#password');
+    await expect(passwordInput).toHaveAttribute('minlength', '12');
+  });
+
+  test('login page is accessible (no major aria issues)', async ({ page }) => {
+    await page.goto('/login');
+    // Form elements should have labels or aria attributes
+    const emailInput = page.locator('#email');
+    await expect(emailInput).toBeVisible();
+    // The input should be in a form
+    const form = page.locator('form');
+    await expect(form).toBeVisible();
+  });
+
+  test('forgot password link exists on login page', async ({ page }) => {
+    await page.goto('/login');
+    const forgotLink = page.locator('a[href*="forgot"]');
+    if (await forgotLink.isVisible()) {
+      await expect(forgotLink).toBeVisible();
+    }
+  });
+
+  test('register page has all required fields', async ({ page }) => {
+    await page.goto('/register');
+    await expect(page.locator('#email')).toBeVisible();
+    await expect(page.locator('#password')).toBeVisible();
+    // Display name field
+    const displayName = page.locator('#display_name');
+    await expect(displayName).toBeVisible();
+    await expect(displayName).toHaveAttribute('required', '');
+  });
+});

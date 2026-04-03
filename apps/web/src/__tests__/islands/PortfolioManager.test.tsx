@@ -132,3 +132,82 @@ describe('PortfolioManager', () => {
     expect(screen.getByText('Retry')).toBeInTheDocument();
   });
 });
+
+describe('PortfolioManager — Extended', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    const storage: Record<string, string> = {};
+    vi.stubGlobal('localStorage', {
+      getItem: vi.fn((key: string) => storage[key] ?? null),
+      setItem: vi.fn((key: string, value: string) => { storage[key] = value; }),
+      removeItem: vi.fn((key: string) => { delete storage[key]; }),
+    });
+  });
+
+  it('renders in demo mode', () => {
+    expect(() => render(<PortfolioManager demo />)).not.toThrow();
+  });
+
+  it('shows empty state when API returns empty list', async () => {
+    mockedApi.portfolio.list.mockResolvedValue({
+      items: [], total: 0, page: 1, pageSize: 10, hasNext: false,
+    });
+
+    render(<PortfolioManager />);
+
+    await waitFor(() => {
+      expect(screen.getByText(/No portfolios/i)).toBeInTheDocument();
+    });
+  });
+
+  it('calls portfolio.list on mount', async () => {
+    mockedApi.portfolio.list.mockResolvedValue({
+      items: [], total: 0, page: 1, pageSize: 10, hasNext: false,
+    });
+
+    render(<PortfolioManager />);
+
+    await waitFor(() => {
+      expect(mockedApi.portfolio.list).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  it('renders portfolio with positions', async () => {
+    mockedApi.portfolio.list.mockResolvedValue({
+      items: [{
+        id: 'port-1', name: 'Tech Portfolio', portfolio_type: 'paper',
+        base_currency: 'USD', initial_cash: '50000', status: 'active',
+        linked_strategy_id: null, linked_goal_id: null,
+        created_at: '2026-01-01T00:00:00Z', updated_at: '2026-03-20T00:00:00Z',
+      }] as any[],
+      total: 1, page: 1, pageSize: 10, hasNext: false,
+    });
+
+    mockedApi.portfolio.positions.mockResolvedValue({
+      positions: [
+        { id: 'pos-1', portfolio_id: 'port-1', symbol: 'AAPL', asset_type: 'stock',
+          quantity: '10', cost_basis: '1500', current_price: '180', market_value: '1800',
+          unrealized_pnl: '300' },
+        { id: 'pos-2', portfolio_id: 'port-1', symbol: 'CASH', asset_type: 'cash',
+          quantity: '48500', cost_basis: '48500', current_price: null, market_value: null,
+          unrealized_pnl: null },
+      ],
+    } as any);
+
+    render(<PortfolioManager />);
+
+    await waitFor(() => {
+      expect(screen.getByText('Tech Portfolio')).toBeInTheDocument();
+    });
+  });
+
+  it('handles network timeout gracefully', async () => {
+    mockedApi.portfolio.list.mockRejectedValue(new Error('timeout'));
+
+    render(<PortfolioManager />);
+
+    await waitFor(() => {
+      expect(screen.getByText(/timeout/i)).toBeInTheDocument();
+    });
+  });
+});

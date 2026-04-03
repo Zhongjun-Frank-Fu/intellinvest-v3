@@ -8,6 +8,7 @@ import React, { useReducer, useRef, useEffect, useCallback, useMemo } from 'reac
 import { api, ApiError } from '../lib/api-client';
 import { cardDataStore, generateCardId } from '../lib/card-data-store';
 import { CardRenderer } from './cards/CardRenderer.js';
+import { CardSkeleton } from './cards/CardSkeleton.js';
 import { MarkdownRenderer } from './cards/MarkdownRenderer.js';
 import { SuggestedActions } from './cards/SuggestedActions.js';
 import type { SuggestedAction } from './cards/SuggestedActions.js';
@@ -23,6 +24,7 @@ import type { CardData } from '@intellinvest/contracts';
 import { StreamNormalizer } from '../lib/stream-normalizer';
 import { useChatStateMachine } from '../lib/chat-state-machine';
 import { cardStateBridge } from '../lib/card-state-bridge';
+import { applyPatch } from '../lib/card-patch';
 
 // ─── Types ──────────────────────────────────────────────────────────────────
 
@@ -67,6 +69,24 @@ interface ChatState {
   loadingConvId: string | null;
   /** HSM server state for flow-aware streaming UI */
   serverState: { core_state?: string | null; active_flow?: string | null };
+  /** P02-S8-T11: Multi-card SSE — cards accumulated during streaming */
+  streamCards: Array<Record<string, unknown>>;
+  /** P02-S8-T11: Whether all cards for this turn have been received */
+  streamCardsFinalized: boolean;
+  /** Two-phase cards: server card_id → entity with shell/loading/ready status */
+  cardEntities: Map<string, CardEntityState>;
+}
+
+/** Two-phase card entity state tracked during streaming */
+interface CardEntityState {
+  card_id: string;
+  card_type: string;
+  title: string;
+  subtitle?: string | null;
+  status: 'shell' | 'loading' | 'ready';
+  shell_data: Record<string, unknown>;
+  full_data: Record<string, unknown> | null;
+  expected_fields: string[];
 }
 
 type ChatAction =
@@ -87,7 +107,13 @@ type ChatAction =
   | { type: 'SYSTEM_ENTRY_DONE'; messages: ChatMessage[]; convId: string }
   | { type: 'SET_BANNER'; show: boolean }
   | { type: 'CLEAR_ERROR' }
-  | { type: 'SERVER_STATE_UPDATE'; serverState: { core_state?: string | null; active_flow?: string | null } };
+  | { type: 'SERVER_STATE_UPDATE'; serverState: { core_state?: string | null; active_flow?: string | null } }
+  | { type: 'STREAM_CARD_DIRECTIVE'; directive: 'append' | 'replace'; slot: number; card_type: string; data: Record<string, unknown> }
+  | { type: 'STREAM_CARDS_COMPLETE'; total: number }
+  | { type: 'STREAM_CARD_PATCH'; slot: number; patch: Record<string, unknown> }
+  | { type: 'CARD_SHELL'; entity: CardEntityState }
+  | { type: 'CARD_DATA'; card_id: string; data: Record<string, unknown>; data_source: string; title?: string; subtitle?: string }
+  | { type: 'CARD_UPDATE'; card_type: string; data: Record<string, unknown> };
 
 function chatReducer(state: ChatState, action: ChatAction): ChatState {
   switch (action.type) {
@@ -127,12 +153,17 @@ function chatReducer(state: ChatState, action: ChatAction): ChatState {
       };
 
     case 'STREAM_START':
-      return { ...state, streaming: true, streamText: '', serverState: {} };
+      return { ...state, streaming: true, streamText: '', serverState: {}, streamCards: [], streamCardsFinalized: false, cardEntities: new Map() };
 
     case 'STREAM_CHUNK':
       return { ...state, streamText: state.streamText + action.text };
 
-    case 'STREAM_DONE':
+    case 'STREAM_DONE': {
+      // Defense-in-depth: prevent duplicate assistant messages if stream.done fires twice
+      const lastMsg = state.messages[state.messages.length - 1];
+      if (lastMsg?.role === 'assistant' && lastMsg.text === action.assistantMsg.text) {
+        return { ...state, streaming: false, streamText: '', loading: false, convId: action.convId, followUps: action.followUps, serverState: {}, streamCards: [], streamCardsFinalized: false, cardEntities: new Map() };
+      }
       return {
         ...state,
         messages: [...state.messages, action.assistantMsg],
@@ -142,11 +173,15 @@ function chatReducer(state: ChatState, action: ChatAction): ChatState {
         convId: action.convId,
         followUps: action.followUps,
         serverState: {},
+        streamCards: [],
+        streamCardsFinalized: false,
+        cardEntities: new Map(),
       };
+    }
 
     case 'STREAM_CANCEL':
       // P3-1: streaming: false, but keep loading=true for fallback API call
-      return { ...state, streaming: false, streamText: '', loading: true, serverState: {} };
+      return { ...state, streaming: false, streamText: '', loading: true, serverState: {}, streamCards: [], streamCardsFinalized: false, cardEntities: new Map() };
 
     case 'LOAD_CONV_START':
       return { ...state, loadingConvId: action.convId, loading: true, messages: [] };
@@ -182,6 +217,9 @@ function chatReducer(state: ChatState, action: ChatAction): ChatState {
         error: null,
         loadingConvId: null,
         serverState: {},
+        streamCards: [],
+        streamCardsFinalized: false,
+        cardEntities: new Map(),
       };
 
     case 'SET_CONV_ID':
@@ -206,6 +244,83 @@ function chatReducer(state: ChatState, action: ChatAction): ChatState {
           active_flow: action.serverState.active_flow ?? state.serverState.active_flow,
         },
       };
+
+    case 'STREAM_CARD_DIRECTIVE': {
+      const cards = [...state.streamCards];
+      const cardEntry = { card_type: action.card_type, data: action.data };
+      if (action.directive === 'replace' && action.slot < cards.length) {
+        cards[action.slot] = cardEntry;
+      } else {
+        cards.push(cardEntry);
+      }
+      return { ...state, streamCards: cards, streamCardsFinalized: false };
+    }
+
+    case 'STREAM_CARDS_COMPLETE':
+      return { ...state, streamCardsFinalized: true };
+
+    case 'STREAM_CARD_PATCH': {
+      if (action.slot >= state.streamCards.length) return state;
+      const patched = [...state.streamCards];
+      patched[action.slot] = applyPatch(
+        patched[action.slot] as Record<string, unknown>,
+        action.patch,
+      );
+      return { ...state, streamCards: patched };
+    }
+
+    // ── Two-phase card entity events ──
+
+    case 'CARD_SHELL': {
+      const updated = new Map(state.cardEntities);
+      updated.set(action.entity.card_id, action.entity);
+      return { ...state, cardEntities: updated };
+    }
+
+    case 'CARD_DATA': {
+      const entity = state.cardEntities.get(action.card_id);
+      if (!entity) return state;
+      const updated = new Map(state.cardEntities);
+      updated.set(action.card_id, {
+        ...entity,
+        status: 'ready',
+        full_data: action.data,
+        // Prefer AI-generated title over CFC shell title
+        ...(action.title ? { title: action.title } : {}),
+        ...(action.subtitle ? { subtitle: action.subtitle } : {}),
+      });
+      return { ...state, cardEntities: updated };
+    }
+
+    case 'CARD_UPDATE': {
+      // Continuous form collection: update the most recent card of this type
+      // in the messages array with new CFC-collected data.
+      const msgs = [...state.messages];
+      for (let i = msgs.length - 1; i >= 0; i--) {
+        const msg = msgs[i] as any;
+        if (msg?.role === 'assistant' && msg._cards) {
+          const cards = [...msg._cards] as Array<Record<string, unknown>>;
+          for (let j = cards.length - 1; j >= 0; j--) {
+            if (cards[j]?.card_type === action.card_type) {
+              const existingData = (cards[j]!.data ?? {}) as Record<string, unknown>;
+              const existingCollected = (existingData.collected ?? {}) as Record<string, unknown>;
+              const newCollected = ((action.data?.collected as Record<string, unknown>) ?? {});
+              cards[j] = {
+                ...cards[j]!,
+                data: {
+                  ...existingData,
+                  ...action.data,
+                  collected: { ...existingCollected, ...newCollected },
+                },
+              };
+              msgs[i] = { ...msg, _cards: cards };
+              return { ...state, messages: msgs };
+            }
+          }
+        }
+      }
+      return state;
+    }
 
     case 'CLEAR_ERROR':
       return { ...state, error: null };
@@ -405,7 +520,7 @@ function AssistantMessage({ msg, apiReady, onSendMessage }: { msg: ChatMessage; 
     if (cardArray && cardArray.length > 0) {
       // Multi-card from stream.card events
       for (const card of cardArray) {
-        const id = generateCardId();
+        const id = generateCardId((card as any).card_id);
         const cd = card as unknown as CardData;
         cardDataStore.put(id, {
           card_type: (cd as any).card_type ?? 'unknown',
@@ -418,8 +533,8 @@ function AssistantMessage({ msg, apiReady, onSendMessage }: { msg: ChatMessage; 
         result.push({ cardData: cd, cardId: id });
       }
     } else if (msg.card_data) {
-      // Legacy single card
-      const id = generateCardId();
+      // Single card — prefer server card_id (two-phase) over client-generated
+      const id = generateCardId((msg.card_data as any).card_id);
       cardDataStore.put(id, {
         card_type: (msg.card_data as any).card_type,
         title: (msg.card_data as any).title ?? '',
@@ -662,6 +777,9 @@ function ChatPanel(props: ChatPanelProps) {
     error: null,
     loadingConvId: null,
     serverState: {},
+    streamCards: [],
+    streamCardsFinalized: false,
+    cardEntities: new Map(),
   });
 
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -669,11 +787,15 @@ function ChatPanel(props: ChatPanelProps) {
   const abortRef = useRef<AbortController | null>(null);
   const normalizerRef = useRef<StreamNormalizer | null>(null);
   const streamCardsRef = useRef<Array<Record<string, unknown>>>([]);
+  /** Two-phase card entities ref — synced from state to avoid stale closures in stream callbacks */
+  const cardEntitiesRef = useRef<Map<string, CardEntityState>>(new Map());
 
   const doSendRef = useRef<(text?: string, formData?: Record<string, unknown>) => void>(() => {});
   const apiReadyRef = useRef(false);
   /** Re-entry guard: prevents duplicate sends when useCallback recreates during state transitions */
   const sendingRef = useRef(false);
+  /** Tracks conversation_id received from stream session event (available before stream.done) */
+  const streamConvIdRef = useRef<string | null>(null);
   apiReadyRef.current = state.apiReady;
 
   const showWelcome = state.messages.length === 0 && !state.loading && !state.streaming;
@@ -952,6 +1074,7 @@ function ChatPanel(props: ChatPanelProps) {
     // ─── Primary path: SSE Streaming via StreamNormalizer ────────────────
     // Abort any previous normalizer (barge-in support)
     normalizerRef.current?.abort();
+    streamConvIdRef.current = null; // Reset for new stream
     console.log('[chat] Creating StreamNormalizer, apiReady:', state.apiReady);
     const normalizer = new StreamNormalizer((event) => {
       console.log('[chat] StreamNormalizer event:', event.type);
@@ -983,6 +1106,10 @@ function ChatPanel(props: ChatPanelProps) {
         case 'stream.start':
           dispatch({ type: 'STREAM_START' } as any);
           break;
+        case 'stream.session':
+          // Track conversation_id early (before stream.done) so error fallback can reuse it
+          streamConvIdRef.current = (event as any).conversation_id ?? null;
+          break;
         case 'stream.text':
           dispatch({ type: 'STREAM_CHUNK', text: (event as any).text } as any);
           break;
@@ -990,6 +1117,13 @@ function ChatPanel(props: ChatPanelProps) {
           // Store emotion for the assistant message
           break;
         case 'stream.card': {
+          // Two-phase mode: skip legacy card accumulation when card entities are active
+          // The card_data event will fill the entity; legacy card would cause duplicates
+          // Use ref (not state) to avoid stale closure — state.cardEntities may not reflect latest dispatches
+          if (cardEntitiesRef.current.size > 0) {
+            console.log('[chat] Skipping legacy stream.card — two-phase card entities active');
+            break;
+          }
           // S1-2: Structured card event from HSM pipeline — accumulate for stream.done
           // S3-4: Check cross-turn update before accumulating
           const cardEvt = event as any;
@@ -1015,10 +1149,111 @@ function ChatPanel(props: ChatPanelProps) {
           }
           break;
         }
+        // P02-S8-T11: Multi-card SSE protocol events → dispatch to reducer
+        case 'stream.card_directive': {
+          const cde = event as any;
+          dispatch({
+            type: 'STREAM_CARD_DIRECTIVE',
+            directive: cde.directive,
+            slot: cde.slot,
+            card_type: cde.card_type,
+            data: cde.data,
+          } as any);
+          break;
+        }
+        case 'stream.cards_complete': {
+          const cce = event as any;
+          dispatch({ type: 'STREAM_CARDS_COMPLETE', total: cce.total } as any);
+          break;
+        }
+        case 'stream.card_patch': {
+          const cpe = event as any;
+          dispatch({
+            type: 'STREAM_CARD_PATCH',
+            slot: cpe.slot,
+            patch: cpe.patch,
+          } as any);
+          break;
+        }
+
+        // ── Two-phase card events (FF_TWO_PHASE_CARDS) ──
+
+        case 'stream.card_shell': {
+          const she = event as any;
+          const shellEntity: CardEntityState = {
+            card_id: she.card_id,
+            card_type: she.card_type,
+            title: she.title,
+            subtitle: she.subtitle ?? null,
+            status: 'shell' as const,
+            shell_data: she.shell_data ?? {},
+            full_data: null,
+            expected_fields: she.expected_fields ?? [],
+          };
+          // Sync ref immediately (avoids stale closure in stream.done)
+          cardEntitiesRef.current.set(she.card_id, shellEntity);
+          dispatch({ type: 'CARD_SHELL', entity: shellEntity } as any);
+          break;
+        }
+
+        case 'stream.card_data': {
+          const cde = event as any;
+          // Sync ref immediately (avoids stale closure in stream.done)
+          const existing = cardEntitiesRef.current.get(cde.card_id);
+          if (existing) {
+            cardEntitiesRef.current.set(cde.card_id, {
+              ...existing,
+              status: 'ready',
+              full_data: cde.data ?? {},
+              ...(cde.title ? { title: cde.title } : {}),
+              ...(cde.subtitle ? { subtitle: cde.subtitle } : {}),
+            });
+          }
+          dispatch({
+            type: 'CARD_DATA',
+            card_id: cde.card_id,
+            data: cde.data ?? {},
+            data_source: cde.data_source ?? 'unknown',
+            title: cde.title,
+            subtitle: cde.subtitle,
+          } as any);
+          break;
+        }
+
+        case 'stream.card_update': {
+          // Continuous form collection: update existing form card with new CFC data
+          const upd = event as any;
+          dispatch({
+            type: 'CARD_UPDATE',
+            card_type: upd.card_type,
+            data: upd.data ?? {},
+          } as any);
+          break;
+        }
+
         case 'stream.done': {
           const doneEvt = event as any;
-          // S2-5: Collect all streamed cards for multi-card rendering
-          const allCards = [...streamCardsRef.current];
+
+          // ── Build allCards: two-phase entities FIRST, then legacy fallback ──
+          // Read from ref (not state) to avoid stale closure issues
+          const twoPhaseCards: Array<Record<string, unknown>> = [];
+          for (const entity of cardEntitiesRef.current.values()) {
+            if (entity.status === 'ready' && entity.full_data) {
+              twoPhaseCards.push({
+                card_type: entity.card_type,
+                card_id: entity.card_id,
+                title: entity.title,
+                subtitle: entity.subtitle,
+                data: entity.full_data,
+                _two_phase: true,
+              });
+            }
+          }
+
+          // Use two-phase cards as primary source; fall back to legacy streamCardsRef only when no entities exist
+          const allCards = twoPhaseCards.length > 0
+            ? [...twoPhaseCards]
+            : [...streamCardsRef.current];
 
           // P3-4: Merge done event's card_data if it's a new card_type not yet in allCards
           const doneCard = doneEvt.card_data as Record<string, unknown> | null | undefined;
@@ -1034,7 +1269,7 @@ function ChatPanel(props: ChatPanelProps) {
             ? allCards[allCards.length - 1]
             : null;
           const finalCardData = cardFromStream
-            ? { card_type: cardFromStream.card_type, title: cardFromStream.title, data: cardFromStream.data }
+            ? { card_type: cardFromStream.card_type, title: cardFromStream.title, data: cardFromStream.data, card_id: (cardFromStream as any).card_id }
             : null;
           const assistantMsg: any = {
             id: `msg-${Date.now()}-ai`, role: 'assistant',
@@ -1056,6 +1291,7 @@ function ChatPanel(props: ChatPanelProps) {
             followUps,
           } as any);
           streamCardsRef.current = [];
+          cardEntitiesRef.current = new Map();
           sendingRef.current = false;
           break;
         }
@@ -1066,8 +1302,15 @@ function ChatPanel(props: ChatPanelProps) {
           dispatch({ type: 'STREAM_CANCEL' } as any);
           // P3-1: Clear accumulated stream cards on cancel to prevent stale cards
           streamCardsRef.current = [];
+          cardEntitiesRef.current = new Map();
+          // Use conversation_id from stream session event (if received) to avoid creating a duplicate conversation
+          const fallbackConvId = streamConvIdRef.current ?? state.convId ?? undefined;
+          // Merge _stream_retry flag into formData so backend skips user message re-persistence
+          const retryFormData = fallbackConvId && fallbackConvId !== state.convId
+            ? { ...(formData ?? {}), _stream_retry: true }
+            : formData;
           // Fallback to non-streaming API call
-          api.chat.send(text, state.convId ?? undefined, state.setupState ?? undefined, formData)
+          api.chat.send(text, fallbackConvId, state.setupState ?? undefined, retryFormData)
             .then((result) => {
               dispatch({
                 type: 'SEND_SUCCESS',
@@ -1132,6 +1375,9 @@ function ChatPanel(props: ChatPanelProps) {
     normalizerRef.current = null;
     // P3-1: Clear accumulated stream cards on manual stop
     streamCardsRef.current = [];
+    // NOTE: Do NOT clear cardEntitiesRef here — the AbortError-synthesized stream.done
+    // handler needs to read it to preserve any ready card entities. The stream.done
+    // handler (line ~1251) clears it after building the final message.
     // Reset re-entry guard so user can send again after stopping
     sendingRef.current = false;
   }, []);
@@ -1235,6 +1481,51 @@ function ChatPanel(props: ChatPanelProps) {
         ))}
 
         {state.streaming && <StreamingMessage text={state.streamText} serverState={state.serverState} />}
+
+        {/* Two-phase card entities: skeleton (shell/loading) or full card (ready) */}
+        {/* Gated on cardEntities.size only (not streaming) to avoid brief flash:
+            STREAM_DONE clears cardEntities + streaming in the same reducer tick,
+            so entities and the new message card swap atomically. */}
+        {state.cardEntities.size > 0 && (
+          <div className="px-4 lg:px-8 space-y-3">
+            {[...state.cardEntities.values()].map((entity) => {
+              if (entity.status === 'shell' || entity.status === 'loading') {
+                return (
+                  <CardSkeleton
+                    key={entity.card_id}
+                    card_id={entity.card_id}
+                    card_type={entity.card_type}
+                    title={entity.title}
+                    subtitle={entity.subtitle}
+                    shell_data={entity.shell_data}
+                    expected_fields={entity.expected_fields}
+                  />
+                );
+              }
+              if (entity.status === 'ready' && entity.full_data) {
+                // Entity is filled — render the full card immediately (no wait for stream.done)
+                const cardId = generateCardId(entity.card_id);
+                const cardData = {
+                  card_type: entity.card_type,
+                  title: entity.title,
+                  subtitle: entity.subtitle ?? undefined,
+                  data: entity.full_data as Record<string, unknown>,
+                };
+                cardDataStore.put(cardId, {
+                  ...cardData,
+                  timestamp: Date.now(),
+                });
+                return (
+                  <div key={entity.card_id} className="card-reveal" data-card-id={cardId}>
+                    <CardRenderer cardData={cardData as any} />
+                  </div>
+                );
+              }
+              return null;
+            })}
+          </div>
+        )}
+
         {state.loading && !state.streaming && <TypingIndicator />}
 
         {!state.loading && !state.streaming && state.followUps.length > 0 && (

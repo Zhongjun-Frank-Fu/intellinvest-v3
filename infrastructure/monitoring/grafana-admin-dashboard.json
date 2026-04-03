@@ -1,0 +1,183 @@
+{
+  "dashboard": {
+    "id": null,
+    "uid": "intellinvest-admin-analytics",
+    "title": "IntelliInvest Admin Analytics",
+    "description": "P04 Admin Dashboard — Flink alerts, session quality, intent distribution, system health",
+    "tags": ["intellinvest", "admin", "analytics", "p04"],
+    "timezone": "browser",
+    "schemaVersion": 39,
+    "version": 1,
+    "refresh": "30s",
+    "time": { "from": "now-24h", "to": "now" },
+    "panels": [
+      {
+        "id": 1,
+        "title": "System Health Status",
+        "type": "stat",
+        "gridPos": { "h": 4, "w": 6, "x": 0, "y": 0 },
+        "targets": [
+          {
+            "datasource": "TimescaleDB",
+            "rawSql": "SELECT avg_quality AS \"Quality Score\" FROM analytics.mv_quality_hourly ORDER BY bucket DESC LIMIT 1"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "thresholds": {
+              "steps": [
+                { "color": "red", "value": 0 },
+                { "color": "yellow", "value": 60 },
+                { "color": "green", "value": 80 }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": 2,
+        "title": "Error Rate (1h)",
+        "type": "stat",
+        "gridPos": { "h": 4, "w": 6, "x": 6, "y": 0 },
+        "targets": [
+          {
+            "datasource": "TimescaleDB",
+            "rawSql": "SELECT AVG(error_rate)*100 AS \"Error Rate %\" FROM analytics.session_quality WHERE time >= NOW() - INTERVAL '1 hour'"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "percent",
+            "thresholds": {
+              "steps": [
+                { "color": "green", "value": 0 },
+                { "color": "yellow", "value": 5 },
+                { "color": "red", "value": 10 }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": 3,
+        "title": "Events/min (5min avg)",
+        "type": "stat",
+        "gridPos": { "h": 4, "w": 6, "x": 12, "y": 0 },
+        "targets": [
+          {
+            "datasource": "TimescaleDB",
+            "rawSql": "SELECT COUNT(*)/5.0 AS \"Events/min\" FROM analytics.chat_semantic WHERE time >= NOW() - INTERVAL '5 minutes'"
+          }
+        ]
+      },
+      {
+        "id": 4,
+        "title": "Unread Alerts",
+        "type": "stat",
+        "gridPos": { "h": 4, "w": 6, "x": 18, "y": 0 },
+        "targets": [
+          {
+            "datasource": "PostgreSQL",
+            "rawSql": "SELECT COUNT(*) AS \"Unread\" FROM notifications WHERE type LIKE 'alert.%' AND read_at IS NULL"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "thresholds": {
+              "steps": [
+                { "color": "green", "value": 0 },
+                { "color": "yellow", "value": 5 },
+                { "color": "red", "value": 10 }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": 5,
+        "title": "Session Quality Over Time",
+        "type": "timeseries",
+        "gridPos": { "h": 8, "w": 12, "x": 0, "y": 4 },
+        "targets": [
+          {
+            "datasource": "TimescaleDB",
+            "rawSql": "SELECT bucket AS time, avg_quality AS \"Avg Quality\", min_quality AS \"Min\", max_quality AS \"Max\" FROM analytics.mv_quality_hourly WHERE bucket >= NOW() - INTERVAL '24 hours' ORDER BY bucket ASC"
+          }
+        ]
+      },
+      {
+        "id": 6,
+        "title": "Intent Distribution",
+        "type": "barchart",
+        "gridPos": { "h": 8, "w": 12, "x": 12, "y": 4 },
+        "targets": [
+          {
+            "datasource": "TimescaleDB",
+            "rawSql": "SELECT intent, SUM(cnt) AS count FROM analytics.mv_intent_hourly WHERE bucket >= NOW() - INTERVAL '7 days' GROUP BY intent ORDER BY count DESC LIMIT 20"
+          }
+        ]
+      },
+      {
+        "id": 7,
+        "title": "Average Latency (ms)",
+        "type": "timeseries",
+        "gridPos": { "h": 8, "w": 12, "x": 0, "y": 12 },
+        "targets": [
+          {
+            "datasource": "TimescaleDB",
+            "rawSql": "SELECT bucket AS time, avg_latency AS \"Avg Latency\" FROM analytics.mv_quality_hourly WHERE bucket >= NOW() - INTERVAL '24 hours' ORDER BY bucket ASC"
+          }
+        ],
+        "fieldConfig": { "defaults": { "unit": "ms" } }
+      },
+      {
+        "id": 8,
+        "title": "Card Usage by Type",
+        "type": "piechart",
+        "gridPos": { "h": 8, "w": 12, "x": 12, "y": 12 },
+        "targets": [
+          {
+            "datasource": "TimescaleDB",
+            "rawSql": "SELECT card_type, SUM(total_usage) AS usage FROM analytics.mv_card_daily WHERE bucket >= NOW() - INTERVAL '7 days' GROUP BY card_type ORDER BY usage DESC"
+          }
+        ]
+      },
+      {
+        "id": 9,
+        "title": "Daily Active Users",
+        "type": "timeseries",
+        "gridPos": { "h": 8, "w": 12, "x": 0, "y": 20 },
+        "targets": [
+          {
+            "datasource": "TimescaleDB",
+            "rawSql": "SELECT time_bucket('1 day', time) AS time, COUNT(DISTINCT user_id) AS \"Active Users\" FROM analytics.chat_semantic WHERE time >= NOW() - INTERVAL '30 days' GROUP BY 1 ORDER BY 1"
+          }
+        ]
+      },
+      {
+        "id": 10,
+        "title": "Command Volume (AI Cost Proxy)",
+        "type": "timeseries",
+        "gridPos": { "h": 8, "w": 12, "x": 12, "y": 20 },
+        "targets": [
+          {
+            "datasource": "TimescaleDB",
+            "rawSql": "SELECT bucket AS time, SUM(cmd_count) AS \"Commands\" FROM analytics.mv_commands_daily WHERE bucket >= NOW() - INTERVAL '30 days' GROUP BY bucket ORDER BY bucket ASC"
+          }
+        ]
+      },
+      {
+        "id": 11,
+        "title": "Recent Alerts",
+        "type": "table",
+        "gridPos": { "h": 8, "w": 24, "x": 0, "y": 28 },
+        "targets": [
+          {
+            "datasource": "PostgreSQL",
+            "rawSql": "SELECT type, title, message, metadata->>'severity' AS severity, created_at, CASE WHEN read_at IS NOT NULL THEN 'read' ELSE 'unread' END AS status FROM notifications WHERE type LIKE 'alert.%' ORDER BY created_at DESC LIMIT 50"
+          }
+        ]
+      }
+    ]
+  }
+}

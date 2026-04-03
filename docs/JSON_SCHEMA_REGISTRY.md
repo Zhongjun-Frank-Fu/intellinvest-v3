@@ -144,6 +144,9 @@ packages/contracts/
 | `domain.predicted-conflict`  | domain/predicted-conflict.schema.json  | Strategy Module (CC-06)  | ✅ 完成 |
 | `domain.actionable-recommendation` | domain/actionable-recommendation.schema.json | Reporting Module (CC-07) | ✅ 完成 |
 | `api.conflict-pre-check-response` | api/conflict-pre-check-response.schema.json | Strategy Module (CC-06) | ✅ 完成 |
+| `domain.technical-indicator` | domain/technical-indicator.schema.json | Market Intelligence | ✅ 完成 |
+
+> **⚠️ 类型防御规则 (Type Coercion Rule)**：`domain.technical-indicator` schema 中 `value`、`macd.value`、`macd.signal`、`macd.histogram` 字段均为 `number | string` 联合类型。这是因为 DB 层（`text('indicator_data', { mode: 'json' }).$type<Record<string, unknown>>()`）无 schema 级类型保证，API 序列化后数值可能退化为 string。**前端消费端必须使用 `safeFixed()` 防御性格式化，禁止直接调用 `.toFixed()`。** 详见 GLOSSARY.md 市场数据术语节。
 
 #### Data Architecture v0.2 — 新增 Domain Schemas
 

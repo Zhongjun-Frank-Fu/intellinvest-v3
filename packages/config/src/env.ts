@@ -83,6 +83,34 @@ const envSchema = z.object({
   FF_SESSION_STORE_REDIS: booleanStr.default(false),
   FF_REDIS_TOKEN_BUDGET: booleanStr.default(false),
 
+  // ── Feature Flags (P0-2) ──
+  FF_SESSION_SERVICE_ENABLED: booleanStr.default(false),
+  FF_MULTI_CARD_SSE: booleanStr.default(false),
+  FF_SSE_RECONNECT: booleanStr.default(false),
+  FF_STREAM_EVENTS_ENABLED: booleanStr.default(false),
+  /** Two-phase card loading: emit card_shell before AI stream, card_data after */
+  FF_TWO_PHASE_CARDS: booleanStr.default(false),
+
+  // ── Flink Cluster (P0-4) ──
+  FLINK_JM_HOST: z.string().default('localhost'),
+  FLINK_REST_PORT: z.coerce.number().int().default(8081),
+  FLINK_KAFKA_BROKERS: z.string().optional(),
+  FLINK_KAFKA_SASL_USERNAME: z.string().optional(),
+  FLINK_KAFKA_SASL_PASSWORD: z.string().optional(),
+  FLINK_KAFKA_SASL_MECHANISM: z.string().default('SCRAM-SHA-256'),
+  FLINK_KAFKA_SECURITY_PROTOCOL: z.string().default('SASL_SSL'),
+  FLINK_S3_BUCKET: z.string().default('intellinvest-datalake'),
+  FLINK_S3_CHECKPOINT_BUCKET: z.string().default('intellinvest-flink-checkpoints'),
+  FLINK_REDIS_HOST: z.string().optional(),
+  FLINK_REDIS_PASSWORD: z.string().optional(),
+
+  // ── Feature Flags (P0-4: Phase 3 + 4) ──
+  FF_FLINK_ALERTS_ENABLED: booleanStr.default(false),
+  FF_USER_PROFILE_ENRICHMENT: booleanStr.default(false),
+  FF_DATALAKE_ENABLED: booleanStr.default(false),
+  FF_ADMIN_ANALYTICS: booleanStr.default(false),
+  FF_EVENT_REPLAY: booleanStr.default(false),
+
   // ── Observability (T-011) ──
   OTEL_ENABLED: z.coerce.boolean().default(false),
   OTEL_EXPORTER_ENDPOINT: z.string().optional(),

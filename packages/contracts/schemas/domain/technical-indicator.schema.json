@@ -1,0 +1,102 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://intellinvest.dev/schemas/domain/technical-indicator.schema.json",
+  "title": "TechnicalIndicator",
+  "description": "技术指标数据结构。用于 StockAnalysisCard 和 Chat AI 卡片渲染。注意：API 返回的 value 可能为 string 类型，前端必须使用 safeFixed() 防御性格式化。",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "description": "指标名称（如 SMA 20, RSI 14, MACD）"
+    },
+    "value": {
+      "oneOf": [
+        { "type": "number" },
+        { "type": "string" }
+      ],
+      "description": "指标数值。可能为 number 或 string（JSON 序列化后精度保留）。消费端必须使用 safeFixed() 格式化，禁止直接调用 .toFixed()"
+    },
+    "signal": {
+      "type": "string",
+      "enum": ["buy", "sell", "neutral", "bullish", "bearish", "overbought", "oversold"],
+      "description": "指标信号判断"
+    },
+    "description": {
+      "type": "string",
+      "description": "可选的指标说明文本"
+    }
+  },
+  "required": ["name", "value", "signal"],
+  "additionalProperties": false,
+  "$defs": {
+    "IndicatorData": {
+      "title": "IndicatorData",
+      "description": "技术分析计算结果集合。从 FMP/TwelveData API 获取，存储为 JSON text 字段，无 schema 级类型保证。",
+      "type": "object",
+      "properties": {
+        "sma_20": {
+          "oneOf": [{ "type": "number" }, { "type": "null" }],
+          "description": "20 日简单移动平均线"
+        },
+        "sma_50": {
+          "oneOf": [{ "type": "number" }, { "type": "null" }],
+          "description": "50 日简单移动平均线"
+        },
+        "sma_200": {
+          "oneOf": [{ "type": "number" }, { "type": "null" }],
+          "description": "200 日简单移动平均线"
+        },
+        "rsi_14": {
+          "oneOf": [{ "type": "number", "minimum": 0, "maximum": 100 }, { "type": "null" }],
+          "description": "14 日相对强弱指标（0-100）"
+        },
+        "macd": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "value": {
+                  "oneOf": [{ "type": "number" }, { "type": "string" }],
+                  "description": "MACD 主线值"
+                },
+                "signal": {
+                  "oneOf": [{ "type": "number" }, { "type": "string" }],
+                  "description": "MACD 信号线值"
+                },
+                "histogram": {
+                  "oneOf": [{ "type": "number" }, { "type": "string" }],
+                  "description": "MACD 柱状图值。判断多空时必须使用 Number() 转换后比较"
+                }
+              },
+              "required": ["value", "signal", "histogram"],
+              "additionalProperties": false
+            },
+            { "type": "null" }
+          ],
+          "description": "MACD 指标组合（主线/信号线/柱状图）"
+        }
+      },
+      "additionalProperties": true
+    },
+    "Quote": {
+      "title": "Quote",
+      "description": "实时股票报价结构",
+      "type": "object",
+      "properties": {
+        "symbol": { "type": "string" },
+        "price": { "type": "string", "description": "当前价格（string 保留精度）" },
+        "change": { "type": "string", "description": "涨跌额" },
+        "changePct": { "type": "string", "description": "涨跌幅百分比" },
+        "volume": { "type": "number", "description": "成交量" },
+        "marketCap": { "type": "string", "description": "市值" },
+        "peRatio": { "type": "string", "description": "市盈率" },
+        "dayHigh": { "type": "string", "description": "日内最高价" },
+        "dayLow": { "type": "string", "description": "日内最低价" },
+        "open": { "type": "string", "description": "开盘价" },
+        "previousClose": { "type": "string", "description": "前一交易日收盘价" }
+      },
+      "required": ["symbol", "price", "change", "changePct", "volume"],
+      "additionalProperties": false
+    }
+  }
+}

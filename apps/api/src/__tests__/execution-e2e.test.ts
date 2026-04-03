@@ -358,4 +358,95 @@ describe('Execution E2E — paper trading flow', () => {
       }
     });
   });
+
+  // ─── Execution — Extended Coverage ──────────────────────
+
+  describe('Execution — Extended Coverage', () => {
+    it('GET /v3/execution/history → 200 with intents array', async () => {
+      const res = await app.inject({
+        method: 'GET',
+        url: '/v3/execution/history',
+        headers: auth(),
+      });
+      expect(res.statusCode).toBe(200);
+      expect(Array.isArray(res.json().data.intents)).toBe(true);
+      expect(res.json().data.intents.length).toBeGreaterThanOrEqual(1);
+    });
+
+    it('GET /v3/execution/:id → 200 with intent + orders', async () => {
+      const res = await app.inject({
+        method: 'GET',
+        url: `/v3/execution/${intentId}`,
+        headers: auth(),
+      });
+      expect(res.statusCode).toBe(200);
+      expect(res.json().data.intent).toBeDefined();
+      expect(res.json().data.orders).toBeDefined();
+      expect(Array.isArray(res.json().data.orders)).toBe(true);
+    });
+
+    it('GET /v3/execution/:id for non-existent → 404', async () => {
+      const res = await app.inject({
+        method: 'GET',
+        url: '/v3/execution/non-existent-intent-id',
+        headers: auth(),
+      });
+      expect(res.statusCode).toBe(404);
+    });
+
+    it('POST /v3/execution/:id/reject on pending → 200', async () => {
+      // Create a fresh intent to reject
+      const createRes = await app.inject({
+        method: 'POST',
+        url: '/v3/execution',
+        headers: auth(),
+        payload: {
+          portfolio_id: portfolioId,
+          intent_type: 'buy',
+          symbol: 'NVDA',
+          quantity: '3',
+          risk_level: 'medium',
+        },
+      });
+      expect(createRes.statusCode).toBe(201);
+      const pendingId = createRes.json().data.intent.id;
+
+      const res = await app.inject({
+        method: 'POST',
+        url: `/v3/execution/${pendingId}/reject`,
+        headers: auth(),
+      });
+      expect(res.statusCode).toBe(200);
+      expect(res.json().data.intent.status).toBe('rejected');
+    });
+
+    it('POST /v3/execution/:id/reject on already-approved → 400', async () => {
+      // intentId was already approved in earlier tests
+      const res = await app.inject({
+        method: 'POST',
+        url: `/v3/execution/${intentId}/reject`,
+        headers: auth(),
+      });
+      expect(res.statusCode).toBe(400);
+      expect(res.json().success).toBe(false);
+    });
+
+    it('GET /v3/execution/history without auth → 401', async () => {
+      const res = await app.inject({
+        method: 'GET',
+        url: '/v3/execution/history',
+      });
+      expect(res.statusCode).toBe(401);
+    });
+
+    it('GET /v3/execution/pending supports pagination', async () => {
+      const res = await app.inject({
+        method: 'GET',
+        url: '/v3/execution/pending?page=1&limit=5',
+        headers: auth(),
+      });
+      expect(res.statusCode).toBe(200);
+      expect(res.json().data.intents).toBeDefined();
+    });
+  });
 });

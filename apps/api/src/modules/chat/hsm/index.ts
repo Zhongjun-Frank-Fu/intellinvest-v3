@@ -23,6 +23,8 @@ export { createInitialState, PAGE } from './types.js';
 
 // Flow Registry
 export {
+  FlowRegistry,
+  defaultFlowRegistry,
   registerFlow,
   getFlow,
   getFlowByIntent,
@@ -61,6 +63,9 @@ export type { CoreStateType, PolicyFlags, ToolCallState, InterruptEntry } from '
 export { EventType, intentDetected, slotFilled, userConfirmed, userInterrupted, toolResult, sortEvents } from './events.js';
 export type { SemanticEvent, EventTypeValue } from './events.js';
 
+// Flow Resolver Interface (P02-S5-T04)
+export type { IFlowResolver, FlowMatchResult } from './flow-resolver.js';
+
 // Transition Engine (v2)
 export { TransitionEngine } from './transition-engine.js';
 export type { TransitionResult, SideEffect, ResponseDirective, FlowResolver, RoutingContext } from './transition-engine.js';
@@ -84,8 +89,12 @@ export type { SectorMapping, StyleHint } from './entity-knowledge.js';
 // Flow Resolver Adapter (v2)
 export { FlowResolverAdapter, flowResolver } from './flow-resolver-adapter.js';
 
+// Tool Execution Backend (P02-S5-T01)
+export { LocalToolBackend } from './tool-execution-backend.js';
+export type { IToolExecutionBackend, ToolExecutionInput, ToolExecutionOutput } from './tool-execution-backend.js';
+
 // Tool Executor (v2)
-export { executeTool, registerToolHandler, getToolForFlow, hasToolHandler } from './tool-executor.js';
+export { ToolHandlerRegistry, defaultToolHandlerRegistry, executeTool, registerToolHandler, getToolForFlow, hasToolHandler } from './tool-executor.js';
 export type { ToolHandler, ToolContext, ToolOutput, ProgressCallback, ExecuteToolOptions, ExecuteToolResult } from './tool-executor.js';
 
 // Output Planner (v2)
@@ -93,7 +102,7 @@ export { planResponse, SLOT_PROMPTS, PARAM_DISPLAY_NAMES } from './output-planne
 export type { ResponsePlan } from './output-planner.js';
 
 // Side Effects (v2)
-export { registerSideEffect, findTriggeredEffects, executeEffects, clearSideEffects, getRegisteredEffectIds, RETRY_NONE, RETRY_LIGHT, RETRY_STANDARD, RETRY_HEAVY } from './side-effects.js';
+export { SideEffectRegistry, defaultSideEffectRegistry, registerSideEffect, findTriggeredEffects, executeEffects, clearSideEffects, getRegisteredEffectIds, RETRY_NONE, RETRY_LIGHT, RETRY_STANDARD, RETRY_HEAVY } from './side-effects.js';
 export type { SideEffectDefinition, SideEffectTrigger, SideEffectContext, SideEffectResult, RetryPolicy, ExecutionReport } from './side-effects.js';
 
 // AI Intent Fallback (Phase 3)

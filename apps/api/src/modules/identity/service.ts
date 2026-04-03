@@ -37,8 +37,8 @@ export class IdentityService {
       displayName,
     });
 
-    const accessToken = this.signAccessToken(user.id);
-    const refreshToken = this.signRefreshToken(user.id);
+    const accessToken = this.signAccessToken(user.id, (user as any).role ?? 'user');
+    const refreshToken = this.signRefreshToken(user.id, (user as any).role ?? 'user');
 
     return { user, accessToken, refreshToken };
   }
@@ -54,8 +54,8 @@ export class IdentityService {
       return { error: 'INVALID_CREDENTIALS' as const };
     }
 
-    const accessToken = this.signAccessToken(user.id);
-    const refreshToken = this.signRefreshToken(user.id);
+    const accessToken = this.signAccessToken(user.id, (user as any).role ?? 'user');
+    const refreshToken = this.signRefreshToken(user.id, (user as any).role ?? 'user');
 
     return { user, accessToken, refreshToken };
   }

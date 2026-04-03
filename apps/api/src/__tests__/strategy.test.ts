@@ -1042,4 +1042,266 @@ describe('Strategy module', () => {
       expect(res.statusCode).toBe(400);
     });
   });
+
+  // ─── Goal Details ────────────────────────────────────────
+
+  describe('Strategy — Goal Details', () => {
+    let detailGoalId: string;
+
+    beforeAll(async () => {
+      const goalRes = await app.inject({
+        method: 'POST',
+        url: '/v3/strategies/goals',
+        headers: auth(),
+        payload: { title: 'Detail Goal' },
+      });
+      detailGoalId = goalRes.json().data.goal.id;
+
+      // Create a strategy linked to this goal
+      await app.inject({
+        method: 'POST',
+        url: '/v3/strategies',
+        headers: auth(),
+        payload: {
+          goal_id: detailGoalId,
+          name: 'Detail Strategy',
+          methodology: 'test',
+          asset_allocation: { stocks: 100 },
+          risk_parameters: { max_drawdown: 0.1 },
+        },
+      });
+    });
+
+    it('GET /v3/strategies/goals/:id → returns goal with strategies', async () => {
+      const res = await app.inject({
+        method: 'GET',
+        url: `/v3/strategies/goals/${detailGoalId}`,
+        headers: auth(),
+      });
+      expect(res.statusCode).toBe(200);
+      expect(res.json().data.goal).toBeDefined();
+      expect(res.json().data.goal.id).toBe(detailGoalId);
+    });
+
+    it('GET /v3/strategies/goals/:id for non-existent → 404', async () => {
+      const res = await app.inject({
+        method: 'GET',
+        url: '/v3/strategies/goals/non-existent-goal-id',
+        headers: auth(),
+      });
+      expect(res.statusCode).toBe(404);
+    });
+
+    it('PATCH /v3/strategies/goals/:id updates title → 200', async () => {
+      const res = await app.inject({
+        method: 'PATCH',
+        url: `/v3/strategies/goals/${detailGoalId}`,
+        headers: auth(),
+        payload: { title: 'Updated Detail Goal' },
+      });
+      expect(res.statusCode).toBe(200);
+      expect(res.json().data.goal.title).toBe('Updated Detail Goal');
+    });
+
+    it('DELETE /v3/strategies/goals/:id without linked strategies → 200', async () => {
+      // Create a goal with no strategies
+      const emptyGoalRes = await app.inject({
+        method: 'POST',
+        url: '/v3/strategies/goals',
+        headers: auth(),
+        payload: { title: 'Lonely Goal' },
+      });
+      const emptyGoalId = emptyGoalRes.json().data.goal.id;
+
+      const res = await app.inject({
+        method: 'DELETE',
+        url: `/v3/strategies/goals/${emptyGoalId}`,
+        headers: auth(),
+      });
+      expect(res.statusCode).toBe(200);
+    });
+
+    it('DELETE /v3/strategies/goals/:id with linked strategies → 400/409', async () => {
+      const res = await app.inject({
+        method: 'DELETE',
+        url: `/v3/strategies/goals/${detailGoalId}`,
+        headers: auth(),
+      });
+      // Should reject because goal has linked strategies
+      expect([400, 409]).toContain(res.statusCode);
+    });
+  });
+
+  // ─── State Transitions (extended) ───────────────────────
+
+  describe('Strategy — State Transitions', () => {
+    let transGoalId: string;
+
+    beforeAll(async () => {
+      const goalRes = await app.inject({
+        method: 'POST',
+        url: '/v3/strategies/goals',
+        headers: auth(),
+        payload: { title: 'Transition Goal' },
+      });
+      transGoalId = goalRes.json().data.goal.id;
+    });
+
+    const createDraftStrategy = async (name: string) => {
+      const res = await app.inject({
+        method: 'POST',
+        url: '/v3/strategies',
+        headers: auth(),
+        payload: {
+          goal_id: transGoalId,
+          name,
+          methodology: 'test',
+          asset_allocation: { stocks: 100 },
+          risk_parameters: { max_drawdown: 0.2 },
+        },
+      });
+      return res.json().data.strategy.id;
+    };
+
+    it('PATCH /v3/strategies/:id/activate on draft → 200, status=active', async () => {
+      const sid = await createDraftStrategy('Trans Activate Draft');
+      const res = await app.inject({
+        method: 'PATCH',
+        url: `/v3/strategies/${sid}/activate`,
+        headers: auth(),
+      });
+      expect(res.statusCode).toBe(200);
+      expect(res.json().data.strategy.status).toBe('active');
+    });
+
+    it('PATCH /v3/strategies/:id/activate on already active → 400', async () => {
+      const sid = await createDraftStrategy('Trans Double Activate');
+      // Activate it first
+      await app.inject({ method: 'PATCH', url: `/v3/strategies/${sid}/activate`, headers: auth() });
+      // Try to activate again
+      const res = await app.inject({
+        method: 'PATCH',
+        url: `/v3/strategies/${sid}/activate`,
+        headers: auth(),
+      });
+      expect(res.statusCode).toBe(400);
+    });
+
+    it('PATCH /v3/strategies/:id/pause on active → 200, status=paused', async () => {
+      const sid = await createDraftStrategy('Trans Pause Active');
+      await app.inject({ method: 'PATCH', url: `/v3/strategies/${sid}/activate`, headers: auth() });
+
+      const res = await app.inject({
+        method: 'PATCH',
+        url: `/v3/strategies/${sid}/pause`,
+        headers: auth(),
+      });
+      expect(res.statusCode).toBe(200);
+      expect(res.json().data.strategy.status).toBe('paused');
+    });
+
+    it('PATCH /v3/strategies/:id/pause on draft → 400', async () => {
+      const sid = await createDraftStrategy('Trans Pause Draft');
+      const res = await app.inject({
+        method: 'PATCH',
+        url: `/v3/strategies/${sid}/pause`,
+        headers: auth(),
+      });
+      expect(res.statusCode).toBe(400);
+      expect(res.json().error.code).toBe('VALIDATION_ERROR');
+    });
+
+    it('DELETE /v3/strategies/:id on draft → 200', async () => {
+      const sid = await createDraftStrategy('Trans Delete Draft');
+      const res = await app.inject({
+        method: 'DELETE',
+        url: `/v3/strategies/${sid}`,
+        headers: auth(),
+      });
+      expect(res.statusCode).toBe(200);
+    });
+
+    it('DELETE /v3/strategies/:id on active → 400', async () => {
+      const sid = await createDraftStrategy('Trans Delete Active');
+      await app.inject({ method: 'PATCH', url: `/v3/strategies/${sid}/activate`, headers: auth() });
+
+      const res = await app.inject({
+        method: 'DELETE',
+        url: `/v3/strategies/${sid}`,
+        headers: auth(),
+      });
+      expect(res.statusCode).toBe(400);
+      expect(res.json().error.code).toBe('VALIDATION_ERROR');
+    });
+  });
+
+  // ─── Tactics (extended) ─────────────────────────────────
+
+  describe('Strategy — Tactics', () => {
+    let tacticsGoalId: string;
+    let tacticsStrategyId: string;
+
+    beforeAll(async () => {
+      const goalRes = await app.inject({
+        method: 'POST',
+        url: '/v3/strategies/goals',
+        headers: auth(),
+        payload: { title: 'Extended Tactics Goal' },
+      });
+      tacticsGoalId = goalRes.json().data.goal.id;
+
+      const stratRes = await app.inject({
+        method: 'POST',
+        url: '/v3/strategies',
+        headers: auth(),
+        payload: {
+          goal_id: tacticsGoalId,
+          name: 'Extended Tactics Strategy',
+          methodology: 'test',
+          asset_allocation: { stocks: 100 },
+          risk_parameters: { max_drawdown: 0.15 },
+        },
+      });
+      tacticsStrategyId = stratRes.json().data.strategy.id;
+    });
+
+    it('GET /v3/strategies/:id/tactics → returns tactics array', async () => {
+      const res = await app.inject({
+        method: 'GET',
+        url: `/v3/strategies/${tacticsStrategyId}/tactics`,
+        headers: auth(),
+      });
+      expect(res.statusCode).toBe(200);
+      expect(Array.isArray(res.json().data.tactics)).toBe(true);
+    });
+
+    it('POST /v3/strategies/:id/tactics with valid data → 201', async () => {
+      const res = await app.inject({
+        method: 'POST',
+        url: `/v3/strategies/${tacticsStrategyId}/tactics`,
+        headers: auth(),
+        payload: {
+          title: 'Extended Buy GOOGL',
+          description: 'Accumulate Alphabet shares',
+          action_type: 'buy',
+          frequency: 'monthly',
+          target_asset: 'GOOGL',
+          priority: 1,
+        },
+      });
+      expect(res.statusCode).toBe(201);
+      expect(res.json().data.tactic.title).toBe('Extended Buy GOOGL');
+      expect(res.json().data.tactic.actionType).toBe('buy');
+    });
+
+    it('POST /v3/strategies/:id/tactics with missing fields → 400', async () => {
+      const res = await app.inject({
+        method: 'POST',
+        url: `/v3/strategies/${tacticsStrategyId}/tactics`,
+        headers: auth(),
+        payload: { title: 'Missing Action' },
+      });
+      expect(res.statusCode).toBe(400);
+    });
+  });
 });

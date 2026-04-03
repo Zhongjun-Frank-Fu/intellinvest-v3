@@ -4,9 +4,20 @@
  */
 
 const PUBLIC_PAGES = ['/login', '/register', '/onboarding', '/'];
-const API_BASE =
-  (typeof window !== 'undefined' && (window as any).__PUBLIC_API_URL) ||
-  'http://localhost:3001/v3';
+
+/** Read API base from <meta name="api-base-url"> (consistent with api-client.ts) */
+function resolveApiBase(): string {
+  if (typeof document !== 'undefined') {
+    const meta = document.querySelector('meta[name="api-base-url"]');
+    if (meta?.getAttribute('content')) return meta.getAttribute('content')! + '/v3';
+  }
+  if (typeof window !== 'undefined' && (window as any).__PUBLIC_API_URL) {
+    return (window as any).__PUBLIC_API_URL + '/v3';
+  }
+  return 'http://localhost:3001/v3';
+}
+
+const API_BASE = resolveApiBase();
 
 export async function guardAuth(): Promise<void> {
   if (typeof window === 'undefined') return;

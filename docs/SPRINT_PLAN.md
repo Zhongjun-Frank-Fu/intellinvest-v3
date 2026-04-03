@@ -3,9 +3,9 @@
 | 字段 | 值 |
 |------|------|
 | 状态 | Active — Sprint 0-7 已完成，S8-S10 进行中 |
-| 版本 | 1.1.0 |
+| 版本 | 1.2.0 |
 | 创建 | 2026-03-13 |
-| 最后更新 | 2026-03-20（FEAT-4/5/6 + API 接入计划） |
+| 最后更新 | 2026-03-30（部署计划制定 + 配置文件就位） |
 | 前提 | 架构文档体系 77 份已完成，代码骨架 5%（仅 monorepo 框架 + 46 JSON Schema） |
 
 ### 关联文档
@@ -73,7 +73,7 @@ Sprint 4  ──  API 骨架与 DI 容器     (4 天)  ✅ 完成（8 插件, DI
 Sprint 5  ──  核心模块 CRUD          (5 天)  ✅ 完成（12 模块, 60+ 端点，远超目标）
 Sprint 6  ──  AI Orchestrator        (5 天)  ✅ 完成（11 prompts, 2 providers, SSE）
 Sprint 7  ──  前端骨架               (4 天)  ✅ 完成（41 页面, 13 islands）
-Sprint 8  ──  CI/CD + 部署           (3 天)  ⚠️ 部分（CI yml 存在，需验证部署）
+Sprint 8  ──  CI/CD + 部署           (3 天)  ⚠️ 部分（CI yml ✅, deploy.yml ✅, fly.toml ✅, wrangler.toml ✅, 待实际部署验证）
 Sprint 9  ──  集成测试 + E2E         (4 天)  ⚠️ 部分（14 测试文件，无 Playwright E2E）
 Sprint 10 ──  性能基线 + 收尾        (2 天)  🔲 未开始
                                     ────────

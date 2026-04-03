@@ -1,0 +1,9 @@
+# IntelliInvest Web — Cloudflare Pages configuration
+# Deploy: npx wrangler pages deploy dist/
+# First-time: npx wrangler pages project create intellinvest-web
+
+name = "intellinvest-web"
+pages_build_output_dir = "dist"
+
+[vars]
+PUBLIC_API_URL = "https://api.intellinvest.com"

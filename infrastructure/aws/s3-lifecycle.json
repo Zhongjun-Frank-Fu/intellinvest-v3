@@ -1,0 +1,14 @@
+{
+  "Rules": [
+    {
+      "ID": "hot-to-ia-90d",
+      "Filter": { "Prefix": "" },
+      "Status": "Enabled",
+      "Transitions": [
+        { "Days": 90, "StorageClass": "STANDARD_IA" },
+        { "Days": 365, "StorageClass": "GLACIER" }
+      ],
+      "Expiration": { "Days": 730 }
+    }
+  ]
+}

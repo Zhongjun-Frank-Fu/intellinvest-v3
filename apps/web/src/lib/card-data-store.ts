@@ -75,7 +75,12 @@ class CardDataStore {
 /** Module-level singleton. Imported by chat.astro and action-handlers.ts. */
 export const cardDataStore = new CardDataStore();
 
-/** Generate a unique card instance ID. */
-export function generateCardId(): string {
+/**
+ * Generate a unique card instance ID.
+ * When a server-generated card_id is available (two-phase cards), prefer it.
+ * Falls back to client-generated ID for legacy cards.
+ */
+export function generateCardId(serverCardId?: string): string {
+  if (serverCardId) return serverCardId;
   return 'card-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8);
 }

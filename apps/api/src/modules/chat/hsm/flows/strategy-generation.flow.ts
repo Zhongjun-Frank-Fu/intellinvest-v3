@@ -114,7 +114,7 @@ export const strategyGenerationFlow: FlowDefinition = {
   },
 
   pages: {
-    // ── ENTRY: Parse initial message for any parameters ──
+    // ── ENTRY: Parse initial message for any parameters, always route to COLLECTING ──
     [PAGE.ENTRY]: {
       id: PAGE.ENTRY,
       entry_action: async (ctx): Promise<PageResult> => {
@@ -122,60 +122,69 @@ export const strategyGenerationFlow: FlowDefinition = {
         const extracted = extractParamsFromMessage(ctx.userMessage, ctx.state.parameters);
         const merged = { ...ctx.state.parameters, ...extracted };
 
-        // Check if all required params are filled
-        const missing = REQUIRED_PARAMS.filter(p => !merged[p]);
-        const allFilled = missing.length === 0;
-
+        // Always route to COLLECTING to show the form card (aligned with goal flow).
+        // Pre-extracted params will be used for CFC form pre-fill.
         return {
-          response_text: '', // Entry page doesn't produce output directly
+          response_text: '',
           awaits_input: false,
           state_updates: {
             parameters: {
               ...merged,
-              _params_complete: allFilled,
+              _params_complete: false,
             },
           },
         };
       },
       transitions: [
-        { condition: 'params_complete', target_page: PAGE.CONFIRMING },
         { condition: 'always', target_page: PAGE.COLLECTING },
       ],
     },
 
-    // ── COLLECTING: Ask for missing parameters one by one ──
+    // ── COLLECTING: Show strategy form card, collect parameters ──
+    // Aligned with goal-management: always show form card for user to review/modify.
+    // Form submission goes through handleFormDataFastPath → EXECUTING directly.
+    // Text-based confirmation also supported when all required params are filled.
     [PAGE.COLLECTING]: {
       id: PAGE.COLLECTING,
       required_params: [...REQUIRED_PARAMS],
       entry_action: async (ctx): Promise<PageResult> => {
-        // First, try to extract params from the user's latest message
+        // Extract params from the user's latest message
         const extracted = extractParamsFromMessage(ctx.userMessage, ctx.state.parameters);
         const merged = { ...ctx.state.parameters, ...extracted };
 
         const missing = REQUIRED_PARAMS.filter(p => !merged[p]);
 
-        if (missing.length === 0) {
-          return {
-            response_text: '',
-            awaits_input: false,
-            state_updates: {
-              parameters: { ...merged, _params_complete: true },
-            },
-          };
+        // Text-based confirmation: if user confirms via text and all params are filled,
+        // advance to EXECUTING (same as form submission fast-path)
+        if (missing.length === 0 && ctx.state.active_page === PAGE.COLLECTING) {
+          const m = ctx.userMessage.toLowerCase();
+          const isConfirm = /\b(yes|confirm|确认|好的|没问题|ok|sure|对|go|是|提交)\b/.test(m);
+          if (isConfirm) {
+            return {
+              response_text: '',
+              awaits_input: false,
+              state_updates: {
+                parameters: { ...merged, _params_complete: true },
+                confirmed_params: { ...ctx.state.confirmed_params, ...merged },
+              },
+            };
+          }
         }
 
-        // Ask for the next missing parameter
-        const nextParam = missing[0]!;
-        const prompt = PARAM_PROMPTS[nextParam] ?? `Please provide: ${nextParam}`;
-
-        // Build a summary of what we already have
-        const collected = REQUIRED_PARAMS.filter(p => merged[p]);
+        // Build summary of collected params
+        const allDisplayParams = [...REQUIRED_PARAMS, 'target_amount'] as const;
+        const collected = allDisplayParams.filter(p => merged[p]);
         let summary = '';
         if (collected.length > 0) {
           /** @i18n */ summary = '已了解：\n' + collected.map(p =>
             `  ✓ ${PARAM_LABELS[p] ?? p}: ${String(merged[p])}`,
           ).join('\n') + '\n\n';
         }
+
+        // Always show form card (awaits_input=true) to let user review/fill
+        const prompt = missing.length > 0
+          ? (PARAM_PROMPTS[missing[0]!] ?? `Please provide: ${missing[0]}`)
+          : /** @i18n */ '请在表单中确认信息后提交，或直接告诉我需要修改的内容。';
 
         return {
           response_text: summary + prompt,
@@ -187,7 +196,7 @@ export const strategyGenerationFlow: FlowDefinition = {
         };
       },
       transitions: [
-        { condition: 'params_complete', target_page: PAGE.CONFIRMING },
+        { condition: 'params_complete', target_page: PAGE.EXECUTING },
       ],
     },
 

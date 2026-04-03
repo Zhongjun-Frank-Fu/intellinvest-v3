@@ -1,0 +1,147 @@
+# ═══════════════════════════════════════════════════════════════
+# Flink Monitoring Alert Rules — P04-S12-T01
+#
+# Grafana provisioning format for Flink cluster alerts.
+# Deploy: copy to grafana/provisioning/alerting/ or import via API.
+# ═══════════════════════════════════════════════════════════════
+
+apiVersion: 1
+groups:
+  - orgId: 1
+    name: IntelliInvest Flink Alerts
+    folder: IntelliInvest
+    interval: 60s
+    rules:
+      # ─── CRITICAL: Checkpoint consecutive failures ───
+      - uid: flink-checkpoint-failure
+        title: "Flink Checkpoint Consecutive Failures"
+        condition: C
+        data:
+          - refId: A
+            datasource: Prometheus
+            model:
+              expr: >
+                increase(flink_jobmanager_job_numberOfFailedCheckpoints[15m]) > 3
+        for: 5m
+        labels:
+          severity: critical
+          team: platform
+        annotations:
+          summary: "Flink checkpoint failed 3+ times in 15min"
+          description: >
+            Job {{ $labels.job_name }} has {{ $value }} checkpoint failures.
+            Check state backend (RocksDB) and S3 connectivity.
+          runbook_url: "https://docs.intellinvest.app/runbooks/flink-checkpoint"
+
+      # ─── CRITICAL: Kafka consumer lag > 10000 ───
+      - uid: flink-consumer-lag-critical
+        title: "Flink Kafka Consumer Lag Critical"
+        condition: C
+        data:
+          - refId: A
+            datasource: Prometheus
+            model:
+              expr: >
+                flink_taskmanager_job_task_operator_KafkaSourceReader_KafkaConsumer_records_lag_max > 10000
+        for: 5m
+        labels:
+          severity: critical
+          team: platform
+        annotations:
+          summary: "Kafka consumer lag > 10000"
+          description: >
+            Topic {{ $labels.topic }} has lag {{ $value }}.
+            Flink may be unable to keep up with event volume.
+
+      # ─── WARNING: Kafka consumer lag > 1000 ───
+      - uid: flink-consumer-lag-warning
+        title: "Flink Kafka Consumer Lag Warning"
+        condition: C
+        data:
+          - refId: A
+            datasource: Prometheus
+            model:
+              expr: >
+                flink_taskmanager_job_task_operator_KafkaSourceReader_KafkaConsumer_records_lag_max > 1000
+        for: 5m
+        labels:
+          severity: warning
+          team: platform
+        annotations:
+          summary: "Kafka consumer lag > 1000 for 5min"
+
+      # ─── WARNING: Job not running ───
+      - uid: flink-job-not-running
+        title: "Flink Job Not Running"
+        condition: C
+        data:
+          - refId: A
+            datasource: Prometheus
+            model:
+              expr: >
+                flink_jobmanager_job_uptime == 0
+        for: 2m
+        labels:
+          severity: warning
+          team: platform
+        annotations:
+          summary: "Flink job {{ $labels.job_name }} is not running"
+          description: >
+            Job may have failed or been cancelled. Check Flink Dashboard.
+
+      # ─── WARNING: Job restarts ───
+      - uid: flink-job-restarts
+        title: "Flink Job Restarts Detected"
+        condition: C
+        data:
+          - refId: A
+            datasource: Prometheus
+            model:
+              expr: >
+                increase(flink_jobmanager_job_numRestarts[15m]) > 0
+        for: 1m
+        labels:
+          severity: warning
+          team: platform
+        annotations:
+          summary: "Flink job restarted {{ $value }} times in 15min"
+
+      # ─── WARNING: Zero records processed ───
+      - uid: flink-zero-throughput
+        title: "Flink Zero Throughput"
+        condition: C
+        data:
+          - refId: A
+            datasource: Prometheus
+            model:
+              expr: >
+                rate(flink_taskmanager_job_task_numRecordsIn[10m]) == 0
+        for: 10m
+        labels:
+          severity: warning
+          team: platform
+        annotations:
+          summary: "Flink task has zero records in for 10min"
+          description: >
+            Task {{ $labels.task_name }} is not receiving data.
+            Check Kafka source topic availability.
+
+      # ─── INFO: Checkpoint duration spike ───
+      - uid: flink-checkpoint-slow
+        title: "Flink Checkpoint Duration Spike"
+        condition: C
+        data:
+          - refId: A
+            datasource: Prometheus
+            model:
+              expr: >
+                flink_jobmanager_job_lastCheckpointDuration > 60000
+        for: 1m
+        labels:
+          severity: info
+          team: platform
+        annotations:
+          summary: "Flink checkpoint took > 60s"
+          description: >
+            Last checkpoint duration: {{ $value }}ms.
+            Consider tuning state backend or reducing state size.

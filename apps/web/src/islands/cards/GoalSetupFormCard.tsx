@@ -57,8 +57,8 @@ const GOAL_FIELDS: FormFieldDef[] = [
 ];
 
 export function GoalSetupFormCard({ data, title, subtitle }: Props) {
-  // Extract pre-filled values from backend collected parameters
-  const collected = (data.collected ?? {}) as Record<string, unknown>;
+  // Extract pre-filled values from backend (unified key: 'collected', with fallback to legacy keys)
+  const collected = (data.collected ?? data.prefill ?? data.prefilled ?? {}) as Record<string, unknown>;
   const confidence = typeof data.confidence === 'number' ? data.confidence : 0;
 
   return (

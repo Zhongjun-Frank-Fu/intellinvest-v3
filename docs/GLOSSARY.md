@@ -136,6 +136,15 @@
 | **Ephemeral State (Layer D)** | 五层数据模型的运行态，短生命周期，不承载真相                                       |
 | **Config Data (Layer E)** | 五层数据模型的配置层，控制系统行为，需版本化和回滚                                    |
 
+## 市场数据术语
+
+| 术语                     | 定义                                                                                 | Canonical Owner          |
+| ------------------------ | ------------------------------------------------------------------------------------ | ------------------------ |
+| **TechnicalIndicator**   | 技术指标数据结构。含 name（指标名称）、value（`number \| string`，需用 `safeFixed()` 防御性格式化）、signal（信号文本：buy/sell/neutral/bullish/bearish/overbought/oversold）、description（可选说明）。用于 StockAnalysisCard 和 Chat 卡片渲染。**注意：API 返回的 value 可能为 string 类型（来自 JSON 序列化），前端必须使用 `safeFixed()` 而非直接 `.toFixed()`**（见 domain/technical-indicator.schema.json） | Market Intelligence      |
+| **IndicatorData**        | 技术分析计算结果。含 sma_20 / sma_50 / sma_200（`number`）、rsi_14（`number`，0-100）、macd（`{ value: number \| string, signal: number \| string, histogram: number \| string }`）。从 FMP/TwelveData API 获取后存储为 `text('indicator_data', { mode: 'json' }).$type<Record<string, unknown>>()`，**无 schema 级类型保证**，消费端必须做类型防御（见 `packages/domain/src/schema/` 中的 indicators 表定义） | Market Intelligence      |
+| **safeFixed()**          | 防御性数值格式化工具函数。签名：`(v: unknown, digits?: number) => string`。处理 number、string、null/undefined 输入，避免 `.toFixed() is not a function` 运行时错误。**所有前端渲染 API 数值型字段时必须使用此函数，禁止直接调用 `.toFixed()`** | 前端工具函数（跨组件共享） |
+| **Quote**                | 实时股票报价结构。含 symbol / price / change / changePct / volume / marketCap / peRatio / dayHigh / dayLow / open / previousClose。所有价格字段为 `string` 类型（保留精度），volume 为 `number` | Market Intelligence      |
+
 ## 市场研究术语
 
 | 术语                     | 定义                                                                                 |
@@ -175,6 +184,10 @@
 | RPO      | Recovery Point Objective               |
 | RTO      | Recovery Time Objective                |
 | FMP      | Financial Modeling Prep (市场数据 API)  |
+| SMA      | Simple Moving Average (简单移动平均线)  |
+| RSI      | Relative Strength Index (相对强弱指标)  |
+| MACD     | Moving Average Convergence Divergence (移动平均收敛散度) |
+| CTIE     | Card Type Inference Engine (卡片类型推断引擎) |
 
 ---
 

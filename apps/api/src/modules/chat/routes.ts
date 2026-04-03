@@ -18,11 +18,17 @@ import { chatDiag } from './diagnostics.js';
 import {
   processStreamMessage,
   emitCardEvents,
+  emitCardShell,
   emitTextAsChunks,
   persistStreamState,
+  buildQueryIntentCard,
+  mapCfcFieldsToFormKeys,
 } from './streaming-hsm-bridge.js';
 import { isValidCardType, validateCardData } from './hsm/card-expectations.js';
+import { collectFieldsFromResponse } from './hsm/card-field-collector.js';
+import { mergeCardData } from './card-entity.js';
 import { buildFallbackCard } from './hsm/fallback-card-builder.js';
+import { sseCorsHeaders } from '../../utils/sse-cors.js';
 
 const chatMessageSchema = z.object({
   message: z.string().trim().min(1, 'message is required').max(CHAT_MESSAGE_MAX_LENGTH, `message must not exceed ${CHAT_MESSAGE_MAX_LENGTH} characters`),
@@ -58,7 +64,7 @@ const systemEntrySchema = z.object({
 
 export async function chatRoutes(app: FastifyInstance, container: Container) {
   const { aiRateLimiter } = container;
-  const marketDataResolver = new MarketDataResolver();
+  const marketDataResolver = new MarketDataResolver(container);
 
   // Register all HSM flows once at startup
   try { registerAllFlows(); } catch { /* Already registered (HMR) */ }
@@ -237,13 +243,16 @@ export async function chatRoutes(app: FastifyInstance, container: Container) {
         conversationId = conv.id;
       }
 
-      // Persist user message
-      await container.conversationRepo.addMessage({
-        conversationId,
-        role: 'user',
-        content: parsed.data.message,
-        setupState: parsed.data._setup_state ? JSON.stringify(parsed.data._setup_state) : null,
-      });
+      // Persist user message (skip if this is a retry from failed stream — user msg already persisted)
+      const isStreamRetry = !!(parsed.data.form_data as Record<string, unknown> | undefined)?._stream_retry;
+      if (!isStreamRetry) {
+        await container.conversationRepo.addMessage({
+          conversationId,
+          role: 'user',
+          content: parsed.data.message,
+          setupState: parsed.data._setup_state ? JSON.stringify(parsed.data._setup_state) : null,
+        });
+      }
 
       // ─── form_data fast-path: bypass AI intent detection ───
       if (parsed.data.form_data && parsed.data.form_data._form_type) {
@@ -369,14 +378,18 @@ export async function chatRoutes(app: FastifyInstance, container: Container) {
         return resolved;
       }
 
-      // Enrich card_data with real market data if present
+      // Enrich card_data with real market data if present (v2: L2 cache → L3 API → mock fallback)
       let cardData = (output.card_data as Record<string, unknown> | null) ?? null;
       if (cardData?.data && typeof cardData.data === 'object') {
         const symbols = extractSymbols(cardData.data as Record<string, unknown>);
         if (symbols.length > 0) {
-          const marketData = await marketDataResolver.resolve(symbols);
-          // Attach resolved market data alongside card_data for frontend consumption
-          cardData = { ...cardData, _market_data: marketData };
+          const resolved = await marketDataResolver.resolve(symbols);
+          cardData = {
+            ...cardData,
+            _market_data: resolved.data,
+            _market_data_source: resolved.data_source,
+            _market_degraded_symbols: resolved.degraded_symbols,
+          };
         }
       }
 
@@ -496,30 +509,49 @@ export async function chatRoutes(app: FastifyInstance, container: Container) {
     }
 
     // ─── HSM Bridge: Process message through state machine ───
-    let bridgeResult = await processStreamMessage(
-      parsed.data.message,
-      conversationId,
-      container,
-      request,
-      parsed.data.form_data,
-    );
+    // P02-S7-T05: When SessionService is enabled, route through it instead
+    let bridgeResult: Awaited<ReturnType<typeof processStreamMessage>>;
+    if (container.env.FF_SESSION_SERVICE_ENABLED && container.sessionService) {
+      const sessionResult = await container.sessionService.processMessage({
+        message: parsed.data.message,
+        conversationId: conversationId!,
+        userId: request.user.sub,
+        traceId: request.traceId,
+        formData: parsed.data.form_data,
+      });
+      bridgeResult = sessionResult.bridgeResult;
+    } else {
+      bridgeResult = await processStreamMessage(
+        parsed.data.message,
+        conversationId,
+        container,
+        request,
+        parsed.data.form_data,
+      );
+    }
 
-    // ─── SSE Headers ───
+    // ─── SSE Headers (CORS via sseCorsHeaders — reply.raw bypasses @fastify/cors) ───
     reply.raw.writeHead(200, {
       'Content-Type': 'text/event-stream',
       'Cache-Control': 'no-cache',
       Connection: 'keep-alive',
       'X-Trace-Id': request.traceId,
+      ...sseCorsHeaders(request.headers.origin as string | undefined),
     });
 
     // ADR-007 §4: SSE event counter for Last-Event-ID reconnection support
-    let eventId = 0;
+    // Resume from client's Last-Event-ID on reconnect (S7-T06)
+    const lastEventIdHeader = request.headers['last-event-id'] as string | undefined;
+    let eventId = lastEventIdHeader ? parseInt(lastEventIdHeader, 10) || 0 : 0;
     const sse = (event: string, data: Record<string, unknown>) => {
       eventId++;
       reply.raw.write(`id: ${eventId}\nevent: ${event}\ndata: ${JSON.stringify(data)}\n\n`);
     };
 
-    // Send emotion as first event
+    // Send session info as first event (so client knows conversation_id before stream completes)
+    sse('session', { conversation_id: conversationId });
+
+    // Send emotion as second event
     sse('emotion', { emotion: bridgeResult.emotion ?? ctx.emotion });
 
     // v2: Send initial state event with HSM state + enriched context + expected card type
@@ -534,6 +566,56 @@ export async function chatRoutes(app: FastifyInstance, container: Container) {
       ...(bridgeResult.detected_language ? { detected_language: bridgeResult.detected_language } : {}),
     });
 
+    // Two-phase card: emit card shell before any content (FF_TWO_PHASE_CARDS)
+    // Pre-resolve market data for shell enrichment (show real price in skeleton)
+    let pendingCardId: string | null = null;
+    let shellMarketData: Record<string, unknown> | null = null;
+    if (container.env.FF_TWO_PHASE_CARDS && bridgeResult.card_shell) {
+      // Quick market data fetch to enrich shell_data with live prices
+      if (bridgeResult.enriched_context?.tickers && bridgeResult.enriched_context.tickers.length > 0) {
+        try {
+          const tickerSymbols = bridgeResult.enriched_context.tickers.map((t: any) =>
+            typeof t === 'string' ? t : t.ticker ?? t,
+          );
+          const resolved = await marketDataResolver.resolve(tickerSymbols);
+          if (Object.keys(resolved.data).length > 0) {
+            shellMarketData = resolved.data;
+            // Inject live price into shell_data for immediate display
+            const primarySymbol = tickerSymbols[0];
+            const primaryData = resolved.data[primarySymbol] as { price: number; change_1d_pct: number } | undefined;
+            if (primaryData) {
+              bridgeResult.card_shell.shell_data.price = primaryData.price;
+              bridgeResult.card_shell.shell_data.change_pct = primaryData.change_1d_pct;
+            }
+          }
+        } catch {
+          // Non-blocking — shell will show without live data
+        }
+      }
+      emitCardShell(sse, bridgeResult.card_shell);
+      pendingCardId = bridgeResult.card_shell.card_id;
+    }
+
+    // When two-phase cards are active, suppress legacy 'card' SSE events
+    // to prevent duplicate card rendering on the frontend.
+    // The card_data event carries the authoritative payload.
+    const sseLegacyCard = pendingCardId
+      ? (_event: string, _data: Record<string, unknown>) => { /* suppressed */ }
+      : (event: string, data: Record<string, unknown>) => sse(event, data);
+
+    // Continuous form collection: when user provides additional info for a pending form,
+    // emit a card_update SSE event so the frontend can update the form with new CFC data
+    if (bridgeResult.form_collection_update) {
+      const fcu = bridgeResult.form_collection_update;
+      sse('card_update', {
+        card_type: fcu.card_type,
+        data: {
+          collected: fcu.collected,
+          confidence: fcu.confidence,
+        },
+      });
+    }
+
     try {
       if (bridgeResult.handled && !bridgeResult.needs_ai_stream) {
         // ─── HSM handled the response (no AI streaming needed) ───
@@ -542,8 +624,24 @@ export async function chatRoutes(app: FastifyInstance, container: Container) {
         // Emit text as simulated stream chunks
         emitTextAsChunks(sse, responseText);
 
-        // Emit structured card events
-        emitCardEvents(sse, bridgeResult);
+        // Emit structured card events (multi-card protocol behind FF)
+        emitCardEvents(sseLegacyCard, bridgeResult, container.env.FF_MULTI_CARD_SSE);
+
+        // Two-phase card: emit card_data for handled/preset responses (no AI stream)
+        // Without this, the card_shell would leave a perpetual skeleton on the frontend.
+        if (container.env.FF_TWO_PHASE_CARDS && pendingCardId) {
+          const handledCardData = bridgeResult.card_data ?? {};
+          const aiTitle = (handledCardData as Record<string, unknown>).title as string | undefined;
+          const aiSubtitle = (handledCardData as Record<string, unknown>).subtitle as string | undefined;
+          sse('card_data', {
+            card_id: pendingCardId,
+            data: (handledCardData as Record<string, unknown>).data ?? handledCardData,
+            data_source: 'preset',
+            status: 'ready',
+            ...(aiTitle ? { title: aiTitle } : {}),
+            ...(aiSubtitle ? { subtitle: aiSubtitle } : {}),
+          });
+        }
 
         // Persist assistant message
         try {
@@ -565,6 +663,7 @@ export async function chatRoutes(app: FastifyInstance, container: Container) {
           conversation_id: conversationId,
           suggested_actions: bridgeResult.suggested_actions ?? [],
           session_state: bridgeResult.state,
+          card_data: bridgeResult.card_data ?? null,
         });
 
         // Final state event
@@ -716,12 +815,51 @@ export async function chatRoutes(app: FastifyInstance, container: Container) {
           };
         }
 
+        // ── Resolve real market data for detected tickers ──
+        // Inject live prices/indicators into AI context so it uses real data instead of hallucinating
+        let marketDataContext = '';
+        let resolvedMarketData: Record<string, unknown> | null = null;
+        if (bridgeResult.enriched_context?.tickers && bridgeResult.enriched_context.tickers.length > 0) {
+          try {
+            const tickerSymbols = bridgeResult.enriched_context.tickers.map((t: any) =>
+              typeof t === 'string' ? t : t.ticker ?? t,
+            );
+            const resolved = await marketDataResolver.resolve(tickerSymbols);
+            if (Object.keys(resolved.data).length > 0) {
+              resolvedMarketData = resolved.data;
+              // Build human-readable market data context for AI
+              const dataLines: string[] = [];
+              for (const [sym, point] of Object.entries(resolved.data)) {
+                const p = point as { price: number; change_1d: number; change_1d_pct: number; market_cap?: string; pe_ratio?: number; volume_avg?: string; name?: string };
+                dataLines.push(
+                  `  ${sym}: price=$${p.price.toFixed(2)}, change=${p.change_1d >= 0 ? '+' : ''}${p.change_1d.toFixed(2)} (${p.change_1d_pct >= 0 ? '+' : ''}${p.change_1d_pct.toFixed(2)}%)` +
+                  (p.market_cap ? `, mktCap=${p.market_cap}` : '') +
+                  (p.pe_ratio ? `, PE=${p.pe_ratio.toFixed(1)}` : '') +
+                  (p.volume_avg ? `, vol=${p.volume_avg}` : ''),
+                );
+              }
+              marketDataContext = `\n[LIVE MARKET DATA — source: ${resolved.data_source}]\nUse these REAL prices in your response and card_data. Do NOT invent or hallucinate prices.\n${dataLines.join('\n')}`;
+              if (resolved.degraded_symbols.length > 0) {
+                marketDataContext += `\nNote: ${resolved.degraded_symbols.join(', ')} used cached/demo data (may not be current).`;
+              }
+              request.log.info({
+                symbols: tickerSymbols,
+                data_source: resolved.data_source,
+                resolved_count: Object.keys(resolved.data).length,
+                degraded: resolved.degraded_symbols,
+              }, '[stream] Market data resolved for AI context');
+            }
+          } catch (e) {
+            request.log.warn({ err: e }, '[stream] Market data resolution failed (non-blocking)');
+          }
+        }
+
         // v0.13 P3: Use Vercel AI SDK adapter when enabled, else native provider
         let chunks: AsyncIterable<{ type: string; text?: string; usage?: Record<string, number> }>;
         const orch = container.orchestrator as typeof container.orchestrator & { streamVercel?: typeof container.orchestrator.stream };
         const aiInput = {
           user_message: parsed.data.message,
-          user_context: JSON.stringify({ display_name: 'User', emotion: ctx.emotion }) + ctx.memoryContext + semanticContextStr,
+          user_context: JSON.stringify({ display_name: 'User', emotion: ctx.emotion }) + ctx.memoryContext + semanticContextStr + marketDataContext,
           conversation_history: conversationHistory.length > 0 ? JSON.stringify(conversationHistory) : '',
           current_date: new Date().toISOString().slice(0, 10),
           ...(ctx.toneModifier ? { tone_instruction: ctx.toneModifier } : {}),
@@ -733,6 +871,8 @@ export async function chatRoutes(app: FastifyInstance, container: Container) {
           ...(bridgeResult.expected_card_type ? { expected_card_type: bridgeResult.expected_card_type } : {}),
           // S2-3: Pass semantic_brief as structured JSON template variable
           ...(semanticBrief ? { semantic_brief: JSON.stringify(semanticBrief) } : {}),
+          // Live market data as structured JSON for card_data generation
+          ...(resolvedMarketData ? { market_data: JSON.stringify(resolvedMarketData) } : {}),
         };
         if (v013 && container.env.FF_V013_VERCEL_ADAPTER && orch.streamVercel) {
           chunks = orch.streamVercel({
@@ -752,6 +892,7 @@ export async function chatRoutes(app: FastifyInstance, container: Container) {
 
         let fullText = '';
         let lastUsage: Record<string, number> | undefined;
+        let doneEmitted = false; // Guard against duplicate done SSE events
         // P3-3: Track emitted card_types to prevent duplicate card SSE events
         const emittedCardTypes = new Set<string>();
 
@@ -834,7 +975,7 @@ export async function chatRoutes(app: FastifyInstance, container: Container) {
                   const ct = String(parsed_json.card_data.card_type);
                   if (!emittedCardTypes.has(ct)) {
                     emittedCardTypes.add(ct);
-                    sse('card', {
+                    sseLegacyCard('card', {
                       card_type: ct,
                       title: parsed_json.card_data.title ?? null,
                       subtitle: parsed_json.card_data.subtitle ?? null,
@@ -864,7 +1005,7 @@ export async function chatRoutes(app: FastifyInstance, container: Container) {
                     const ct2 = String(cardData.card_type);
                     if (!emittedCardTypes.has(ct2)) {
                       emittedCardTypes.add(ct2);
-                      sse('card', {
+                      sseLegacyCard('card', {
                         card_type: ct2,
                         title: cardData.title ?? null,
                         subtitle: cardData.subtitle ?? null,
@@ -913,7 +1054,7 @@ export async function chatRoutes(app: FastifyInstance, container: Container) {
                 const fbCt = String(fallbackCard.card_type);
                 if (!emittedCardTypes.has(fbCt)) {
                   emittedCardTypes.add(fbCt);
-                  sse('card', {
+                  sseLegacyCard('card', {
                     card_type: fbCt,
                     title: fallbackCard.title,
                     subtitle: fallbackCard.subtitle ?? null,
@@ -926,7 +1067,97 @@ export async function chatRoutes(app: FastifyInstance, container: Container) {
                   intent: detectedIntent,
                   fallback_card_type: fallbackCard.card_type,
                 }, '[stream] Emitted fallback card — AI did not produce card_data');
+              } else {
+                // Last resort: zero-AI-token DB-direct query intent card
+                try {
+                  const queryCard = await buildQueryIntentCard(detectedIntent, request.user.sub, container);
+                  if (queryCard) {
+                    extractedCard = queryCard;
+                    const qcType = String(queryCard.card_type);
+                    if (!emittedCardTypes.has(qcType)) {
+                      emittedCardTypes.add(qcType);
+                      sseLegacyCard('card', {
+                        card_type: qcType,
+                        title: queryCard.title ?? null,
+                        subtitle: queryCard.subtitle ?? null,
+                        data: queryCard.data ?? queryCard,
+                        suggested_actions: queryCard.suggested_actions ?? [],
+                        _query_intent: true,
+                      });
+                    }
+                    request.log.info({
+                      intent: detectedIntent,
+                      query_card_type: qcType,
+                    }, '[stream] Emitted query intent card — zero AI tokens');
+                  }
+                } catch (e) {
+                  request.log.warn({ err: e, intent: detectedIntent }, '[stream] buildQueryIntentCard failed');
+                }
               }
+            }
+
+            // Two-phase card: emit card_data with CFC Phase 2 merged fields
+            if (container.env.FF_TWO_PHASE_CARDS && pendingCardId && bridgeResult.card_inference?.card_type) {
+              // Safe fallback: if CFC Phase 1 wasn't collected (e.g. default directive path),
+              // create an empty CollectedCardFields so Phase 2 still works
+              const phase1Fields = bridgeResult.collected_card_fields ?? {
+                card_type: bridgeResult.card_inference.card_type,
+                fields: {},
+                missing_required: [],
+                filled_optional: [],
+                fill_ratio: 0,
+              };
+              const phase2 = collectFieldsFromResponse(
+                bridgeResult.card_inference.card_type,
+                extractedCard,
+                displayText,
+                phase1Fields,
+              );
+              let mergedData = mergeCardData(extractedCard, phase2);
+
+              // Enrich card data with resolved live market data (overrides AI-hallucinated values)
+              if (resolvedMarketData || shellMarketData) {
+                const mktData = (resolvedMarketData ?? shellMarketData) as Record<string, Record<string, unknown>>;
+                const primarySymbol = Object.keys(mktData)[0];
+                if (primarySymbol && mktData[primarySymbol]) {
+                  const live = mktData[primarySymbol] as { price: number; change_1d: number; change_1d_pct: number; market_cap?: string; pe_ratio?: number; volume_avg?: string };
+                  mergedData = {
+                    ...mergedData,
+                    price: live.price,
+                    change: live.change_1d,
+                    change_pct: live.change_1d_pct,
+                    ...(live.market_cap ? { market_cap: live.market_cap } : {}),
+                    ...(live.pe_ratio ? { pe_ratio: live.pe_ratio } : {}),
+                    ...(live.volume_avg ? { volume: live.volume_avg } : {}),
+                    _market_data: mktData,
+                    _market_data_source: 'live',
+                  };
+                }
+              }
+
+              // For form cards, map CFC field names → form field keys and wrap
+              // into { collected, confidence } structure for frontend form components
+              const cardType = bridgeResult.card_inference.card_type!;
+              let finalCardData: Record<string, unknown> = mergedData;
+              if (cardType.endsWith('_form')) {
+                const mappedFields = mapCfcFieldsToFormKeys(cardType, mergedData);
+                finalCardData = {
+                  collected: mappedFields,
+                  confidence: phase2.fill_ratio,
+                };
+              }
+
+              // Prefer AI-generated title/subtitle over CFC shell title
+              const aiTitle = extractedCard?.title as string | undefined;
+              const aiSubtitle = extractedCard?.subtitle as string | undefined;
+              sse('card_data', {
+                card_id: pendingCardId,
+                data: finalCardData,
+                data_source: resolvedMarketData ? 'live' : extractedCard ? 'ai' : phase2.fill_ratio > 0.5 ? 'cfc' : 'fallback',
+                status: 'ready',
+                ...(aiTitle ? { title: aiTitle } : {}),
+                ...(aiSubtitle ? { subtitle: aiSubtitle } : {}),
+              });
             }
 
             // Complete HSM state
@@ -957,6 +1188,7 @@ export async function chatRoutes(app: FastifyInstance, container: Container) {
               card_data: extractedCard ?? null,
               suggested_actions: extractedActions ?? bridgeResult.suggested_actions ?? [],
             });
+            doneEmitted = true;
 
             // Final state event
             sse('state', {
@@ -975,7 +1207,8 @@ export async function chatRoutes(app: FastifyInstance, container: Container) {
         }
 
         // Fallback: provider stream ended without 'done' chunk
-        if (!lastUsage && fullText) {
+        // Guard with doneEmitted to prevent double-emission when chunk.usage is undefined
+        if (!doneEmitted && fullText) {
           request.log.warn('[stream] Provider stream ended without done chunk, sending fallback done');
           try {
             await container.conversationRepo.addMessage({

@@ -9,7 +9,11 @@ const STATUS_STYLES: Record<string, string> = {
   archived: 'bg-[var(--color-danger)]/10 text-[var(--color-danger)]',
 };
 
-function StrategyWorkspace() {
+interface StrategyWorkspaceProps {
+  demo?: boolean;
+}
+
+function StrategyWorkspace({ demo = false }: StrategyWorkspaceProps) {
   const [strategies, setStrategies] = useState<Strategy[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);

@@ -5,9 +5,17 @@ import { useCardActions } from './useCardActions.js';
 
 interface TechnicalIndicator {
   name: string;
-  value: number;
+  value: number | string;
   signal: string;
   description?: string;
+}
+
+/** Safely format a numeric-ish value to fixed decimals */
+function safeFixed(v: unknown, digits = 2): string {
+  if (typeof v === 'number' && Number.isFinite(v)) return v.toFixed(digits);
+  const n = Number(v);
+  if (Number.isFinite(n)) return n.toFixed(digits);
+  return String(v ?? '—');
 }
 
 interface Props {
@@ -98,7 +106,7 @@ export function StockAnalysisCard({ data, title, subtitle }: Props) {
                     </div>
                   </div>
                   <div className="text-right flex items-center gap-3">
-                    <p className="text-xs font-bold text-[var(--color-heading)] tabular-nums">{ind.value.toFixed(2)}</p>
+                    <p className="text-xs font-bold text-[var(--color-heading)] tabular-nums">{safeFixed(ind.value)}</p>
                     <span className="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded" style={{ color, backgroundColor: `color-mix(in srgb, ${color} 10%, transparent)` }}>{ind.signal}</span>
                   </div>
                 </div>

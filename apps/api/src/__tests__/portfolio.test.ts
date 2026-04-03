@@ -856,4 +856,247 @@ describe('Portfolio module', () => {
       expect(res.statusCode).toBe(401);
     });
   });
+
+  // ─── Portfolio Detail & Update (extended) ────────────────
+
+  describe('Portfolio — Detail & Update', () => {
+    let detailPortfolioId: string;
+
+    beforeAll(async () => {
+      const { db } = container;
+      await db.run(sql`
+        INSERT INTO portfolios (id, user_id, name, portfolio_type, initial_cash, status)
+        VALUES ('port-detail', ${userId}, 'Detail Test Portfolio', 'paper', '50000', 'active')
+      `);
+      await db.run(sql`
+        INSERT INTO positions (id, portfolio_id, symbol, asset_type, quantity, cost_basis, market_value)
+        VALUES ('pos-detail-cash', 'port-detail', 'CASH', 'cash', '50000', '1', '50000')
+      `);
+      await db.run(sql`
+        INSERT INTO positions (id, portfolio_id, symbol, asset_type, quantity, cost_basis, market_value)
+        VALUES ('pos-detail-tsla', 'port-detail', 'TSLA', 'stock', '10', '200', '2000')
+      `);
+      detailPortfolioId = 'port-detail';
+    });
+
+    it('GET /v3/portfolios/:id → returns portfolio detail', async () => {
+      const res = await app.inject({
+        method: 'GET',
+        url: `/v3/portfolios/${detailPortfolioId}`,
+        headers: auth(),
+      });
+      expect(res.statusCode).toBe(200);
+      expect(res.json().data.portfolio.name).toBe('Detail Test Portfolio');
+      expect(res.json().data.portfolio.id).toBe(detailPortfolioId);
+    });
+
+    it('GET /v3/portfolios/:id for non-existent → 404', async () => {
+      const res = await app.inject({
+        method: 'GET',
+        url: '/v3/portfolios/does-not-exist-xyz',
+        headers: auth(),
+      });
+      expect(res.statusCode).toBe(404);
+    });
+
+    it('PATCH /v3/portfolios/:id updates name → 200', async () => {
+      const res = await app.inject({
+        method: 'PATCH',
+        url: `/v3/portfolios/${detailPortfolioId}`,
+        headers: auth(),
+        payload: { name: 'Renamed Detail Portfolio' },
+      });
+      expect(res.statusCode).toBe(200);
+      expect(res.json().data.portfolio.name).toBe('Renamed Detail Portfolio');
+    });
+
+    it('DELETE /v3/portfolios/:id → 200, cascade deletes positions', async () => {
+      // Create a portfolio specifically to delete
+      const { db } = container;
+      await db.run(sql`
+        INSERT INTO portfolios (id, user_id, name, portfolio_type, initial_cash, status)
+        VALUES ('port-cascade-del', ${userId}, 'Cascade Delete', 'paper', '10000', 'active')
+      `);
+      await db.run(sql`
+        INSERT INTO positions (id, portfolio_id, symbol, asset_type, quantity, cost_basis, market_value)
+        VALUES ('pos-cascade-1', 'port-cascade-del', 'CASH', 'cash', '10000', '1', '10000')
+      `);
+
+      const res = await app.inject({
+        method: 'DELETE',
+        url: '/v3/portfolios/port-cascade-del',
+        headers: auth(),
+      });
+      expect(res.statusCode).toBe(200);
+
+      // Verify portfolio is gone
+      const getRes = await app.inject({
+        method: 'GET',
+        url: '/v3/portfolios/port-cascade-del',
+        headers: auth(),
+      });
+      expect(getRes.statusCode).toBe(404);
+    });
+  });
+
+  // ─── Position Management (extended) ──────────────────────
+
+  describe('Portfolio — Position Management', () => {
+    let pmPortfolioId: string;
+    let pmPositionId: string;
+    let pmCashPositionId: string;
+
+    beforeAll(async () => {
+      const { db } = container;
+      await db.run(sql`
+        INSERT INTO portfolios (id, user_id, name, portfolio_type, initial_cash, status)
+        VALUES ('port-pm', ${userId}, 'Position Mgmt', 'paper', '100000', 'active')
+      `);
+      await db.run(sql`
+        INSERT INTO positions (id, portfolio_id, symbol, asset_type, quantity, cost_basis, market_value)
+        VALUES ('pos-pm-cash', 'port-pm', 'CASH', 'cash', '80000', '1', '80000')
+      `);
+      await db.run(sql`
+        INSERT INTO positions (id, portfolio_id, symbol, asset_type, quantity, cost_basis, market_value)
+        VALUES ('pos-pm-amzn', 'port-pm', 'AMZN', 'stock', '20', '180', '3600')
+      `);
+      pmPortfolioId = 'port-pm';
+      pmPositionId = 'pos-pm-amzn';
+      pmCashPositionId = 'pos-pm-cash';
+    });
+
+    it('PATCH /v3/portfolios/:id/positions/:pid updates quantity → 200', async () => {
+      const res = await app.inject({
+        method: 'PATCH',
+        url: `/v3/portfolios/${pmPortfolioId}/positions/${pmPositionId}`,
+        headers: auth(),
+        payload: { quantity: '15' },
+      });
+      expect(res.statusCode).toBe(200);
+      expect(res.json().data.position.quantity).toBe('15');
+    });
+
+    it('DELETE /v3/portfolios/:id/positions/:pid → 200', async () => {
+      // Create a position to delete
+      const { db } = container;
+      await db.run(sql`
+        INSERT INTO positions (id, portfolio_id, symbol, asset_type, quantity, cost_basis, market_value)
+        VALUES ('pos-pm-del', 'port-pm', 'META', 'stock', '5', '300', '1500')
+      `);
+
+      const res = await app.inject({
+        method: 'DELETE',
+        url: `/v3/portfolios/${pmPortfolioId}/positions/pos-pm-del`,
+        headers: auth(),
+      });
+      expect(res.statusCode).toBe(200);
+      expect(res.json().data.deleted).toBe(true);
+    });
+
+    it('DELETE CASH position → 400', async () => {
+      const res = await app.inject({
+        method: 'DELETE',
+        url: `/v3/portfolios/${pmPortfolioId}/positions/${pmCashPositionId}`,
+        headers: auth(),
+      });
+      expect(res.statusCode).toBe(400);
+      expect(res.json().error.code).toBe('VALIDATION_ERROR');
+    });
+  });
+
+  // ─── Strategy Linking (extended) ─────────────────────────
+
+  describe('Portfolio — Strategy Linking', () => {
+    let slPortfolioId: string;
+    let slStrategyId: string;
+
+    beforeAll(async () => {
+      const { db } = container;
+      await db.run(sql`
+        INSERT INTO portfolios (id, user_id, name, portfolio_type, initial_cash, status)
+        VALUES ('port-sl', ${userId}, 'Strategy Link Extended', 'paper', '100000', 'active')
+      `);
+      slPortfolioId = 'port-sl';
+
+      // Create goal and strategy
+      const goalRes = await app.inject({
+        method: 'POST',
+        url: '/v3/strategies/goals',
+        headers: auth(),
+        payload: { title: 'SL Extended Goal' },
+      });
+      const slGoalId = goalRes.json().data.goal.id;
+
+      const stratRes = await app.inject({
+        method: 'POST',
+        url: '/v3/strategies',
+        headers: auth(),
+        payload: {
+          goal_id: slGoalId,
+          name: 'SL Extended Strategy',
+          methodology: 'test',
+          asset_allocation: { stocks: 80 },
+          risk_parameters: { max_drawdown: 0.1 },
+        },
+      });
+      slStrategyId = stratRes.json().data.strategy.id;
+    });
+
+    it('POST /v3/portfolios/:id/link-strategy → 200', async () => {
+      const res = await app.inject({
+        method: 'POST',
+        url: `/v3/portfolios/${slPortfolioId}/link-strategy`,
+        headers: auth(),
+        payload: { strategy_id: slStrategyId },
+      });
+      expect(res.statusCode).toBe(200);
+      expect(res.json().data.portfolio.linkedStrategyId).toBe(slStrategyId);
+    });
+
+    it('DELETE /v3/portfolios/:id/link-strategy → 200', async () => {
+      const res = await app.inject({
+        method: 'DELETE',
+        url: `/v3/portfolios/${slPortfolioId}/link-strategy`,
+        headers: auth(),
+      });
+      expect(res.statusCode).toBe(200);
+      expect(res.json().data.portfolio.linkedStrategyId).toBeNull();
+    });
+  });
+
+  // ─── Snapshots (extended) ───────────────────────────────
+
+  describe('Portfolio — Snapshots', () => {
+    let snapPortfolioId: string;
+
+    beforeAll(async () => {
+      const { db } = container;
+      await db.run(sql`
+        INSERT INTO portfolios (id, user_id, name, portfolio_type, initial_cash, status)
+        VALUES ('port-snap', ${userId}, 'Snapshot Extended', 'paper', '50000', 'active')
+      `);
+      snapPortfolioId = 'port-snap';
+    });
+
+    it('GET /v3/portfolios/:id/snapshots → 200 with array', async () => {
+      const res = await app.inject({
+        method: 'GET',
+        url: `/v3/portfolios/${snapPortfolioId}/snapshots`,
+        headers: auth(),
+      });
+      expect(res.statusCode).toBe(200);
+      expect(Array.isArray(res.json().data.snapshots)).toBe(true);
+    });
+
+    it('GET /v3/portfolios/:id/snapshots/latest → NOT_FOUND when no snapshots', async () => {
+      const res = await app.inject({
+        method: 'GET',
+        url: `/v3/portfolios/${snapPortfolioId}/snapshots/latest`,
+        headers: auth(),
+      });
+      // The existing test shows this returns 200 with error.code NOT_FOUND
+      expect(res.statusCode).toBe(200);
+      expect(res.json().error.code).toBe('NOT_FOUND');
+    });
+  });
 });

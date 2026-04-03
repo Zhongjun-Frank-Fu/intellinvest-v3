@@ -63,6 +63,8 @@
 - `CHANGELOG_2026-03-24.md` — Data Architecture v0.2 变更日志
 - `IMPLEMENTATION_STATUS.md` — 实现状态快照（~95% 完成 + M12 Data Arch v0.2）
 - `SPRINT_PLAN.md` — Sprint 0-10 计划 + FEAT 1-6 产品特性
+- `DEPLOYMENT_PLAN.md` — 部署计划（CF Pages + Fly.io + Neon 混合架构）
+- `DEPLOYMENT_TICKETS.md` — 部署 Tickets 分布（39 tickets, Phase 1-5）
 - `TODO_BACKEND_P0.md` — P0 核心业务链条（已完成）
 - `PROJECT_IMPROVEMENT_PLAN.md` — 基于 Gap Analysis 的演进路线
 - `QAR_CROSS_AUDIT_S0_S7.md` — Sprint 0-7 质量交叉审计

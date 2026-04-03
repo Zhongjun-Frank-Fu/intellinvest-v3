@@ -35,6 +35,7 @@ import {
   sortEvents,
 } from './events.js';
 import type { SessionState, FlowDefinition } from './types.js';
+import type { IFlowResolver } from './flow-resolver.js';
 import {
   startTrail, pushPhase, closePhase, completeTrail, archiveTrail,
   classifyIntentCategory,
@@ -80,18 +81,8 @@ export interface RoutingContext {
   style_hints: string[];
 }
 
-// ─── Flow Resolver (injected dependency) ─────────────────────────────────────
-
-export interface FlowResolver {
-  /** Find a flow by intent key */
-  findByIntent(intent: string): FlowDefinition | null;
-  /** Get a flow by ID */
-  getFlow(flowId: string): FlowDefinition | null;
-  /** Check if a flow requires parameters (multi-step) */
-  flowRequiresParams(flowId: string): boolean;
-  /** Get required params for the current page of a flow */
-  getMissingParams(flowId: string, pageId: string, currentParams: Record<string, unknown>): string[];
-}
+// Re-export FlowResolver as alias for backward compatibility
+export type { IFlowResolver as FlowResolver } from './flow-resolver.js';
 
 // ─── Transition Engine ───────────────────────────────────────────────────────
 
@@ -99,7 +90,7 @@ export class TransitionEngine {
   /** Phase 2: Current routing context (set per evaluate() call) */
   private routingCtx: RoutingContext | null = null;
 
-  constructor(private readonly flowResolver: FlowResolver) {}
+  constructor(private readonly flowResolver: IFlowResolver) {}
 
   /**
    * Process a batch of semantic events against the current state.
@@ -293,29 +284,21 @@ export class TransitionEngine {
         // Multi-step flow → classifying → collecting
         // Phase 2: Pre-fill parameters from enriched context before collecting
         const prefilledParams = this.prefillFromContext(state.parameters);
-        const missing = this.flowResolver.getMissingParams(flow.id, flow.entry_page, prefilledParams);
 
-        if (missing.length === 0) {
-          // Phase 2: All required params already filled from enriched context → skip collecting, go to confirming
-          trail = pushPhase(trail, 'collecting', CoreState.COLLECTING, { flow_id: flow.id, auto_filled: true });
-          trail = pushPhase(trail, 'confirming', CoreState.CONFIRMING, { params_count: Object.keys(prefilledParams).length });
-          return this.transition(state, CoreState.CONFIRMING, {
-            active_flow: flow.id,
-            active_page: 'confirming',
-            parameters: { ...prefilledParams, _params_complete: true },
-            turn_id: state.turn_id + 1,
-            state_trail: trail,
-          }, { action: 'confirm', summary: prefilledParams });
-        }
+        // Check COLLECTING page's required_params (not ENTRY — ENTRY has no required_params)
+        const missing = this.flowResolver.getMissingParams(flow.id, 'collecting', prefilledParams);
 
-        trail = pushPhase(trail, 'collecting', CoreState.COLLECTING, { flow_id: flow.id });
+        // Always route to COLLECTING first to show the form card.
+        // Form cards let users review/modify pre-filled data before submission.
+        // The form submission fast-path (handleFormDataFastPath) routes directly to EXECUTING.
+        trail = pushPhase(trail, 'collecting', CoreState.COLLECTING, { flow_id: flow.id, auto_filled: missing.length === 0 });
         return this.transition(state, CoreState.COLLECTING, {
           active_flow: flow.id,
           active_page: flow.entry_page,
           parameters: prefilledParams,
           turn_id: state.turn_id + 1,
           state_trail: trail,
-        }, { action: 'ask', slot_name: missing[0] ?? 'unknown' });
+        }, { action: 'ask', slot_name: missing[0] ?? 'review' });
       }
 
       // Direct execution (query) → classifying → collecting (instant) → executing
@@ -405,22 +388,12 @@ export class TransitionEngine {
         ? this.flowResolver.getMissingParams(state.active_flow, state.active_page, newParams)
         : [];
 
-      if (missing.length === 0) {
-        // All params collected → CONFIRMING (close collecting, open confirming)
-        const trail = state.state_trail
-          ? pushPhase(state.state_trail, 'confirming', CoreState.CONFIRMING, { params_count: Object.keys(newParams).length })
-          : state.state_trail;
-        return this.transition(state, CoreState.CONFIRMING, {
-          parameters: newParams,
-          active_page: 'confirming',
-          state_trail: trail,
-        }, { action: 'confirm', summary: newParams });
-      }
-
-      // More params needed → stay COLLECTING
+      // Stay in COLLECTING — let the flow's page logic handle advancement.
+      // Form cards allow users to review/modify params, and form submission
+      // goes through handleFormDataFastPath → EXECUTING directly.
       return this.transition(state, CoreState.COLLECTING, {
         parameters: newParams,
-      }, { action: 'ask', slot_name: missing[0] ?? 'unknown' });
+      }, { action: 'ask', slot_name: missing.length > 0 ? (missing[0] ?? 'unknown') : 'review' });
     }
 
     // Priority 3: Intent change mid-collection → push to interrupt stack

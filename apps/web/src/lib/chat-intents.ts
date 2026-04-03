@@ -141,6 +141,12 @@ export function detectIntent(msg: string): string | null {
   if ((/\brsi\b/.test(m) || /\bmacd\b/.test(m)) && extractTicker(msg)) return 'analyze-stock';
   if (m.includes('momentum') || m.includes('scanner') || /\brsi\b/.test(m) || /\bmacd\b/.test(m) || m.includes('signal') || m.includes('动量') || m.includes('信号')) return 'momentum-scan';
 
+  // ── P-04: Dividend analysis (before sector — "dividend yield" is not sector) ──
+  if (m.includes('dividend') || m.includes('yield') || m.includes('payout') || m.includes('股息') || m.includes('分红')) return 'dividend-analysis';
+
+  // ── P-04: ETF analysis (before sector — "ETF holdings" is not sector heatmap) ──
+  if ((m.includes('etf') && (m.includes('break') || m.includes('holding') || m.includes('analyz') || m.includes('what') || m.includes('compar'))) || m.includes('etf分析') || m.includes('etf持仓')) return 'etf-analysis';
+
   // ── Sector analysis (fixed: removed "flow" alone) ──
   if (m.includes('sector') || m.includes('heatmap') || m.includes('rotation') || m.includes('板块') || m.includes('行业') || m.includes('热力图') || (m.includes('fund') && m.includes('flow'))) return 'sector-analysis';
 
@@ -158,6 +164,10 @@ export function detectIntent(msg: string): string | null {
 
   // ── Portfolio review ──
   if (/\bbeta\b/.test(m) && !m.includes('strategy')) return 'risk-analysis';
+
+  // ── P-04: Allocation review (before portfolio-review — "asset allocation" is specific) ──
+  if ((m.includes('allocat') && !m.includes('strategy')) || m.includes('资产配置') || m.includes('配置比例')) return 'allocation-review';
+
   if (m.includes('portfolio') || m.includes('holding') || m.includes('diversif') || m.includes('concentrated') || m.includes('concentration') || m.includes('allocation') || m.includes('组合') || m.includes('持仓') || m.includes('分散') || m.includes('集中') || m.includes('配置')) return 'portfolio-review';
 
   // ── Broad stock analysis (no specific ticker but stock-related) ──
@@ -168,8 +178,15 @@ export function detectIntent(msg: string): string | null {
   if (/what (should|do) i (invest|buy)|where (should|do) i invest/.test(m)) return 'market-analysis';
   // "strategy" alone (no generate/refine verb) → still strategy-related
   if (m.includes('strategy') || m.includes('策略')) return 'generate-strategy';
+
+  // ── P-04: Watchlist (before macro — "add to watch" is specific) ──
+  if (m.includes('watchlist') || m.includes('watch list') || m.includes('关注列表') || m.includes('自选股') || (m.includes('add') && m.includes('watch'))) return 'watchlist';
+
+  // ── P-04: Macro overview (specific macro queries before broad market-analysis) ──
+  if (/\b(macro|gdp|cpi|ppi|fed funds|federal reserve|unemployment rate)\b/.test(m) || m.includes('宏观') || m.includes('经济展望') || m.includes('经济周期')) return 'macro-overview';
+
   // Economic/macro concepts → market-analysis or education
-  if (/\b(economic|economy|cycle|inflation|macro|gdp|interest rate|fed|federal reserve)\b/.test(m) || /经济|通胀|宏观|周期/.test(m)) return 'market-analysis';
+  if (/\b(economic|economy|cycle|inflation|interest rate|fed|federal reserve)\b/.test(m) || /经济|通胀|周期/.test(m)) return 'market-analysis';
   // "invest or pay off debt", "should I invest" → education (financial planning question)
   if (/\b(should i|or)\b/.test(m) && (m.includes('invest') || m.includes('debt') || m.includes('投资') || m.includes('债务'))) return 'education';
   if (m.includes('invest') || m.includes('投资') || m.includes('理财')) return 'general-help';
@@ -259,6 +276,11 @@ export function getIntro(intent: string | null, msg: string): string {
     'sector-analysis': "Here's the sector performance heatmap with institutional flow data:",
     'analyze-news': "I've analyzed the latest headlines and their potential impact on your holdings:",
     'earnings-analysis': `Here's the earnings analysis for ${ticker} with revenue trends and EPS data:`,
+    'dividend-analysis': `Here's the dividend analysis for ${ticker} with yield, payout ratio, and growth history:`,
+    'etf-analysis': `Here's a breakdown of the ETF — top holdings, expense ratio, and sector allocation:`,
+    'allocation-review': "Here's your current asset allocation breakdown with drift analysis and optimization suggestions:",
+    'macro-overview': "Here's the macroeconomic overview with GDP, inflation, employment, and central bank policy trends:",
+    'watchlist': "Here's your watchlist update with latest prices, changes, and key alerts:",
     'default': "Let me look into that for you. Based on current market conditions and your profile, here's what I found:",
   };
 
@@ -383,6 +405,26 @@ export const ACTION_MAP: Record<string, ActionButton[]> = {
     { icon: 'cases', label: 'Check Portfolio Impact', href: '/portfolio', primary: true },
     { icon: 'add_circle', label: 'Add to Watchlist', href: '/market' },
   ],
+  'dividend-analysis': [
+    { icon: 'add_circle', label: 'Add to Watchlist', href: '/market', primary: true },
+    { icon: 'trending_up', label: 'Build Income Strategy', href: '/chat?intent=generate-strategy&from=chat' },
+  ],
+  'etf-analysis': [
+    { icon: 'add_circle', label: 'Add to Watchlist', href: '/market', primary: true },
+    { icon: 'compare_arrows', label: 'Compare ETFs', href: '/chat?intent=comparison&from=chat' },
+  ],
+  'allocation-review': [
+    { icon: 'tune', label: 'Rebalance Portfolio', href: '/chat?intent=rebalance&from=chat', primary: true },
+    { icon: 'cases', label: 'View Portfolio', href: '/portfolio' },
+  ],
+  'macro-overview': [
+    { icon: 'trending_up', label: 'Adjust Strategy', href: '/chat?intent=strategy-refine&from=chat', primary: true },
+    { icon: 'candlestick_chart', label: 'View Market', href: '/market' },
+  ],
+  'watchlist': [
+    { icon: 'candlestick_chart', label: 'View Market', href: '/market', primary: true },
+    { icon: 'trending_up', label: 'Analyze Top Pick', href: '/chat?intent=analyze-stock&from=chat' },
+  ],
 };
 
 export const DEFAULT_ACTIONS: ActionButton[] = [
@@ -421,6 +463,11 @@ export const FOLLOW_UP_MAP: Record<string, string[]> = {
   'generate-report': ['查看最近的报告', '对比上期报告', '生成本月报告', '导出完整分析'],
   'generate-tasks': ['完成最高优先级的任务', '帮我生成新的任务', '这周任务进展怎么样', '查看已完成的任务'],
   'analyze-news': ['How does this affect my holdings?', 'Show related stocks', 'Create a strategy around this', 'Show sentiment trend'],
+  'dividend-analysis': ['Compare dividend yield with peers', 'Show payout history', 'Build an income portfolio', 'Is this dividend sustainable?'],
+  'etf-analysis': ['Compare with similar ETFs', 'Show sector breakdown', 'What are the top holdings?', 'Show expense ratio comparison'],
+  'allocation-review': ['Rebalance my portfolio', 'Show drift analysis', 'Optimize for lower risk', 'Compare with target allocation'],
+  'macro-overview': ['How does this affect my portfolio?', 'Show historical trends', 'Adjust my strategy accordingly', 'Show Fed rate outlook'],
+  'watchlist': ['Analyze the top mover', 'Remove underperformers', 'Add a new stock', 'Show alerts for my watchlist'],
 };
 
 export const DEFAULT_FOLLOW_UPS = ['Tell me more', 'What should I do next?', 'Analyze my portfolio', 'Show market overview'];

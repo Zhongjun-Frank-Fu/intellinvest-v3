@@ -1,0 +1,63 @@
+# P04-S10-T01: Flink Cluster (development / staging)
+# Production: AWS Managed Apache Flink (Kinesis Data Analytics)
+#
+# Usage:
+#   make flink-up      # Start cluster
+#   make flink-down    # Stop cluster
+#   make flink-ui      # Open Flink Dashboard (http://localhost:8081)
+
+services:
+  flink-jobmanager:
+    image: flink:1.19-java11
+    container_name: intellinvest-flink-jm
+    ports:
+      - "8081:8081"
+    command: jobmanager
+    environment:
+      FLINK_PROPERTIES: |
+        jobmanager.rpc.address: flink-jobmanager
+        state.backend: rocksdb
+        state.backend.rocksdb.memory.managed: true
+        state.checkpoints.dir: file:///flink-checkpoints
+        state.savepoints.dir: file:///flink-savepoints
+        execution.checkpointing.interval: 60000
+        execution.checkpointing.mode: EXACTLY_ONCE
+        execution.checkpointing.timeout: 120000
+        execution.checkpointing.min-pause: 30000
+        execution.checkpointing.max-concurrent-checkpoints: 1
+        state.backend.incremental: true
+        restart-strategy: fixed-delay
+        restart-strategy.fixed-delay.attempts: 3
+        restart-strategy.fixed-delay.delay: 30s
+    volumes:
+      - flink-checkpoints:/flink-checkpoints
+      - flink-savepoints:/flink-savepoints
+      - ./lib:/opt/flink/lib/extra
+    networks:
+      - flink-net
+
+  flink-taskmanager:
+    image: flink:1.19-java11
+    container_name: intellinvest-flink-tm
+    depends_on:
+      - flink-jobmanager
+    command: taskmanager
+    environment:
+      FLINK_PROPERTIES: |
+        jobmanager.rpc.address: flink-jobmanager
+        taskmanager.numberOfTaskSlots: 4
+        taskmanager.memory.process.size: 2g
+    volumes:
+      - flink-checkpoints:/flink-checkpoints
+      - flink-savepoints:/flink-savepoints
+      - ./lib:/opt/flink/lib/extra
+    networks:
+      - flink-net
+
+volumes:
+  flink-checkpoints:
+  flink-savepoints:
+
+networks:
+  flink-net:
+    driver: bridge

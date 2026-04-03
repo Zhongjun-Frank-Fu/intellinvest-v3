@@ -29,12 +29,14 @@ import { evaluate as semanticEvaluate } from './hsm/semantic-evaluator.js';
 import { handleInFlowMessage, activateFlow } from './hsm/session-router.js';
 import { dispatchCommand } from './command-dispatcher.js';
 import { executeTool, getToolForFlow } from './hsm/tool-executor.js';
+import { LocalToolBackend } from './hsm/tool-execution-backend.js';
 import { planResponse, type ResponsePlan } from './hsm/output-planner.js';
 import { findTriggeredEffects, executeEffects, type SideEffectContext } from './hsm/side-effects.js';
 import { IntentLogger } from './hsm/intent-logger.js';
 import { pushPhase } from './hsm/phase-tracker.js';
 
-const marketDataResolver = new MarketDataResolver();
+/** Lazy-init: resolver needs Container, which is only available at call time. */
+let marketDataResolver: MarketDataResolver | null = null;
 const transitionEngine = new TransitionEngine(flowResolver);
 let intentLogger: IntentLogger | null = null;
 
@@ -57,6 +59,9 @@ export async function handleChatV2(
 ): Promise<unknown> {
   const { aiRateLimiter } = container;
   const { message } = parsedBody;
+
+  // Lazy-init market data resolver (needs container for L2 cache + L3 API access)
+  if (!marketDataResolver) marketDataResolver = new MarketDataResolver(container);
 
   if (!container.orchestrator) {
     reply.status(503);
@@ -225,8 +230,13 @@ export async function handleChatV2(
             if (cardData?.data && typeof cardData.data === 'object') {
               const symbols = extractSymbols(cardData.data as Record<string, unknown>);
               if (symbols.length > 0) {
-                const marketData = await marketDataResolver.resolve(symbols);
-                cardData = { ...cardData, _market_data: marketData };
+                const resolved = await marketDataResolver!.resolve(symbols);
+                cardData = {
+                  ...cardData,
+                  _market_data: resolved.data,
+                  _market_data_source: resolved.data_source,
+                  _market_degraded_symbols: resolved.degraded_symbols,
+                };
               }
             }
 
@@ -289,7 +299,12 @@ export async function handleChatV2(
           const toolExecResult = await executeTool({
             toolName,
             input: newState.confirmed_params,
-            context: { userId: request.user.sub, traceId: request.traceId, container, request },
+            context: {
+              userId: request.user.sub,
+              traceId: request.traceId,
+              toolBackend: new LocalToolBackend(container.orchestrator!),
+              request,
+            },
             maxRetries: 2,
             timeoutMs: 30_000,
           });
