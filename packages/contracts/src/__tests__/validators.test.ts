@@ -85,8 +85,8 @@ describe('validators', () => {
   });
 
   describe('validators map', () => {
-    it('should contain all 56 schemas', () => {
-      expect(Object.keys(validators).length).toBe(56);
+    it('should contain all 57 schemas', () => {
+      expect(Object.keys(validators).length).toBe(57);
     });
 
     it('should have matching keys for all SCHEMA_IDS', () => {
