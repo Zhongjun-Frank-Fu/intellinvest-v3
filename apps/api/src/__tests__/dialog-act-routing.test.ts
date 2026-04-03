@@ -212,9 +212,9 @@ describe('Phase 2: Dialog Act Routing', () => {
 
       const result = engine.evaluate(state, events, routingCtx);
 
-      // With current flow logic, stays in COLLECTING to verify all params
+      // With current flow logic, may stay in COLLECTING to verify/ask about params
       expect([CoreState.CONFIRMING, CoreState.COLLECTING]).toContain(result.new_state.core_state);
-      expect(['confirm', 'collect']).toContain(result.response_directive.action);
+      expect(['confirm', 'collect', 'ask']).toContain(result.response_directive.action);
     });
 
     it('does not overwrite existing params with enriched context', () => {

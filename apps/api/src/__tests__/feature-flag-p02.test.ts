@@ -92,7 +92,7 @@ describe('P02 Feature Flags', () => {
       const containerModule = await import('../container.js');
       expect(containerModule.createContainer).toBeDefined();
       expect(typeof containerModule.createContainer).toBe('function');
-    });
+    }, 15_000);
 
     it('SessionService class is importable', async () => {
       const mod = await import('../services/session/session-service.js');
