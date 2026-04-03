@@ -136,7 +136,8 @@ interface PaginatedResult<T> {
  * On 401, automatically attempts one silent refresh before throwing.
  */
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  let res = await fetch(`${BASE_URL}/v3${path}`, {
+  const base = getApiBaseUrl();
+  let res = await fetch(`${base}/v3${path}`, {
     ...init,
     credentials: 'include',
     headers: {
@@ -149,7 +150,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   if (res.status === 401 && !path.startsWith('/identity/')) {
     const refreshed = await silentRefresh();
     if (refreshed) {
-      res = await fetch(`${BASE_URL}/v3${path}`, {
+      res = await fetch(`${base}/v3${path}`, {
         ...init,
         credentials: 'include',
         headers: {
@@ -189,7 +190,7 @@ async function silentRefresh(): Promise<boolean> {
   if (_refreshing) return _refreshing;
   _refreshing = (async () => {
     try {
-      const res = await fetch(`${BASE_URL}/v3/identity/refresh`, {
+      const res = await fetch(`${getApiBaseUrl()}/v3/identity/refresh`, {
         method: 'POST',
         credentials: 'include',
         headers: { 'Content-Type': 'application/json' },

@@ -5,7 +5,7 @@
  * Uses the same auth (httpOnly cookies) as the main API client.
  */
 
-const BASE_URL = import.meta.env.PUBLIC_API_URL ?? 'http://localhost:3001';
+import { getApiBaseUrl } from './api-client';
 
 interface APIEnvelope<T> {
   success: boolean;
@@ -14,7 +14,7 @@ interface APIEnvelope<T> {
 }
 
 async function adminFetch<T>(path: string): Promise<T> {
-  const res = await fetch(`${BASE_URL}/v3/admin${path}`, {
+  const res = await fetch(`${getApiBaseUrl()}/v3/admin${path}`, {
     credentials: 'include',
     headers: { 'Content-Type': 'application/json' },
   });
