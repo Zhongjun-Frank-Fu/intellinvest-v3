@@ -62,10 +62,15 @@ function setAuthCookies(
   const accessMaxAge = parseExpiryToSeconds(env.JWT_EXPIRY);
   const refreshMaxAge = parseExpiryToSeconds(env.REFRESH_TOKEN_EXPIRY);
 
+  // Cross-origin deployment (CF Pages ↔ Fly.io) requires SameSite=None.
+  // 'strict' would block cookies on cross-site requests entirely.
+  // Security is maintained via: httpOnly, Secure, CORS allowlist, short expiry.
+  const sameSite: 'strict' | 'lax' | 'none' = isProduction ? 'none' : 'lax';
+
   reply.setCookie(ACCESS_TOKEN_COOKIE, accessToken, {
     httpOnly: true,
     secure: isProduction,
-    sameSite: isProduction ? 'strict' : 'lax',
+    sameSite,
     path: '/',
     maxAge: accessMaxAge,
   });
@@ -73,7 +78,7 @@ function setAuthCookies(
   reply.setCookie(REFRESH_TOKEN_COOKIE, refreshToken, {
     httpOnly: true,
     secure: isProduction,
-    sameSite: isProduction ? 'strict' : 'lax',
+    sameSite,
     path: '/v3/identity', // only sent to auth endpoints
     maxAge: refreshMaxAge,
   });
@@ -82,16 +87,18 @@ function setAuthCookies(
 /** Clear both auth cookies. */
 function clearAuthCookies(reply: FastifyReply, env: Container['env']): void {
   const isProduction = env.NODE_ENV === 'production';
+  const sameSite: 'strict' | 'lax' | 'none' = isProduction ? 'none' : 'lax';
+
   reply.clearCookie(ACCESS_TOKEN_COOKIE, {
     httpOnly: true,
     secure: isProduction,
-    sameSite: isProduction ? 'strict' : 'lax',
+    sameSite,
     path: '/',
   });
   reply.clearCookie(REFRESH_TOKEN_COOKIE, {
     httpOnly: true,
     secure: isProduction,
-    sameSite: isProduction ? 'strict' : 'lax',
+    sameSite,
     path: '/v3/identity',
   });
 }
