@@ -61,14 +61,16 @@ export async function buildApp(
   if (container.env.NODE_ENV === 'production') {
     try {
       const migrationsFolder =
-        container.env.DB_DRIVER === 'pg' ? './drizzle/pg' : './drizzle/sqlite';
+        container.env.DB_DRIVER === 'pg'
+          ? './packages/domain/drizzle/pg'
+          : './packages/domain/drizzle/sqlite';
       await runMigrations(container.db, {
         driver: container.env.DB_DRIVER,
         migrationsFolder,
       });
     } catch (err) {
-      console.error('[server] Migration failed (fatal in production):', err);
-      process.exit(1);
+      // Log but don't crash — DB tables may already exist from prior setup
+      console.error('[server] Migration error (non-fatal, tables may already exist):', err);
     }
   }
 

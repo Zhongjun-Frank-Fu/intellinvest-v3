@@ -2,6 +2,7 @@ import { drizzle as drizzleLibsql } from 'drizzle-orm/libsql';
 import { createClient, type Client } from '@libsql/client';
 import { neon } from '@neondatabase/serverless';
 import { drizzle as drizzleNeon } from 'drizzle-orm/neon-http';
+import { sql } from 'drizzle-orm';
 import * as schema from './schema/index.js';
 
 export type DatabaseClient = ReturnType<typeof createSqliteDb>;
@@ -69,9 +70,8 @@ export async function waitForDb(
 
   for (let attempt = 1; attempt <= maxRetries; attempt++) {
     try {
-      // Simple connectivity check — SELECT 1
-      await (db as any).execute?.({ sql: 'SELECT 1' }) ??
-        await (db as any).run?.({ sql: 'SELECT 1' });
+      // Simple connectivity check — uses drizzle's sql template tag (works with all drivers)
+      await db.run(sql`SELECT 1`);
       return; // success
     } catch (err) {
       if (attempt === maxRetries) {

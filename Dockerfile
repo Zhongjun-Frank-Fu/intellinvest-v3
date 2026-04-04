@@ -57,6 +57,7 @@ COPY --from=build /app/packages/config/dist        ./packages/config/dist
 COPY --from=build /app/packages/config/package.json ./packages/config/
 COPY --from=build /app/packages/config/node_modules ./packages/config/node_modules
 COPY --from=build /app/packages/domain/dist        ./packages/domain/dist
+COPY --from=build /app/packages/domain/drizzle     ./packages/domain/drizzle
 COPY --from=build /app/packages/domain/package.json ./packages/domain/
 COPY --from=build /app/packages/domain/node_modules ./packages/domain/node_modules
 COPY --from=build /app/packages/ai/dist            ./packages/ai/dist
