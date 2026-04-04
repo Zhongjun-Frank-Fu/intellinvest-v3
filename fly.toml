@@ -44,9 +44,9 @@ primary_region = "sin"
   STREAM_BUS_DRIVER = "memory"
   FF_STREAMING_ENABLED = "true"
   FF_TWO_PHASE_CARDS = "true"
-  FF_CSRF_ENABLED = "true"
+  FF_CSRF_ENABLED = "false"
   HSM_V2_ENABLED = "true"
-  OTEL_ENABLED = "true"
+  OTEL_ENABLED = "false"
 
 # Secrets (set via: fly secrets set KEY=VALUE)
 # Required:
