@@ -53,7 +53,8 @@ export async function buildApp(
   await dbReady;
 
   // Production: verify DB connectivity with retry (handles cold-start latency)
-  if (container.env.NODE_ENV === 'production') {
+  // Skip for PG (Neon HTTP driver is connectionless — no TCP pool to wait for)
+  if (container.env.NODE_ENV === 'production' && container.env.DB_DRIVER !== 'pg') {
     await waitForDb(container.db, { maxRetries: 5, baseDelayMs: 1_000 });
   }
 
