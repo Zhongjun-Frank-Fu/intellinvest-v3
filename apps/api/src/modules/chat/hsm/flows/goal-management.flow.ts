@@ -130,7 +130,7 @@ function fuzzyMatchGoal(
 export const goalManagementFlow: FlowDefinition = {
   id: 'goal-management',
   display_name: 'Goal Management',
-  intents: ['set-goal', 'goal-list', 'goal-progress', 'goal-update', 'goal-advise'],
+  intents: ['goal-setting', 'goal-list', 'goal-progress', 'goal-edit', 'goal-advise'],
   entry_page: PAGE.ENTRY,
 
   pages: {

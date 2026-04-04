@@ -1,0 +1,31 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="Page Not Found — IntelliInvest">
+  <div class="flex min-h-screen items-center justify-center bg-[var(--color-surface-alt)]">
+    <div class="text-center px-6 max-w-md">
+      <div class="text-8xl font-bold text-[var(--color-primary)] mb-4">404</div>
+      <h1 class="text-2xl font-semibold text-[var(--color-heading)] mb-2">Page Not Found</h1>
+      <p class="text-[var(--color-text-muted)] mb-8">
+        The page you're looking for doesn't exist or has been moved.
+      </p>
+      <div class="flex gap-3 justify-center">
+        <a
+          href="/dashboard"
+          class="inline-flex items-center gap-2 px-5 py-2.5 bg-[var(--color-primary)] hover:bg-[var(--color-primary-dark)] text-white rounded-lg text-sm font-semibold transition-colors"
+        >
+          <span class="material-symbols-outlined text-sm">home</span>
+          Go to Dashboard
+        </a>
+        <button
+          onclick="history.back()"
+          class="inline-flex items-center gap-2 px-5 py-2.5 border border-[var(--color-border)] hover:bg-[var(--color-surface)] text-[var(--color-text)] rounded-lg text-sm font-medium transition-colors"
+        >
+          <span class="material-symbols-outlined text-sm">arrow_back</span>
+          Go Back
+        </button>
+      </div>
+    </div>
+  </div>
+</BaseLayout>

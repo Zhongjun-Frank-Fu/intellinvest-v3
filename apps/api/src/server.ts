@@ -3,7 +3,7 @@ import { resolve } from 'node:path';
 import Fastify from 'fastify';
 import { createContainer } from './container.js';
 import { loadSecrets } from '@intellinvest/config';
-import { dbReady, runMigrations } from '@intellinvest/domain';
+import { dbReady, runMigrations, waitForDb } from '@intellinvest/domain';
 import { registerPlugins } from './plugins/index.js';
 import { registerModules } from './modules/index.js';
 import { registerAiSubscribers } from './events/ai-subscribers.js';
@@ -52,6 +52,11 @@ export async function buildApp(
   // Wait for SQLite pragmas to finish before accepting any requests
   await dbReady;
 
+  // Production: verify DB connectivity with retry (handles cold-start latency)
+  if (container.env.NODE_ENV === 'production') {
+    await waitForDb(container.db, { maxRetries: 5, baseDelayMs: 1_000 });
+  }
+
   // T-016: Run Drizzle migrations in production before registering routes
   if (container.env.NODE_ENV === 'production') {
     try {
@@ -62,8 +67,8 @@ export async function buildApp(
         migrationsFolder,
       });
     } catch (err) {
-      // Logger not yet available — Fastify instance created below
-      console.error('[server] Migration failed (non-fatal):', err);
+      console.error('[server] Migration failed (fatal in production):', err);
+      process.exit(1);
     }
   }
 
@@ -78,6 +83,23 @@ export async function buildApp(
   });
 
   app.decorate('container', container);
+
+  // Global error handler — normalize unhandled route errors into envelope format
+  app.setErrorHandler(async (error, request, reply) => {
+    const statusCode = error.statusCode ?? 500;
+    request.log.error({ err: error, statusCode }, 'Unhandled route error');
+
+    return reply.status(statusCode).send({
+      ok: false,
+      error: {
+        code: statusCode >= 500 ? 'INTERNAL_ERROR' : 'REQUEST_ERROR',
+        message: container.env.NODE_ENV === 'production' && statusCode >= 500
+          ? 'Internal server error'
+          : error.message,
+      },
+      meta: { trace_id: (request as Record<string, unknown>).traceId ?? null },
+    });
+  });
 
   await registerPlugins(app, container);
   await registerModules(app, container);
@@ -123,6 +145,16 @@ async function main() {
     });
   }
 }
+
+// ── Process-level safety nets ──────────────────────────────────
+process.on('unhandledRejection', (reason) => {
+  console.error('[CRITICAL] Unhandled promise rejection:', reason);
+  process.exit(1);
+});
+process.on('uncaughtException', (error) => {
+  console.error('[CRITICAL] Uncaught exception:', error);
+  process.exit(1);
+});
 
 // Only run main() when this file is executed directly (not imported in tests)
 const scriptPath = process.argv[1]?.replace(/\\/g, '/');

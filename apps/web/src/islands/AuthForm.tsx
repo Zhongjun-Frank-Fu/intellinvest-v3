@@ -103,7 +103,7 @@ export default function AuthForm({ mode }: AuthFormProps) {
 
           <form onSubmit={handleSubmit} className="space-y-4">
             {error && (
-              <div className="rounded-lg border border-[var(--color-danger)]/30 bg-[var(--color-danger)]/5 p-3 text-sm text-[var(--color-danger)] flex items-center gap-2">
+              <div id="auth-form-error" role="alert" className="rounded-lg border border-[var(--color-danger)]/30 bg-[var(--color-danger)]/5 p-3 text-sm text-[var(--color-danger)] flex items-center gap-2">
                 <span className="material-symbols-outlined text-sm">error</span>
                 {error}
               </div>
@@ -120,6 +120,7 @@ export default function AuthForm({ mode }: AuthFormProps) {
                   required
                   value={displayName}
                   onChange={(e) => setDisplayName(e.target.value)}
+                  aria-describedby={error ? 'auth-form-error' : undefined}
                   className="w-full rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-3 text-sm text-[var(--color-text)] outline-none transition-all focus:border-[var(--color-primary)] focus:ring-2 focus:ring-[var(--color-primary)]/20"
                   placeholder="John Doe"
                 />
@@ -136,6 +137,7 @@ export default function AuthForm({ mode }: AuthFormProps) {
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
+                aria-describedby={error ? 'auth-form-error' : undefined}
                 className="w-full rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-3 text-sm text-[var(--color-text)] outline-none transition-all focus:border-[var(--color-primary)] focus:ring-2 focus:ring-[var(--color-primary)]/20"
                 placeholder="you@example.com"
               />
@@ -152,6 +154,7 @@ export default function AuthForm({ mode }: AuthFormProps) {
                 minLength={12}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
+                aria-describedby={error ? 'auth-form-error' : undefined}
                 className="w-full rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-3 text-sm text-[var(--color-text)] outline-none transition-all focus:border-[var(--color-primary)] focus:ring-2 focus:ring-[var(--color-primary)]/20"
                 placeholder={isRegister ? 'At least 12 characters' : 'Enter your password'}
               />

@@ -43,6 +43,15 @@ const TASK_GENERATION_EVENTS = new Set([
  * Uses TRIGGER_COOLDOWN_MS (5 minutes) as the cooldown window.
  */
 const taskGenCooldowns = new Map<string, number>();
+const COOLDOWN_CLEANUP_INTERVAL = 10 * 60 * 1000; // sweep every 10 min
+
+// Periodic cleanup to prevent unbounded growth
+setInterval(() => {
+  const now = Date.now();
+  for (const [key, ts] of taskGenCooldowns) {
+    if (now - ts > TRIGGER_COOLDOWN_MS) taskGenCooldowns.delete(key);
+  }
+}, COOLDOWN_CLEANUP_INTERVAL).unref();
 
 function isOnCooldown(userId: string): boolean {
   const lastRun = taskGenCooldowns.get(userId);

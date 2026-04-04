@@ -299,7 +299,7 @@ function createDirectFlow(config: DirectFlowConfig): FlowDefinition {
 export const stockAnalysisFlow = createDirectFlow({
   id: 'stock-analysis',
   display_name: 'Stock Analysis',
-  intents: ['analyze-stock'],
+  intents: ['analyze-stock', 'comparison'],
   use_case: 'chat.respond',
   buildInput: (ctx) => ({
     user_message: ctx.userMessage,

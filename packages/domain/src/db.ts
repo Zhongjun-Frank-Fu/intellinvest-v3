@@ -57,6 +57,38 @@ function createPgDb(url: string, poolSize = 10) {
 }
 
 /**
+ * Retry a database connection check with exponential backoff.
+ * Used during startup to wait for slow databases (e.g., PG cold start on Fly.io).
+ */
+export async function waitForDb(
+  db: DatabaseClient,
+  options: { maxRetries?: number; baseDelayMs?: number } = {},
+): Promise<void> {
+  const maxRetries = options.maxRetries ?? 5;
+  const baseDelay = options.baseDelayMs ?? 1_000;
+
+  for (let attempt = 1; attempt <= maxRetries; attempt++) {
+    try {
+      // Simple connectivity check — SELECT 1
+      await (db as any).execute?.({ sql: 'SELECT 1' }) ??
+        await (db as any).run?.({ sql: 'SELECT 1' });
+      return; // success
+    } catch (err) {
+      if (attempt === maxRetries) {
+        throw new Error(
+          `Database connection failed after ${maxRetries} retries: ${err instanceof Error ? err.message : String(err)}`,
+        );
+      }
+      const delay = baseDelay * Math.pow(2, attempt - 1) + Math.random() * 500;
+      console.warn(
+        `[db] Connection attempt ${attempt}/${maxRetries} failed, retrying in ${Math.round(delay)}ms...`,
+      );
+      await new Promise((resolve) => setTimeout(resolve, delay));
+    }
+  }
+}
+
+/**
  * Create an in-memory database for testing.
  */
 export function createTestDb() {

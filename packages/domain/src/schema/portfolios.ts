@@ -1,4 +1,4 @@
-import { sqliteTable, text, index } from 'drizzle-orm/sqlite-core';
+import { sqliteTable, text, index, uniqueIndex } from 'drizzle-orm/sqlite-core';
 import { sql } from 'drizzle-orm';
 import { createId } from '../utils/id.js';
 import { users } from './users.js';
@@ -33,7 +33,10 @@ export const portfolios = sqliteTable(
       .notNull()
       .default(sql`(datetime('now'))`),
   },
-  (table) => [index('portfolios_user_id_idx').on(table.userId)],
+  (table) => [
+    index('portfolios_user_id_idx').on(table.userId),
+    index('portfolios_user_status_idx').on(table.userId, table.status),
+  ],
 );
 
 export const positions = sqliteTable(
@@ -57,5 +60,8 @@ export const positions = sqliteTable(
       .notNull()
       .default(sql`(datetime('now'))`),
   },
-  (table) => [index('positions_portfolio_id_idx').on(table.portfolioId)],
+  (table) => [
+    index('positions_portfolio_id_idx').on(table.portfolioId),
+    uniqueIndex('positions_portfolio_symbol_idx').on(table.portfolioId, table.symbol),
+  ],
 );

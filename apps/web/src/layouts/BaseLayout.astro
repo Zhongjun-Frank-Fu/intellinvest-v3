@@ -8,6 +8,7 @@ interface Props {
 }
 
 const { title = 'IntelliInvest', description = 'AI-driven investment advisory platform' } = Astro.props;
+const canonicalURL = new URL(Astro.url.pathname, 'https://intellinvest.app');
 ---
 
 <!doctype html>
@@ -18,10 +19,23 @@ const { title = 'IntelliInvest', description = 'AI-driven investment advisory pl
     <meta name="description" content={description} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="manifest" href="/manifest.json" />
+    <link rel="canonical" href={canonicalURL.href} />
     <meta name="theme-color" content="#1978e5" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <link rel="apple-touch-icon" href="/icons/icon-192.svg" />
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalURL.href} />
+    <meta property="og:site_name" content="IntelliInvest" />
+    <meta property="og:image" content="https://intellinvest.app/og-image.png" />
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content="https://intellinvest.app/og-image.png" />
     <meta name="api-base-url" content={import.meta.env.PUBLIC_API_URL ?? 'http://localhost:3001'} />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />

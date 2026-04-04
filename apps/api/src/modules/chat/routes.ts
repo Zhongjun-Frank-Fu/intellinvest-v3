@@ -548,6 +548,14 @@ export async function chatRoutes(app: FastifyInstance, container: Container) {
       reply.raw.write(`id: ${eventId}\nevent: ${event}\ndata: ${JSON.stringify(data)}\n\n`);
     };
 
+    // SSE connection cleanup — cancel pending work on client disconnect
+    let clientDisconnected = false;
+    request.raw.on('close', () => {
+      clientDisconnected = true;
+      activeStreams.delete(userId);
+      request.log.info({ userId, conversationId }, '[stream] Client disconnected, cleaning up');
+    });
+
     // Send session info as first event (so client knows conversation_id before stream completes)
     sse('session', { conversation_id: conversationId });
 

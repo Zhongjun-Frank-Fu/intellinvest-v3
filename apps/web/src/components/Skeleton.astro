@@ -25,13 +25,15 @@ const resolvedWidth = variant === 'circle' ? (size ?? 'w-10') : (width ?? defaul
 const resolvedHeight = variant === 'circle' ? (size ?? 'h-10') : (height ?? defaults[variant].height ?? '');
 ---
 
-<div
-  class:list={[
-    'skeleton',
-    variantStyles[variant],
-    resolvedWidth,
-    resolvedHeight,
-    className,
-  ]}
-  aria-hidden="true"
-/>
+<div role="status" aria-live="polite" aria-label="Loading...">
+  <div
+    class:list={[
+      'skeleton',
+      variantStyles[variant],
+      resolvedWidth,
+      resolvedHeight,
+      className,
+    ]}
+    aria-hidden="true"
+  />
+</div>

@@ -158,6 +158,22 @@ export const FRESHNESS_NEWS_FRESH_MIN = 60;
 export const FRESHNESS_NEWS_ACCEPTABLE_MIN = 120;
 export const FRESHNESS_NEWS_STALE_MIN = 480;
 
+// ── External Service Timeouts (centralized) ──
+/** AI provider call timeout (non-streaming) */
+export const AI_PROVIDER_TIMEOUT_MS = 30_000;
+/** AI provider streaming timeout */
+export const AI_STREAM_TIMEOUT_MS = 300_000;
+/** Market data adapter request timeout */
+export const MARKET_ADAPTER_TIMEOUT_MS = 15_000;
+/** Database connection timeout */
+export const DB_CONNECT_TIMEOUT_MS = 10_000;
+/** Database connection retry attempts */
+export const DB_CONNECT_MAX_RETRIES = 5;
+/** Database connection retry base delay (exponential backoff) */
+export const DB_CONNECT_RETRY_BASE_MS = 1_000;
+/** Health check timeout for external services */
+export const HEALTH_CHECK_TIMEOUT_MS = 5_000;
+
 // ── Circuit Breaker for L3 Adapters (Round 2 — P3) ──
 /** Number of consecutive failures before circuit opens */
 export const CIRCUIT_BREAKER_FAILURE_THRESHOLD = 5;

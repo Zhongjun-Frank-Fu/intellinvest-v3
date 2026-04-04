@@ -6,8 +6,8 @@ interface Conversation {
   title: string;
   context: string | null;
   status: string;
-  createdAt: string;
-  updatedAt: string;
+  created_at: string;
+  updated_at: string;
 }
 
 const QUICK_INTENTS = [
@@ -106,7 +106,7 @@ function ConvItem({
           {conv.title}
         </span>
         <span className="text-[10px] text-[var(--color-text-faint)] leading-none mt-0.5 block">
-          {timeAgo(conv.updatedAt)}
+          {timeAgo(conv.updated_at)}
         </span>
       </div>
 
@@ -176,7 +176,9 @@ export default function ChatSidebar() {
       const res = await fetch(`${baseUrl}/v3/conversations?page=1&page_size=50`, { credentials: 'include' });
       if (!res.ok) { setLoading(false); return; }
       const json = await res.json();
-      const data = Array.isArray(json.data) ? json.data : [];
+      // Backend wraps list in { conversations: [...] } with snake_case fields
+      const raw = json.data;
+      const data = Array.isArray(raw) ? raw : (raw?.conversations ?? []);
       setConversations(data as Conversation[]);
     } catch {
       // silently fail

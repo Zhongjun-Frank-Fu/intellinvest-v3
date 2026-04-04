@@ -35,20 +35,20 @@ import UserActivity from '../islands/admin/UserActivity';
 
     <!-- Row 2: Intent + Quality (2-column) -->
     <div class="grid gap-6 lg:grid-cols-2">
-      <IntentHeatmap client:load />
-      <QualityTrend client:load />
+      <IntentHeatmap client:visible />
+      <QualityTrend client:visible />
     </div>
 
     <!-- Row 3: Cards + AI Cost (2-column) -->
     <div class="grid gap-6 lg:grid-cols-2">
-      <CardUsageRank client:load />
-      <AiCostChart client:load />
+      <CardUsageRank client:visible />
+      <AiCostChart client:visible />
     </div>
 
     <!-- Row 4: Alerts + User Activity (2-column) -->
     <div class="grid gap-6 lg:grid-cols-2">
-      <AlertHistory client:load />
-      <UserActivity client:load />
+      <AlertHistory client:visible />
+      <UserActivity client:visible />
     </div>
   </div>
 </ProdLayout>

@@ -4,10 +4,12 @@ dist/
 .turbo/
 coverage/
 
-# Environment
+# Environment — NEVER commit real secrets
 .env
 .env.local
 .env.*.local
+.env.production
+.env.staging
 
 # OS
 .DS_Store

@@ -261,7 +261,7 @@ const quickActions = [
 
         // Check if user has completed any tasks
         try {
-          const taskStats = await api.tasks.stats('today').catch(() => ({ completed: 0 }));
+          const taskStats = await api.tasks.stats().catch(() => ({ completed: 0 }));
           const tsAny = (taskStats as any).stats ?? taskStats;
           stepStatus.task = (tsAny.completed ?? 0) > 0;
         } catch { /* ignore */ }
@@ -317,7 +317,7 @@ const quickActions = [
       try {
         const [stratResult, taskStats, dailyResult, portfolioResult] = await Promise.all([
           api.strategies.list(1, 50).catch(() => ({ items: [] })),
-          api.tasks.stats('today').catch(() => ({ total: 0, completed: 0, pending: 0, skipped: 0 })),
+          api.tasks.stats().catch(() => ({ total: 0, completed: 0, pending: 0, skipped: 0 })),
           api.tasks.daily(1, 5).catch(() => ({ items: [] })),
           api.portfolio.list(1, 10).catch(() => ({ items: [] })),
         ]);

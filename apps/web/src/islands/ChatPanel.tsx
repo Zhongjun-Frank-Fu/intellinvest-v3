@@ -803,6 +803,8 @@ function ChatPanel(props: ChatPanelProps) {
   const sendingRef = useRef(false);
   /** Tracks conversation_id received from stream session event (available before stream.done) */
   const streamConvIdRef = useRef<string | null>(null);
+  /** Tracks the latest conversation load request to prevent stale responses from overwriting */
+  const loadConvIdRef = useRef<string | null>(null);
   apiReadyRef.current = state.apiReady;
 
   const showWelcome = state.messages.length === 0 && !state.loading && !state.streaming;
@@ -887,15 +889,19 @@ function ChatPanel(props: ChatPanelProps) {
     if (state.loadingConvId === state.convId) return; // Already loading this one
 
     const convIdToLoad = state.convId;
+    loadConvIdRef.current = convIdToLoad; // Track latest request
     dispatch({ type: 'LOAD_CONV_START', convId: convIdToLoad });
 
     (async () => {
       try {
         const result = await api.conversations.getMessages(convIdToLoad, 1, 100);
+        // Guard: discard stale response if user navigated to a different conversation
+        if (loadConvIdRef.current !== convIdToLoad) return;
         const loaded = mapApiMessages(result.items);
         const lastState = [...loaded].reverse().find(m => m.role === 'assistant' && m._setup_state)?._setup_state;
         dispatch({ type: 'LOAD_CONV_DONE', convId: convIdToLoad, messages: loaded, setupState: lastState ?? undefined });
       } catch {
+        if (loadConvIdRef.current !== convIdToLoad) return;
         dispatch({ type: 'LOAD_CONV_FAIL', convId: convIdToLoad });
       }
     })();
@@ -959,25 +965,26 @@ function ChatPanel(props: ChatPanelProps) {
     const handleLoadConv = (e: Event) => {
       const id = (e as CustomEvent).detail?.id;
       if (!id) return;
+      loadConvIdRef.current = id; // Track latest request — prevents stale responses
       dispatch({ type: 'NEW_CONVERSATION' }); // Clear first
       cardStateBridge.clear(); // S3-4: Reset cross-turn state on conversation load
-      // Use setTimeout to ensure NEW_CONVERSATION is processed before setting new convId
-      setTimeout(() => dispatch({ type: 'LOAD_CONV_START', convId: id }), 0);
-      // Trigger the load effect by setting convId in a follow-up
+      // Use setTimeout to ensure NEW_CONVERSATION is processed before loading
       setTimeout(() => {
-        // We need to set convId so the load effect fires
-        // The LOAD_CONV_START already sets loadingConvId, now trigger the API call
+        dispatch({ type: 'LOAD_CONV_START', convId: id });
         (async () => {
           try {
             const result = await api.conversations.getMessages(id, 1, 100);
+            // Guard: discard stale response if user switched conversations
+            if (loadConvIdRef.current !== id) return;
             const loaded = mapApiMessages(result.items);
             const lastState = [...loaded].reverse().find(m => m.role === 'assistant' && m._setup_state)?._setup_state;
             dispatch({ type: 'LOAD_CONV_DONE', convId: id, messages: loaded, setupState: lastState ?? undefined });
           } catch {
+            if (loadConvIdRef.current !== id) return;
             dispatch({ type: 'LOAD_CONV_FAIL', convId: id });
           }
         })();
-      }, 10);
+      }, 0);
     };
     // Card action buttons dispatch this to send a message (uses ref for latest doSend)
     const handleCardMessage = (e: Event) => {

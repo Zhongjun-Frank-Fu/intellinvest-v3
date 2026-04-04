@@ -67,12 +67,31 @@ const SILENT_EVENTS = new Set([
 /** Per-user rate limiting: max 1 notification per event type per 5 minutes */
 const rateLimitMap = new Map<string, number>();
 const RATE_LIMIT_MS = 5 * 60 * 1000;
+const RATE_LIMIT_CLEANUP_INTERVAL = 10 * 60 * 1000; // sweep every 10 min
+const RATE_LIMIT_MAX_SIZE = 10_000; // hard cap to prevent OOM
+
+// Periodic cleanup of expired entries to prevent unbounded growth
+setInterval(() => {
+  const now = Date.now();
+  for (const [key, ts] of rateLimitMap) {
+    if (now - ts > RATE_LIMIT_MS) rateLimitMap.delete(key);
+  }
+}, RATE_LIMIT_CLEANUP_INTERVAL).unref();
 
 function isRateLimited(userId: string, eventType: string): boolean {
   const key = `${userId}:${eventType}`;
   const last = rateLimitMap.get(key);
   const now = Date.now();
   if (last && now - last < RATE_LIMIT_MS) return true;
+  // Hard cap: if map is too large, evict oldest entries
+  if (rateLimitMap.size >= RATE_LIMIT_MAX_SIZE) {
+    const iter = rateLimitMap.keys();
+    for (let i = 0; i < 1000; i++) {
+      const oldest = iter.next();
+      if (oldest.done) break;
+      rateLimitMap.delete(oldest.value);
+    }
+  }
   rateLimitMap.set(key, now);
   return false;
 }

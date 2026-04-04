@@ -70,7 +70,16 @@ export async function taskRoutes(app: FastifyInstance, container: Container) {
       return fail(request, 'NOT_FOUND', 'Daily task not found');
     }
 
-    return ok(request, { daily_task: result.dailyTask });
+    const enriched = {
+      ...result.dailyTask,
+      task: result.task,
+      tactic_title: result.tacticTitle,
+      strategy_name: result.strategyName,
+      strategy_id: result.strategyId,
+      strategy_version: result.strategyVersion,
+      is_current_version: result.strategyVersion === result.strategyCurrentVersion,
+    };
+    return ok(request, { daily_task: enriched });
   });
 
   // PATCH /daily/:id/complete (single ownership query)

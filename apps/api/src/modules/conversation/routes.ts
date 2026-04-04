@@ -14,6 +14,22 @@ const updateConversationSchema = z.object({
   status: z.enum(['active', 'archived']).optional(),
 });
 
+/**
+ * Normalize a Drizzle camelCase conversation row to the snake_case API contract.
+ * Drizzle returns { userId, createdAt, updatedAt }, but our API contract is snake_case.
+ */
+function toSnakeCaseConversation(c: Record<string, unknown>) {
+  return {
+    id: c.id,
+    user_id: c.userId,
+    title: c.title,
+    context: c.context ?? null,
+    status: c.status,
+    created_at: c.createdAt,
+    updated_at: c.updatedAt,
+  };
+}
+
 export async function conversationRoutes(app: FastifyInstance, container: Container) {
   const { conversationRepo } = container;
 
@@ -28,7 +44,7 @@ export async function conversationRoutes(app: FastifyInstance, container: Contai
       context: parsed.data.context,
     });
 
-    return ok(request, conversation);
+    return ok(request, toSnakeCaseConversation(conversation as Record<string, unknown>));
   });
 
   // GET /v3/conversations — list user's conversations (paginated)
@@ -43,7 +59,7 @@ export async function conversationRoutes(app: FastifyInstance, container: Contai
       conversationRepo.countByUser(request.user.sub),
     ]);
 
-    return ok(request, items, { total, page, page_size: pageSize });
+    return ok(request, { conversations: items.map((c) => toSnakeCaseConversation(c as Record<string, unknown>)) }, { total, page, page_size: pageSize });
   });
 
   // GET /v3/conversations/:id — get a single conversation
@@ -59,7 +75,7 @@ export async function conversationRoutes(app: FastifyInstance, container: Contai
       return fail(request, 'NOT_FOUND', 'Conversation not found');
     }
 
-    return ok(request, conversation);
+    return ok(request, toSnakeCaseConversation(conversation as Record<string, unknown>));
   });
 
   // GET /v3/conversations/:id/messages — get messages (paginated)
@@ -134,7 +150,7 @@ export async function conversationRoutes(app: FastifyInstance, container: Contai
       updated = (await conversationRepo.archive(id)) ?? updated;
     }
 
-    return ok(request, updated);
+    return ok(request, toSnakeCaseConversation(updated as Record<string, unknown>));
   });
 
   // DELETE /v3/conversations/:id — delete conversation and all messages

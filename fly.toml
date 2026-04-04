@@ -40,11 +40,13 @@ primary_region = "sin"
   LOG_LEVEL = "info"
   AI_PROVIDER = "openai"
   MARKET_DATA_PROVIDER = "live"
-  SESSION_STORE_DRIVER = "memory"
+  SESSION_STORE_DRIVER = "redis"
   STREAM_BUS_DRIVER = "memory"
   FF_STREAMING_ENABLED = "true"
   FF_TWO_PHASE_CARDS = "true"
+  FF_CSRF_ENABLED = "true"
   HSM_V2_ENABLED = "true"
+  OTEL_ENABLED = "true"
 
 # Secrets (set via: fly secrets set KEY=VALUE)
 # Required:
@@ -59,9 +61,9 @@ primary_region = "sin"
 #   ALPACA_SECRET_KEY     — Alpaca broker secret
 #
 # Optional:
-#   REDIS_URL             — Redis for shared state (defaults to memory)
+#   REDIS_URL             — Redis for shared state (REQUIRED for production multi-instance)
 #   OTEL_EXPORTER_ENDPOINT — OpenTelemetry collector
 
 [[vm]]
-  size = "shared-cpu-1x"
-  memory = "512mb"
+  size = "shared-cpu-2x"
+  memory = "1024mb"

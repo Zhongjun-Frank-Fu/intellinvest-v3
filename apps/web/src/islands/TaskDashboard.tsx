@@ -43,7 +43,7 @@ export default function TaskDashboard() {
   const load = useCallback(async () => {
     try {
       const [statsRes, tasksRes] = await Promise.all([
-        api.tasks.stats('today'),
+        api.tasks.stats(),
         api.tasks.daily(1, 3),
       ]);
 

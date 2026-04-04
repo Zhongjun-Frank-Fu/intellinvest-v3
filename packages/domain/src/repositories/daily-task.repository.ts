@@ -21,7 +21,15 @@ export class DailyTaskRepository {
   /** Find a daily task by ID and verify ownership in a single query */
   async findByIdAndUser(dailyTaskId: string, userId: string) {
     const result = await this.db
-      .select({ dailyTask: dailyTasks, task: tasks })
+      .select({
+        dailyTask: dailyTasks,
+        task: tasks,
+        tacticTitle: tactics.title,
+        strategyName: strategies.name,
+        strategyId: strategies.id,
+        strategyVersion: strategyVersions.version,
+        strategyCurrentVersion: strategies.currentVersion,
+      })
       .from(dailyTasks)
       .innerJoin(tasks, eq(dailyTasks.taskId, tasks.id))
       .innerJoin(tactics, eq(tasks.tacticId, tactics.id))

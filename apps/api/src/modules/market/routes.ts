@@ -32,6 +32,7 @@ export async function marketRoutes(app: FastifyInstance, container: Container) {
     }
     const age = snapshot.createdAt ? Date.now() - new Date(snapshot.createdAt).getTime() : 0;
     const stale = age > DATA_CACHE_MS;
+    reply.header('Cache-Control', 'public, max-age=60');
     return ok(request, { snapshot }, undefined, {
       degraded: stale,
       data_source: stale ? 'cache' : 'live',
@@ -40,10 +41,11 @@ export async function marketRoutes(app: FastifyInstance, container: Container) {
   });
 
   // GET /snapshots — recent snapshot history
-  app.get('/snapshots', async (request) => {
+  app.get('/snapshots', async (request, reply) => {
     const snapshots = await marketRepo.findRecentSnapshots(10);
     const oldest = snapshots.length > 0 ? snapshots[snapshots.length - 1]! : undefined;
     const age = oldest?.createdAt ? Date.now() - new Date(oldest.createdAt).getTime() : 0;
+    reply.header('Cache-Control', 'public, max-age=60');
     return ok(request, { snapshots }, undefined, {
       degraded: false,
       data_source: 'cache',
@@ -52,7 +54,7 @@ export async function marketRoutes(app: FastifyInstance, container: Container) {
   });
 
   // GET /news — recent news (L2 DB → L3 adapter if empty)
-  app.get('/news', async (request) => {
+  app.get('/news', async (request, reply) => {
     const { page, pageSize } = parsePagination(request);
     const query = request.query as Record<string, string>;
     const symbol = query.symbol;
@@ -103,6 +105,7 @@ export async function marketRoutes(app: FastifyInstance, container: Container) {
       ? Date.now() - new Date((newest as any).publishedAt).getTime()
       : 0;
 
+    reply.header('Cache-Control', 'public, max-age=300');
     return ok(request, { news: items }, { total, page, page_size: pageSize }, {
       degraded,
       data_source: dataSource,
@@ -153,12 +156,16 @@ export async function marketRoutes(app: FastifyInstance, container: Container) {
     // L1: in-memory cache
     const l1Key = `quote:${symbol}`;
     const l1Hit = l1.get<Record<string, unknown>>(l1Key);
-    if (l1Hit) return ok(request, { quote: l1Hit }, undefined, { data_source: 'cache' });
+    if (l1Hit) {
+      reply.header('Cache-Control', 'public, max-age=30');
+      return ok(request, { quote: l1Hit }, undefined, { data_source: 'cache' });
+    }
 
     // L2: SQLite cache
     const cached = await marketRepo.getQuote(symbol);
     if (cached && !isStale(cached.updatedAt, QUOTE_CACHE_MS)) {
       l1.set(l1Key, cached, CACHE_TTL.QUOTE);
+      reply.header('Cache-Control', 'public, max-age=30');
       return ok(request, { quote: cached }, undefined, { data_source: 'cache' });
     }
 
@@ -180,11 +187,13 @@ export async function marketRoutes(app: FastifyInstance, container: Container) {
       });
       const updated = await marketRepo.getQuote(symbol);
       if (updated) l1.set(l1Key, updated, CACHE_TTL.QUOTE);
+      reply.header('Cache-Control', 'public, max-age=30');
       return ok(request, { quote: updated }, undefined, { data_source: 'live' });
     } catch {
       // T-008: Return stale cache with degradation metadata
       if (cached) {
         const ageMs = Date.now() - new Date(cached.updatedAt).getTime();
+        reply.header('Cache-Control', 'public, max-age=30');
         return ok(request, { quote: cached }, undefined, {
           degraded: true,
           data_source: 'cache',
@@ -315,11 +324,14 @@ export async function marketRoutes(app: FastifyInstance, container: Container) {
   });
 
   // GET /sectors — sector performance (L1 → L2 → L3, daily refresh)
-  app.get('/sectors', async (request) => {
+  app.get('/sectors', async (request, reply) => {
     // L1 (only use cache if non-empty)
     const l1Key = 'sectors';
     const l1Hit = l1.get<unknown[]>(l1Key);
-    if (l1Hit && l1Hit.length > 0) return ok(request, { sectors: l1Hit }, undefined, { data_source: 'cache' });
+    if (l1Hit && l1Hit.length > 0) {
+      reply.header('Cache-Control', 'public, max-age=300');
+      return ok(request, { sectors: l1Hit }, undefined, { data_source: 'cache' });
+    }
 
     // L2
     const cached = await marketRepo.getLatestSectorPerformance();
@@ -327,6 +339,7 @@ export async function marketRoutes(app: FastifyInstance, container: Container) {
 
     if (cached.length > 0 && cached[0]!.snapshotDate === today) {
       l1.set(l1Key, cached, CACHE_TTL.SECTOR);
+      reply.header('Cache-Control', 'public, max-age=300');
       return ok(request, { sectors: cached }, undefined, { data_source: 'cache' });
     }
 
@@ -341,25 +354,30 @@ export async function marketRoutes(app: FastifyInstance, container: Container) {
       );
       const updated = await marketRepo.getLatestSectorPerformance();
       if (updated.length > 0) l1.set(l1Key, updated, CACHE_TTL.SECTOR);
+      reply.header('Cache-Control', 'public, max-age=300');
       return ok(request, { sectors: updated }, undefined, { data_source: 'live' });
     } catch {
       // T-008: Degradation transparency
-      if (cached.length > 0) return ok(request, { sectors: cached }, undefined, {
-        degraded: true,
-        data_source: 'cache',
-      });
+      if (cached.length > 0) {
+        reply.header('Cache-Control', 'public, max-age=300');
+        return ok(request, { sectors: cached }, undefined, {
+          degraded: true,
+          data_source: 'cache',
+        });
+      }
       return ok(request, { sectors: [] }, undefined, { data_source: 'mock' });
     }
   });
 
   // GET /movers?type=gainer|loser — top gainers/losers (cache-through)
-  app.get('/movers', async (request) => {
+  app.get('/movers', async (request, reply) => {
     const query = request.query as Record<string, string>;
     const type = query.type as 'gainer' | 'loser' | undefined;
     const today = new Date().toISOString().split('T')[0]!;
 
     const cached = await marketRepo.getLatestMovers(type);
     if (cached.length > 0 && cached[0]!.snapshotDate === today) {
+      reply.header('Cache-Control', 'public, max-age=300');
       return ok(request, { movers: cached }, undefined, {
         degraded: false,
         data_source: 'cache',
@@ -391,6 +409,7 @@ export async function marketRoutes(app: FastifyInstance, container: Container) {
       ];
       await marketRepo.insertMovers(moversToInsert);
       const updated = await marketRepo.getLatestMovers(type);
+      reply.header('Cache-Control', 'public, max-age=300');
       return ok(request, { movers: updated }, undefined, {
         degraded: false,
         data_source: 'live',
@@ -400,6 +419,7 @@ export async function marketRoutes(app: FastifyInstance, container: Container) {
       if (cached.length > 0) {
         const snapshotDate = cached[0]!.snapshotDate;
         const age = snapshotDate ? Date.now() - new Date(snapshotDate).getTime() : 0;
+        reply.header('Cache-Control', 'public, max-age=300');
         return ok(request, { movers: cached }, undefined, {
           degraded: true,
           data_source: 'cache',
@@ -453,7 +473,7 @@ export async function marketRoutes(app: FastifyInstance, container: Container) {
   // ── Phase B: Layer A data routes ──────────────────────────
 
   // GET /ohlcv/:symbol — OHLCV bars with date range
-  app.get<{ Params: { symbol: string } }>('/ohlcv/:symbol', async (request) => {
+  app.get<{ Params: { symbol: string } }>('/ohlcv/:symbol', async (request, reply) => {
     const symbol = request.params.symbol.toUpperCase();
     if (!SYMBOL_RE.test(symbol)) return fail(request, 'VALIDATION_ERROR', 'Invalid symbol');
 
@@ -469,6 +489,7 @@ export async function marketRoutes(app: FastifyInstance, container: Container) {
     const barAge = (latestBar as any)?.date
       ? Date.now() - new Date((latestBar as any).date).getTime()
       : 0;
+    reply.header('Cache-Control', 'public, max-age=3600');
     return ok(request, { symbol, timeframe, from, to, bars, count: bars.length }, undefined, {
       degraded: false,
       data_source: 'cache',
@@ -477,7 +498,7 @@ export async function marketRoutes(app: FastifyInstance, container: Container) {
   });
 
   // GET /fundamentals/:symbol — financials, company profile, analyst ratings, earnings
-  app.get<{ Params: { symbol: string } }>('/fundamentals/:symbol', async (request) => {
+  app.get<{ Params: { symbol: string } }>('/fundamentals/:symbol', async (request, reply) => {
     const symbol = request.params.symbol.toUpperCase();
     if (!SYMBOL_RE.test(symbol)) return fail(request, 'VALIDATION_ERROR', 'Invalid symbol');
 
@@ -497,6 +518,7 @@ export async function marketRoutes(app: FastifyInstance, container: Container) {
     const profileAge = (profile as any)?.updatedAt
       ? Date.now() - new Date((profile as any).updatedAt).getTime()
       : 0;
+    reply.header('Cache-Control', 'public, max-age=86400');
     return ok(request, {
       symbol,
       profile: profile ?? null,

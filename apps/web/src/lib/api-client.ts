@@ -212,7 +212,8 @@ async function requestPaginated<T>(
 ): Promise<PaginatedResult<T>> {
   const separator = path.includes('?') ? '&' : '?';
   const url = `${path}${separator}page=${page}&page_size=${pageSize}`;
-  const res = await fetch(`${BASE_URL}/v3${url}`, {
+  const base = getApiBaseUrl();
+  const res = await fetch(`${base}/v3${url}`, {
     credentials: 'include',
     headers: {
       'Content-Type': 'application/json',
@@ -223,8 +224,21 @@ async function requestPaginated<T>(
     throw new ApiError(res.status, 'UNKNOWN_ERROR', `Request failed with status ${res.status}`);
   }
 
-  const json: APIEnvelope<Record<string, T[]>> = await res.json();
-  const items = Object.values(json.data)[0] ?? [];
+  const json: APIEnvelope<Record<string, T[]> | T[]> = await res.json();
+
+  // Extract items array from data — handle both wrapped objects and raw arrays.
+  // Wrapped: { portfolios: [...] } → Object.values()[0]
+  // Raw array: [...] → use directly (shouldn't happen with normalized backend, but defensive)
+  let items: T[];
+  if (Array.isArray(json.data)) {
+    items = json.data;
+  } else {
+    // Find the first array value in the data object
+    const values = Object.values(json.data);
+    const arr = values.find((v) => Array.isArray(v));
+    items = (arr as T[] | undefined) ?? [];
+  }
+
   const pagination = json.meta.pagination;
 
   return {
@@ -414,17 +428,21 @@ export const api = {
   tasks: {
     daily: (page?: number, pageSize?: number, date?: string) =>
       requestPaginated<DailyTask>(`/tasks/daily${date ? `?date=${date}` : ''}`, page, pageSize),
-    get: (id: string) => request<{ task: Task }>(`/tasks/daily/${id}`),
+    get: (id: string) => request<{ daily_task: DailyTask }>(`/tasks/daily/${id}`),
     complete: (id: string) =>
-      request<{ task: DailyTask }>(`/tasks/daily/${id}/complete`, { method: 'PATCH' }),
+      request<{ daily_task: DailyTask }>(`/tasks/daily/${id}/complete`, { method: 'PATCH' }),
     skip: (id: string) =>
-      request<{ task: DailyTask }>(`/tasks/daily/${id}/skip`, { method: 'PATCH' }),
+      request<{ daily_task: DailyTask }>(`/tasks/daily/${id}/skip`, { method: 'PATCH' }),
     upcoming: (days = 7) =>
-      request<{ tasks: DailyTask[] }>(`/tasks/daily/upcoming?days=${days}`),
-    stats: (range: 'today' | 'week' | 'month' = 'today') =>
-      request<{ total: number; completed: number; pending: number; skipped: number; by_category: Record<string, number>; by_action_type: Record<string, number> }>(`/tasks/daily/stats?range=${range}`),
+      request<{ tasks: DailyTask[]; start_date: string; end_date: string }>(`/tasks/daily/upcoming?days=${days}`),
+    stats: (start?: string, end?: string) => {
+      const today = new Date().toISOString().slice(0, 10);
+      const s = start ?? today;
+      const e = end ?? today;
+      return request<{ stats: { pending: number; completed: number; skipped: number; deferred: number; total: number; by_type: Record<string, number> }; start_date: string; end_date: string }>(`/tasks/daily/stats?start=${s}&end=${e}`);
+    },
     create: (data: { title: string; action_type: string; target_asset?: string; target_quantity?: string; due_date?: string; tactic_id?: string }) =>
-      request<{ task: DailyTask }>('/tasks/daily', { method: 'POST', body: JSON.stringify(data) }),
+      request<{ task: Task; daily_task: DailyTask }>('/tasks/daily', { method: 'POST', body: JSON.stringify(data) }),
     generate: (strategyId?: string) =>
       request<{ tasks_created: number; daily_tasks_created: number; strategy_ids: string[]; source: string }>('/tasks/daily/generate', {
         method: 'POST',
@@ -475,19 +493,19 @@ export const api = {
     positions: (id: string) =>
       request<{ positions: Position[] }>(`/portfolios/${id}/positions`),
     sync: (id: string) =>
-      request<{ portfolio: Portfolio }>(`/portfolios/${id}/sync`, { method: 'POST' }),
+      request<{ portfolio: Portfolio; sync_status: string }>(`/portfolios/${id}/sync`, { method: 'POST' }),
     create: (data: { name: string; initial_cash?: string; base_currency?: string; portfolio_type?: string }) =>
-      request<{ portfolio: Portfolio; positions: Position[] }>('/portfolios', { method: 'POST', body: JSON.stringify(data) }),
+      request<{ portfolio: Portfolio; positions: Position[] }>('/portfolios/', { method: 'POST', body: JSON.stringify(data) }),
     update: (id: string, data: { name?: string; base_currency?: string }) =>
       request<{ portfolio: Portfolio }>(`/portfolios/${id}`, { method: 'PATCH', body: JSON.stringify(data) }),
     delete: (id: string) =>
-      request<{ deleted: boolean }>(`/portfolios/${id}`, { method: 'DELETE' }),
+      request<{ message: string }>(`/portfolios/${id}`, { method: 'DELETE' }),
     addPosition: (id: string, data: { symbol: string; asset_type: string; quantity: string; cost_basis: string }) =>
-      request<{ position: Position; cash: Position }>(`/portfolios/${id}/positions`, { method: 'POST', body: JSON.stringify(data) }),
+      request<{ position: Position }>(`/portfolios/${id}/positions`, { method: 'POST', body: JSON.stringify(data) }),
     updatePosition: (id: string, positionId: string, data: { quantity?: string; cost_basis?: string }) =>
-      request<{ position: Position; cash: Position }>(`/portfolios/${id}/positions/${positionId}`, { method: 'PATCH', body: JSON.stringify(data) }),
+      request<{ position: Position } | { deleted: boolean; cash_refunded: string }>(`/portfolios/${id}/positions/${positionId}`, { method: 'PATCH', body: JSON.stringify(data) }),
     removePosition: (id: string, positionId: string) =>
-      request<{ deleted: boolean; cash: Position }>(`/portfolios/${id}/positions/${positionId}`, { method: 'DELETE' }),
+      request<{ deleted: boolean; cash_refunded: string }>(`/portfolios/${id}/positions/${positionId}`, { method: 'DELETE' }),
     linkStrategy: (id: string, strategyId: string) =>
       request<{ portfolio: Portfolio }>(`/portfolios/${id}/link-strategy`, { method: 'POST', body: JSON.stringify({ strategy_id: strategyId }) }),
     unlinkStrategy: (id: string) =>
@@ -547,7 +565,7 @@ export const api = {
       request<{ notification: Record<string, unknown> }>(`/notifications/${id}/read`, { method: 'PATCH' }),
     markAllRead: () =>
       request<{ message: string }>('/notifications/read-all', { method: 'POST' }),
-    streamUrl: () => `${BASE_URL}/v3/notifications/stream`,
+    streamUrl: () => `${getApiBaseUrl()}/v3/notifications/stream`,
   },
 
   community: {
@@ -641,7 +659,7 @@ export const api = {
         body: JSON.stringify({ intent, params: params ?? {}, conversation_id: conversationId }),
       }),
 
-    streamUrl: () => `${BASE_URL}/v3/chat/stream`,
+    streamUrl: () => `${getApiBaseUrl()}/v3/chat/stream`,
     /**
      * Stream a chat message via SSE (POST /v3/chat/stream).
      * Calls `onChunk` for each text fragment and `onDone` when the stream ends.
@@ -659,7 +677,7 @@ export const api = {
       const controller = new AbortController();
       (async () => {
         try {
-          const res = await fetch(`${BASE_URL}/v3/chat/stream`, {
+          const res = await fetch(`${getApiBaseUrl()}/v3/chat/stream`, {
             method: 'POST',
             credentials: 'include',
             headers: { 'Content-Type': 'application/json' },
@@ -761,17 +779,17 @@ export const api = {
     getMessages: async (id: string, page = 1, pageSize = 50) => {
       type Msg = {
         id: string;
-        conversationId: string;
+        conversation_id: string;
         role: 'user' | 'assistant';
         content: string;
         card_data: Record<string, unknown> | null;
         setup_state: Record<string, unknown> | null;
         emotion: string | null;
         created_at: string;
-        createdAt: string;
       };
-      const items = await request<Msg[]>(`/conversations/${id}/messages?page=${page}&page_size=${pageSize}`);
-      return { items, total: items.length, page, pageSize, hasNext: false };
+      // Backend returns paginated envelope: data is the messages array, pagination in meta
+      const result = await requestPaginated<Msg>(`/conversations/${id}/messages`, page, pageSize);
+      return result;
     },
 
     update: (id: string, data: { title?: string; status?: 'active' | 'archived' }) =>

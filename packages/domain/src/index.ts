@@ -1,7 +1,7 @@
 // @intellinvest/domain — Domain entities, Drizzle schema, repositories, events
 
 // Database
-export { createDb, createTestDb, dbReady } from './db.js';
+export { createDb, createTestDb, dbReady, waitForDb } from './db.js';
 export type { DatabaseClient, DbConfig } from './db.js';
 
 // Migrations

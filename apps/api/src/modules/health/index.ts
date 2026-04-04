@@ -45,8 +45,28 @@ export const healthModule: ModuleDefinition = {
         }
       }
 
-      // AI orchestrator — informational only, does not affect overall status
-      checks.ai = container.orchestrator ? 'ok' : 'unavailable';
+      // Redis check (non-critical but important for multi-instance)
+      if ((container as Record<string, unknown>).redisClient) {
+        try {
+          const redis = (container as Record<string, unknown>).redisClient as { ping: () => Promise<string> };
+          await redis.ping();
+          checks.redis = 'ok';
+        } catch {
+          checks.redis = 'unavailable';
+        }
+      }
+
+      // AI orchestrator — verify provider is configured
+      if (container.orchestrator) {
+        try {
+          const providers = (container.orchestrator as Record<string, unknown>).providers;
+          checks.ai = providers ? 'ok' : 'degraded';
+        } catch {
+          checks.ai = 'degraded';
+        }
+      } else {
+        checks.ai = 'unavailable';
+      }
 
       // Overall status: only DB is critical; session degradation is warning; AI is optional
       const criticalDown = checks.db === 'unavailable';

@@ -80,7 +80,7 @@ const currentPath = Astro.url.pathname.replace(/\/$/, '') || '/';
   <div class="flex w-full overflow-hidden" style="height: 100dvh">
 
     <!-- Sidebar overlay for mobile -->
-    <div id="sidebar-overlay" class="fixed inset-0 bg-black/50 z-40 lg:hidden" style="visibility:hidden;opacity:0;transition:opacity .3s ease"></div>
+    <div id="sidebar-overlay" role="dialog" aria-modal="true" aria-label="Navigation" class="fixed inset-0 bg-black/50 z-40 lg:hidden" style="visibility:hidden;opacity:0;transition:opacity .3s ease"></div>
 
     <!-- ═══ Sidebar ═══ -->
     <aside id="app-sidebar" aria-label="Navigation sidebar" class:list={["w-64 flex-shrink-0 flex flex-col bg-[var(--color-surface-alt)] border-r border-[var(--color-border)] max-lg:fixed max-lg:inset-y-0 max-lg:left-0 max-lg:z-50 max-lg:shadow-2xl max-lg:invisible max-lg:-translate-x-full lg:visible lg:translate-x-0", hideSidebar && "lg:hidden"]} style="transition:transform .3s cubic-bezier(.4,0,.2,1)" data-sidebar-mobile>
@@ -104,7 +104,7 @@ const currentPath = Astro.url.pathname.replace(/\/$/, '') || '/';
       <!-- Scrollable middle: Nav / Sessions -->
       <div class="flex-1 min-h-0 overflow-y-auto px-6 pb-3">
         {activeTab === 'chat' ? (
-          <ChatSidebar client:load />
+          <ChatSidebar client:idle />
         ) : activeTab === 'settings' ? (
           <div class="flex flex-col gap-0.5 list-stagger">
             {settingsNavItems.map((item) => (
@@ -648,13 +648,9 @@ const currentPath = Astro.url.pathname.replace(/\/$/, '') || '/';
             }
           })
           .catch(function() {
-            // API unavailable — just navigate to chat
-            if (window.location.pathname === '/chat') {
-              window.history.replaceState({}, '', '/chat');
-              window.dispatchEvent(new CustomEvent('chat:new-conversation'));
-            } else {
-              window.location.href = '/chat';
-            }
+            // API unavailable — stay on current page, dispatch new-conversation event
+            window.history.replaceState({}, '', '/chat');
+            window.dispatchEvent(new CustomEvent('chat:new-conversation'));
           });
       });
 
@@ -702,6 +698,7 @@ const currentPath = Astro.url.pathname.replace(/\/$/, '') || '/';
               }
             })
             .catch(function() {
+              // API unavailable — stay on page, just trigger new conversation locally
               window.history.replaceState({}, '', '/chat');
               window.dispatchEvent(new CustomEvent('chat:new-conversation'));
             });

@@ -106,11 +106,12 @@ export function createMarketAdapterManager(config: MarketAdapterFactoryConfig): 
   // StockTwits: fallback (free, no API key needed)
   sentimentAdapters.push(new StockTwitsSentimentAdapter());
 
-  // Always include mock as last fallback for each category
-  if (dataAdapters.length === 0) dataAdapters.push(new MockMarketDataAdapter());
-  if (indicatorAdapters.length === 0) indicatorAdapters.push(new MockTechnicalIndicatorAdapter());
-  if (newsAdapters.length === 0) newsAdapters.push(new MockNewsDataAdapter());
-  if (sentimentAdapters.length === 0) sentimentAdapters.push(new MockSocialSentimentAdapter());
+  // Always include mock as the last-resort fallback for every category
+  // (ensures data is always returned even when all live adapters fail)
+  dataAdapters.push(new MockMarketDataAdapter());
+  indicatorAdapters.push(new MockTechnicalIndicatorAdapter());
+  newsAdapters.push(new MockNewsDataAdapter());
+  sentimentAdapters.push(new MockSocialSentimentAdapter());
 
   return new MarketAdapterManager({ dataAdapters, indicatorAdapters, newsAdapters, sentimentAdapters });
 }

@@ -1,6 +1,7 @@
 import type { FastifyInstance } from 'fastify';
 import type { Container } from '../container.js';
 import { swaggerPlugin } from './swagger.js';
+import { compressPlugin } from './compress.js';
 import { sensiblePlugin } from './sensible.js';
 import { securityHeadersPlugin } from './security-headers.js';
 import { cookiePlugin } from './cookie.js';
@@ -22,6 +23,7 @@ export async function registerPlugins(
   container: Container,
 ) {
   await swaggerPlugin(app);
+  await compressPlugin(app);
   await sensiblePlugin(app);
   await securityHeadersPlugin(app);
   await cookiePlugin(app);

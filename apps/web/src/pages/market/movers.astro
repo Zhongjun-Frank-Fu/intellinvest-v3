@@ -7,6 +7,6 @@ import MoversDetail from '../../islands/market/MoversDetail';
 <ProdLayout title="Market Movers" activeTab="cabin" activeNav="market">
   <div class="p-6 lg:p-8 max-w-7xl mx-auto page-enter">
     <Breadcrumb items={[{ label: 'Market', href: '/market' }, { label: 'Market Movers' }]} />
-    <MoversDetail client:load />
+    <MoversDetail client:visible />
   </div>
 </ProdLayout>

@@ -79,8 +79,8 @@ export const INTENT_CARD_EXPECTATIONS: Record<string, CardExpectation> = {
     allow_no_card: false,
   },
   'comparison': {
-    primary: 'stock_analysis',
-    alternatives: ['comparison_table'],
+    primary: 'comparison_table',
+    alternatives: ['stock_analysis'],
     required_fields: [],
     optional_fields: ['symbols', 'metrics'],
     allow_no_card: false,
