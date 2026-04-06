@@ -862,14 +862,23 @@ function StrategyDetailInner({ strategyId: idProp, demo = false }: StrategyDetai
                   <span className="text-xs text-[var(--color-text-muted)] bg-[var(--color-surface-inset)] px-2 py-0.5 rounded">
                     v{strategy.currentVersion}
                   </span>
-                  {version?.backtestConfig?.strategy_type && (
+                  {version?.backtestConfig?.strategy_type ? (
                     <span className="text-[9px] px-2 py-0.5 rounded-full font-bold bg-[var(--color-primary)]/10 text-[var(--color-primary)]">
                       {STRATEGY_TYPE_LABELS[version.backtestConfig.strategy_type] ?? version.backtestConfig.strategy_type}
+                    </span>
+                  ) : version?.backtestConfig && (
+                    <span className="text-[9px] px-2 py-0.5 rounded-full font-bold bg-[var(--color-surface-inset)] text-[var(--color-text-muted)]">
+                      Backtest Config
                     </span>
                   )}
                   {version?.backtestConfig?.primary_ticker && (
                     <span className="text-[9px] px-1.5 py-0.5 rounded font-mono font-bold bg-[var(--color-surface-inset)] text-[var(--color-heading)]">
                       {version.backtestConfig.primary_ticker}
+                    </span>
+                  )}
+                  {!version?.backtestConfig?.primary_ticker && (version?.backtestConfig as any)?.benchmark && (
+                    <span className="text-[9px] px-1.5 py-0.5 rounded font-mono font-bold bg-[var(--color-surface-inset)] text-[var(--color-text-muted)]">
+                      vs {(version.backtestConfig as any).benchmark}
                     </span>
                   )}
                 </div>
@@ -1314,7 +1323,6 @@ function StrategyDetailInner({ strategyId: idProp, demo = false }: StrategyDetai
 
             {backtestResult && (() => {
               const m = (backtestResult.metrics ?? {}) as Record<string, unknown>;
-              const config = (backtestResult.config ?? {}) as Record<string, unknown>;
               const mc = (backtestResult.monte_carlo ?? null) as Record<string, unknown> | null;
               const eq = (backtestResult.equity_curve ?? []) as Array<{ date: string; equity: number }>;
               const trades = (backtestResult.trades ?? []) as Array<Record<string, unknown>>;
@@ -1324,24 +1332,24 @@ function StrategyDetailInner({ strategyId: idProp, demo = false }: StrategyDetai
 
               return (
                 <div className="space-y-4">
-                  {/* Config summary */}
+                  {/* Config summary — API returns ticker, backtest_strategy, period, bars_processed at top level */}
                   <div className="flex flex-wrap gap-2 text-[10px] text-[var(--color-text-muted)]">
-                    <span className="px-2 py-0.5 rounded bg-[var(--color-surface-inset)] border border-[var(--color-border)]">{String(config.symbol ?? '—')}</span>
-                    <span className="px-2 py-0.5 rounded bg-[var(--color-surface-inset)] border border-[var(--color-border)]">{String(config.strategy ?? '—')}</span>
-                    <span className="px-2 py-0.5 rounded bg-[var(--color-surface-inset)] border border-[var(--color-border)]">{String(config.period ?? '—')}</span>
-                    <span className="px-2 py-0.5 rounded bg-[var(--color-surface-inset)] border border-[var(--color-border)]">{String(config.bars_processed ?? 0)} bars</span>
+                    <span className="px-2 py-0.5 rounded bg-[var(--color-surface-inset)] border border-[var(--color-border)]">{String(backtestResult.ticker ?? '—')}</span>
+                    <span className="px-2 py-0.5 rounded bg-[var(--color-surface-inset)] border border-[var(--color-border)]">{String(backtestResult.backtest_strategy_name ?? backtestResult.backtest_strategy ?? '—')}</span>
+                    <span className="px-2 py-0.5 rounded bg-[var(--color-surface-inset)] border border-[var(--color-border)]">{String(backtestResult.period ?? '—')}</span>
+                    <span className="px-2 py-0.5 rounded bg-[var(--color-surface-inset)] border border-[var(--color-border)]">{String(backtestResult.bars_processed ?? 0)} bars</span>
                   </div>
 
-                  {/* Key metrics grid */}
+                  {/* Key metrics grid — API returns snake_case field names */}
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                     {[
-                      { label: 'Total Return', value: pct(m.totalReturn), color: num(m.totalReturn) >= 0 ? 'var(--color-accent)' : 'var(--color-danger)' },
-                      { label: 'Annual Return', value: pct(m.annualizedReturn), color: num(m.annualizedReturn) >= 0 ? 'var(--color-accent)' : 'var(--color-danger)' },
-                      { label: 'Max Drawdown', value: pct(m.maxDrawdown), color: 'var(--color-danger)' },
-                      { label: 'Sharpe Ratio', value: num(m.sharpeRatio).toFixed(2), color: num(m.sharpeRatio) >= 1 ? 'var(--color-accent)' : 'var(--color-heading)' },
-                      { label: 'Win Rate', value: `${num(m.winRate).toFixed(1)}%`, color: num(m.winRate) >= 50 ? 'var(--color-accent)' : 'var(--color-warning)' },
-                      { label: 'Profit Factor', value: num(m.profitFactor).toFixed(2), color: num(m.profitFactor) >= 1.5 ? 'var(--color-accent)' : 'var(--color-heading)' },
-                      { label: 'Trades', value: String(m.totalTrades ?? 0), color: 'var(--color-heading)' },
+                      { label: 'Total Return', value: pct(m.total_return), color: num(m.total_return) >= 0 ? 'var(--color-accent)' : 'var(--color-danger)' },
+                      { label: 'Annual Return', value: pct(m.annualized_return), color: num(m.annualized_return) >= 0 ? 'var(--color-accent)' : 'var(--color-danger)' },
+                      { label: 'Max Drawdown', value: pct(m.max_drawdown), color: 'var(--color-danger)' },
+                      { label: 'Sharpe Ratio', value: num(m.sharpe_ratio).toFixed(2), color: num(m.sharpe_ratio) >= 1 ? 'var(--color-accent)' : 'var(--color-heading)' },
+                      { label: 'Win Rate', value: `${num(m.win_rate).toFixed(1)}%`, color: num(m.win_rate) >= 50 ? 'var(--color-accent)' : 'var(--color-warning)' },
+                      { label: 'Profit Factor', value: num(m.profit_factor).toFixed(2), color: num(m.profit_factor) >= 1.5 ? 'var(--color-accent)' : 'var(--color-heading)' },
+                      { label: 'Trades', value: String(m.total_trades ?? 0), color: 'var(--color-heading)' },
                       { label: 'Volatility', value: `${num(m.volatility).toFixed(1)}%`, color: 'var(--color-heading)' },
                     ].map(s => (
                       <div key={s.label} className="rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-inset)] p-2.5">
@@ -1389,8 +1397,8 @@ function StrategyDetailInner({ strategyId: idProp, demo = false }: StrategyDetai
                   {/* Additional risk metrics row */}
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                     {[
-                      { label: 'Sortino', value: num(m.sortinoRatio).toFixed(2) },
-                      { label: 'Calmar', value: num(m.calmarRatio).toFixed(2) },
+                      { label: 'Sortino', value: num(m.sortino_ratio).toFixed(2) },
+                      { label: 'Calmar', value: num(m.calmar_ratio).toFixed(2) },
                       { label: 'Expectancy', value: `$${num(m.expectancy).toFixed(0)}` },
                       { label: 'SQN', value: num(m.sqn).toFixed(2) },
                     ].map(s => (
@@ -1781,7 +1789,7 @@ function StrategyDetailInner({ strategyId: idProp, demo = false }: StrategyDetai
           />
 
           {/* ═══ Version History ═══ */}
-          {versionHistory.length > 1 && (
+          {versionHistory.length > 0 && (
             <div className="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-6">
               <h2 className="text-sm font-semibold text-[var(--color-heading)] mb-4 flex items-center gap-2">
                 <span className="material-symbols-outlined text-base text-[var(--color-primary)]">history</span>
