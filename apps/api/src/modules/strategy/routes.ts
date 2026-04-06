@@ -14,6 +14,33 @@ import { generateTacticsForVersion, inferSemanticHints } from '../../services/ta
 import { BacktestEngine, listStrategies as listBacktestStrategies, getStrategyDefinition, backtestConfigSchema } from '../../services/backtest/index.js';
 import type { Bar, BacktestConfig } from '../../services/backtest/types.js';
 import { triggerAutoBacktest } from '../chat/backtest-trigger.js';
+import { getDefaultBacktestParams, inferRiskLevel } from '../../utils/strategy-defaults.js';
+
+// ─── Lazy migration helpers (old backtestConfig → new 8-type format) ────
+
+function inferBacktestStrategyFromVersion(riskParams: Record<string, unknown>, methodology: string): string {
+  const methLower = methodology.toLowerCase();
+  if (methLower.includes('momentum')) return 'momentum';
+  if (methLower.includes('mean reversion') || methLower.includes('value')) return 'mean_reversion';
+  if (methLower.includes('turtle') || methLower.includes('breakout')) return 'turtle';
+  if (methLower.includes('bollinger') || methLower.includes('volatility')) return 'bollinger';
+  if (methLower.includes('rsi') || methLower.includes('oversold')) return 'rsi';
+  if (methLower.includes('dual thrust')) return 'dual_thrust';
+  const riskLevel = String(riskParams.risk_level ?? riskParams.risk_tolerance ?? '').toLowerCase();
+  if (riskLevel.includes('aggress') || riskLevel === 'high') return 'momentum';
+  if (riskLevel.includes('conserv') || riskLevel === 'low') return 'sma_crossover';
+  return 'macd';
+}
+
+function resolveTickerFromAllocation(allocation: Record<string, unknown>): string | null {
+  const allocs = allocation.allocations as Array<{ symbols?: string[] }> | undefined;
+  if (Array.isArray(allocs)) {
+    for (const a of allocs) {
+      if (Array.isArray(a.symbols) && a.symbols.length > 0) return a.symbols[0]!;
+    }
+  }
+  return null;
+}
 
 const createGoalSchema = z.object({
   title: z.string().min(1, 'title is required'),
@@ -583,7 +610,7 @@ export async function strategyRoutes(app: FastifyInstance, container: Container)
     return ok(request, { strategies: items }, { total, page, page_size: pageSize });
   });
 
-  // GET /:id — strategy details with version history
+  // GET /:id — strategy details with version history (with lazy backtestConfig migration)
   app.get('/:id', { onRequest: [app.authenticate] }, async (request, reply) => {
     const { id } = parseParams<{ id: string }>(request.params);
     const ownershipResult = await verifyOwnership(findStrategy, id, request.user.sub, request, reply, 'Strategy');
@@ -591,6 +618,40 @@ export async function strategyRoutes(app: FastifyInstance, container: Container)
     const strategy = ownershipResult.data;
 
     const versions = await strategyRepo.findVersionsByStrategyId(id);
+
+    // Lazy migration: upgrade old-format backtestConfig to new 8-type format
+    for (const v of versions) {
+      const bc = v.backtestConfig as Record<string, unknown> | null;
+      if (bc && !bc.strategy_type) {
+        try {
+          const riskParams = (v.riskParameters ?? {}) as Record<string, unknown>;
+          const methodology = v.methodology ?? '';
+          const allocation = (v.assetAllocation ?? {}) as Record<string, unknown>;
+
+          // Infer strategy type from risk params + methodology keywords
+          const inferredType = inferBacktestStrategyFromVersion(riskParams, methodology);
+          const inferredTicker = resolveTickerFromAllocation(allocation) ?? (bc.benchmark ? String(bc.benchmark) : 'SPY');
+          const riskLevel = inferRiskLevel(riskParams);
+          const inferredParams = getDefaultBacktestParams(inferredType, riskLevel);
+
+          const upgraded = {
+            ...bc,
+            strategy_type: inferredType,
+            primary_ticker: inferredTicker,
+            params: inferredParams,
+          };
+
+          // Persist the upgrade (fire-and-forget, non-blocking)
+          strategyRepo.updateVersion(v.id, { backtestConfig: upgraded }).catch(() => {});
+          // Update in-memory for this response
+          (v as Record<string, unknown>).backtestConfig = upgraded;
+          request.log.info({ versionId: v.id, inferredType, inferredTicker }, '[lazy-migration] Upgraded backtestConfig');
+        } catch {
+          // Safe to ignore — old format still works
+        }
+      }
+    }
+
     return ok(request, { strategy, versions });
   });
 
@@ -1913,8 +1974,8 @@ export async function strategyRoutes(app: FastifyInstance, container: Container)
     // Map allocation to representative ETF ticker
     const primaryTicker = resolveAllocationTicker(allocation);
 
-    // Infer backtest strategy from risk parameters
-    const backtestStrategyId = body.strategy_id ?? inferBacktestStrategy(riskParams);
+    // Infer backtest strategy from risk parameters + methodology
+    const backtestStrategyId = body.strategy_id ?? inferBacktestStrategy(riskParams, latestVersion.methodology ?? '');
 
     const today = new Date().toISOString().split('T')[0]!;
     const yearAgo = new Date(Date.now() - 365 * 24 * 60 * 60 * 1000).toISOString().split('T')[0]!;
@@ -1929,11 +1990,17 @@ export async function strategyRoutes(app: FastifyInstance, container: Container)
       return fail(request, 'INSUFFICIENT_DATA', `Only ${bars.length} bars for ${primaryTicker} (need ≥ 30)`);
     }
 
+    // Auto-tune strategy params for more meaningful backtests when user doesn't specify
+    const userParams = body.strategy_params ?? {};
+    const strategyParams = Object.keys(userParams).length > 0
+      ? userParams
+      : tuneDefaultParams(backtestStrategyId, bars);
+
     // Run backtest
     const config: BacktestConfig = {
       symbols: [primaryTicker],
       strategy: backtestStrategyId,
-      strategyParams: body.strategy_params ?? {},
+      strategyParams,
       initialCapital,
       startDate,
       endDate,
@@ -1992,6 +2059,14 @@ export async function strategyRoutes(app: FastifyInstance, container: Container)
         equity_curve: result.equityCurve
           .filter((_, i) => i % sampleRate === 0 || i === result.equityCurve.length - 1)
           .map(s => ({ date: s.date, equity: s.equity, drawdown: s.drawdown })),
+        benchmark_curve: result.benchmarkEquityCurve.length > 0
+          ? result.benchmarkEquityCurve
+              .filter((_, i) => i % sampleRate === 0 || i === result.benchmarkEquityCurve.length - 1)
+              .map(s => ({ date: s.date, equity: s.equity }))
+          : null,
+        drawdown_series: result.equityCurve
+          .filter((_, i) => i % sampleRate === 0 || i === result.equityCurve.length - 1)
+          .map(s => ({ date: s.date, drawdown: s.drawdown })),
         monthly_returns: result.monthlyReturns,
         trades: result.trades.slice(-20).map(t => ({
           entry_date: t.entryDate,
@@ -2067,8 +2142,10 @@ export async function strategyRoutes(app: FastifyInstance, container: Container)
  * The highest-weighted asset class determines the primary backtest ticker.
  */
 const ALLOCATION_TICKER_MAP: Record<string, string> = {
+  // Standard asset classes
   'us equities': 'SPY', 'us equity': 'SPY', 'us stocks': 'SPY', 'domestic equity': 'SPY',
   'large cap': 'SPY', 'large-cap': 'SPY', 's&p 500': 'SPY', 's&p500': 'SPY',
+  'stocks': 'SPY', 'equities': 'SPY',
   'tech': 'QQQ', 'technology': 'QQQ', 'nasdaq': 'QQQ', 'growth': 'QQQ',
   'international': 'VEA', 'international equities': 'VEA', 'developed markets': 'VEA', 'ex-us': 'VEA',
   'emerging': 'VWO', 'emerging markets': 'VWO', 'em equities': 'VWO',
@@ -2080,21 +2157,39 @@ const ALLOCATION_TICKER_MAP: Record<string, string> = {
   'commodities': 'DBC', 'commodity': 'DBC', 'gold': 'GLD',
   'crypto': 'BITO', 'cryptocurrency': 'BITO', 'bitcoin': 'BITO',
   'small cap': 'IWM', 'small-cap': 'IWM', 'russell 2000': 'IWM',
+  'smallcapgrowth': 'IWM', 'small cap growth': 'IWM', 'smallcapvalue': 'IWM', 'smallcap': 'IWM',
   'mid cap': 'IJH', 'mid-cap': 'IJH',
+  'midcapgrowth': 'IJH', 'mid cap growth': 'IJH', 'midcap': 'IJH',
   'dividend': 'VYM', 'dividends': 'VYM', 'income': 'VYM',
+  'dividendstocks': 'VYM', 'dividend stocks': 'VYM',
   'value': 'VTV', 'value stocks': 'VTV',
   'cash': 'SHV', 'money market': 'SHV', 'short-term': 'SHV',
   'tips': 'TIP', 'inflation protected': 'TIP',
+  // AI-generated camelCase keys (from strategy generation)
+  'aichips': 'SOXX', 'ai chips': 'SOXX', 'semiconductors': 'SOXX', 'semiconductor': 'SOXX', 'chips': 'SOXX',
+  'cloudinfra': 'SKYY', 'cloud infra': 'SKYY', 'cloud infrastructure': 'SKYY', 'cloud': 'SKYY',
+  'aisoftware': 'IGV', 'ai software': 'IGV', 'software': 'IGV',
+  'techstocks': 'QQQ', 'tech stocks': 'QQQ',
+  'growthetfs': 'VUG', 'growth etfs': 'VUG', 'growthstocks': 'VUG', 'growth stocks': 'VUG',
+  'ai': 'BOTZ', 'artificial intelligence': 'BOTZ', 'robotics': 'BOTZ',
+  'healthcare': 'XLV', 'health care': 'XLV', 'biotech': 'XBI',
+  'energy': 'XLE', 'oil': 'USO', 'clean energy': 'ICLN', 'cleanenergy': 'ICLN',
+  'financials': 'XLF', 'banks': 'KBE',
+  'industrials': 'XLI', 'industrial': 'XLI',
+  'consumer': 'XLY', 'consumer discretionary': 'XLY',
+  'staples': 'XLP', 'consumer staples': 'XLP',
+  'utilities': 'XLU', 'utility': 'XLU',
+  'materials': 'XLB', 'material': 'XLB',
 };
 
 function resolveAllocationTicker(allocation: Record<string, unknown>): string {
-  // Find the highest-weighted allocation
+  // Find the highest-weighted non-cash allocation
   let maxWeight = 0;
   let maxKey = '';
 
   for (const [key, value] of Object.entries(allocation)) {
     const weight = typeof value === 'number' ? value : parseFloat(String(value)) || 0;
-    if (weight > maxWeight) {
+    if (weight > maxWeight && key.toLowerCase() !== 'cash') {
       maxWeight = weight;
       maxKey = key;
     }
@@ -2105,29 +2200,121 @@ function resolveAllocationTicker(allocation: Record<string, unknown>): string {
   // Check if the key itself looks like a ticker (all caps, 1-5 chars)
   if (/^[A-Z]{1,5}$/.test(maxKey)) return maxKey;
 
-  // Look up in mapping
+  // Normalize: camelCase → lowercase (e.g. "aiChips" → "aichips")
   const lower = maxKey.toLowerCase().trim();
-  return ALLOCATION_TICKER_MAP[lower] ?? 'SPY';
+  if (ALLOCATION_TICKER_MAP[lower]) return ALLOCATION_TICKER_MAP[lower];
+
+  // Try splitting camelCase with spaces: "aiChips" → "ai chips"
+  const spaced = maxKey.replace(/([a-z])([A-Z])/g, '$1 $2').toLowerCase().trim();
+  if (ALLOCATION_TICKER_MAP[spaced]) return ALLOCATION_TICKER_MAP[spaced];
+
+  // Partial match: check if any map key is contained in the normalized key
+  for (const [mapKey, ticker] of Object.entries(ALLOCATION_TICKER_MAP)) {
+    if (lower.includes(mapKey) && mapKey !== 'cash' && mapKey !== 'ai') return ticker;
+  }
+
+  return 'SPY';
 }
 
 /**
- * Infer a suitable backtest strategy from risk parameters.
+ * Auto-tune strategy parameters based on asset volatility for more meaningful backtests.
+ * Uses recent bar data to estimate volatility and adjust thresholds accordingly.
  */
-function inferBacktestStrategy(riskParams: Record<string, unknown>): string {
+function tuneDefaultParams(strategyId: string, bars: Bar[]): Record<string, unknown> {
+  // Estimate annualized volatility from recent data
+  const closes = bars.slice(-60).map(b => b.close);
+  const returns: number[] = [];
+  for (let i = 1; i < closes.length; i++) {
+    returns.push((closes[i]! - closes[i - 1]!) / closes[i - 1]!);
+  }
+  const avgReturn = returns.reduce((s, v) => s + v, 0) / (returns.length || 1);
+  const variance = returns.reduce((s, v) => s + (v - avgReturn) ** 2, 0) / (returns.length || 1);
+  const dailyVol = Math.sqrt(variance);
+  const annualVol = dailyVol * Math.sqrt(252);
+
+  // High vol (>30%): use shorter lookback, tighter thresholds → more trades
+  // Low vol (<15%): use longer lookback, wider thresholds → fewer false signals
+  const isHighVol = annualVol > 0.30;
+  const isLowVol = annualVol < 0.15;
+
+  switch (strategyId) {
+    case 'momentum':
+      return {
+        lookbackDays: isHighVol ? 10 : isLowVol ? 30 : 15,
+        entryThreshold: isHighVol ? 0.03 : isLowVol ? 0.04 : 0.035,
+        exitThreshold: isHighVol ? -0.02 : isLowVol ? -0.025 : -0.02,
+        positionSize: 0.95,
+      };
+    case 'sma_crossover':
+      return {
+        fastPeriod: isHighVol ? 8 : isLowVol ? 12 : 10,
+        slowPeriod: isHighVol ? 21 : isLowVol ? 40 : 30,
+        positionSize: 0.95,
+      };
+    case 'macd':
+      return {
+        fastPeriod: isHighVol ? 8 : 12,
+        slowPeriod: isHighVol ? 17 : 26,
+        signalPeriod: isHighVol ? 7 : 9,
+        positionSize: 0.95,
+      };
+    case 'rsi':
+      return {
+        period: isHighVol ? 10 : 14,
+        overbought: isHighVol ? 65 : 70,
+        oversold: isHighVol ? 35 : 30,
+        positionSize: 0.95,
+      };
+    case 'bollinger':
+      return {
+        period: isHighVol ? 15 : 20,
+        stdDev: isHighVol ? 1.8 : 2.0,
+        mode: 'reversion',
+        positionSize: 0.95,
+      };
+    default:
+      return {};
+  }
+}
+
+/**
+ * Infer a suitable backtest strategy from risk parameters and methodology text.
+ */
+function inferBacktestStrategy(riskParams: Record<string, unknown>, methodology: string): string {
   const riskLevel = String(riskParams.risk_level ?? riskParams.risk_tolerance ?? '').toLowerCase();
-  const methodology = String(riskParams.methodology ?? riskParams.approach ?? '').toLowerCase();
+  const methText = (methodology || String(riskParams.methodology ?? riskParams.approach ?? '')).toLowerCase();
 
-  if (methodology.includes('momentum')) return 'momentum';
-  if (methodology.includes('mean reversion') || methodology.includes('value')) return 'mean_reversion';
-  if (methodology.includes('turtle') || methodology.includes('breakout')) return 'turtle';
-  if (methodology.includes('bollinger')) return 'bollinger';
+  // Match methodology keywords to strategies
+  if (methText.includes('momentum')) return 'momentum';
+  if (methText.includes('mean reversion') || methText.includes('mean-reversion')) return 'mean_reversion';
+  if (methText.includes('turtle') || methText.includes('breakout')) return 'turtle';
+  if (methText.includes('bollinger') || methText.includes('band')) return 'bollinger';
+  if (methText.includes('macd') || methText.includes('convergence')) return 'macd';
+  if (methText.includes('rsi') || methText.includes('oversold') || methText.includes('overbought')) return 'rsi';
+  if (methText.includes('ichimoku') || methText.includes('cloud')) return 'ichimoku_cloud';
+  if (methText.includes('keltner') || methText.includes('channel')) return 'keltner_breakout';
+  if (methText.includes('adx') || methText.includes('trend filter')) return 'adx_trend';
+  if (methText.includes('stochastic')) return 'stochastic_rsi';
+  if (methText.includes('dividend') || methText.includes('income') || methText.includes('yield')) return 'sma_crossover';
+  if (methText.includes('diversif') || methText.includes('balanced')) return 'macd';
+  if (methText.includes('concentrated') || methText.includes('aggressive')) return 'momentum';
+  if (methText.includes('conservative') || methText.includes('preservation')) return 'sma_crossover';
 
-  // Map risk tolerance to strategy
+  // Map explicit risk tolerance
   if (riskLevel === 'aggressive' || riskLevel === 'high') return 'momentum';
   if (riskLevel === 'conservative' || riskLevel === 'low') return 'sma_crossover';
   if (riskLevel === 'moderate' || riskLevel === 'medium') return 'macd';
 
-  return 'sma_crossover'; // safe default
+  // Infer from maxDrawdown tolerance if present
+  const maxDD = Number(riskParams.maxDrawdown ?? riskParams.max_drawdown ?? 0);
+  if (maxDD > 0) {
+    if (maxDD >= 30) return 'momentum';       // aggressive
+    if (maxDD >= 20) return 'macd';            // moderate
+    if (maxDD >= 10) return 'rsi';             // conservative-moderate
+    return 'sma_crossover';                    // conservative
+  }
+
+  return 'macd'; // balanced default
 }
 
 async function fetchBacktestBars(
