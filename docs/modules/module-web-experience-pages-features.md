@@ -555,7 +555,7 @@ Community Workshop 侧:
 
 > **Canonical 定义**: CC-07 §11.1（`ActionableRecommendation` interface）。本节仅描述前端消费方式，不重复接口定义。
 >
-> Schema: `domain.actionable-recommendation`（见 [JSON_SCHEMA_REGISTRY](../JSON_SCHEMA_REGISTRY.md)）
+> Schema: `domain.actionable-recommendation`（见 [JSON_SCHEMA_REGISTRY](../project/JSON_SCHEMA_REGISTRY.md)）
 
 前端从 Report API 接收的 `recommendations` 数组元素即为 `ActionableRecommendation`，包含 `text`（必填）和可选 `action`（含 `action_type` / `label` / `payload` / `severity`）。
 

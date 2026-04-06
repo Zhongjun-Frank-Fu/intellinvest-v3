@@ -60,6 +60,35 @@ const EN_ANAPHORA_PATTERNS = [
   /\bmore (about|on|detail)\b/i,
 ];
 
+/**
+ * Implicit context-carry patterns — commands that implicitly reference the
+ * previously discussed ticker/sector without using explicit pronouns.
+ *
+ * Examples: "Switch to Heikin-Ashi", "换成日K", "Show me the RSI",
+ *           "Change to weekly", "切换到周线"
+ *
+ * These differ from classic anaphora ("it", "that") — they are *action
+ * commands* whose target entity is inferred from conversation focus.
+ */
+const ZH_IMPLICIT_CARRY_PATTERNS = [
+  /^切换/,            // "switch to..."
+  /^换成/,            // "change to..."
+  /^改成/,            // "change to..."
+  /^换个/,            // "switch to another..."
+  /^用.*[图线]$/,     // "use ... chart/line"
+  /^显示.*[图线]$/,   // "show ... chart/line"
+  /^看看.*[图线]/,    // "look at ... chart"
+];
+
+const EN_IMPLICIT_CARRY_PATTERNS = [
+  /\bswitch\s+to\b/i,
+  /\bchange\s+to\b/i,
+  /\bshow\s+(me\s+)?(the\s+)?(rsi|macd|bollinger|sma|ema|volume|chart|candlestick|heikin|renko|kagi|ohlc|footprint)\b/i,
+  /\buse\s+(the\s+)?(rsi|macd|bollinger|sma|ema|heikin|renko|kagi|ohlc|footprint|daily|weekly|monthly)\b/i,
+  /\boverlay\b/i,
+  /\badd\s+(the\s+)?(rsi|macd|bollinger|sma|ema|volume)\b/i,
+];
+
 export interface AnaphoraResult {
   /** Whether anaphora was detected in the message */
   detected: boolean;
@@ -103,11 +132,13 @@ export function resolveAnaphora(
     return noResult; // Message already has explicit entities — no resolution needed
   }
 
-  // Detect anaphora patterns
+  // Detect anaphora patterns (classic pronouns + implicit context-carry)
   const hasZhAnaphora = ZH_ANAPHORA_PATTERNS.some(p => p.test(message));
   const hasEnAnaphora = EN_ANAPHORA_PATTERNS.some(p => p.test(message));
+  const hasZhImplicitCarry = ZH_IMPLICIT_CARRY_PATTERNS.some(p => p.test(message));
+  const hasEnImplicitCarry = EN_IMPLICIT_CARRY_PATTERNS.some(p => p.test(message));
 
-  if (!hasZhAnaphora && !hasEnAnaphora) {
+  if (!hasZhAnaphora && !hasEnAnaphora && !hasZhImplicitCarry && !hasEnImplicitCarry) {
     return noResult;
   }
 

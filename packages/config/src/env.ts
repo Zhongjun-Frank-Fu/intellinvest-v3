@@ -39,6 +39,8 @@ const envSchema = z.object({
   ALPACA_API_KEY: z.string().optional(),
   ALPACA_SECRET_KEY: z.string().optional(),
   ALPACA_BASE_URL: z.string().default('https://paper-api.alpaca.markets'),
+  /** Paper trading mode (default: true). Set to false for live trading. */
+  ALPACA_PAPER: booleanStr.default(true),
 
   // ── Market Data Providers ──
   MARKET_DATA_PROVIDER: z.enum(['mock', 'live']).default('mock'),
@@ -90,6 +92,10 @@ const envSchema = z.object({
   FF_STREAM_EVENTS_ENABLED: booleanStr.default(false),
   /** Two-phase card loading: emit card_shell before AI stream, card_data after */
   FF_TWO_PHASE_CARDS: booleanStr.default(false),
+  /** Replace AI-fabricated card metrics with server-computed real data from market APIs */
+  FF_REAL_METRICS: booleanStr.default(false),
+  /** Card Pipeline V2: Resolver-based card generation + composite cards (FEAT-15) */
+  FF_CARD_PIPELINE_V2: booleanStr.default(false),
 
   // ── Flink Cluster (P0-4) ──
   FLINK_JM_HOST: z.string().default('localhost'),

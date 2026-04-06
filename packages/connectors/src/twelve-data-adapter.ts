@@ -3,6 +3,7 @@
 import type {
   TechnicalIndicatorAdapter,
   MarketDataAdapter,
+  HistoricalDataAdapter,
   HealthCheckResult,
 } from './market-data-adapter.js';
 import { AdapterError } from './market-data-adapter.js';
@@ -12,6 +13,7 @@ import type {
   RawSectorPerformance,
   RawMover,
   RawTechnicalIndicators,
+  RawOHLCV,
 } from './market-data-types.js';
 
 export interface TwelveDataConfig {
@@ -150,6 +152,62 @@ export class TwelveDataQuoteFallback implements MarketDataAdapter {
   }
 }
 
+/** TwelveData historical candle data — /time_series endpoint. */
+export class TwelveDataHistoricalAdapter implements HistoricalDataAdapter {
+  readonly name = 'twelve_data';
+  readonly priority = 1; // primary for OHLCV (reliable, 800 calls/day)
+  private base: string;
+  private key: string;
+  private timeout: number;
+
+  constructor(config: TwelveDataConfig) {
+    this.key = config.apiKey;
+    this.base = config.baseUrl ?? DEFAULT_BASE;
+    this.timeout = config.timeoutMs ?? DEFAULT_TIMEOUT;
+  }
+
+  async fetchHistoricalBars(
+    symbol: string,
+    from: string,
+    to: string,
+    _timeframe: 'daily' | 'weekly' | 'monthly' = 'daily',
+  ): Promise<RawOHLCV[]> {
+    // Calculate approximate number of trading days
+    const diffMs = new Date(to).getTime() - new Date(from).getTime();
+    const approxDays = Math.min(Math.ceil(diffMs / 86_400_000 * 5 / 7), 5000); // trading days, max 5000
+    const outputsize = Math.max(approxDays, 30);
+    const data = await tdFetch<TdTimeSeriesResponse>(
+      this.base,
+      `/time_series?symbol=${symbol}&interval=1day&start_date=${from}&end_date=${to}&outputsize=${outputsize}`,
+      this.key,
+      this.timeout,
+    );
+    if (!data?.values?.length) return [];
+    // TwelveData returns newest-first, reverse to chronological
+    return data.values
+      .reverse()
+      .map((v) => ({
+        symbol,
+        date: v.datetime,
+        open: parseFloat(v.open),
+        high: parseFloat(v.high),
+        low: parseFloat(v.low),
+        close: parseFloat(v.close),
+        volume: parseInt(v.volume, 10) || 0,
+      }));
+  }
+
+  async healthCheck(): Promise<HealthCheckResult> {
+    const start = Date.now();
+    try {
+      await tdFetch<unknown>(this.base, '/quote?symbol=AAPL', this.key, 5_000);
+      return { healthy: true, latencyMs: Date.now() - start };
+    } catch {
+      return { healthy: false, latencyMs: Date.now() - start };
+    }
+  }
+}
+
 // ── TwelveData response types (internal) ──
 
 interface TdIndicatorResponse {
@@ -158,6 +216,11 @@ interface TdIndicatorResponse {
 
 interface TdMacdResponse {
   values?: Array<{ macd: string; macd_signal: string; macd_hist: string }>;
+}
+
+interface TdTimeSeriesResponse {
+  values?: Array<{ datetime: string; open: string; high: string; low: string; close: string; volume: string }>;
+  meta?: Record<string, unknown>;
 }
 
 interface TdQuoteResponse {

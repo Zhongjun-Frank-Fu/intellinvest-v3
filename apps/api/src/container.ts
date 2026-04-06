@@ -52,6 +52,7 @@ import { InMemoryAiTaskQueue, type IAiTaskQueue } from './utils/ai-task-queue.js
 import { createTelemetry, type Telemetry } from './utils/telemetry.js';
 import { createAppLogger, toMinimalLogger } from './utils/logger.js';
 import { AnomalyEngine } from './services/anomaly-engine.js';
+import { MetricEngine } from './services/metrics/metric-engine.js';
 
 export interface Container {
   env: Env;
@@ -98,12 +99,18 @@ export interface Container {
   streamBus: StreamBus;
   telemetry: Telemetry;
   anomalyEngine?: AnomalyEngine;
+  metricEngine?: MetricEngine;
   // P04 consumers (optional, enabled by FF flags)
   alertConsumer?: import('./consumers/alert-consumer.js').AlertConsumer;
   userProfileConsumer?: import('./consumers/user-profile-consumer.js').UserProfileConsumer;
   // P02 services (optional, enabled by FF flags)
   sessionService?: import('./services/session/session-service.js').SessionService;
   orchestratorService?: import('./services/orchestrator/orchestrator-service.js').OrchestratorService;
+  // Card Pipeline V2 (FEAT-15, FF_CARD_PIPELINE_V2)
+  cardOrchestrator?: import('./modules/chat/pipeline/card-orchestrator.js').CardOrchestrator;
+  resolverRegistry?: import('./modules/chat/resolvers/index.js').IResolverRegistry;
+  formStore?: import('./modules/chat/form-cage.js').IFormStore;
+  marketDataLayer?: import('./modules/chat/market-data-resolver.js').IMarketDataLayer;
 }
 
 export async function createContainer(
@@ -369,6 +376,11 @@ export async function createContainer(
     orchestratorService,
   };
 
+  // MetricEngine — server-side metric computation (FF_REAL_METRICS)
+  if (env.FF_REAL_METRICS) {
+    container.metricEngine = new MetricEngine(container);
+  }
+
   // Lazily instantiate services when FF flags are enabled
   if (env.FF_SESSION_SERVICE_ENABLED) {
     const { SessionService } = await import('./services/session/session-service.js');
@@ -401,6 +413,44 @@ export async function createContainer(
     } catch {
       console.warn('[container] User profile consumer unavailable — Redis connection failed');
     }
+  }
+
+  // FEAT-15: Card Pipeline V2 (FF_CARD_PIPELINE_V2)
+  if (env.FF_CARD_PIPELINE_V2) {
+    const { ResolverRegistry } = await import('./modules/chat/resolvers/index.js');
+    const { CardOrchestrator } = await import('./modules/chat/pipeline/card-orchestrator.js');
+    const { InMemoryFormStore } = await import('./modules/chat/form-cage.js');
+    const { DefaultMarketDataLayer } = await import('./modules/chat/market-data-resolver.js');
+
+    // FormStore (InMemory for dev; DBFormStore for production in future)
+    container.formStore = new InMemoryFormStore();
+
+    // MarketDataLayer (wraps existing MarketDataResolver)
+    container.marketDataLayer = new DefaultMarketDataLayer(container);
+
+    // Resolver Registry + register all Phase 2 resolvers
+    const resolverRegistry = new ResolverRegistry();
+
+    const { UserDataResolver } = await import('./modules/chat/resolvers/user-data.resolver.js');
+    const { LiveFormResolver } = await import('./modules/chat/resolvers/live-form.resolver.js');
+    const { MarketDataCardResolver } = await import('./modules/chat/resolvers/market-data.resolver.js');
+    const { ChartResolver } = await import('./modules/chat/resolvers/chart.resolver.js');
+    const { AnalyticsResolver } = await import('./modules/chat/resolvers/analytics.resolver.js');
+    const { AnalysisPipelineRegistry } = await import('./modules/chat/resolvers/analysis-pipelines/index.js');
+    const { BacktestPipeline } = await import('./modules/chat/resolvers/analysis-pipelines/backtest.pipeline.js');
+
+    // Analysis pipeline registry + pipelines
+    const pipelineRegistry = new AnalysisPipelineRegistry();
+    pipelineRegistry.register(new BacktestPipeline());
+
+    resolverRegistry.register(new UserDataResolver());
+    resolverRegistry.register(new LiveFormResolver());
+    resolverRegistry.register(new MarketDataCardResolver());
+    resolverRegistry.register(new ChartResolver());
+    resolverRegistry.register(new AnalyticsResolver(pipelineRegistry));
+
+    container.resolverRegistry = resolverRegistry;
+    container.cardOrchestrator = new CardOrchestrator(resolverRegistry);
   }
 
   // P02-S6-T02: Start EventStreamBridge when streaming events are enabled

@@ -1,6 +1,6 @@
 # CC-02: Command Taxonomy
 
-> **关联文档**: [Charter §14.1](../PROJECT_CHARTER_v3.md) · [GLOSSARY](../GLOSSARY.md) · [CC-03 Event Taxonomy](cc-event-taxonomy.md) · [CC-10 Error Retry](cc-error-retry-idempotency.md) · [Module Spec Index](../modules/MODULE_SPEC_INDEX.md)
+> **关联文档**: [Charter §14.1](../project/PROJECT_CHARTER_v3.md) · [GLOSSARY](../GLOSSARY.md) · [CC-03 Event Taxonomy](cc-event-taxonomy.md) · [CC-10 Error Retry](cc-error-retry-idempotency.md) · [Module Spec Index](../modules/MODULE_SPEC_INDEX.md)
 
 > 本文档定义系统中所有命令类型的分类、语义约束与执行规则。
 

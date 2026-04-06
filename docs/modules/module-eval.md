@@ -1,6 +1,6 @@
 # Module: Eval (M-15)
 
-> **关联文档**: [SSOT Matrix #23](../SSOT_MATRIX.md) · [M-08 AI Orchestration](module-ai-orchestration.md)
+> **关联文档**: [SSOT Matrix #23](../project/SSOT_MATRIX.md) · [M-08 AI Orchestration](module-ai-orchestration.md)
 
 ## 1. Purpose
 

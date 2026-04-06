@@ -1,9 +1,26 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { api, ApiError } from '../lib/api-client';
 import { setAuth } from '../stores/auth';
 
 interface AuthFormProps {
   mode: 'login' | 'register';
+}
+
+/** Check URL params for session-expired redirect */
+function useExpiredBanner(): [boolean, () => void] {
+  const [show, setShow] = useState(false);
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('expired') === 'true') {
+      setShow(true);
+      // Clean up URL param without reload
+      params.delete('expired');
+      const clean = params.toString();
+      const newUrl = window.location.pathname + (clean ? '?' + clean : '');
+      window.history.replaceState({}, '', newUrl);
+    }
+  }, []);
+  return [show, () => setShow(false)];
 }
 
 // ─── Demo accounts for quick login ──────────────────────────────────────────
@@ -25,6 +42,7 @@ export default function AuthForm({ mode }: AuthFormProps) {
   const [loadingAccount, setLoadingAccount] = useState<string | null>(null);
 
   const isRegister = mode === 'register';
+  const [showExpired, dismissExpired] = useExpiredBanner();
 
   function redirectAfterAuth() {
     const params = new URLSearchParams(window.location.search);
@@ -102,6 +120,20 @@ export default function AuthForm({ mode }: AuthFormProps) {
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-4">
+            {showExpired && (
+              <div role="status" className="rounded-lg border border-[var(--color-warning)]/30 bg-[var(--color-warning)]/5 p-3 text-sm text-[var(--color-warning)] flex items-center gap-2">
+                <span className="material-symbols-outlined text-sm">timer_off</span>
+                <span className="flex-1">Session expired — please log in again</span>
+                <button
+                  type="button"
+                  onClick={dismissExpired}
+                  className="p-0.5 rounded hover:bg-[var(--color-warning)]/10 transition-colors"
+                  aria-label="Dismiss"
+                >
+                  <span className="material-symbols-outlined text-sm">close</span>
+                </button>
+              </div>
+            )}
             {error && (
               <div id="auth-form-error" role="alert" className="rounded-lg border border-[var(--color-danger)]/30 bg-[var(--color-danger)]/5 p-3 text-sm text-[var(--color-danger)] flex items-center gap-2">
                 <span className="material-symbols-outlined text-sm">error</span>

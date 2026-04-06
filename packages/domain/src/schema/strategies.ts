@@ -85,6 +85,10 @@ export const strategyVersions = sqliteTable(
     diversificationScore: real('diversification_score'),
     maxDrawdownEstimate: real('max_drawdown_estimate'),
     sharpeEstimate: real('sharpe_estimate'),
+    backtestConfig: text('backtest_config', { mode: 'json' }).$type<Record<
+      string,
+      unknown
+    > | null>(),
     createdAt: text('created_at')
       .notNull()
       .default(sql`(datetime('now'))`),

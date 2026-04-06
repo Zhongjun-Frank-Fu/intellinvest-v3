@@ -331,6 +331,12 @@ export const CARD_REGISTRY: CardTypeDefinition[] = [
   // Comparison card (new intent)
   { type: 'comparison_table', name: 'Stock Comparison', category: 'table', icon: 'compare_arrows', intents: ['comparison'], description: 'Side-by-side stock comparison table with PE, PS, growth, technical signals.' },
 
+  // Market News card (real API data — distinct from news_impact which is AI-synthesized)
+  { type: 'market_news', name: 'Market News', category: 'list', icon: 'feed', intents: ['market-news'], description: 'Latest market news articles from real APIs (Newsdata.io, Finnhub, FMP) with sentiment tags.' },
+
+  // News Analysis card (LLM analysis of real news)
+  { type: 'news_analysis', name: 'News Analysis', category: 'composite', icon: 'query_stats', intents: ['news-analysis'], description: 'LLM-generated thematic analysis of market news with insights, risks, and opportunities.' },
+
   // ── Sprint 4: Advanced Analysis Cards ──
   { type: 'backtest_result', name: 'Backtest Result', category: 'metrics', icon: 'query_stats', intents: ['backtest'], description: 'Backtest performance metrics: total return, Sharpe, max drawdown, win rate.' },
   // P4-1: watchlist_card removed — no React component exists; feature not yet implemented
@@ -557,6 +563,91 @@ export interface StrategyRefineData {
   }>;
 }
 
+export interface BacktestResultData {
+  strategy_name?: string;
+  period?: string;
+  start_date?: string;
+  end_date?: string;
+  initial_capital?: number;
+  final_capital?: number;
+  // Core metrics
+  total_return?: number;
+  annual_return?: number;
+  max_drawdown?: number;
+  sharpe_ratio?: number;
+  sortino_ratio?: number;
+  calmar_ratio?: number;
+  win_rate?: number;
+  profit_factor?: number;
+  total_trades?: number;
+  avg_trade_return?: number;
+  avg_win?: number;
+  avg_loss?: number;
+  max_consecutive_wins?: number;
+  max_consecutive_losses?: number;
+  // Benchmark comparison
+  benchmark?: string;
+  benchmark_return?: number;
+  alpha?: number;
+  beta?: number;
+  // Equity curve
+  equity_curve?: Array<{ date: string; value: number; benchmark_value?: number }>;
+  // Monthly returns heatmap
+  monthly_returns?: Array<{ month: string; return_pct: number }>;
+  // Drawdown periods
+  drawdowns?: Array<{ start: string; end?: string; depth_pct: number; recovery_days?: number }>;
+  // Recent trades
+  trades?: Array<{ date: string; ticker: string; action: 'buy' | 'sell'; price: number; quantity?: number; pnl?: number; pnl_pct?: number }>;
+  summary?: string;
+}
+
+export interface MarketNewsData {
+  symbol?: string | null;
+  articles: Array<{
+    title: string;
+    summary?: string;
+    source_name?: string;
+    source_url?: string;
+    published_at?: string;
+    sentiment: 'positive' | 'neutral' | 'negative';
+    symbols?: string[];
+  }>;
+}
+
+export interface NewsAnalysisData {
+  source_count?: number;
+  analysis_date?: string;
+  overall_sentiment?: 'bullish' | 'bearish' | 'neutral';
+  sentiment_score?: number;
+  insights: Array<{
+    theme: string;
+    summary: string;
+    sentiment: 'bullish' | 'bearish' | 'neutral';
+    confidence?: number;
+    affected_tickers?: string[];
+    action_suggestion?: string;
+  }>;
+  key_risks?: string[];
+  opportunities?: string[];
+}
+
+export interface ComparisonTableData {
+  stocks: Array<{
+    ticker: string;
+    name?: string;
+    price?: number;
+    change_pct?: number;
+    pe_ratio?: number;
+    ps_ratio?: number;
+    market_cap?: string;
+    revenue_growth?: number;
+    dividend_yield?: number;
+    rsi?: number;
+    signal?: string;
+  }>;
+  summary?: string;
+}
+
 // ── Chart Data ──
 
 export interface CandleData {
@@ -658,6 +749,9 @@ export const INTENT_TO_CARD_TYPE: Record<string, string> = {
   'goal-progress':      'goal_progress',
   'goal-edit':          'goal_edit_form',
   'report-list':        'report_list',
+  // Market news & analysis
+  'market-news':        'market_news',
+  'news-analysis':      'news_analysis',
   // Sprint 4: Advanced card mappings
   'backtest':           'backtest_result',
   // P4-1: 'watchlist' mapping removed — no React renderer available
@@ -672,7 +766,6 @@ export const TEXT_ONLY_INTENTS = [
   'thanks',
   'education',
   'fear-concern',
-  'comparison',
 ] as const;
 
 // ─── CSS Class Conventions ─────────────────────────────────────────────────

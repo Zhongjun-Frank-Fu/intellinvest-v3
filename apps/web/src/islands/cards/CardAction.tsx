@@ -15,8 +15,8 @@ export function CardAction({ icon, label, variant = 'ghost', onClick, disabled }
     : `${base} card-action-ghost border border-[var(--color-border)] text-[var(--color-text)] hover:text-[var(--color-primary)]`;
 
   return (
-    <button className={styles} onClick={onClick} disabled={disabled}>
-      <span className="material-symbols-outlined text-sm">{icon}</span>
+    <button className={styles} onClick={onClick} disabled={disabled} aria-label={label}>
+      <span className="material-symbols-outlined text-sm" aria-hidden="true">{icon}</span>
       {label}
     </button>
   );

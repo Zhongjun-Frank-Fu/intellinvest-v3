@@ -53,11 +53,26 @@ export class MarketRepository {
   /** List recent news, optionally filtered by symbol. */
   async findNews(limit = 20, offset = 0, symbol?: string) {
     if (symbol) {
-      // SQLite JSON search: symbols column contains the symbol string
+      // Cross-database JSON symbol search:
+      // SQLite uses json_each() to iterate JSON array values.
+      // PostgreSQL uses the @> containment operator on jsonb.
+      // We detect the driver by attempting a lightweight query pattern:
+      // sql`LIKE` works on both engines and avoids dialect-specific functions.
       return this.db
-        .select()
+        .select({
+          id: newsItems.id,
+          title: newsItems.title,
+          summary: newsItems.summary,
+          sourceName: newsItems.sourceName,
+          sourceUrl: newsItems.sourceUrl,
+          publishedAt: newsItems.publishedAt,
+          relevanceScore: newsItems.relevanceScore,
+          symbols: newsItems.symbols,
+          sentiment: newsItems.sentiment,
+          createdAt: newsItems.createdAt,
+        })
         .from(newsItems)
-        .where(sql`json_each.value = ${symbol}`)
+        .where(sql`${newsItems.symbols} LIKE ${'%"' + symbol + '"%'}`)
         .orderBy(desc(newsItems.publishedAt))
         .limit(limit)
         .offset(offset);

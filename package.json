@@ -17,7 +17,15 @@
     "test:a11y": "echo 'Accessibility tests not yet implemented (Sprint 9)' && exit 0",
     "seed:demo": "tsx packages/domain/src/seed/seed-demo.ts",
     "snapshot:portfolios": "tsx scripts/snapshot-portfolios.ts",
-    "seed:prompts": "tsx scripts/seed-prompts.ts"
+    "seed:prompts": "tsx scripts/seed-prompts.ts",
+    "seed:kaggle": "tsx packages/domain/src/seed/seed-kaggle.ts",
+    "seed:gen-market": "tsx packages/domain/src/seed/generate-market-data.ts",
+    "seed:sp500-daily": "tsx packages/domain/src/seed/seed-sp500-daily.ts",
+    "seed:fred": "tsx packages/domain/src/seed/seed-fred-economic.ts",
+    "seed:benzinga": "tsx packages/domain/src/seed/seed-benzinga-news.ts",
+    "seed:news": "tsx packages/domain/src/seed/seed-fnspid-news.ts",
+    "db:maintain": "tsx scripts/db-maintenance.ts",
+    "data:refresh": "tsx scripts/scheduled-refresh.ts"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
@@ -35,6 +43,8 @@
     "pnpm": ">=9.0.0"
   },
   "dependencies": {
+    "@libsql/client": "^0.14.0",
+    "drizzle-orm": "^0.38.0",
     "tsx": "^4.19.0"
   }
 }

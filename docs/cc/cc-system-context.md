@@ -1,6 +1,6 @@
 # CC-01: System Context
 
-> **关联文档**: [Charter §8](../PROJECT_CHARTER_v3.md) · [GLOSSARY](../GLOSSARY.md) · [Module Spec Index](../modules/MODULE_SPEC_INDEX.md) · [CC Spec Index](CC_SPEC_INDEX.md) · [ADR-001 Deployment Topology](../adr/ADR-001-deployment-topology.md)
+> **关联文档**: [Charter §8](../project/PROJECT_CHARTER_v3.md) · [GLOSSARY](../GLOSSARY.md) · [Module Spec Index](../modules/MODULE_SPEC_INDEX.md) · [CC Spec Index](CC_SPEC_INDEX.md) · [ADR-001 Deployment Topology](../adr/ADR-001-deployment-topology.md)
 
 > 本文档定义 IntelliInvestment v3 的系统上下文边界，包括所有外部系统交互与内部模块拓扑。
 

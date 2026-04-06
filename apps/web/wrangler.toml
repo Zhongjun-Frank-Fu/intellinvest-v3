@@ -6,4 +6,4 @@ name = "intellinvest-web"
 pages_build_output_dir = "dist"
 
 [vars]
-PUBLIC_API_URL = "https://api.intellinvest.com"
+PUBLIC_API_URL = "https://intellinvest-api.fly.dev"

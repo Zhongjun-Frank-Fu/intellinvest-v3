@@ -6,11 +6,11 @@
 
 | 文档 | 路径 |
 |------|------|
-| Project Charter §12 | [PROJECT_CHARTER_v3.md](../PROJECT_CHARTER_v3.md) |
+| Project Charter §12 | [PROJECT_CHARTER_v3.md](../project/PROJECT_CHARTER_v3.md) |
 | GLOSSARY | [GLOSSARY.md](../GLOSSARY.md) |
-| SSOT Matrix | [SSOT_MATRIX.md](../SSOT_MATRIX.md) |
+| SSOT Matrix | [SSOT_MATRIX.md](../project/SSOT_MATRIX.md) |
 | CC Spec Index | [CC_SPEC_INDEX.md](../cc/CC_SPEC_INDEX.md) |
-| Alignment Analysis | [MODULE_CC_ALIGNMENT_ANALYSIS.md](../MODULE_CC_ALIGNMENT_ANALYSIS.md) |
+| Alignment Analysis | [MODULE_CC_ALIGNMENT_ANALYSIS.md](../quality/MODULE_CC_ALIGNMENT_ANALYSIS.md) |
 
 ---
 

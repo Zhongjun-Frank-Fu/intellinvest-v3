@@ -15,8 +15,11 @@
  * All operations are rule-based (zero AI tokens).
  */
 
+import { INFERENCE_CONFIDENCE_HIGH, INFERENCE_CONFIDENCE_LOW } from '@intellinvest/config';
 import type { EnrichedContext, EntityAnnotation, DialogSubType, ComplexityAssessment } from './message-decomposer.js';
 import { INTENT_CARD_EXPECTATIONS, type CardExpectation } from './card-expectations.js';
+import type { CardPlan, SingleCardPlan, CompositeCardPlan } from '../pipeline/card-plan.js';
+import { CompositeInferrer, type CompositeInferContext } from '../pipeline/composite-inferrer.js';
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -49,21 +52,21 @@ const W_COMPLEXITY = 0.15;
  * Each entry: [preferred_card_type, affinity_score].
  * null means the sub-type doesn't favor any specific card.
  */
-const DIALOG_CARD_AFFINITY: Partial<Record<NonNullable<DialogSubType>, [string, number]>> = {
+const DIALOG_CARD_AFFINITY: Partial<Record<NonNullable<DialogSubType>, [string | null, number]>> = {
   analyze_request:      ['stock_analysis',    0.8],
-  execute_action:       [null as any, 0],        // Handled by command flows
-  generate_request:     [null as any, 0],        // Handled by command flows
-  sequential_request:   [null as any, 0],        // Complex — no single card
+  execute_action:       [null, 0],               // Handled by command flows
+  generate_request:     [null, 0],               // Handled by command flows
+  sequential_request:   [null, 0],               // Complex — no single card
   fact_lookup:          ['stock_analysis',    0.7],
   opinion_seeking:      ['stock_analysis',    0.6],
-  how_to:               [null as any, 0],        // Education — text-only
+  how_to:               [null, 0],               // Education — text-only
   interest_signal:      ['sector_analysis',   0.5],
   what_if:              ['risk_analysis',     0.6],
   rank_request:         ['comparison_table',  0.9],
   tradeoff_analysis:    ['comparison_table',  0.9],
-  observation:          [null as any, 0],        // Statement — text-only
+  observation:          [null, 0],               // Statement — text-only
   sentiment_expression: ['risk_analysis',     0.6],
-  context_update:       [null as any, 0],        // Statement — text-only
+  context_update:       [null, 0],               // Statement — text-only
 };
 
 // ─── Entity Signal Scoring ───────────────────────────────────────────────────
@@ -215,11 +218,16 @@ function applyPriorityRules(
     };
   }
 
-  // ─── R11: Command flows (strategy/goal/task/report) → direct pass-through ──
+  // ─── R11: Command flows + specific-card intents → direct pass-through ──
   const COMMAND_INTENTS = [
     'generate-strategy', 'strategy-refine', 'goal-setting', 'goal-edit',
     'goal-progress', 'generate-tasks', 'today-tasks', 'generate-report',
     'report-list', 'rebalance', 'compliance-check',
+    // Step 1+2: Split intents need pass-through to avoid weighted-scorer override
+    'dividend-analysis', 'etf-analysis', 'allocation-review', 'macro-overview', 'watchlist',
+    // Group B intents — direct pass-through to dedicated card_types
+    'goal-list', 'goal-advice', 'tactic-list', 'tactic-detail',
+    'task-summary', 'report-comparison',
   ];
   if (intent && COMMAND_INTENTS.includes(intent)) {
     const expectation = INTENT_CARD_EXPECTATIONS[intent];
@@ -474,11 +482,96 @@ export function formatCardHint(inference: CardInference): string | null {
   }
 
   // Add confidence qualifier for the AI
-  if (inference.confidence >= 0.85) {
+  if (inference.confidence >= INFERENCE_CONFIDENCE_HIGH) {
     hint += ' [HIGH CONFIDENCE]';
-  } else if (inference.confidence < 0.6) {
+  } else if (inference.confidence < INFERENCE_CONFIDENCE_LOW) {
     hint += ' [LOW CONFIDENCE — use your judgment]';
   }
 
   return hint;
+}
+
+// ─── CTIE v2: CardPlan Inference (CP-14) ────────────────────────────────────
+
+/** Shared CompositeInferrer instance */
+const compositeInferrer = new CompositeInferrer();
+
+/** Map intent → ResolverType for single-card plans */
+const INTENT_RESOLVER_MAP: Record<string, import('@intellinvest/config').ResolverType> = {
+  // UD resolvers — user-owned data
+  'list-strategies': 'UD', 'view-strategy': 'UD', 'list-tasks': 'UD',
+  'today-tasks': 'UD', 'show-tactics': 'UD', 'goal-progress': 'UD',
+  'list-goals': 'UD', 'portfolio-review': 'UD', 'portfolio-overview': 'UD',
+  'allocation-review': 'UD', 'generate-tasks': 'UD', 'report-list': 'UD',
+  // Group B intents → UD
+  'goal-list': 'UD', 'goal-advice': 'UD',
+  'tactic-list': 'UD', 'tactic-detail': 'UD',
+  'task-summary': 'UD', 'report-comparison': 'UD',
+  // LF resolvers — interactive forms
+  'generate-strategy': 'LF', 'goal-setting': 'LF', 'goal-edit': 'LF',
+  'strategy-refine': 'LF',
+  // MK resolvers — market data
+  'analyze-stock': 'MK', 'market-analysis': 'MK', 'market-news': 'MK',
+  'analyze-news': 'MK', 'earnings-analysis': 'MK', 'momentum-scan': 'MK',
+  'sector-analysis': 'MK', 'comparison': 'MK', 'macro-overview': 'MK',
+  'dividend-analysis': 'MK', 'generate-report': 'MK', 'watchlist': 'MK',
+  'etf-analysis': 'MK',
+  // CH resolvers — charts
+  'chart-candlestick': 'CH', 'chart-ohlc': 'CH', 'chart-renko': 'CH',
+  'chart-heikin-ashi': 'CH', 'chart-footprint': 'CH', 'chart-kagi': 'CH',
+  // AN resolvers — analytics
+  'backtest': 'AN', 'risk-analysis': 'AN', 'rebalance': 'AN',
+  'compliance-check': 'AN',
+};
+
+/**
+ * CTIE v2 entry point — infer a full CardPlan (single or composite).
+ *
+ * Pipeline:
+ *   1. Build CompositeInferContext from enriched context
+ *   2. Try CompositeInferrer → if matched, return CompositeCardPlan
+ *   3. Fallback: run existing inferCardType() → wrap as SingleCardPlan
+ */
+export function inferCardPlan(
+  intent: string | null,
+  intentConfidence: number,
+  ec: EnrichedContext,
+): { plan: CardPlan; inference: CardInference } {
+  // Always run single-card inference (needed for fallback and metadata)
+  const inference = inferCardType(intent, intentConfidence, ec);
+
+  // Build composite context
+  const compositeCtx: CompositeInferContext = {
+    intent: intent ?? '',
+    intent_confidence: intentConfidence,
+    tickers: ec.entity_annotations
+      .filter(a => a.entity_type === 'ticker')
+      .map(a => a.value),
+    sectors: ec.sectors.map(s => s.code),
+    timeframe: ec.time_horizon ?? undefined,
+    indicators: [],  // Indicators extracted at resolver level, not entity annotations
+    has_backtest: intent === 'backtest' || ec.entity_annotations.some(a => a.value === 'backtest'),
+    has_risk_analysis: intent === 'risk-analysis' || ec.entity_annotations.some(a => a.value === 'risk'),
+    has_comparison: intent === 'comparison' || ec.entity_annotations.some(a => a.relation?.type === 'compare_with'),
+    complexity_level: ec.complexity?.complexity_level ?? 'simple',
+    entity_count: ec.entity_annotations.length,
+  };
+
+  // Try composite inference
+  const compositePlan = compositeInferrer.infer(compositeCtx);
+  if (compositePlan) {
+    return { plan: compositePlan, inference };
+  }
+
+  // Fallback: single card plan
+  const resolver = intent ? (INTENT_RESOLVER_MAP[intent] ?? 'MK') : 'MK';
+  const singlePlan: SingleCardPlan = {
+    kind: 'single',
+    resolver,
+    card_type: inference.card_type ?? 'stock_analysis',
+    params: {},
+    confidence: inference.confidence,
+  };
+
+  return { plan: singlePlan, inference };
 }

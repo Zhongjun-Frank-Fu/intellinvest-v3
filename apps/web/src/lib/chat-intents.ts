@@ -68,18 +68,22 @@ export function detectIntent(msg: string): string | null {
   if (m.includes('heikin') || m.includes('平均k') || m.includes('平均线')) return 'chart-heikin-ashi';
   if (m.includes('footprint') || m.includes('足迹') || m.includes('order flow') || m.includes('订单流')) return 'chart-footprint';
   if (m.includes('kagi') || m.includes('卡吉') || m.includes('阴阳线')) return 'chart-kagi';
+  // Generic chart keywords → default to candlestick
+  if (m.includes('走势图') || m.includes('价格图') || m.includes('行情图') || m.includes('股价图') || m.includes('蜡烛图')) return 'chart-candlestick';
+  if (/\b(chart|图表)\b/.test(m) && _hasTicker) return 'chart-candlestick';
+  if (/走势|怎么走|最近走势|画个图|看.*图/.test(m) && _hasTicker) return 'chart-candlestick';
 
-  // ── Goal setting (FEAT-8: now routed to goal handler for create/list/progress/update) ──
+  // ── Goal setting / list / advice (FEAT-8: now routed to goal handler for create/list/progress/update) ──
   // "create/build strategy for retirement" → strategy wins over goal
   if ((m.includes('strategy') || m.includes('策略')) && (m.includes('retire') || m.includes('退休'))) return 'generate-strategy';
   // Goal advice: "analyze my goal", "is my goal feasible", "suggest adjustments for my goal"
-  if ((m.includes('goal') || m.includes('目标')) && (/\b(advice|advise|suggest|feasible|on track|adjust|optimize|assess|analyze|分析|建议|可行|优化|评估|怎么样|帮我看看)\b/.test(m))) return 'goal-setting';
+  if ((m.includes('goal') || m.includes('目标')) && (/\b(advice|advise|suggest|feasible|assess|analyze|帮我看看)\b/.test(m) || /分析|建议|可行|评估|怎么样/.test(m))) return 'goal-advice';
   // Goal progress check: now handled by goal handler (not portfolio-review)
-  if (/\b(on track|progress|how am i doing)\b/.test(m) && (m.includes('goal') || m.includes('retire') || m.includes('目标') || m.includes('退休'))) return 'goal-setting';
+  if (/\b(on track|progress|how am i doing)\b/.test(m) && (m.includes('goal') || m.includes('retire') || m.includes('目标') || m.includes('退休'))) return 'goal-progress';
   // Goal list / show goals
-  if (/\b(my goals?|list goals?|show goals?)\b/.test(m) || m.includes('我的目标') || m.includes('目标列表') || m.includes('有哪些目标') || m.includes('看看目标')) return 'goal-setting';
+  if (/\b(my goals?|list goals?|show goals?)\b/.test(m) || m.includes('我的目标') || m.includes('目标列表') || m.includes('有哪些目标') || m.includes('看看目标')) return 'goal-list';
   // Goal update / modify
-  if ((m.includes('goal') || m.includes('目标')) && (/\b(update|change|modify|mark|abandon|cancel|完成|放弃|修改|更新|改)\b/.test(m) || m.includes('标记完成') || m.includes('取消目标'))) return 'goal-setting';
+  if ((m.includes('goal') || m.includes('目标')) && (/\b(update|change|modify|mark|abandon|cancel)\b/.test(m) || /完成|放弃|修改|更新|改/.test(m) || m.includes('标记完成') || m.includes('取消目标'))) return 'goal-edit';
   // Emergency fund
   if (m.includes('emergency fund') || m.includes('应急') || m.includes('紧急储备')) return 'goal-setting';
   // Goal creation (default goal keywords)
@@ -106,10 +110,16 @@ export function detectIntent(msg: string): string | null {
   if (m.includes('investment plan') || m.includes('build a portfolio') || m.includes('make me a plan')) return 'generate-strategy';
   if (m.includes('strategy') && (m.includes('refine') || m.includes('improve') || m.includes('optimize') || m.includes('adjust') || m.includes('reduce') || m.includes('drawdown'))) return 'strategy-refine';
   if (m.includes('策略') && (m.includes('优化') || m.includes('改进') || m.includes('调整'))) return 'strategy-refine';
+  // Tactic list: "show tactics", "策略战术", "show steps for strategy"
+  if ((m.includes('tactic') || m.includes('战术') || m.includes('执行步骤')) && (m.includes('list') || m.includes('show') || m.includes('all') || m.includes('查看') || m.includes('列出'))) return 'tactic-list';
+  // Tactic detail: "tactic detail", "战术详情"
+  if ((m.includes('tactic') || m.includes('战术')) && (m.includes('detail') || m.includes('explain') || m.includes('详情') || m.includes('解释'))) return 'tactic-detail';
+  // Generic tactic keyword → list
+  if (m.includes('tactic') || m.includes('战术') || m.includes('执行步骤')) return 'tactic-list';
   // "reduce drawdown/risk/exposure" without "strategy" → still action-oriented refinement
   if (/\breduce\b/.test(m) && /\b(drawdown|risk|exposure|volatility)\b/.test(m)) return 'strategy-refine';
-  // Backtest → strategy context
-  if (m.includes('backtest') || m.includes('back test') || m.includes('回测')) return 'generate-strategy';
+  // Backtest → dedicated backtest intent
+  if (m.includes('backtest') || m.includes('back test') || m.includes('回测')) return 'backtest';
 
   // ── Risk analysis ──
   // Rate sensitivity questions → risk-analysis (before portfolio catches "portfolio" keyword)
@@ -120,15 +130,23 @@ export function detectIntent(msg: string): string | null {
   if (m.includes('rebalance') || m.includes('drift') || m.includes('再平衡') || m.includes('偏离')) return 'rebalance';
 
   // ── News (before earnings — "news about earnings" should route to news) ──
+  // "analyze news" / "news analysis" / "分析新闻" → LLM deep analysis
+  if ((m.includes('news') || m.includes('新闻')) && (m.includes('analy') || m.includes('impact') || m.includes('分析') || m.includes('影响'))) return 'news-analysis';
+  // "latest news" / "market news" / "最新新闻" / "市场新闻" → raw API news feed
+  if ((m.includes('news') || m.includes('新闻') || m.includes('头条')) && (m.includes('latest') || m.includes('recent') || m.includes('market') || m.includes('最新') || m.includes('���场') || m.includes('show'))) return 'market-news';
+  // General "news" / "headlines" fallback → AI synthesized impact
   if ((m.includes('news') || m.includes('headline') || m.includes('新闻') || m.includes('头条')) && !m.includes('heatmap')) return 'analyze-news';
 
   // ── Earnings ──
   if (m.includes('earnings') || m.includes('eps') || m.includes('revenue') || m.includes('quarterly') || m.includes('财报') || m.includes('收入') || m.includes('季度')) return 'earnings-analysis';
 
   // ── Tasks (FEAT-9: expanded for complete/skip/summary sub-intents) ──
-  if (/what (should|do) i do|what to do (today|next|now)/i.test(m) || m.includes('今天做什么') || m.includes('该做什么') || m.includes('今天有什么')) return 'generate-tasks';
-  if (/\b(complete|done|finish|skip|跳过|完成了|做完了|标记完成)\b/.test(m) && (m.includes('task') || m.includes('任务'))) return 'generate-tasks';
-  if (/\b(summary|progress|进度|进展|完成率|汇总)\b/.test(m) && (m.includes('task') || m.includes('任务') || m.includes('这周') || m.includes('本周') || m.includes('今天') || m.includes('本月'))) return 'generate-tasks';
+  if (/what (should|do) i do|what to do (today|next|now)/i.test(m) || m.includes('今天做什么') || m.includes('该做什么') || m.includes('今天有什么')) return 'today-tasks';
+  if (/\b(complete|done|finish|skip)\b/.test(m) && (m.includes('task') || m.includes('任务'))) return 'generate-tasks';
+  if (/跳过|完成了|做完了|标记完成/.test(m) && (m.includes('任务') || m.includes('task'))) return 'generate-tasks';
+  // Task summary / progress: "task summary", "任务进度", "这周完成率"
+  if (/\b(summary|progress)\b/.test(m) && (m.includes('task') || m.includes('任务'))) return 'task-summary';
+  if (/进度|进展|完成率|汇总/.test(m) && (m.includes('任务') || m.includes('这周') || m.includes('本周') || m.includes('今天') || m.includes('本月'))) return 'task-summary';
   if (m.includes('task') || m.includes('todo') || m.includes('action item') || m.includes('待办') || m.includes('任务')) return 'generate-tasks';
 
   // ── Stock analysis ──
@@ -151,9 +169,11 @@ export function detectIntent(msg: string): string | null {
   if (m.includes('sector') || m.includes('heatmap') || m.includes('rotation') || m.includes('板块') || m.includes('行业') || m.includes('热力图') || (m.includes('fund') && m.includes('flow'))) return 'sector-analysis';
 
   // ── Reports ──
-  // "对比上周报告" / "compare reports" → report (compare sub-intent handled by backend)
-  // "查看报告" / "view reports" / "看看最近的报告" → report (view sub-intent)
-  // "生成周报" / "generate weekly report" → report (generate sub-intent)
+  // Report comparison: "compare reports", "对比上周报告" (must be before generic report)
+  if ((m.includes('report') || m.includes('报告')) && (m.includes('compare') || m.includes('vs') || m.includes('对比') || m.includes('比较'))) return 'report-comparison';
+  // Report list: "show reports", "查看报告", "报告列表"
+  if ((m.includes('report') || m.includes('报告')) && (m.includes('list') || m.includes('show') || m.includes('view') || m.includes('my') || m.includes('all') || m.includes('查看') || m.includes('看看') || m.includes('列表'))) return 'report-list';
+  // Generate report: "generate report", "生成周报"
   if (m.includes('report') || m.includes('performance') || m.includes('attribution') || m.includes('报告') || m.includes('业绩') || m.includes('周报') || m.includes('月报') || m.includes('日报')) return 'generate-report';
 
   // ── Compliance ──
@@ -170,8 +190,9 @@ export function detectIntent(msg: string): string | null {
 
   if (m.includes('portfolio') || m.includes('holding') || m.includes('diversif') || m.includes('concentrated') || m.includes('concentration') || m.includes('allocation') || m.includes('组合') || m.includes('持仓') || m.includes('分散') || m.includes('集中') || m.includes('配置')) return 'portfolio-review';
 
-  // ── Broad stock analysis (no specific ticker but stock-related) ──
-  if (m.includes('stock') || m.includes('chart') || m.includes('technical') || m.includes('股票') || m.includes('图表')) return 'analyze-stock';
+  // ── Broad stock analysis (chart keywords handled above in chart section) ──
+  if (m.includes('stock') || m.includes('technical') || m.includes('股票')) return 'analyze-stock';
+  if ((m.includes('chart') || m.includes('图表')) && !_hasTicker) return 'analyze-stock';
 
   // ── Fallback: "plan" → tasks, actionable invest → market, generic invest → help ──
   if (m.includes('action plan') || m.includes('task plan') || m.includes('计划')) return 'generate-tasks';
@@ -229,8 +250,8 @@ export function getIntro(intent: string | null, msg: string): string {
   }
   if (key === 'earnings-analysis' && !extractTicker(msg))
     return `Here's a summary of this earnings season's key results and surprises:`;
-  if (key === 'generate-strategy' && (/backtest|回测/.test(m)))
-    return `Here are the backtested results for your strategy over the past 12 months:`;
+  if (key === 'backtest')
+    return `Here are the backtested results for your strategy with full performance metrics:`;
   if (key === 'generate-strategy' && amount)
     return `I've designed a strategy for your ${amount} investment, optimized for risk-adjusted returns:`;
   if (key === 'portfolio-review') {
@@ -254,7 +275,6 @@ export function getIntro(intent: string | null, msg: string): string {
     'goal-setting': amount
       ? `Let's set up an investment goal${amount ? ` with your ${amount} target` : ''}. I'll help you define the timeline, risk tolerance, and strategy to get there:`
       : "Let's define your investment goal. I'll help you set a target amount, timeline, and the right strategy to achieve it:",
-    'comparison': `I'll run a side-by-side comparison with key metrics \u2014 fundamentals, technicals, and risk profile:`,
     'fear-concern': "I understand your concern. Let me provide some perspective based on historical data and your current portfolio positioning. Markets go through cycles, and preparation is key:",
     'generate-strategy': "I've analyzed your risk profile and current market conditions. Here's a personalized strategy optimized for risk-adjusted returns:",
     'portfolio-review': "I've completed a comprehensive health check of your portfolio. Here are the key findings:",
@@ -275,12 +295,21 @@ export function getIntro(intent: string | null, msg: string): string {
     'momentum-scan': "I've scanned the market for the strongest momentum setups right now:",
     'sector-analysis': "Here's the sector performance heatmap with institutional flow data:",
     'analyze-news': "I've analyzed the latest headlines and their potential impact on your holdings:",
+    'market-news': "Here are the latest market news articles:",
+    'news-analysis': "I've performed a deep analysis of the current news landscape. Here are the key insights:",
+    'comparison': "Here's a side-by-side comparison of the stocks you asked about:",
     'earnings-analysis': `Here's the earnings analysis for ${ticker} with revenue trends and EPS data:`,
     'dividend-analysis': `Here's the dividend analysis for ${ticker} with yield, payout ratio, and growth history:`,
     'etf-analysis': `Here's a breakdown of the ETF — top holdings, expense ratio, and sector allocation:`,
     'allocation-review': "Here's your current asset allocation breakdown with drift analysis and optimization suggestions:",
     'macro-overview': "Here's the macroeconomic overview with GDP, inflation, employment, and central bank policy trends:",
     'watchlist': "Here's your watchlist update with latest prices, changes, and key alerts:",
+    'goal-list': "Here are all your investment goals with current progress and status:",
+    'goal-advice': "I've analyzed your goal feasibility. Here's my assessment and suggestions:",
+    'tactic-list': "Here are the execution tactics for your strategy:",
+    'tactic-detail': "Here's the detailed breakdown of this tactic with action steps:",
+    'task-summary': "Here's your task completion summary with progress metrics:",
+    'report-comparison': "Here's a side-by-side comparison of your reports across periods:",
     'default': "Let me look into that for you. Based on current market conditions and your profile, here's what I found:",
   };
 
@@ -405,6 +434,14 @@ export const ACTION_MAP: Record<string, ActionButton[]> = {
     { icon: 'cases', label: 'Check Portfolio Impact', href: '/portfolio', primary: true },
     { icon: 'add_circle', label: 'Add to Watchlist', href: '/market' },
   ],
+  'market-news': [
+    { icon: 'psychology', label: 'Analyze this News', href: '/chat?intent=news-analysis&from=chat', primary: true },
+    { icon: 'cases', label: 'Portfolio Impact', href: '/portfolio' },
+  ],
+  'news-analysis': [
+    { icon: 'cases', label: 'Check Portfolio Impact', href: '/portfolio', primary: true },
+    { icon: 'lightbulb', label: 'Strategy Ideas', href: '/chat?intent=generate-strategy&from=chat' },
+  ],
   'dividend-analysis': [
     { icon: 'add_circle', label: 'Add to Watchlist', href: '/market', primary: true },
     { icon: 'trending_up', label: 'Build Income Strategy', href: '/chat?intent=generate-strategy&from=chat' },
@@ -421,9 +458,37 @@ export const ACTION_MAP: Record<string, ActionButton[]> = {
     { icon: 'trending_up', label: 'Adjust Strategy', href: '/chat?intent=strategy-refine&from=chat', primary: true },
     { icon: 'candlestick_chart', label: 'View Market', href: '/market' },
   ],
+  'backtest': [
+    { icon: 'tune', label: 'Adjust Parameters', href: '/chat?intent=backtest&from=chat', primary: true },
+    { icon: 'rocket_launch', label: 'Deploy Strategy', href: '/chat?intent=generate-strategy&from=chat' },
+  ],
   'watchlist': [
     { icon: 'candlestick_chart', label: 'View Market', href: '/market', primary: true },
     { icon: 'trending_up', label: 'Analyze Top Pick', href: '/chat?intent=analyze-stock&from=chat' },
+  ],
+  'goal-list': [
+    { icon: 'flag', label: 'View Goals', href: '/goals', primary: true },
+    { icon: 'add_circle', label: 'Create New Goal', href: '/chat?intent=goal-setting&from=chat' },
+  ],
+  'goal-advice': [
+    { icon: 'tune', label: 'Adjust Goal', href: '/chat?intent=goal-edit&from=chat', primary: true },
+    { icon: 'flag', label: 'View Goals', href: '/goals' },
+  ],
+  'tactic-list': [
+    { icon: 'checklist', label: 'Generate Tasks', href: '/chat?intent=generate-tasks&from=chat', primary: true },
+    { icon: 'trending_up', label: 'View Strategies', href: '/strategies' },
+  ],
+  'tactic-detail': [
+    { icon: 'checklist', label: 'Execute This Tactic', href: '/chat?intent=generate-tasks&from=chat', primary: true },
+    { icon: 'trending_up', label: 'View Strategy', href: '/strategies' },
+  ],
+  'task-summary': [
+    { icon: 'checklist', label: 'View All Tasks', href: '/tasks', primary: true },
+    { icon: 'bar_chart', label: 'Generate Report', href: '/chat?intent=generate-report&from=chat' },
+  ],
+  'report-comparison': [
+    { icon: 'bar_chart', label: 'View Reports', href: '/reports', primary: true },
+    { icon: 'trending_up', label: 'Adjust Strategy', href: '/chat?intent=strategy-refine&from=chat' },
   ],
 };
 
@@ -463,11 +528,20 @@ export const FOLLOW_UP_MAP: Record<string, string[]> = {
   'generate-report': ['查看最近的报告', '对比上期报告', '生成本月报告', '导出完整分析'],
   'generate-tasks': ['完成最高优先级的任务', '帮我生成新的任务', '这周任务进展怎么样', '查看已完成的任务'],
   'analyze-news': ['How does this affect my holdings?', 'Show related stocks', 'Create a strategy around this', 'Show sentiment trend'],
+  'market-news': ['Analyze the impact of this news', 'How does this affect my portfolio?', 'Show sector performance', 'Filter news by my holdings'],
+  'news-analysis': ['How does this affect my portfolio?', 'Create a strategy based on this', 'Show related stocks', 'What are the key risks?'],
+  'backtest': ['Adjust the backtest period', 'Try different parameters', 'Compare with S&P 500 benchmark', 'Deploy this strategy'],
   'dividend-analysis': ['Compare dividend yield with peers', 'Show payout history', 'Build an income portfolio', 'Is this dividend sustainable?'],
   'etf-analysis': ['Compare with similar ETFs', 'Show sector breakdown', 'What are the top holdings?', 'Show expense ratio comparison'],
   'allocation-review': ['Rebalance my portfolio', 'Show drift analysis', 'Optimize for lower risk', 'Compare with target allocation'],
   'macro-overview': ['How does this affect my portfolio?', 'Show historical trends', 'Adjust my strategy accordingly', 'Show Fed rate outlook'],
   'watchlist': ['Analyze the top mover', 'Remove underperformers', 'Add a new stock', 'Show alerts for my watchlist'],
+  'goal-list': ['查看目标进度', '创建新目标', '哪个目标快到期了', '为目标生成策略'],
+  'goal-advice': ['调整目标参数', '目标是否可行', '帮我优化目标', '查看目标进度'],
+  'tactic-list': ['执行第一个战术', '生成今日任务', '战术详情', '调整策略'],
+  'tactic-detail': ['开始执行这个战术', '需要准备什么', '有替代方案吗', '跳过这个战术'],
+  'task-summary': ['查看未完成的任务', '本周完成率多少', '生成下周任务', '导出任务报告'],
+  'report-comparison': ['哪个时期表现更好', '分析差异原因', '生成最新报告', '调整策略'],
 };
 
 export const DEFAULT_FOLLOW_UPS = ['Tell me more', 'What should I do next?', 'Analyze my portfolio', 'Show market overview'];

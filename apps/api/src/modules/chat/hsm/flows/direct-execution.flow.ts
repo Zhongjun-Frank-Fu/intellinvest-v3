@@ -315,7 +315,7 @@ export const stockAnalysisFlow = createDirectFlow({
 export const marketAnalysisFlow = createDirectFlow({
   id: 'market-analysis',
   display_name: 'Market Analysis',
-  intents: ['market-analysis', 'analyze-news', 'momentum-scan', 'sector-analysis', 'earnings-analysis'],
+  intents: ['market-analysis', 'analyze-news', 'market-news', 'news-analysis', 'momentum-scan', 'sector-analysis', 'earnings-analysis'],
   use_case: 'chat.respond',
   buildInput: (ctx) => ({
     user_message: ctx.userMessage,

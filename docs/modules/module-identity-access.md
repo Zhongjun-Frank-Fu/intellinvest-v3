@@ -1,6 +1,6 @@
 # Module: Identity & Access (M-02)
 
-> **关联文档**: [Charter §12.2](../PROJECT_CHARTER_v3.md) · [GLOSSARY](../GLOSSARY.md) · [SSOT Matrix](../SSOT_MATRIX.md) · [CC-05 AI Orchestration Flow](../cc/cc-ai-orchestration-flow.md) · [M-11 Audit](module-audit-ops.md)
+> **关联文档**: [Charter §12.2](../project/PROJECT_CHARTER_v3.md) · [GLOSSARY](../GLOSSARY.md) · [SSOT Matrix](../project/SSOT_MATRIX.md) · [CC-05 AI Orchestration Flow](../cc/cc-ai-orchestration-flow.md) · [M-11 Audit](module-audit-ops.md)
 
 ## 1. Purpose
 

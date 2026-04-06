@@ -69,7 +69,7 @@ describe('isValidCardType (P1-3)', () => {
   });
 
   it('validates alternative card types', () => {
-    expect(isValidCardType('portfolio-review', 'portfolio_summary')).toBe(true);
+    expect(isValidCardType('portfolio-review', 'allocation_review')).toBe(true);
     expect(isValidCardType('comparison', 'comparison_table')).toBe(true);
   });
 
@@ -103,7 +103,7 @@ describe('getExpectedCardTypeHint (P1-2)', () => {
   it('includes alternatives in hint string', () => {
     const hint = getExpectedCardTypeHint('portfolio-review');
     expect(hint).toContain('portfolio_review');
-    expect(hint).toContain('portfolio_summary');
+    expect(hint).toContain('allocation_review');
   });
 
   it('returns null for no-card intents', () => {
@@ -262,7 +262,7 @@ describe('FallbackCardBuilder (P1-4)', () => {
     });
 
     expect(card).not.toBeNull();
-    expect(card!.card_type).toBe('stock_analysis');
+    expect(card!.card_type).toBe('comparison_table');
     expect(card!.title).toContain('AAPL');
     expect(card!.title).toContain('MSFT');
   });

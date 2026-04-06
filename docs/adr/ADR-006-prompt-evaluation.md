@@ -2,7 +2,7 @@
 
 **状态**: Accepted
 **日期**: 2026-03-13
-**关联**: [ADR-002](ADR-002-ai-platform-boundary.md) §10, [M-08](../modules/module-ai-orchestration.md) §13, [TESTING_STRATEGY](../TESTING_STRATEGY.md)
+**关联**: [ADR-002](ADR-002-ai-platform-boundary.md) §10, [M-08](../modules/module-ai-orchestration.md) §13, [TESTING_STRATEGY](../quality/TESTING_STRATEGY.md)
 
 ---
 

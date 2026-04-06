@@ -292,7 +292,9 @@ const IMPLICIT_ENTITIES: Record<string, { ticker: string; entity_type: 'index' |
   '中概股': { ticker: 'KWEB', entity_type: 'index' },
   '港股': { ticker: 'EWH', entity_type: 'index' },
   '恒指': { ticker: 'EWH', entity_type: 'index' },
+  '罗素': { ticker: 'IWM', entity_type: 'index' },
   '黄金': { ticker: 'GLD', entity_type: 'asset_class' },
+  '白银': { ticker: 'SLV', entity_type: 'asset_class' },
   '原油': { ticker: 'USO', entity_type: 'asset_class' },
   '美债': { ticker: 'TLT', entity_type: 'asset_class' },
   '国债': { ticker: 'TLT', entity_type: 'asset_class' },
@@ -311,6 +313,8 @@ const IMPLICIT_ENTITIES: Record<string, { ticker: string; entity_type: 'index' |
   'bonds': { ticker: 'TLT', entity_type: 'asset_class' },
   'treasuries': { ticker: 'TLT', entity_type: 'asset_class' },
   'treasury': { ticker: 'TLT', entity_type: 'asset_class' },
+  'silver': { ticker: 'SLV', entity_type: 'asset_class' },
+  'russell': { ticker: 'IWM', entity_type: 'index' },
 };
 
 /**
@@ -387,27 +391,132 @@ function inferEntityRole(
 // ─── Multi-Ticker Extraction ────────────────────────────────────────────────
 
 const TICKER_LIST = [
+  // Mega-cap tech (Mag7 + semis)
   'AAPL', 'MSFT', 'GOOGL', 'GOOG', 'AMZN', 'TSLA', 'META', 'NVDA', 'AMD',
-  'NFLX', 'SPY', 'QQQ', 'VOO', 'VTI', 'JPM', 'BAC', 'WMT', 'DIS', 'COST',
-  'V', 'MA', 'UNH', 'JNJ', 'PG', 'KO', 'PEP', 'INTC', 'CSCO', 'ORCL',
-  'CRM', 'ADBE', 'PYPL', 'SQ', 'SHOP', 'COIN', 'PLTR', 'SOFI', 'RIVN',
-  'LCID', 'NIO', 'BTC', 'ETH', 'XRP', 'SOL', 'DOGE',
-  // Extended tickers from entity-knowledge
-  'QCOM', 'AVGO', 'TSM', 'GS', 'BLK', 'NKE', 'SBUX', 'MCD',
-  'XPEV', 'LI', 'BABA', 'PDD', 'JD', 'BIDU', 'TCEHY', 'NTES', 'BILI',
-  // S1-2: Index/asset ETFs for implicit entity resolution
-  'DIA', 'KWEB', 'EWH', 'GLD', 'USO', 'TLT',
+  'NFLX', 'INTC', 'CSCO', 'ORCL', 'CRM', 'ADBE', 'QCOM', 'AVGO', 'TSM',
+  // Semiconductors (extended)
+  'TXN', 'AMAT', 'MU', 'KLAC', 'LRCX', 'MRVL',
+  // Fintech & Payments
+  'PYPL', 'SQ', 'SHOP', 'COIN', 'PLTR', 'SOFI', 'V', 'MA',
+  // Finance & Banking
+  'JPM', 'BAC', 'GS', 'BLK', 'C', 'BRK.B',
+  // Consumer Discretionary
+  'WMT', 'DIS', 'COST', 'NKE', 'SBUX', 'MCD', 'PG', 'KO', 'PEP', 'HD',
+  'TGT', 'LOW',
+  // Healthcare & Insurance
+  'UNH', 'JNJ',
+  // Pharma & Biotech
+  'PFE', 'MRNA', 'ABBV', 'MRK', 'LLY', 'NVO', 'AMGN', 'GILD', 'BMY', 'AZN',
+  // Healthcare Equipment & Life Sciences
+  'TMO', 'DHR', 'ISRG',
+  // EV & Clean Energy
+  'RIVN', 'LCID', 'NIO', 'XPEV', 'LI', 'ENPH', 'FSLR', 'SEDG', 'PLUG', 'BEP',
+  // Software & Cybersecurity
+  'NOW', 'PANW', 'SNOW',
+  // Notable growth / momentum
+  'MSTR', 'SMCI', 'CRWD', 'SNAP', 'UBER', 'LYFT', 'ABNB', 'RBLX', 'HOOD',
+  // Industrials & Defense
+  'BA', 'CAT', 'HON', 'UPS', 'GE', 'MMM',
+  // Energy & Commodities
+  'XOM', 'CVX', 'COP', 'SLB', 'EOG',
+  // Utilities & REITs
+  'NEE', 'DUK', 'SO', 'D', 'AEP', 'AMT', 'PLD', 'CCI', 'EQIX', 'SPG',
+  // Materials & Chemicals
+  'LIN', 'APD', 'SHW', 'FCX', 'NEM',
+  // Telecom
+  'T',
+  // China ADRs
+  'BABA', 'PDD', 'JD', 'BIDU', 'TCEHY', 'NTES', 'BILI', 'BYDDY',
+  'IQ', 'YMM', 'FUTU', 'TIGR', 'TAL', 'EDU', 'TME', 'ZH', 'MNSO',
+  // Crypto
+  'BTC', 'ETH', 'XRP', 'SOL', 'DOGE',
+  // Broad market ETFs
+  'SPY', 'QQQ', 'VOO', 'VTI', 'DIA', 'IWM',
+  // Sector ETFs (SPDR Select Sector + XLB)
+  'XLB', 'XLC', 'XLE', 'XLF', 'XLI', 'XLK', 'XLRE', 'XLU', 'XLV', 'XLY',
+  // Bond ETFs
+  'BND', 'TLT', 'AGG', 'HYG', 'SCHD',
+  // Thematic & International ETFs
+  'KWEB', 'EWH', 'CIBR', 'CLOU', 'SKYY', 'ARKK', 'ARKG', 'ARKF',
+  'ICLN', 'VEA', 'VWO', 'VXUS', 'VIG',
+  // Commodity & Currency ETFs
+  'GLD', 'SLV', 'USO', 'DBA', 'UUP',
 ];
 
-const AMBIGUOUS_TICKERS = new Set(['META', 'AMD', 'COST', 'V', 'MA', 'DIS', 'PG', 'KO', 'SQ', 'SHOP', 'COIN', 'NIO', 'SOL']);
+const AMBIGUOUS_TICKERS = new Set([
+  'META', 'AMD', 'COST', 'V', 'MA', 'DIS', 'PG', 'KO', 'SQ', 'SHOP',
+  'COIN', 'NIO', 'SOL', 'SNAP', 'UBER', 'HOOD', 'LI', 'D', 'T', 'C',
+  'SO', 'GE', 'HD', 'BA',
+]);
 
 const COMPANY_NAMES_EN: Record<string, string> = {
+  // Mega-cap tech
   'google': 'GOOGL', 'alphabet': 'GOOGL', 'amazon': 'AMZN', 'apple': 'AAPL',
   'microsoft': 'MSFT', 'tesla': 'TSLA', 'nvidia': 'NVDA', 'netflix': 'NFLX',
-  'facebook': 'META', 'paypal': 'PYPL', 'palantir': 'PLTR', 'coinbase': 'COIN',
-  'shopify': 'SHOP', 'walmart': 'WMT', 'disney': 'DIS', 'intel': 'INTC',
-  'oracle': 'ORCL', 'salesforce': 'CRM', 'adobe': 'ADBE', 'rivian': 'RIVN',
+  'facebook': 'META', 'meta': 'META', 'intel': 'INTC', 'cisco': 'CSCO',
+  'oracle': 'ORCL', 'salesforce': 'CRM', 'adobe': 'ADBE', 'amd': 'AMD',
+  'qualcomm': 'QCOM', 'broadcom': 'AVGO', 'tsmc': 'TSM',
+  // Semiconductors (extended)
+  'texas instruments': 'TXN', 'applied materials': 'AMAT', 'micron': 'MU',
+  'kla': 'KLAC', 'lam research': 'LRCX', 'marvell': 'MRVL',
+  // Fintech & Payments
+  'paypal': 'PYPL', 'palantir': 'PLTR', 'coinbase': 'COIN', 'shopify': 'SHOP',
+  'sofi': 'SOFI', 'robinhood': 'HOOD', 'square': 'SQ', 'block': 'SQ',
+  'visa': 'V', 'mastercard': 'MA',
+  // Finance & Banking
+  'berkshire': 'BRK.B', 'berkshire hathaway': 'BRK.B',
+  'jpmorgan': 'JPM', 'jp morgan': 'JPM', 'chase': 'JPM',
+  'goldman': 'GS', 'goldman sachs': 'GS', 'blackrock': 'BLK',
+  'bank of america': 'BAC', 'citigroup': 'C', 'citi': 'C',
+  // Consumer
+  'walmart': 'WMT', 'disney': 'DIS', 'costco': 'COST', 'starbucks': 'SBUX',
+  'coca-cola': 'KO', 'coca cola': 'KO', 'pepsi': 'PEP', 'pepsico': 'PEP',
+  'nike': 'NKE', 'mcdonald': 'MCD', 'mcdonalds': 'MCD',
+  'procter': 'PG', 'procter & gamble': 'PG', 'p&g': 'PG',
+  'home depot': 'HD', 'target': 'TGT', 'lowes': 'LOW', 'lowe\'s': 'LOW',
+  // Pharma & Biotech
+  'pfizer': 'PFE', 'moderna': 'MRNA', 'johnson & johnson': 'JNJ', 'j&j': 'JNJ',
+  'abbvie': 'ABBV', 'merck': 'MRK', 'eli lilly': 'LLY', 'lilly': 'LLY',
+  'novo nordisk': 'NVO', 'amgen': 'AMGN', 'gilead': 'GILD',
+  'bristol-myers': 'BMY', 'bristol myers': 'BMY', 'astrazeneca': 'AZN',
+  'unitedhealth': 'UNH', 'united health': 'UNH',
+  // Healthcare Equipment & Life Sciences
+  'thermo fisher': 'TMO', 'danaher': 'DHR', 'intuitive surgical': 'ISRG',
+  // EV & Clean Energy
+  'rivian': 'RIVN', 'lucid': 'LCID', 'enphase': 'ENPH',
+  'first solar': 'FSLR', 'solaredge': 'SEDG', 'plug power': 'PLUG',
+  'byd': 'BYDDY',
+  // Notable growth / momentum
+  'microstrategy': 'MSTR', 'super micro': 'SMCI', 'supermicro': 'SMCI',
+  'crowdstrike': 'CRWD', 'snapchat': 'SNAP', 'snap': 'SNAP',
+  'uber': 'UBER', 'lyft': 'LYFT', 'airbnb': 'ABNB', 'roblox': 'RBLX',
+  // Software & Cybersecurity
+  'servicenow': 'NOW', 'palo alto': 'PANW', 'palo alto networks': 'PANW', 'snowflake': 'SNOW',
+  // Industrials & Defense
+  'boeing': 'BA', 'caterpillar': 'CAT', 'honeywell': 'HON',
+  'ups': 'UPS', '3m': 'MMM', 'general electric': 'GE',
+  // Energy
+  'exxon': 'XOM', 'exxonmobil': 'XOM', 'chevron': 'CVX',
+  'conocophillips': 'COP', 'schlumberger': 'SLB',
+  // Utilities & REITs
+  'nextera': 'NEE', 'nextera energy': 'NEE', 'duke energy': 'DUK',
+  'american tower': 'AMT', 'prologis': 'PLD',
+  // Materials
+  'linde': 'LIN', 'freeport': 'FCX', 'freeport-mcmoran': 'FCX', 'newmont': 'NEM',
+  // Telecom
+  'at&t': 'T', 'att': 'T',
+  // China ADRs
+  'alibaba': 'BABA', 'pinduoduo': 'PDD', 'baidu': 'BIDU', 'tencent': 'TCEHY',
+  'jd': 'JD', 'jd.com': 'JD', 'netease': 'NTES', 'bilibili': 'BILI',
+  'iqiyi': 'IQ', 'full truck alliance': 'YMM', 'futu': 'FUTU', 'tiger brokers': 'TIGR',
+  'tal education': 'TAL', 'new oriental': 'EDU', 'tencent music': 'TME',
+  'zhihu': 'ZH', 'miniso': 'MNSO',
+  // Crypto
   'bitcoin': 'BTC', 'ethereum': 'ETH', 'ripple': 'XRP', 'dogecoin': 'DOGE',
+  'solana': 'SOL',
+  // ETFs (common names)
+  'ark innovation': 'ARKK', 'ark genomics': 'ARKG', 'ark fintech': 'ARKF',
+  'schwab dividend': 'SCHD',
 };
 
 /**

@@ -209,8 +209,8 @@ function TagInputField({
         >
           {tag}
           {!disabled && (
-            <button type="button" onClick={() => removeTag(tag)} className="hover:text-[var(--color-danger)] transition-colors">
-              <span className="material-symbols-outlined text-[10px]">close</span>
+            <button type="button" onClick={() => removeTag(tag)} aria-label={`Remove ${tag}`} className="hover:text-[var(--color-danger)] transition-colors">
+              <span className="material-symbols-outlined text-[10px]" aria-hidden="true">close</span>
             </button>
           )}
         </span>
@@ -236,6 +236,9 @@ export function FormField({ field, value, onChange, error, disabled }: FormField
   const displayLabel = field.label_zh ?? field.label;
   const cls = error ? inputError : inputNormal;
   const strVal = value != null ? String(value) : '';
+  const hintId = field.hint ? `hint-${field.key}` : undefined;
+  const errorId = error ? `error-${field.key}` : undefined;
+  const describedBy = [hintId, errorId].filter(Boolean).join(' ') || undefined;
 
   const handleChange = (v: string) => {
     if (field.type === 'currency' || field.type === 'number') {
@@ -319,6 +322,7 @@ export function FormField({ field, value, onChange, error, disabled }: FormField
           value={strVal}
           onChange={(e: React.ChangeEvent<HTMLSelectElement>) => handleChange(e.target.value)}
           disabled={disabled}
+          aria-describedby={describedBy}
         >
           <option value="">{field.placeholder ?? `Select ${displayLabel}`}</option>
           {field.options.map((opt) => (
@@ -335,6 +339,7 @@ export function FormField({ field, value, onChange, error, disabled }: FormField
           placeholder={field.placeholder}
           disabled={disabled}
           rows={2}
+          aria-describedby={describedBy}
         />
       ) : field.type === 'date' ? (
         <input
@@ -343,6 +348,7 @@ export function FormField({ field, value, onChange, error, disabled }: FormField
           value={strVal}
           onChange={(e: React.ChangeEvent<HTMLInputElement>) => handleChange(e.target.value)}
           disabled={disabled}
+          aria-describedby={describedBy}
         />
       ) : field.type === 'currency' ? (
         <div className="relative">
@@ -356,6 +362,7 @@ export function FormField({ field, value, onChange, error, disabled }: FormField
             disabled={disabled}
             min={field.min}
             step="0.01"
+            aria-describedby={describedBy}
           />
         </div>
       ) : field.type === 'number' ? (
@@ -368,6 +375,7 @@ export function FormField({ field, value, onChange, error, disabled }: FormField
           disabled={disabled}
           min={field.min}
           max={field.max}
+          aria-describedby={describedBy}
         />
       ) : (
         <input
@@ -377,17 +385,18 @@ export function FormField({ field, value, onChange, error, disabled }: FormField
           onChange={(e: React.ChangeEvent<HTMLInputElement>) => handleChange(e.target.value)}
           placeholder={field.placeholder}
           disabled={disabled}
+          aria-describedby={describedBy}
         />
       )}
 
       {/* Hint text */}
       {field.hint && !error && (
-        <p className="text-[10px] text-[var(--color-text-faint)]">{field.hint}</p>
+        <p id={hintId} className="text-[10px] text-[var(--color-text-faint)]">{field.hint}</p>
       )}
 
       {error && (
-        <p className="text-[10px] text-[var(--color-danger)] flex items-center gap-1">
-          <span className="material-symbols-outlined text-[10px]">error</span>
+        <p id={errorId} role="alert" className="text-[10px] text-[var(--color-danger)] flex items-center gap-1">
+          <span className="material-symbols-outlined text-[10px]" aria-hidden="true">error</span>
           {error}
         </p>
       )}

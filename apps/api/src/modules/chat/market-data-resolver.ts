@@ -137,8 +137,8 @@ export class MarketDataResolver {
       price: parseFloat(row.price),
       change_1d: parseFloat(row.change),
       change_1d_pct: parseFloat(row.changePct),
-      name: row.symbol, // DB doesn't store name; frontend card can override from registry
-      sector: '',       // DB doesn't store sector; frontend enriches from card type context
+      name: DEMO_MARKET_DATA[row.symbol]?.name ?? row.symbol,
+      sector: DEMO_MARKET_DATA[row.symbol]?.sector ?? '',
       market_cap: row.marketCap ?? undefined,
       pe_ratio: row.peRatio ? parseFloat(row.peRatio) : undefined,
       volume_avg: row.volume != null ? String(row.volume) : undefined,
@@ -151,8 +151,8 @@ export class MarketDataResolver {
       price: quote.price,
       change_1d: quote.change,
       change_1d_pct: quote.changePct,
-      name: quote.symbol, // Adapters don't always include company name
-      sector: '',
+      name: DEMO_MARKET_DATA[quote.symbol]?.name ?? quote.symbol,
+      sector: DEMO_MARKET_DATA[quote.symbol]?.sector ?? '',
       market_cap: quote.marketCap != null ? this.formatMarketCap(quote.marketCap) : undefined,
       pe_ratio: quote.peRatio ?? undefined,
       volume_avg: quote.volume != null ? String(quote.volume) : undefined,
@@ -189,5 +189,67 @@ export class MarketDataResolver {
       .catch(() => {
         // L2 write failure is non-fatal — data was already returned from L3
       });
+  }
+}
+
+// ─── IMarketDataLayer (FEAT-15 · CP-02 stub → CP-08 full implementation) ────
+
+export interface MarketRequest {
+  symbols: string[];
+  data_types: Array<'quote' | 'news' | 'sentiment' | 'fundamentals'>;
+}
+
+export interface MarketResolveResultV2 {
+  primary: Record<string, MarketDataPoint>;
+  supplementary?: {
+    news?: unknown[];
+    sentiment?: Record<string, unknown>;
+    fundamentals?: Record<string, unknown>;
+  };
+  data_source: MarketDataSource;
+  degraded_symbols: string[];
+}
+
+/**
+ * IMarketDataLayer — Unified real-time market data interface (FEAT-15).
+ *
+ * Handles real-time quotes and supplementary data.
+ * Historical OHLCV is NOT part of this layer — ChartResolver uses container.ohlcvRepo directly.
+ */
+export interface IMarketDataLayer {
+  resolve(request: MarketRequest): Promise<MarketResolveResultV2>;
+  resolveQuote(symbols: string[]): Promise<Record<string, MarketDataPoint>>;
+}
+
+// ─── DefaultMarketDataLayer (FEAT-15 · CP-09) ──────────────────────────────
+
+/**
+ * DefaultMarketDataLayer — Wraps the existing MarketDataResolver for real-time data.
+ *
+ * This adapter enables Card Pipeline V2 resolvers to use a clean interface
+ * while the existing MarketDataResolver implementation remains unchanged.
+ */
+export class DefaultMarketDataLayer implements IMarketDataLayer {
+  private readonly inner: MarketDataResolver;
+
+  constructor(container: Container) {
+    this.inner = new MarketDataResolver(container);
+  }
+
+  async resolve(request: MarketRequest): Promise<MarketResolveResultV2> {
+    // Resolve quotes via inner resolver
+    const quoteResult = await this.inner.resolve(request.symbols);
+
+    return {
+      primary: quoteResult.data,
+      data_source: quoteResult.data_source,
+      degraded_symbols: quoteResult.degraded_symbols,
+      // Supplementary data will be populated by specific adapter calls in future
+    };
+  }
+
+  async resolveQuote(symbols: string[]): Promise<Record<string, MarketDataPoint>> {
+    const result = await this.inner.resolve(symbols);
+    return result.data;
   }
 }

@@ -1,6 +1,6 @@
 # CC-03: Event Taxonomy
 
-> **关联文档**: [Charter §14.2](../PROJECT_CHARTER_v3.md) · [GLOSSARY](../GLOSSARY.md) · [CC-02 Command Taxonomy](cc-command-taxonomy.md) · [CC-10 Error Retry](cc-error-retry-idempotency.md) · [Module Spec Index](../modules/MODULE_SPEC_INDEX.md)
+> **关联文档**: [Charter §14.2](../project/PROJECT_CHARTER_v3.md) · [GLOSSARY](../GLOSSARY.md) · [CC-02 Command Taxonomy](cc-command-taxonomy.md) · [CC-10 Error Retry](cc-error-retry-idempotency.md) · [Module Spec Index](../modules/MODULE_SPEC_INDEX.md)
 >
 > **实现规格**: TECH_SPEC_v3.md §12（EventBus 接口、DomainEvent 信封、双实现切换）
 

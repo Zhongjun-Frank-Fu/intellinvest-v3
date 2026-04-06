@@ -1,6 +1,6 @@
 # CC-16: Community ML Personalized Ranking
 
-> **关联文档**: [CC-09 Community Publication Flow](cc-community-publication-flow.md) · [M-10 Community Module](../modules/module-community.md) · [M-02 Identity Module](../modules/module-identity.md) · [CC-05 AI Orchestration Flow](cc-ai-orchestration-flow.md) · [JSON Schema Registry](../JSON_SCHEMA_REGISTRY.md) · [GLOSSARY](../GLOSSARY.md)
+> **关联文档**: [CC-09 Community Publication Flow](cc-community-publication-flow.md) · [M-10 Community Module](../modules/module-community.md) · [M-02 Identity Module](../modules/module-identity.md) · [CC-05 AI Orchestration Flow](cc-ai-orchestration-flow.md) · [JSON Schema Registry](../project/JSON_SCHEMA_REGISTRY.md) · [GLOSSARY](../GLOSSARY.md)
 
 > 本文档定义策略社区的 ML 个性化排序协议，包括用户行为事件采集、特征向量定义、排序服务接口和集成方案。v3 定义完整 Schema + 接口，使用 fallback 规则排序；ML 模型 M4+ 上线。
 

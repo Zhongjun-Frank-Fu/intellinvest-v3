@@ -11,6 +11,15 @@
 import React from 'react';
 import { CARD_REGISTRY } from '../../lib/chat-cards';
 
+// ─── i18n labels ───────────────────────────────────────────────────────────
+
+const I18N = {
+  loading: '加载中',
+  enriching: '数据丰富中...',
+  loadingData: '加载数据中...',
+  moreFields: (n: number) => `还有 ${n} 个字段加载中...`,
+} as const;
+
 interface CardSkeletonProps {
   card_id: string;
   card_type: string;
@@ -71,7 +80,7 @@ export function CardSkeleton({
       {/* Header — real title from CTIE/CFC */}
       <div className="flex items-center gap-2.5 px-5 pt-4 pb-3">
         <div className="w-7 h-7 rounded-lg flex items-center justify-center shrink-0 bg-[var(--color-primary)]/10 text-[var(--color-primary)]">
-          <span className="material-symbols-outlined text-sm">{icon}</span>
+          <span className="material-symbols-outlined text-sm" aria-hidden="true">{icon}</span>
         </div>
         <div className="flex-1 min-w-0">
           <h4 className="text-sm font-bold text-[var(--color-heading)] truncate">{title}</h4>
@@ -81,7 +90,7 @@ export function CardSkeleton({
         <div className="flex items-center gap-1 px-2 py-0.5 rounded-full bg-[var(--color-primary)]/5 border border-[var(--color-primary)]/20">
           <span className="w-1.5 h-1.5 rounded-full bg-[var(--color-primary)] animate-pulse" />
           <span className="text-[10px] font-medium text-[var(--color-primary)]">
-            {filledCount > 0 ? `${filledCount}/${totalFields}` : 'Loading'}
+            {filledCount > 0 ? `${filledCount}/${totalFields}` : I18N.loading}
           </span>
         </div>
       </div>
@@ -111,7 +120,7 @@ export function CardSkeleton({
         {/* Overflow indicator for many fields */}
         {expected_fields.length > 8 && (
           <div className="text-[10px] text-[var(--color-text-muted)] text-center pt-1">
-            +{expected_fields.length - 8} more fields loading...
+            {I18N.moreFields(expected_fields.length - 8)}
           </div>
         )}
       </div>
@@ -126,7 +135,7 @@ export function CardSkeleton({
             />
           </div>
           <span className="text-[10px] whitespace-nowrap shrink-0">
-            {filledCount > 0 ? 'Enriching data...' : 'Loading data...'}
+            {filledCount > 0 ? I18N.enriching : I18N.loadingData}
           </span>
         </div>
       </div>

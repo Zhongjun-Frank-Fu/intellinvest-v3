@@ -100,3 +100,6 @@ export { semanticContextSnapshots, semanticFeedbackSignals } from './semantic-co
 // Operational / Config (Layer E)
 export { promptVersions } from './prompt-versions.js';
 export { featureFlags } from './feature-flags.js';
+
+// Card Pipeline V2 — FEAT-15
+export { formCages } from './form-cages.js';

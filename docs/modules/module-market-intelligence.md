@@ -1,6 +1,6 @@
 # Module: Market Intelligence (M-06)
 
-> **关联文档**: [Charter §12.6](../PROJECT_CHARTER_v3.md) · [GLOSSARY](../GLOSSARY.md) · [SSOT Matrix](../SSOT_MATRIX.md) · [CC-04 Sync Protocols](../cc/cc-sync-protocols.md) · [CC-05 AI Orchestration Flow](../cc/cc-ai-orchestration-flow.md) · [CC-07 Report Generation](../cc/cc-report-generation-flow.md) · [M-08 AI Orchestration](module-ai-orchestration.md) · [M-09 Connector Hub](module-connector-hub.md)
+> **关联文档**: [Charter §12.6](../project/PROJECT_CHARTER_v3.md) · [GLOSSARY](../GLOSSARY.md) · [SSOT Matrix](../project/SSOT_MATRIX.md) · [CC-04 Sync Protocols](../cc/cc-sync-protocols.md) · [CC-05 AI Orchestration Flow](../cc/cc-ai-orchestration-flow.md) · [CC-07 Report Generation](../cc/cc-report-generation-flow.md) · [M-08 AI Orchestration](module-ai-orchestration.md) · [M-09 Connector Hub](module-connector-hub.md)
 
 ## 1. Purpose
 

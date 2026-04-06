@@ -30,23 +30,124 @@ export interface SlotDefinition {
 
 // ─── Ticker Data ─────────────────────────────────────────────────────────────
 
-const AMBIGUOUS_TICKERS = new Set(['META', 'AMD', 'COST', 'V', 'MA', 'DIS', 'PG', 'KO', 'SQ', 'SHOP', 'COIN', 'NIO', 'SOL']);
+const AMBIGUOUS_TICKERS = new Set([
+  'META', 'AMD', 'COST', 'V', 'MA', 'DIS', 'PG', 'KO', 'SQ', 'SHOP',
+  'COIN', 'NIO', 'SOL', 'SNAP', 'UBER', 'HOOD', 'LI', 'D', 'T', 'C',
+  'SO', 'GE', 'HD', 'BA',
+]);
 
 const TICKER_LIST = [
+  // Mega-cap tech
   'AAPL', 'MSFT', 'GOOGL', 'GOOG', 'AMZN', 'TSLA', 'META', 'NVDA', 'AMD',
-  'NFLX', 'SPY', 'QQQ', 'VOO', 'VTI', 'JPM', 'BAC', 'WMT', 'DIS', 'COST',
-  'V', 'MA', 'UNH', 'JNJ', 'PG', 'KO', 'PEP', 'INTC', 'CSCO', 'ORCL',
-  'CRM', 'ADBE', 'PYPL', 'SQ', 'SHOP', 'COIN', 'PLTR', 'SOFI', 'RIVN',
-  'LCID', 'NIO', 'BTC', 'ETH', 'XRP', 'SOL', 'DOGE',
+  'NFLX', 'INTC', 'CSCO', 'ORCL', 'CRM', 'ADBE', 'QCOM', 'AVGO', 'TSM',
+  // Semiconductors (extended)
+  'TXN', 'AMAT', 'MU', 'KLAC', 'LRCX', 'MRVL',
+  // Fintech & Payments
+  'PYPL', 'SQ', 'SHOP', 'COIN', 'PLTR', 'SOFI', 'V', 'MA', 'HOOD',
+  // Finance
+  'JPM', 'BAC', 'GS', 'BLK', 'C', 'BRK.B',
+  // Consumer
+  'WMT', 'DIS', 'COST', 'NKE', 'SBUX', 'MCD', 'PG', 'KO', 'PEP', 'HD',
+  'TGT', 'LOW',
+  // Healthcare & Pharma
+  'UNH', 'JNJ', 'PFE', 'MRNA', 'ABBV', 'MRK', 'LLY', 'NVO', 'AMGN', 'GILD', 'BMY', 'AZN',
+  // Healthcare Equipment & Life Sciences
+  'TMO', 'DHR', 'ISRG',
+  // EV & Clean Energy
+  'RIVN', 'LCID', 'NIO', 'XPEV', 'LI', 'ENPH', 'FSLR', 'SEDG', 'PLUG', 'BEP',
+  // Software & Cybersecurity
+  'NOW', 'PANW', 'SNOW',
+  // Notable growth
+  'MSTR', 'SMCI', 'CRWD', 'SNAP', 'UBER', 'LYFT', 'ABNB', 'RBLX',
+  // Industrials
+  'BA', 'CAT', 'HON', 'UPS', 'GE', 'MMM',
+  // Energy
+  'XOM', 'CVX', 'COP', 'SLB', 'EOG',
+  // Utilities & REITs
+  'NEE', 'DUK', 'SO', 'D', 'AEP', 'AMT', 'PLD', 'CCI', 'EQIX', 'SPG',
+  // Materials & Chemicals
+  'LIN', 'APD', 'SHW', 'FCX', 'NEM',
+  // Telecom
+  'T',
+  // China ADRs
+  'BABA', 'PDD', 'JD', 'BIDU', 'TCEHY', 'NTES', 'BILI', 'BYDDY',
+  'IQ', 'YMM', 'FUTU', 'TIGR', 'TAL', 'EDU', 'TME', 'ZH', 'MNSO',
+  // Crypto
+  'BTC', 'ETH', 'XRP', 'SOL', 'DOGE',
+  // ETFs
+  'SPY', 'QQQ', 'VOO', 'VTI', 'DIA', 'IWM',
+  'XLB', 'XLC', 'XLE', 'XLF', 'XLI', 'XLK', 'XLRE', 'XLU', 'XLV', 'XLY',
+  'BND', 'TLT', 'AGG', 'HYG', 'SCHD', 'ARKK', 'ARKG', 'ARKF',
+  'CIBR', 'CLOU', 'SKYY',
+  'GLD', 'SLV', 'USO', 'DBA', 'UUP', 'KWEB', 'EWH', 'ICLN', 'VEA', 'VWO', 'VXUS', 'VIG',
 ];
 
 const COMPANY_NAMES: Record<string, string> = {
+  // Mega-cap tech
   'google': 'GOOGL', 'alphabet': 'GOOGL', 'amazon': 'AMZN', 'apple': 'AAPL',
   'microsoft': 'MSFT', 'tesla': 'TSLA', 'nvidia': 'NVDA', 'netflix': 'NFLX',
-  'facebook': 'META', 'paypal': 'PYPL', 'palantir': 'PLTR', 'coinbase': 'COIN',
-  'shopify': 'SHOP', 'walmart': 'WMT', 'disney': 'DIS', 'intel': 'INTC',
-  'oracle': 'ORCL', 'salesforce': 'CRM', 'adobe': 'ADBE', 'rivian': 'RIVN',
-  'bitcoin': 'BTC', 'ethereum': 'ETH', 'ripple': 'XRP', 'dogecoin': 'DOGE',
+  'facebook': 'META', 'meta': 'META', 'intel': 'INTC', 'cisco': 'CSCO',
+  'oracle': 'ORCL', 'salesforce': 'CRM', 'adobe': 'ADBE', 'amd': 'AMD',
+  'qualcomm': 'QCOM', 'broadcom': 'AVGO', 'tsmc': 'TSM',
+  // Semiconductors (extended)
+  'texas instruments': 'TXN', 'applied materials': 'AMAT', 'micron': 'MU',
+  'kla': 'KLAC', 'lam research': 'LRCX', 'marvell': 'MRVL',
+  // Fintech & Payments
+  'paypal': 'PYPL', 'palantir': 'PLTR', 'coinbase': 'COIN', 'shopify': 'SHOP',
+  'sofi': 'SOFI', 'robinhood': 'HOOD', 'square': 'SQ', 'block': 'SQ',
+  'visa': 'V', 'mastercard': 'MA',
+  // Finance
+  'berkshire': 'BRK.B', 'berkshire hathaway': 'BRK.B',
+  'jpmorgan': 'JPM', 'jp morgan': 'JPM', 'chase': 'JPM',
+  'goldman': 'GS', 'goldman sachs': 'GS', 'blackrock': 'BLK',
+  'bank of america': 'BAC', 'citigroup': 'C', 'citi': 'C',
+  // Consumer
+  'walmart': 'WMT', 'disney': 'DIS', 'costco': 'COST', 'starbucks': 'SBUX',
+  'coca-cola': 'KO', 'coca cola': 'KO', 'pepsi': 'PEP', 'pepsico': 'PEP',
+  'nike': 'NKE', 'mcdonald': 'MCD', 'mcdonalds': 'MCD',
+  'procter': 'PG', 'procter & gamble': 'PG', 'p&g': 'PG',
+  'home depot': 'HD', 'target': 'TGT', 'lowes': 'LOW', 'lowe\'s': 'LOW',
+  // Pharma & Biotech
+  'pfizer': 'PFE', 'moderna': 'MRNA', 'johnson & johnson': 'JNJ', 'j&j': 'JNJ',
+  'abbvie': 'ABBV', 'merck': 'MRK', 'eli lilly': 'LLY', 'lilly': 'LLY',
+  'novo nordisk': 'NVO', 'amgen': 'AMGN', 'gilead': 'GILD',
+  'bristol-myers': 'BMY', 'bristol myers': 'BMY', 'astrazeneca': 'AZN',
+  'unitedhealth': 'UNH', 'united health': 'UNH',
+  // Healthcare Equipment & Life Sciences
+  'thermo fisher': 'TMO', 'danaher': 'DHR', 'intuitive surgical': 'ISRG',
+  // EV & Clean Energy
+  'rivian': 'RIVN', 'lucid': 'LCID', 'enphase': 'ENPH',
+  'first solar': 'FSLR', 'solaredge': 'SEDG', 'plug power': 'PLUG', 'byd': 'BYDDY',
+  // Software & Cybersecurity
+  'servicenow': 'NOW', 'palo alto': 'PANW', 'palo alto networks': 'PANW', 'snowflake': 'SNOW',
+  // Notable growth
+  'microstrategy': 'MSTR', 'super micro': 'SMCI', 'supermicro': 'SMCI',
+  'crowdstrike': 'CRWD', 'snapchat': 'SNAP', 'snap': 'SNAP',
+  'uber': 'UBER', 'lyft': 'LYFT', 'airbnb': 'ABNB', 'roblox': 'RBLX',
+  // Industrials
+  'boeing': 'BA', 'caterpillar': 'CAT', 'honeywell': 'HON',
+  'ups': 'UPS', '3m': 'MMM', 'general electric': 'GE',
+  // Energy
+  'exxon': 'XOM', 'exxonmobil': 'XOM', 'chevron': 'CVX',
+  'conocophillips': 'COP', 'schlumberger': 'SLB',
+  // Utilities & REITs
+  'nextera': 'NEE', 'nextera energy': 'NEE', 'duke energy': 'DUK',
+  'american tower': 'AMT', 'prologis': 'PLD',
+  // Materials
+  'linde': 'LIN', 'freeport': 'FCX', 'freeport-mcmoran': 'FCX', 'newmont': 'NEM',
+  // Telecom
+  'at&t': 'T', 'att': 'T',
+  // China ADRs
+  'alibaba': 'BABA', 'pinduoduo': 'PDD', 'baidu': 'BIDU', 'tencent': 'TCEHY',
+  'jd': 'JD', 'jd.com': 'JD', 'netease': 'NTES', 'bilibili': 'BILI',
+  'iqiyi': 'IQ', 'full truck alliance': 'YMM', 'futu': 'FUTU', 'tiger brokers': 'TIGR',
+  'tal education': 'TAL', 'new oriental': 'EDU', 'tencent music': 'TME',
+  'zhihu': 'ZH', 'miniso': 'MNSO',
+  // Crypto
+  'bitcoin': 'BTC', 'ethereum': 'ETH', 'ripple': 'XRP', 'dogecoin': 'DOGE', 'solana': 'SOL',
+  // ETFs (common names)
+  'ark innovation': 'ARKK', 'ark genomics': 'ARKG', 'ark fintech': 'ARKF',
+  'schwab dividend': 'SCHD',
 };
 
 // ─── Core Extraction Functions ───────────────────────────────────────────────

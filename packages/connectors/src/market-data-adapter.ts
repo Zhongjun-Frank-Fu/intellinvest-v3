@@ -55,6 +55,20 @@ export interface SocialSentimentAdapter {
   healthCheck(): Promise<HealthCheckResult>;
 }
 
+/** Adapter for historical OHLCV (candle) data. */
+export interface HistoricalDataAdapter {
+  readonly name: string;
+  readonly priority: number;
+
+  fetchHistoricalBars(
+    symbol: string,
+    from: string,   // YYYY-MM-DD
+    to: string,     // YYYY-MM-DD
+    timeframe?: 'daily' | 'weekly' | 'monthly',
+  ): Promise<import('./market-data-types.js').RawOHLCV[]>;
+  healthCheck(): Promise<HealthCheckResult>;
+}
+
 /** Generic adapter error thrown by all implementations. */
 export class AdapterError extends Error {
   constructor(

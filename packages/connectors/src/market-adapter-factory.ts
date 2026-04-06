@@ -1,11 +1,11 @@
 /** Factory for creating MarketAdapterManager with configured providers. */
 
 import { MarketAdapterManager } from './market-adapter-manager.js';
-import type { MarketDataAdapter, TechnicalIndicatorAdapter, NewsDataAdapter, SocialSentimentAdapter } from './market-data-adapter.js';
+import type { MarketDataAdapter, TechnicalIndicatorAdapter, NewsDataAdapter, SocialSentimentAdapter, HistoricalDataAdapter } from './market-data-adapter.js';
 import { MockMarketDataAdapter, MockTechnicalIndicatorAdapter, MockNewsDataAdapter, MockSocialSentimentAdapter } from './mock-market-data.js';
-import { FmpMarketDataAdapter, FmpNewsAdapter, type FmpConfig } from './fmp-adapter.js';
-import { TwelveDataIndicatorAdapter, TwelveDataQuoteFallback, type TwelveDataConfig } from './twelve-data-adapter.js';
-import { FinnhubMarketDataAdapter, FinnhubNewsAdapter, FinnhubSentimentAdapter, type FinnhubConfig } from './finnhub-adapter.js';
+import { FmpMarketDataAdapter, FmpNewsAdapter, FmpHistoricalDataAdapter, type FmpConfig } from './fmp-adapter.js';
+import { TwelveDataIndicatorAdapter, TwelveDataQuoteFallback, TwelveDataHistoricalAdapter, type TwelveDataConfig } from './twelve-data-adapter.js';
+import { FinnhubMarketDataAdapter, FinnhubNewsAdapter, FinnhubSentimentAdapter, FinnhubHistoricalDataAdapter, type FinnhubConfig } from './finnhub-adapter.js';
 import { StockTwitsSentimentAdapter } from './stocktwits-adapter.js';
 import { AlphaVantageMarketDataAdapter, type AlphaVantageConfig } from './alpha-vantage-adapter.js';
 import { MassiveMarketDataAdapter, type MassiveConfig } from './massive-adapter.js';
@@ -39,17 +39,20 @@ export function createMarketAdapterManager(config: MarketAdapterFactoryConfig): 
   const indicatorAdapters: TechnicalIndicatorAdapter[] = [];
   const newsAdapters: NewsDataAdapter[] = [];
   const sentimentAdapters: SocialSentimentAdapter[] = [];
+  const historicalAdapters: HistoricalDataAdapter[] = [];
 
   // ── Data Adapters (quotes, indices, sectors, movers) ──
 
-  // Finnhub: primary for quotes + indices (60/min, generous)
+  // Finnhub: primary for quotes + indices + historical candles (60/min, generous)
   if (config.finnhub) {
     dataAdapters.push(new FinnhubMarketDataAdapter(config.finnhub));
+    historicalAdapters.push(new FinnhubHistoricalDataAdapter(config.finnhub));
   }
 
-  // FMP: secondary for quotes + sectors + movers
+  // FMP: secondary for quotes + sectors + movers + historical OHLCV
   if (config.fmp) {
     dataAdapters.push(new FmpMarketDataAdapter(config.fmp));
+    historicalAdapters.push(new FmpHistoricalDataAdapter(config.fmp));
   }
 
   // Alpha Vantage: primary for sectors/movers (dedicated endpoints, 25/day)
@@ -69,9 +72,10 @@ export function createMarketAdapterManager(config: MarketAdapterFactoryConfig): 
 
   // ── Indicator Adapters ──
 
-  // TwelveData: primary for technical indicators (50+, 800/day)
+  // TwelveData: primary for technical indicators (50+, 800/day) + historical OHLCV
   if (config.twelveData) {
     indicatorAdapters.push(new TwelveDataIndicatorAdapter(config.twelveData));
+    historicalAdapters.push(new TwelveDataHistoricalAdapter(config.twelveData));
   }
 
   // ── News Adapters ──
@@ -113,5 +117,5 @@ export function createMarketAdapterManager(config: MarketAdapterFactoryConfig): 
   newsAdapters.push(new MockNewsDataAdapter());
   sentimentAdapters.push(new MockSocialSentimentAdapter());
 
-  return new MarketAdapterManager({ dataAdapters, indicatorAdapters, newsAdapters, sentimentAdapters });
+  return new MarketAdapterManager({ dataAdapters, indicatorAdapters, newsAdapters, sentimentAdapters, historicalAdapters });
 }

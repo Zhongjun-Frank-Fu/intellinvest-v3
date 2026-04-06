@@ -49,6 +49,33 @@ export interface StrategyGenerateResponse {
     max_trades_per_week?: number | null;
   } | null;
   /**
+   * 回测策略配置 — 选用的量化回测策略类型、主标的和专用参数
+   */
+  backtest_config: {
+    /**
+     * 回测策略类型（8 种之一）
+     */
+    strategy_type:
+      | "sma_crossover"
+      | "macd"
+      | "rsi"
+      | "bollinger"
+      | "momentum"
+      | "mean_reversion"
+      | "dual_thrust"
+      | "turtle";
+    /**
+     * 回测主标的 ETF/股票代码（如 SPY, QQQ, VTI）
+     */
+    primary_ticker: string;
+    /**
+     * 策略专用参数（各策略不同）
+     */
+    params: {
+      [k: string]: unknown | undefined;
+    };
+  } | null;
+  /**
    * AI 生成的推理说明
    */
   rationale: string;

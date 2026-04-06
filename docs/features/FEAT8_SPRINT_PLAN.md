@@ -15,7 +15,7 @@
 
 | 文档 | 关联内容 |
 |------|----------|
-| [SPRINT_PLAN.md](SPRINT_PLAN.md) | FEAT-8 主条目 |
+| [SPRINT_PLAN.md](../infrastructure/SPRINT_PLAN.md) | FEAT-8 主条目 |
 | [FEAT7_SPRINT_PLAN.md](FEAT7_SPRINT_PLAN.md) | FEAT-7 建立的 Chat→Module 命令桥接模式 |
 | [M-03 Strategy](modules/module-strategy.md) | Goals 归属于 Strategy Module |
 | [M-08 AI Orchestration](modules/module-ai-orchestration.md) | PromptSpec 注册 |

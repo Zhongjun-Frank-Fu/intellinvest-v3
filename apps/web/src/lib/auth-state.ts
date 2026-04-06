@@ -12,6 +12,7 @@
  */
 
 import { getApiBaseUrl } from './api-client';
+import { isSessionDead, reportAuthFailure, reportRateLimit } from './auth-recovery';
 
 export interface AuthUser {
   id: string;
@@ -38,6 +39,9 @@ let _resolving: Promise<AuthUser | null> | null = null;
  * Result is cached for the page lifecycle.
  */
 export async function resolveAuthState(): Promise<AuthUser | null> {
+  // Circuit breaker: don't attempt if session is unrecoverable
+  if (isSessionDead()) return null;
+
   if (_cachedUser) return _cachedUser;
   if (_resolving) return _resolving;
 
@@ -47,7 +51,48 @@ export async function resolveAuthState(): Promise<AuthUser | null> {
         credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
       });
+
+      // Rate limited — trip circuit breaker
+      if (res.status === 429) {
+        const retryAfter = parseInt(res.headers.get('Retry-After') ?? '60', 10) * 1000;
+        reportRateLimit(retryAfter);
+        return null;
+      }
+
+      // Auth failure — try refresh, then report if unrecoverable
+      if (res.status === 401) {
+        try {
+          const refreshRes = await fetch(`${getApiBaseUrl()}/v3/identity/refresh`, {
+            method: 'POST',
+            credentials: 'include',
+            headers: { 'Content-Type': 'application/json' },
+          });
+          if (refreshRes.ok) {
+            // Retry /me after successful refresh
+            const retryRes = await fetch(`${getApiBaseUrl()}/v3/identity/me`, {
+              credentials: 'include',
+              headers: { 'Content-Type': 'application/json' },
+            });
+            if (retryRes.ok) {
+              const retryJson = await retryRes.json();
+              const user = retryJson.data?.user as AuthUser | undefined;
+              if (user) {
+                _cachedUser = user;
+                IS_NEW_USER = user.onboarding_status === 'pending';
+                return user;
+              }
+            }
+          }
+        } catch {
+          // Refresh network error — fall through
+        }
+        // Refresh failed or retry failed — session is dead
+        reportAuthFailure();
+        return null;
+      }
+
       if (!res.ok) return null;
+
       const json = await res.json();
       const user = json.data?.user as AuthUser | undefined;
       if (user) {

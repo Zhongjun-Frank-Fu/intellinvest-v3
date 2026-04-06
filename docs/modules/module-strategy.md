@@ -1,6 +1,6 @@
 # Module: Strategy (M-03)
 
-> **关联文档**: [Charter §12.3](../PROJECT_CHARTER_v3.md) · [GLOSSARY](../GLOSSARY.md) · [SSOT Matrix](../SSOT_MATRIX.md) · [CC-05 AI Orchestration Flow](../cc/cc-ai-orchestration-flow.md) · [CC-06 Strategy-Task Flow](../cc/cc-strategy-task-flow.md) · [CC-09 Community Publication](../cc/cc-community-publication-flow.md) · [M-02 Identity](module-identity-access.md) · [M-04 Task](module-tactic-task.md) · [M-05 Portfolio](module-portfolio-execution.md) · [M-06 Market](module-market-intelligence.md) · [M-08 AI Orchestration](module-ai-orchestration.md)
+> **关联文档**: [Charter §12.3](../project/PROJECT_CHARTER_v3.md) · [GLOSSARY](../GLOSSARY.md) · [SSOT Matrix](../project/SSOT_MATRIX.md) · [CC-05 AI Orchestration Flow](../cc/cc-ai-orchestration-flow.md) · [CC-06 Strategy-Task Flow](../cc/cc-strategy-task-flow.md) · [CC-09 Community Publication](../cc/cc-community-publication-flow.md) · [M-02 Identity](module-identity-access.md) · [M-04 Task](module-tactic-task.md) · [M-05 Portfolio](module-portfolio-execution.md) · [M-06 Market](module-market-intelligence.md) · [M-08 AI Orchestration](module-ai-orchestration.md)
 
 ## 1. Purpose
 

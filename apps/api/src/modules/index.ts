@@ -17,6 +17,7 @@ import { evalModule } from './eval/index.js';
 import { auditModule } from './audit/index.js';
 import { adminModule } from './admin/index.js';
 import { aiTaskModule } from './ai-task/index.js';
+import { backtestModule } from './backtest/index.js';
 
 export interface ModuleDefinition {
   name: string;
@@ -42,6 +43,7 @@ const modules: ModuleDefinition[] = [
   auditModule,
   adminModule,
   aiTaskModule,
+  backtestModule,
 ];
 
 export async function registerModules(

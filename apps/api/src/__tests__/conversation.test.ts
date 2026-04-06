@@ -36,7 +36,7 @@ describe('Conversation module', () => {
     expect(res.statusCode).toBe(200);
     const body = res.json();
     expect(body.data.title).toBe('My Investment Chat');
-    expect(body.data.userId).toBe(userId);
+    expect(body.data.user_id).toBe(userId);
     conversationId = body.data.id;
   });
 
@@ -75,7 +75,7 @@ describe('Conversation module', () => {
 
     expect(res.statusCode).toBe(200);
     const body = res.json();
-    expect(body.data.length).toBeGreaterThanOrEqual(3);
+    expect(body.data.conversations.length).toBeGreaterThanOrEqual(3);
     expect(body.meta.pagination.total).toBeGreaterThanOrEqual(3);
   });
 
@@ -88,7 +88,7 @@ describe('Conversation module', () => {
     });
 
     expect(res.statusCode).toBe(200);
-    expect(res.json().data).toEqual([]);
+    expect(res.json().data.conversations).toEqual([]);
     expect(res.json().meta.pagination.total).toBe(0);
   });
 

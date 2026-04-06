@@ -27,6 +27,9 @@ export interface CardShell {
   expected_fields: string[];
 }
 
+// Re-export composite types from pipeline (single source of truth)
+export type { CompositeCardShell, SlotPlaceholder } from './pipeline/card-event.js';
+
 // ─── Default Titles by Card Type ─────────────────────────────────────────────
 
 const DEFAULT_CARD_TITLES: Record<string, string> = {
@@ -34,7 +37,7 @@ const DEFAULT_CARD_TITLES: Record<string, string> = {
   market_analysis: 'Market Overview',
   risk_analysis: 'Risk Analysis',
   portfolio_review: 'Portfolio Review',
-  comparison_table: 'Comparison',
+  comparison_table: 'Stock Comparison',
   earnings_analysis: 'Earnings Analysis',
   momentum_scan: 'Momentum Scan',
   sector_analysis: 'Sector Analysis',
@@ -50,9 +53,12 @@ const DEFAULT_CARD_TITLES: Record<string, string> = {
   report_list: 'Reports',
   performance_report: 'Performance Report',
   strategy_report: 'Strategy Report',
+  market_news: 'Market News',
+  news_analysis: 'News Analysis',
+  backtest_result: 'Backtest Results',
+  macro_dashboard: 'Macro Dashboard',
   portfolio_optimize: 'Portfolio Optimization',
   goal_advice: 'Goal Advice',
-  macro_dashboard: 'Macro Dashboard',
 };
 
 // ─── Shell Construction ──────────────────────────────────────────────────────
@@ -175,6 +181,9 @@ function buildShellTitle(
     switch (cardType) {
       case 'stock_analysis': return `${symbol} Analysis`;
       case 'earnings_analysis': return `${symbol} Earnings`;
+      case 'market_news': return `${symbol} News`;
+      case 'news_analysis': return `${symbol} News Analysis`;
+      case 'backtest_result': return `${symbol} Backtest`;
       case 'chart_candlestick':
       case 'chart_ohlc':
       case 'chart_renko':
@@ -200,6 +209,33 @@ function buildShellTitle(
   }
 
   return defaultTitle;
+}
+
+// ─── Composite Shell Construction ───────────────────────────────────────────
+
+/**
+ * Build a composite card shell for multi-slot card rendering.
+ * CompositeCardShell extends CardShell with layout + slots metadata.
+ *
+ * FEAT-15 · CP-01 (audit fix M-2: extends, not replaces)
+ */
+export function createCompositeCardShell(
+  layout: import('@intellinvest/config').CompositeLayout,
+  slots: import('./pipeline/card-event.js').SlotPlaceholder[],
+  title: string,
+): import('./pipeline/card-event.js').CompositeCardShell {
+  const cardId = createId();
+
+  return {
+    card_id: cardId,
+    card_type: 'composite',
+    title,
+    status: 'shell',
+    shell_data: {},
+    expected_fields: [],
+    layout,
+    slots,
+  };
 }
 
 // findExpectationByCardType is imported from card-field-collector.ts (single source of truth)

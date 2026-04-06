@@ -27,7 +27,9 @@ comparison, fear-concern, momentum-scan, sector-analysis,
 chart-candlestick, chart-ohlc, chart-renko, chart-heikin-ashi, chart-footprint, chart-kagi,
 today-tasks, goal-progress, goal-edit, report-list,
 dividend-analysis, etf-analysis, allocation-review,
-backtest, watchlist, macro-overview.
+backtest, watchlist, macro-overview,
+goal-list, goal-advice, tactic-list, tactic-detail,
+task-summary, report-comparison.
 
 If no category fits well, return: freeform
 

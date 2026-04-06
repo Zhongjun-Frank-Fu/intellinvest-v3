@@ -1439,4 +1439,36 @@ const currentPath = Astro.url.pathname.replace(/\/$/, '') || '/';
       } catch { /* ignore */ }
     });
   </script>
+
+  <!-- ─── Session Monitor: proactive expiry detection ─── -->
+  <script>
+    import { getSessionMonitor } from '../lib/session-monitor';
+
+    // Start session monitor after auth is established
+    function initSessionMonitor() {
+      const monitor = getSessionMonitor({
+        heartbeatMs: 4 * 60 * 1000,    // Check every 4 minutes (access token = 15 min)
+        redirectDelayMs: 3000,           // 3 seconds before redirect after expiry
+        maxFailures: 2,                  // 2 consecutive failures → expired
+      });
+      monitor.start();
+
+      // Clean up on SPA navigation (Astro View Transitions)
+      document.addEventListener('astro:before-swap', () => {
+        monitor.stop();
+      }, { once: true });
+    }
+
+    // Initialize on page load
+    if (document.readyState === 'complete') {
+      initSessionMonitor();
+    } else {
+      window.addEventListener('load', initSessionMonitor, { once: true });
+    }
+
+    // Re-initialize on SPA navigation
+    document.addEventListener('astro:page-load', () => {
+      initSessionMonitor();
+    });
+  </script>
 </BaseLayout>

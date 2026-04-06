@@ -47,11 +47,11 @@ export const INTENT_CASES: IntentTestCase[] = [
   { message: 'kagi chart', expected_intent: 'chart-kagi', lang: 'en', min_confidence: 0.85 },
   { message: '卡吉图', expected_intent: 'chart-kagi', lang: 'zh', min_confidence: 0.85 },
 
-  // ── Goal Setting ──
+  // ── Goal Setting / List / Advice ──
   { message: 'create a retirement goal', expected_intent: 'goal-setting', lang: 'en', min_confidence: 0.7 },
   { message: '设定一个退休目标', expected_intent: 'goal-setting', lang: 'zh', min_confidence: 0.7 },
-  { message: 'my goals', expected_intent: 'goal-setting', lang: 'en', min_confidence: 0.8 },
-  { message: '我的目标列表', expected_intent: 'goal-setting', lang: 'zh', min_confidence: 0.8 },
+  { message: 'my goals', expected_intent: 'goal-list', lang: 'en', min_confidence: 0.8 },
+  { message: '我的目标列表', expected_intent: 'goal-list', lang: 'zh', min_confidence: 0.8 },
   { message: 'emergency fund setup', expected_intent: 'goal-setting', lang: 'en', min_confidence: 0.75 },
   { message: '应急储备金', expected_intent: 'goal-setting', lang: 'zh', min_confidence: 0.75 },
 
@@ -97,8 +97,8 @@ export const INTENT_CASES: IntentTestCase[] = [
   { message: '再平衡', expected_intent: 'rebalance', lang: 'zh', min_confidence: 0.85 },
 
   // ── News ──
-  { message: 'latest market news', expected_intent: 'analyze-news', lang: 'en', min_confidence: 0.8 },
-  { message: '最新新闻', expected_intent: 'analyze-news', lang: 'zh', min_confidence: 0.8 },
+  { message: 'latest market news', expected_intent: 'market-news', lang: 'en', min_confidence: 0.8 },
+  { message: '最新新闻', expected_intent: 'market-news', lang: 'zh', min_confidence: 0.8 },
 
   // ── Earnings ──
   { message: 'AAPL earnings report', expected_intent: 'earnings-analysis', lang: 'en', min_confidence: 0.8 },
@@ -137,15 +137,13 @@ export const INTENT_CASES: IntentTestCase[] = [
   { message: 'how is the market doing', expected_intent: 'market-analysis', lang: 'en', min_confidence: 0.7 },
   { message: '市场行情怎么样', expected_intent: 'market-analysis', lang: 'zh', min_confidence: 0.7 },
 
-  // ── Goal Progress (Sprint 1) ──
-  // Note: "goal" + "progress" matches goal-setting (0.85) first via "on track" pattern
-  { message: 'how is my goal progress', expected_intent: 'goal-setting', lang: 'en', min_confidence: 0.7 },
-  { message: '目标进度怎么样', expected_intent: 'goal-setting', lang: 'zh', min_confidence: 0.7 },
+  // ── Goal Progress (now split from goal-setting) ──
+  { message: 'how is my goal progress', expected_intent: 'goal-progress', lang: 'en', min_confidence: 0.7 },
+  { message: '目标进度怎么样', expected_intent: 'goal-advice', lang: 'zh', min_confidence: 0.7 },
 
-  // ── Goal Edit (Sprint 1) ──
-  // Note: "goal" + "modify" matches goal-setting (0.9) first via broader goal patterns
-  { message: 'edit my savings goal', expected_intent: 'goal-setting', lang: 'en', min_confidence: 0.7 },
-  { message: '修改目标', expected_intent: 'goal-setting', lang: 'zh', min_confidence: 0.7 },
+  // ── Goal Edit (now split from goal-setting) ──
+  { message: 'edit my savings goal', expected_intent: 'goal-edit', lang: 'en', min_confidence: 0.7 },
+  { message: '修改目标', expected_intent: 'goal-edit', lang: 'zh', min_confidence: 0.7 },
 
   // ── Dividend Analysis (Sprint 1) ──
   { message: 'dividend history for AAPL', expected_intent: 'dividend-analysis', lang: 'en', min_confidence: 0.75 },
@@ -171,6 +169,100 @@ export const INTENT_CASES: IntentTestCase[] = [
   { message: 'macro economic overview', expected_intent: 'macro-overview', lang: 'en', min_confidence: 0.75 },
   // Note: "宏观经济" matches market-analysis first (经济→市场), use "宏观" alone
   { message: '看看宏观数据', expected_intent: 'macro-overview', lang: 'zh', min_confidence: 0.75 },
+
+  // ═══ IDES v1.0 Enhancement — Tier 2/3 test cases ═══
+
+  // ── Goal Advice (Tier 2: implicit) ──
+  { message: 'is my retirement goal realistic', expected_intent: 'goal-advice', lang: 'en', min_confidence: 0.8 },
+  { message: '目标能实现吗', expected_intent: 'goal-advice', lang: 'zh', min_confidence: 0.8 },
+
+  // ── Goal Progress (Tier 2+3) ──
+  { message: 'am I on track for retirement', expected_intent: 'goal-progress', lang: 'en', min_confidence: 0.8 },
+  { message: '目标完成了多少', expected_intent: 'goal-progress', lang: 'zh', min_confidence: 0.8 },
+  { message: 'my goal is falling behind', expected_intent: 'goal-progress', lang: 'en', min_confidence: 0.75, label: 'T3: complaint about goal progress' },
+
+  // ── Goal Edit (Tier 2: implicit) ──
+  { message: 'my goal amount is too high', expected_intent: 'goal-edit', lang: 'en', min_confidence: 0.75 },
+  { message: '目标金额不对', expected_intent: 'goal-edit', lang: 'zh', min_confidence: 0.75, label: 'T2: implicit edit' },
+
+  // ── Goal Setting (Tier 1: explicit create verb) ──
+  { message: 'set a new investment goal', expected_intent: 'goal-setting', lang: 'en', min_confidence: 0.8 },
+
+  // ── Portfolio Review (Tier 2+3) ──
+  { message: 'how are my investments doing', expected_intent: 'portfolio-review', lang: 'en', min_confidence: 0.75 },
+  { message: '我的投资怎么样', expected_intent: 'portfolio-review', lang: 'zh', min_confidence: 0.75 },
+  { message: 'my portfolio is tanking', expected_intent: 'portfolio-review', lang: 'en', min_confidence: 0.75, label: 'T3: complaint' },
+
+  // ── Fear Concern (Tier 2+3) ──
+  { message: 'should I sell everything and go to cash', expected_intent: 'fear-concern', lang: 'en', min_confidence: 0.8 },
+  { message: '亏了好多怎么办', expected_intent: 'fear-concern', lang: 'zh', min_confidence: 0.75, label: 'T3: distress' },
+
+  // ── Risk Analysis (Tier 2+3) ──
+  { message: 'how safe is my portfolio', expected_intent: 'risk-analysis', lang: 'en', min_confidence: 0.75 },
+  { message: '仓位太重了', expected_intent: 'risk-analysis', lang: 'zh', min_confidence: 0.75, label: 'T3: overexposed' },
+
+  // ── Rebalance (Tier 2+3) ──
+  { message: 'my portfolio is out of balance', expected_intent: 'rebalance', lang: 'en', min_confidence: 0.8 },
+  { message: '持仓偏了需要调仓', expected_intent: 'rebalance', lang: 'zh', min_confidence: 0.8 },
+
+  // ── Earnings (Tier 2+3) ──
+  { message: 'did AAPL beat estimates', expected_intent: 'earnings-analysis', lang: 'en', min_confidence: 0.8 },
+  { message: '财报暴雷了', expected_intent: 'earnings-analysis', lang: 'zh', min_confidence: 0.75, label: 'T3: earnings miss' },
+
+  // ── Backtest (Tier 2) ──
+  { message: 'test this strategy on historical data', expected_intent: 'backtest', lang: 'en', min_confidence: 0.75 },
+  { message: '历史验证一下', expected_intent: 'backtest', lang: 'zh', min_confidence: 0.75 },
+
+  // ── Momentum Scan (Tier 2) ──
+  { message: 'what stocks are trending today', expected_intent: 'momentum-scan', lang: 'en', min_confidence: 0.75 },
+  { message: '找找热门牛股', expected_intent: 'momentum-scan', lang: 'zh', min_confidence: 0.75 },
+
+  // ── Sector Analysis (Tier 2+3) ──
+  { message: 'which sectors are performing best', expected_intent: 'sector-analysis', lang: 'en', min_confidence: 0.75 },
+  { message: '哪个行业板块好', expected_intent: 'sector-analysis', lang: 'zh', min_confidence: 0.75 },
+
+  // ── Compliance (Tier 2) ──
+  { message: 'am I breaking any trading rules', expected_intent: 'compliance-check', lang: 'en', min_confidence: 0.75 },
+  { message: '有没有违规操作', expected_intent: 'compliance-check', lang: 'zh', min_confidence: 0.75 },
+
+  // ── Dividend (Tier 2) ──
+  { message: 'passive income from dividend stocks', expected_intent: 'dividend-analysis', lang: 'en', min_confidence: 0.75 },
+  { message: '高息股有哪些', expected_intent: 'dividend-analysis', lang: 'zh', min_confidence: 0.75 },
+
+  // ── Macro Overview (Tier 2+3) ──
+  { message: 'what is the fed doing next', expected_intent: 'macro-overview', lang: 'en', min_confidence: 0.75 },
+  { message: '央行什么政策', expected_intent: 'macro-overview', lang: 'zh', min_confidence: 0.75 },
+  { message: 'inflation is killing my returns', expected_intent: 'macro-overview', lang: 'en', min_confidence: 0.75, label: 'T3: macro complaint' },
+
+  // ── Strategy Refine (Tier 3 variety) ──
+  { message: 'my strategy is not working well', expected_intent: 'strategy-refine', lang: 'en', min_confidence: 0.8, label: 'T3: strategy complaint' },
+  { message: '策略收益低怎么改', expected_intent: 'strategy-refine', lang: 'zh', min_confidence: 0.8, label: 'T3: ZH complaint' },
+
+  // ── Tactic List (previously 0 tests) ──
+  { message: 'show all tactics', expected_intent: 'tactic-list', lang: 'en', min_confidence: 0.8 },
+  { message: '查看战术列表', expected_intent: 'tactic-list', lang: 'zh', min_confidence: 0.8 },
+
+  // ── Tactic Detail (previously 0 tests) ──
+  { message: 'explain this tactic in detail', expected_intent: 'tactic-detail', lang: 'en', min_confidence: 0.8 },
+  { message: '战术详情', expected_intent: 'tactic-detail', lang: 'zh', min_confidence: 0.8 },
+
+  // ── Task Summary (previously 0 tests) ──
+  { message: 'task progress summary', expected_intent: 'task-summary', lang: 'en', min_confidence: 0.8 },
+  { message: '任务进度汇总', expected_intent: 'task-summary', lang: 'zh', min_confidence: 0.8 },
+
+  // ── News Analysis (previously 0 tests) ──
+  { message: 'analyze the impact of this news', expected_intent: 'news-analysis', lang: 'en', min_confidence: 0.85 },
+  { message: '分析新闻影响', expected_intent: 'news-analysis', lang: 'zh', min_confidence: 0.85 },
+
+  // ── Report Comparison (previously 0 tests) ──
+  { message: 'compare this week report vs last week', expected_intent: 'report-comparison', lang: 'en', min_confidence: 0.85 },
+  { message: '对比两份报告', expected_intent: 'report-comparison', lang: 'zh', min_confidence: 0.85 },
+
+  // ── Market Analysis (Tier 2) ──
+  { message: '今天大盘怎么样', expected_intent: 'market-analysis', lang: 'zh', min_confidence: 0.7 },
+
+  // ── Generate Report (Tier 1: explicit create) ──
+  { message: 'generate a performance report', expected_intent: 'generate-report', lang: 'en', min_confidence: 0.8 },
 ];
 
 /**

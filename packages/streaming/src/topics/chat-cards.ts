@@ -6,7 +6,9 @@
 
 export const TOPIC_CHAT_CARDS = 'chat.cards';
 
-export type CardEventType = 'card_directive' | 'card_patch' | 'cards_complete';
+export type CardEventType =
+  | 'card_directive' | 'card_patch' | 'cards_complete'
+  | 'composite_shell' | 'slot_loading' | 'slot_partial' | 'slot_ready' | 'card_error';
 
 export interface CardEventMessage {
   /** Event subtype */
@@ -25,4 +27,17 @@ export interface CardEventMessage {
   card_data?: Record<string, unknown>;
   /** Total card count (for cards_complete) */
   total_cards?: number;
+  // ── Card Pipeline V2 composite fields (FEAT-15) ──
+  /** Composite layout type */
+  layout?: string;
+  /** Composite slot definitions */
+  slots?: Array<{ slot_id: string; card_type?: string; position?: Record<string, unknown> }>;
+  /** Slot identifier */
+  slot_id?: string;
+  /** Progress 0-1 (for slot_partial) */
+  progress?: number;
+  /** Error message (for card_error) */
+  error?: string;
+  /** Whether error is recoverable */
+  recoverable?: boolean;
 }

@@ -337,6 +337,98 @@ export type FinancialPeriod = (typeof FINANCIAL_PERIODS)[number];
 
 // ═══════════════════════════════════════════════════════════
 
+// ═══════════════════════════════════════════════════════════
+// Card Pipeline V2 — FEAT-15
+// ═════��════════════════��════════════════════════════════════
+
+/** Feature flag key for Card Pipeline V2 */
+export const FF_CARD_PIPELINE_V2 = 'ff_card_pipeline_v2';
+
+/** CardOrchestrator single-card timeout (ms) */
+export const CARD_ORCHESTRATOR_TIMEOUT_MS = 30_000;
+
+/** CardOrchestrator composite-card overall timeout (ms) */
+export const COMPOSITE_CARD_TIMEOUT_MS = 60_000;
+
+/** Individual slot timeout within composite card (ms) */
+export const COMPOSITE_SLOT_TIMEOUT_MS = 20_000;
+
+/** FormCage default TTL (ms) — 30 minutes */
+export const FORM_CAGE_TTL_MS = 30 * 60 * 1000;
+
+/** Maximum FormCage edit history snapshots */
+export const FORM_CAGE_MAX_SNAPSHOTS = 10;
+
+/** FormCage auto-save debounce interval (ms) */
+export const FORM_CAGE_AUTO_SAVE_MS = 3_000;
+
+/** Resolver types */
+export const RESOLVER_TYPES = ['UD', 'LF', 'MK', 'CH', 'AN'] as const;
+export type ResolverType = (typeof RESOLVER_TYPES)[number];
+
+/** Composite layout types */
+export const COMPOSITE_LAYOUTS = ['comparison', 'dashboard', 'drill_down', 'timeline'] as const;
+export type CompositeLayout = (typeof COMPOSITE_LAYOUTS)[number];
+
+/** Merge strategies for composite card slot scheduling */
+export const MERGE_STRATEGIES = ['parallel', 'sequential', 'waterfall'] as const;
+export type MergeStrategy = (typeof MERGE_STRATEGIES)[number];
+
+/** FormCage statuses */
+export const FORM_CAGE_STATUSES = ['caged', 'active', 'paused', 'published', 'expired'] as const;
+export type FormCageStatus = (typeof FORM_CAGE_STATUSES)[number];
+
+/** CardEvent types (SSE event discrimination) */
+export const CARD_EVENT_TYPES = [
+  'shell', 'composite_shell', 'slot_loading', 'slot_partial',
+  'slot_ready', 'card_ready', 'card_error',
+] as const;
+export type CardEventType = (typeof CARD_EVENT_TYPES)[number];
+
+// ─── Card Pipeline V2 — Confidence & Threshold Constants ────────────────────
+
+/** Minimum entity confidence for form field pre-fill */
+export const FORM_PREFILL_CONFIDENCE_MIN = 0.65;
+
+/** High confidence threshold for card type inference */
+export const INFERENCE_CONFIDENCE_HIGH = 0.85;
+
+/** Low confidence threshold (below this, AI uses own judgment) */
+export const INFERENCE_CONFIDENCE_LOW = 0.6;
+
+/** Default pagination limit for UserData resolver queries */
+export const UD_DEFAULT_PAGE_LIMIT = 50;
+
+/** Default backtest initial capital ($) */
+export const BACKTEST_DEFAULT_INITIAL_CAPITAL = 100_000;
+
+/** Default SMA fast period for crossover strategy */
+export const BACKTEST_DEFAULT_SMA_FAST = 10;
+
+/** Default SMA slow period for crossover strategy */
+export const BACKTEST_DEFAULT_SMA_SLOW = 30;
+
+/** Default commission percentage (0.001 = 0.1%) */
+export const BACKTEST_DEFAULT_COMMISSION_PCT = 0.001;
+
+/** SSE event names — single source of truth for backend emitter + frontend normalizer */
+export const SSE_EVENTS = {
+  SESSION: 'session',
+  EMOTION: 'emotion',
+  STATE: 'state',
+  CHUNK: 'chunk',
+  CARD_SHELL: 'card_shell',
+  CARD_DATA: 'card_data',
+  CARD_ERROR: 'card_error',
+  COMPOSITE_SHELL: 'composite_shell',
+  SLOT_LOADING: 'slot_loading',
+  SLOT_PARTIAL: 'slot_partial',
+  SLOT_READY: 'slot_ready',
+  DONE: 'done',
+} as const;
+
+// ═══════════════════════════════════════════════════════════
+
 /** Valid strategy state transitions */
 export const STRATEGY_TRANSITIONS: Record<string, readonly string[]> = {
   draft: ['active', 'archived'],

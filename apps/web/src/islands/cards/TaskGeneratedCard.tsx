@@ -64,8 +64,8 @@ export function TaskGeneratedCard({ data, title, subtitle }: Props) {
   const source = data.source as string | undefined;
 
   // S2: proposals (new) vs tasks (legacy)
-  const proposals = (data.proposals ?? []) as TaskProposal[];
-  const legacyTasks = (data.tasks ?? []) as GeneratedTask[];
+  const proposals = Array.isArray(data.proposals) ? data.proposals as TaskProposal[] : [];
+  const legacyTasks = Array.isArray(data.tasks) ? data.tasks as GeneratedTask[] : [];
   const isProposalMode = proposals.length > 0;
   const count = isProposalMode
     ? (data.proposals_count as number | undefined) ?? proposals.length

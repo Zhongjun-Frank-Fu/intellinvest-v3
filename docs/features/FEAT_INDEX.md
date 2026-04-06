@@ -32,7 +32,10 @@ TYPE = WORKFLOW_DESIGN | TECH_SPEC | IMPLEMENTATION_PLAN | SPRINT_PLAN
 | 13 | Strategy Workflow | [FEAT-13_STRATEGY_WORKFLOW.md](FEAT-13_STRATEGY_WORKFLOW.md) | Workflow Design | Active | Backend Lead |
 | 14 | Portfolio Workflow | [FEAT-14_PORTFOLIO_IMPLEMENTATION_PLAN.md](FEAT-14_PORTFOLIO_IMPLEMENTATION_PLAN.md) | Implementation Plan | Active | Backend Lead |
 |   |  | [FEAT-14_SPRINT_PLAN.md](FEAT-14_SPRINT_PLAN.md) | Sprint Plan | Active | Backend Lead |
-|   |  | [_archive/FEAT-14_v1_DEPRECATED.md](_archive/FEAT-14_v1_DEPRECATED.md) | v1 (Archived) | **Deprecated** → see above | — |
+|   |  | [FEAT-14_v1_DEPRECATED.md](../_archive/FEAT-14_v1_DEPRECATED.md) | v1 (Archived) | **Deprecated** → see above | — |
+| 15 | Card Pipeline V2 | [FEAT-15_WORKFLOW_DESIGN.md](FEAT-15_WORKFLOW_DESIGN.md) | Workflow Design | Draft | AI Architect |
+|   |  | [FEAT-15_TECH_SPEC.md](FEAT-15_TECH_SPEC.md) | Tech Spec | Draft | AI Architect |
+|   |  | [FEAT-15_SPRINT_PLAN.md](FEAT-15_SPRINT_PLAN.md) | Sprint Plan | Draft | AI Architect |
 
 ---
 
@@ -50,6 +53,6 @@ TYPE = WORKFLOW_DESIGN | TECH_SPEC | IMPLEMENTATION_PLAN | SPRINT_PLAN
 
 | 指标 | 值 |
 |------|-----|
-| Feature 数量 | 8 (FEAT-7 ~ FEAT-14) |
-| 文档文件数 | 16 (active) + 1 (deprecated) + 1 (archived) |
+| Feature 数量 | 9 (FEAT-7 ~ FEAT-15) |
+| 文档文件数 | 19 (active) + 1 (deprecated) + 1 (archived) |
 | Deprecated | 2 (FEAT-11 notes, FEAT-14 v1) |

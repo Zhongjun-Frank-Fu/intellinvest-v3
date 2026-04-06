@@ -1,6 +1,6 @@
 # CC-10: Error Handling, Retry & Idempotency
 
-> **关联文档**: [Charter §17](../PROJECT_CHARTER_v3.md) · [GLOSSARY](../GLOSSARY.md) · [CC-02 Command Taxonomy](cc-command-taxonomy.md) · [CC-03 Event Taxonomy](cc-event-taxonomy.md) · [M-08 AI Orchestration](../modules/module-ai-orchestration.md) · [M-09 Connector Hub](../modules/module-connector-hub.md) · [M-11 Audit & Ops](../modules/module-audit-ops.md)
+> **关联文档**: [Charter §17](../project/PROJECT_CHARTER_v3.md) · [GLOSSARY](../GLOSSARY.md) · [CC-02 Command Taxonomy](cc-command-taxonomy.md) · [CC-03 Event Taxonomy](cc-event-taxonomy.md) · [M-08 AI Orchestration](../modules/module-ai-orchestration.md) · [M-09 Connector Hub](../modules/module-connector-hub.md) · [M-11 Audit & Ops](../modules/module-audit-ops.md)
 
 > 本文档定义系统级的错误处理策略、重试机制与幂等性保障规范。
 

@@ -1,6 +1,6 @@
 # Module: Portfolio & Execution (M-05)
 
-> **关联文档**: [Charter §12.5](../PROJECT_CHARTER_v3.md) · [GLOSSARY](../GLOSSARY.md) · [SSOT Matrix](../SSOT_MATRIX.md) · [CC-05 AI Orchestration Flow](../cc/cc-ai-orchestration-flow.md) · [CC-07 Report Generation](../cc/cc-report-generation-flow.md) · [CC-08 Execution Approval Flow](../cc/cc-execution-approval-flow.md) · [M-02 Identity](module-identity-access.md) · [M-04 Task](module-tactic-task.md) · [M-06 Market](module-market-intelligence.md) · [M-09 Connector Hub](module-connector-hub.md)
+> **关联文档**: [Charter §12.5](../project/PROJECT_CHARTER_v3.md) · [GLOSSARY](../GLOSSARY.md) · [SSOT Matrix](../project/SSOT_MATRIX.md) · [CC-05 AI Orchestration Flow](../cc/cc-ai-orchestration-flow.md) · [CC-07 Report Generation](../cc/cc-report-generation-flow.md) · [CC-08 Execution Approval Flow](../cc/cc-execution-approval-flow.md) · [M-02 Identity](module-identity-access.md) · [M-04 Task](module-tactic-task.md) · [M-06 Market](module-market-intelligence.md) · [M-09 Connector Hub](module-connector-hub.md)
 
 > **实现说明（v0.2）**: 本模块在代码层面已拆分为两个独立的 API 模块：
 > - **Portfolio Module** (`apps/api/src/modules/portfolio/`) — 14 端点，管理投资组合与持仓

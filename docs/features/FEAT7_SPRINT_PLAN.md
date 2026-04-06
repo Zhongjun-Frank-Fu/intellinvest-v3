@@ -16,8 +16,8 @@
 
 | 文档 | 关联内容 |
 |------|----------|
-| [SPRINT_PLAN.md](SPRINT_PLAN.md) | FEAT-7 主条目（CS-1~14） |
-| [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md) | Section J + M9 里程碑 |
+| [SPRINT_PLAN.md](../infrastructure/SPRINT_PLAN.md) | FEAT-7 主条目（CS-1~14） |
+| [IMPLEMENTATION_STATUS.md](../project/IMPLEMENTATION_STATUS.md) | Section J + M9 里程碑 |
 | [M-03 Strategy](modules/module-strategy.md) | Strategy Module 契约 |
 | [M-08 AI Orchestration](modules/module-ai-orchestration.md) | PromptSpec 注册 |
 | [CC-05 AI Flow](cc/cc-ai-orchestration-flow.md) | AI 请求生命周期 |

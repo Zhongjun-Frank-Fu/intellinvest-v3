@@ -1,6 +1,8 @@
 import React, { useMemo } from 'react';
 import type { CardData } from '@intellinvest/contracts';
 import { renderCardData } from '../../lib/chat-cards.js';
+import { CompositeLayout, type CompositeCardState } from './CompositeLayout.js';
+import { CardErrorBoundary } from './CardErrorBoundary.js';
 import { HoldingsTable } from './HoldingsTable.js';
 import { SectorHeatmap } from './SectorHeatmap.js';
 import { EarningsPreview } from './EarningsPreview.js';
@@ -37,7 +39,24 @@ import { DividendAnalysisCard } from './DividendAnalysisCard.js';
 import { BacktestResultCard } from './BacktestResultCard.js';
 import { MacroDashboardCard } from './MacroDashboardCard.js';
 import { ComparisonTableCard } from './ComparisonTableCard.js';
+import { MarketNewsCard } from './MarketNewsCard.js';
+import { NewsAnalysisCard } from './NewsAnalysisCard.js';
 import { PromptGuideCard } from './PromptGuideCard.js';
+import { EtfAnalysisCard } from './EtfAnalysisCard.js';
+import { WatchlistViewCard } from './WatchlistViewCard.js';
+import { ProvenanceBadge } from './ProvenanceBadge.js';
+
+/**
+ * Card Group fallback — maps card_types that share a renderer with another type.
+ * When a card_type is not found directly in CARD_MAP, we check CARD_GROUP
+ * for a shared renderer. This enables the "pseudo 1:1" split where new
+ * card_types can temporarily reuse an existing renderer until a dedicated
+ * component is built.
+ */
+const CARD_GROUP: Record<string, string> = {
+  // Step 2: allocation_review shares HoldingsTable with portfolio_review
+  allocation_review: 'portfolio_review',
+};
 
 const CARD_MAP: Record<string, React.ComponentType<{ data: Record<string, unknown>; title: string; subtitle?: string }>> = {
   portfolio_review: HoldingsTable,
@@ -72,8 +91,13 @@ const CARD_MAP: Record<string, React.ComponentType<{ data: Record<string, unknow
   backtest_result: BacktestResultCard,
   macro_dashboard: MacroDashboardCard,
   comparison_table: ComparisonTableCard,
+  market_news: MarketNewsCard,
+  news_analysis: NewsAnalysisCard,
   // S3-3: Prompt guide card
   prompt_guide: PromptGuideCard,
+  // Step 1: Split from stock_analysis (dedicated components)
+  etf_analysis: EtfAnalysisCard,
+  watchlist_view: WatchlistViewCard,
   // Charts
   chart_candlestick: CandlestickChart,
   chart_ohlc: OHLCChart,
@@ -91,21 +115,44 @@ function HtmlCardBridge({ cardData }: { cardData: CardData }) {
 
 interface CardRendererProps {
   cardData: CardData;
+  /** Card Pipeline V2: composite card state (from useCompositeCard) */
+  compositeState?: CompositeCardState;
+  onRetrySlot?: (slot_id: string) => void;
 }
 
-export function CardRenderer({ cardData }: CardRendererProps) {
+export function CardRenderer({ cardData, compositeState, onRetrySlot }: CardRendererProps) {
+  // Card Pipeline V2: Composite card rendering
+  if (compositeState) {
+    return <CompositeLayout state={compositeState} onRetrySlot={onRetrySlot} />;
+  }
+
   // Guard: card_data from DB history may be incomplete
   if (!cardData || !cardData.card_type) return null;
 
-  // 1. Try React component (CARD_MAP)
-  const Component = CARD_MAP[cardData.card_type];
+  const data = cardData.data ?? {};
+  const provenance = (data as Record<string, unknown>)._provenance as
+    | Array<{ metric_id: string; metric_name: string; formula: string; inputs_used: Record<string, { value: unknown; source: string; timestamp: string }>; computed_at: string; data_source: 'live' | 'cache' | 'computed' | 'unavailable'; data_age_ms: number; confidence: number }>
+    | undefined;
+
+  // 1. Try React component (CARD_MAP), then card_group fallback
+  const Component = CARD_MAP[cardData.card_type]
+    ?? CARD_MAP[CARD_GROUP[cardData.card_type] ?? ''];
   if (Component) {
     return (
-      <Component
-        data={cardData.data ?? {}}
-        title={cardData.title ?? ''}
-        subtitle={cardData.subtitle}
-      />
+      <CardErrorBoundary cardType={cardData.card_type}>
+        <div className="relative">
+          {provenance && provenance.length > 0 && (
+            <div className="absolute top-3 right-3 z-10">
+              <ProvenanceBadge provenance={provenance} />
+            </div>
+          )}
+          <Component
+            data={data}
+            title={cardData.title ?? ''}
+            subtitle={cardData.subtitle}
+          />
+        </div>
+      </CardErrorBoundary>
     );
   }
 

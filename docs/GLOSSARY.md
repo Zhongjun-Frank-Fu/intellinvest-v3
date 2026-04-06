@@ -6,12 +6,12 @@
 
 | 文档 | 路径 | 关系 |
 |------|------|------|
-| Project Charter | [PROJECT_CHARTER_v3.md](PROJECT_CHARTER_v3.md) | 术语在 Charter §6 领域模型中引用 |
-| SSOT Matrix | [SSOT_MATRIX.md](SSOT_MATRIX.md) | 定义各术语的 Canonical Owner |
+| Project Charter | [PROJECT_CHARTER_v3.md](project/PROJECT_CHARTER_v3.md) | 术语在 Charter §6 领域模型中引用 |
+| SSOT Matrix | [SSOT_MATRIX.md](project/SSOT_MATRIX.md) | 定义各术语的 Canonical Owner |
 | Module Spec Index | [modules/MODULE_SPEC_INDEX.md](modules/MODULE_SPEC_INDEX.md) | 各 Module 拥有的 Canonical Object 详情 |
 | C&C Spec Index | [cc/CC_SPEC_INDEX.md](cc/CC_SPEC_INDEX.md) | 跨模块通信中术语的使用 |
-| JSON Schema Registry | [JSON_SCHEMA_REGISTRY.md](JSON_SCHEMA_REGISTRY.md) | 术语对应的 JSON Schema 定义 |
-| Alignment Analysis | [MODULE_CC_ALIGNMENT_ANALYSIS.md](MODULE_CC_ALIGNMENT_ANALYSIS.md) | 术语一致性检查记录 |
+| JSON Schema Registry | [JSON_SCHEMA_REGISTRY.md](project/JSON_SCHEMA_REGISTRY.md) | 术语对应的 JSON Schema 定义 |
+| Alignment Analysis | [MODULE_CC_ALIGNMENT_ANALYSIS.md](quality/MODULE_CC_ALIGNMENT_ANALYSIS.md) | 术语一致性检查记录 |
 
 ## 领域术语
 
@@ -113,6 +113,16 @@
 | **BFF**                  | Backend for Frontend — 为前端定制的 API 聚合层                                       |
 | **Edge Layer**           | 运行在 CDN 边缘节点的逻辑（Cloudflare Workers / Pages Functions）                    |
 | **Container Origin**     | 运行在 Cloudflare Containers 上的 Fastify 后端服务                                   |
+| **CardPlan**             | CTIE v2 输出的卡片调度计划，分为 SingleCardPlan（单卡）和 CompositeCardPlan��复合卡），定义 Resolver 类型、参数和布局（见 FEAT-15） |
+| **CardOrchestrator**     | 卡片管线核心调度引擎，接收 CardPlan 并按 merge_strategy 调度 Resolver 执行，输出 AsyncIterable<CardEvent>（见 FEAT-15） |
+| **CardEvent**            | 卡片管线输出的事件流类型，包含 shell / composite_shell / slot_loading / slot_partial / slot_ready / card_ready / card_error 等事件（见 FEAT-15） |
+| **CardResolver**         | 卡片数据解析器接口（ICardResolver），5 种基础类型：UD（用户数据）/ LF（实时表单）/ MK（市场数据）/ CH（图表）/ AN（分析指标）（见 FEAT-15） |
+| **FormCage**             | 表单隔离容器，管理表单从创建到提交的完整生命周期（caged → active → paused → published / expired），含草稿持久化和 TTL 过期机制（见 FEAT-15） |
+| **FormStore**            | FormCage 持久化接口（IFormStore），支持 session 级草稿保存和跨 session 历史表单检索，双实现：InMemory（开发）/ DB（生产）（见 FEAT-15） |
+| **CompositeCard**        | 复合卡片，由多个 CardSlot 组成，支持 4 种布局：comparison（对比）/ dashboard（仪表盘）/ drill_down（钻取）/ timeline（时间轴）（见 FEAT-15） |
+| **MergeStrategy**        | 复合卡片的 Resolver 调度策略：parallel（并行）/ sequential（顺序）/ waterfall（瀑布，前序输出作为后序输入）（见 FEAT-15） |
+| **AnalysisPipeline**     | 分析计算管线接口（IAnalysisPipeline），插件模式注册，初始实现 BacktestPipeline（回测），后续扩展 risk_assessment / performance_attribution 等（见 FEAT-15） |
+| **MarketDataLayer**      | 统一市场数据接口（IMarketDataLayer），封装多 API 源路由（FMP/TwelveData/Finnhub/StockTwits），含主备降级和缓存（见 FEAT-15） |
 
 ## 数据架构术语 (v0.2)
 

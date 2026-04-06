@@ -12,15 +12,71 @@
 // Default: true (new user). Will be replaced by runtime auth check.
 const IS_NEW_USER = true;
 
-export const mockUser = {
-  id: 'usr-demo-001',
-  email: 'demo@intellinvest.dev',
-  display_name: 'Demo User',
-  status: 'active' as const,
-  onboarding_status: 'completed' as const,
-  created_at: '2026-01-15T08:00:00Z',
-  updated_at: '2026-03-14T10:00:00Z',
-};
+export const mockUsers = [
+  {
+    id: 'usr-demo-001',
+    email: 'demo@intellinvest.dev',
+    password_hash: '$scrypt$...',
+    display_name: 'Demo User',
+    status: 'active' as const,
+    onboarding_status: 'completed' as const,
+    created_at: '2026-01-15T08:00:00Z',
+    updated_at: '2026-03-14T10:00:00Z',
+  },
+  {
+    id: 'usr-demo-002',
+    email: 'alice@demo.intellinvest.dev',
+    password_hash: '$scrypt$...',
+    display_name: 'Alice Chen',
+    status: 'active' as const,
+    onboarding_status: 'pending' as const,
+    created_at: '2026-02-01T09:00:00Z',
+    updated_at: '2026-03-20T11:00:00Z',
+  },
+  {
+    id: 'usr-demo-003',
+    email: 'bob@demo.intellinvest.dev',
+    password_hash: '$scrypt$...',
+    display_name: 'Bob Martinez',
+    status: 'active' as const,
+    onboarding_status: 'pending' as const,
+    created_at: '2026-02-05T10:00:00Z',
+    updated_at: '2026-03-18T14:00:00Z',
+  },
+  {
+    id: 'usr-demo-004',
+    email: 'charlie@demo.intellinvest.dev',
+    password_hash: '$scrypt$...',
+    display_name: 'Charlie Wang',
+    status: 'active' as const,
+    onboarding_status: 'pending' as const,
+    created_at: '2026-02-10T08:30:00Z',
+    updated_at: '2026-03-22T09:00:00Z',
+  },
+  {
+    id: 'usr-demo-005',
+    email: 'diana@demo.intellinvest.dev',
+    password_hash: '$scrypt$...',
+    display_name: 'Diana Kim',
+    status: 'active' as const,
+    onboarding_status: 'pending' as const,
+    created_at: '2026-02-15T11:00:00Z',
+    updated_at: '2026-03-25T16:00:00Z',
+  },
+  {
+    id: 'usr-demo-006',
+    email: 'evan@demo.intellinvest.dev',
+    password_hash: '$scrypt$...',
+    display_name: 'Evan Taylor',
+    status: 'active' as const,
+    onboarding_status: 'pending' as const,
+    created_at: '2026-02-20T13:00:00Z',
+    updated_at: '2026-03-28T10:00:00Z',
+  },
+];
+
+/** Primary demo user — backward compat alias */
+export const mockUser = mockUsers[0];
 
 export const mockGoals = [
   {
@@ -92,6 +148,114 @@ export const mockStrategies = [
   },
 ];
 
+export const mockStrategyVersions = [
+  {
+    id: 'sv-001',
+    strategy_id: 'strat-001',
+    version: 2,
+    methodology: 'Diversified growth with dividend reinvestment',
+    asset_allocation: { stocks: 60, bonds: 25, crypto: 5, cash: 10 },
+    risk_parameters: { maxDrawdown: 20, rebalanceThreshold: 5, volatilityTarget: 14 },
+    constraints: null,
+    rationale: 'Balanced approach combining growth and income for long-term compounding',
+    ai_run_id: 'ai-run-010',
+    change_reason: 'Reduced crypto allocation from 10% to 5% based on volatility analysis',
+    fitness_score: 82,
+    fitness_evaluated_at: '2026-04-05T08:00:00Z',
+    expected_return: 9.2,
+    risk_score: 5.8,
+    diversification_score: 8.1,
+    max_drawdown_estimate: 18.5,
+    sharpe_estimate: 0.72,
+    backtest_config: { period: '10y', benchmark: 'SPY', startDate: '2016-01-01' },
+    created_at: '2026-03-10T15:00:00Z',
+  },
+  {
+    id: 'sv-001-v1',
+    strategy_id: 'strat-001',
+    version: 1,
+    methodology: 'Growth-heavy allocation with crypto exposure',
+    asset_allocation: { stocks: 55, bonds: 20, crypto: 10, cash: 15 },
+    risk_parameters: { maxDrawdown: 25, rebalanceThreshold: 5 },
+    constraints: null,
+    rationale: 'Initial allocation with higher crypto for growth upside',
+    ai_run_id: 'ai-run-005',
+    change_reason: null,
+    fitness_score: 71,
+    fitness_evaluated_at: '2026-02-01T09:00:00Z',
+    expected_return: 10.5,
+    risk_score: 7.2,
+    diversification_score: 6.5,
+    max_drawdown_estimate: 24.0,
+    sharpe_estimate: 0.58,
+    backtest_config: null,
+    created_at: '2026-02-01T09:00:00Z',
+  },
+  {
+    id: 'sv-002',
+    strategy_id: 'strat-002',
+    version: 1,
+    methodology: 'Concentrated tech innovation plays with momentum signals',
+    asset_allocation: { techStocks: 70, growthETFs: 20, cash: 10 },
+    risk_parameters: { maxDrawdown: 30, stopLoss: 15, positionSizeMax: 25 },
+    constraints: null,
+    rationale: 'High conviction bets on AI infrastructure and cloud computing',
+    ai_run_id: 'ai-run-012',
+    change_reason: null,
+    fitness_score: 68,
+    fitness_evaluated_at: '2026-04-05T08:00:00Z',
+    expected_return: 15.4,
+    risk_score: 8.2,
+    diversification_score: 3.5,
+    max_drawdown_estimate: 32.0,
+    sharpe_estimate: 0.58,
+    backtest_config: null,
+    created_at: '2026-03-05T14:00:00Z',
+  },
+  {
+    id: 'sv-003',
+    strategy_id: 'strat-003',
+    version: 1,
+    methodology: 'Conservative income generation via high-quality bonds and dividend stocks',
+    asset_allocation: { bonds: 50, dividendStocks: 35, cash: 15 },
+    risk_parameters: { maxDrawdown: 10, minYield: 3, durationTarget: 5 },
+    constraints: null,
+    rationale: 'Stable income with capital preservation for emergency liquidity',
+    ai_run_id: 'ai-run-008',
+    change_reason: null,
+    fitness_score: 76,
+    fitness_evaluated_at: '2026-04-05T08:00:00Z',
+    expected_return: 5.1,
+    risk_score: 3.2,
+    diversification_score: 7.0,
+    max_drawdown_estimate: 8.5,
+    sharpe_estimate: 0.85,
+    backtest_config: null,
+    created_at: '2026-02-10T11:00:00Z',
+  },
+  {
+    id: 'sv-004',
+    strategy_id: 'strat-004',
+    version: 1,
+    methodology: 'Risk parity across equities, bonds, commodities, and currencies',
+    asset_allocation: { equities: 30, bonds: 30, commodities: 20, crypto: 10, cash: 10 },
+    risk_parameters: { maxDrawdown: 20, riskBudget: { equities: 25, bonds: 25, commodities: 25, crypto: 25 } },
+    constraints: null,
+    rationale: 'Equal risk contribution across asset classes for all-weather performance',
+    ai_run_id: 'ai-run-006',
+    change_reason: null,
+    fitness_score: 73,
+    fitness_evaluated_at: '2026-03-01T10:00:00Z',
+    expected_return: 8.8,
+    risk_score: 5.0,
+    diversification_score: 9.2,
+    max_drawdown_estimate: 16.0,
+    sharpe_estimate: 0.75,
+    backtest_config: { period: '10y', benchmark: 'RPAR', startDate: '2016-01-01' },
+    created_at: '2026-01-25T16:00:00Z',
+  },
+];
+
 export const mockTasks = [
   {
     id: 'task-001',
@@ -102,56 +266,72 @@ export const mockTasks = [
     action_type: 'research' as const,
     target_asset: 'AAPL',
     target_quantity: null,
-    due_date: '2026-03-14',
+    due_date: '2026-04-05',
     status: 'pending' as const,
+    candidate_task_type: 'research_task' as const,
+    confidence_score: 0.92,
+    generation_run_id: 'gen-run-001',
+    superseded_by_task_id: null,
     ai_run_id: null,
-    created_at: '2026-03-14T06:00:00Z',
-    updated_at: '2026-03-14T06:00:00Z',
+    created_at: '2026-04-05T06:00:00Z',
+    updated_at: '2026-04-05T06:00:00Z',
   },
   {
     id: 'task-002',
     tactic_id: 'tactic-002',
     user_id: mockUser.id,
     title: 'Rebalance bond allocation to 25%',
-    description: 'Current bond allocation is 22%. Buy $3,000 of BND to reach target 25%.',
+    description: 'Current bond allocation is 22%. Buy BND to reach target 25%.',
     action_type: 'rebalance' as const,
     target_asset: 'BND',
     target_quantity: '45',
-    due_date: '2026-03-14',
+    due_date: '2026-04-05',
     status: 'pending' as const,
+    candidate_task_type: 'rebalance_review' as const,
+    confidence_score: 0.88,
+    generation_run_id: 'gen-run-001',
+    superseded_by_task_id: null,
     ai_run_id: 'ai-run-012',
-    created_at: '2026-03-14T06:00:00Z',
-    updated_at: '2026-03-14T06:00:00Z',
+    created_at: '2026-04-05T06:00:00Z',
+    updated_at: '2026-04-05T06:00:00Z',
   },
   {
     id: 'task-003',
-    tactic_id: 'tactic-001',
+    tactic_id: 'tactic-003',
     user_id: mockUser.id,
     title: 'Set stop-loss for NVDA position',
     description: 'Place a trailing stop-loss at 8% below current price for risk management.',
     action_type: 'monitor' as const,
     target_asset: 'NVDA',
     target_quantity: null,
-    due_date: '2026-03-14',
+    due_date: '2026-04-05',
     status: 'pending' as const,
+    candidate_task_type: 'risk_alert' as const,
+    confidence_score: 0.85,
+    generation_run_id: 'gen-run-001',
+    superseded_by_task_id: null,
     ai_run_id: null,
-    created_at: '2026-03-14T06:00:00Z',
-    updated_at: '2026-03-14T06:00:00Z',
+    created_at: '2026-04-05T06:00:00Z',
+    updated_at: '2026-04-05T06:00:00Z',
   },
   {
     id: 'task-004',
-    tactic_id: 'tactic-003',
+    tactic_id: 'tactic-001',
     user_id: mockUser.id,
     title: 'Buy VTI shares (monthly DCA)',
     description: 'Monthly dollar-cost averaging: purchase $500 of VTI.',
     action_type: 'buy' as const,
     target_asset: 'VTI',
     target_quantity: '2',
-    due_date: '2026-03-14',
+    due_date: '2026-04-05',
     status: 'completed' as const,
+    candidate_task_type: 'execution_check' as const,
+    confidence_score: 0.95,
+    generation_run_id: 'gen-run-001',
+    superseded_by_task_id: null,
     ai_run_id: null,
-    created_at: '2026-03-14T06:00:00Z',
-    updated_at: '2026-03-14T09:30:00Z',
+    created_at: '2026-04-05T06:00:00Z',
+    updated_at: '2026-04-05T09:30:00Z',
   },
   {
     id: 'task-005',
@@ -162,15 +342,40 @@ export const mockTasks = [
     action_type: 'research' as const,
     target_asset: null,
     target_quantity: null,
-    due_date: '2026-03-14',
+    due_date: '2026-04-05',
     status: 'skipped' as const,
+    candidate_task_type: 'research_task' as const,
+    confidence_score: 0.78,
+    generation_run_id: 'gen-run-001',
+    superseded_by_task_id: null,
     ai_run_id: null,
-    created_at: '2026-03-14T06:00:00Z',
-    updated_at: '2026-03-14T08:00:00Z',
+    created_at: '2026-04-05T06:00:00Z',
+    updated_at: '2026-04-05T08:00:00Z',
   },
 ];
 
+export const mockDailyTasks = [
+  { id: 'dt-001', task_id: 'task-001', scheduled_date: '2026-04-05', category: 'must' as const, status: 'pending' as const, completion_note: null, completed_at: null, refresh_reason: null, created_at: '2026-04-05T06:00:00Z', updated_at: '2026-04-05T06:00:00Z' },
+  { id: 'dt-002', task_id: 'task-002', scheduled_date: '2026-04-05', category: 'should' as const, status: 'pending' as const, completion_note: null, completed_at: null, refresh_reason: null, created_at: '2026-04-05T06:00:00Z', updated_at: '2026-04-05T06:00:00Z' },
+  { id: 'dt-003', task_id: 'task-003', scheduled_date: '2026-04-05', category: 'optional' as const, status: 'pending' as const, completion_note: null, completed_at: null, refresh_reason: null, created_at: '2026-04-05T06:00:00Z', updated_at: '2026-04-05T06:00:00Z' },
+  { id: 'dt-004', task_id: 'task-004', scheduled_date: '2026-04-05', category: 'must' as const, status: 'completed' as const, completion_note: '2 shares VTI bought at $248.15', completed_at: '2026-04-05T09:30:00Z', refresh_reason: null, created_at: '2026-04-05T06:00:00Z', updated_at: '2026-04-05T09:30:00Z' },
+  { id: 'dt-005', task_id: 'task-005', scheduled_date: '2026-04-05', category: 'should' as const, status: 'skipped' as const, completion_note: null, completed_at: null, refresh_reason: null, created_at: '2026-04-05T06:00:00Z', updated_at: '2026-04-05T08:00:00Z' },
+];
+
 export const mockPositions = [
+  {
+    id: 'pos-000',
+    portfolio_id: 'port-001',
+    symbol: 'USD',
+    asset_type: 'cash' as const,
+    quantity: '11566.00',
+    cost_basis: '11566.00',
+    current_price: null,
+    market_value: '11566.00',
+    unrealized_pnl: '0.00',
+    last_synced_at: null,
+    updated_at: '2026-04-05T16:00:00Z',
+  },
   {
     id: 'pos-001',
     portfolio_id: 'port-001',
@@ -181,8 +386,8 @@ export const mockPositions = [
     current_price: '248.30',
     market_value: '29796.00',
     unrealized_pnl: '2736.00',
-    created_at: '2026-01-15T10:00:00Z',
-    updated_at: '2026-03-14T16:00:00Z',
+    last_synced_at: '2026-04-05T16:00:00Z',
+    updated_at: '2026-04-05T16:00:00Z',
   },
   {
     id: 'pos-002',
@@ -194,8 +399,8 @@ export const mockPositions = [
     current_price: '195.40',
     market_value: '9770.00',
     unrealized_pnl: '860.00',
-    created_at: '2026-01-20T11:00:00Z',
-    updated_at: '2026-03-14T16:00:00Z',
+    last_synced_at: '2026-04-05T16:00:00Z',
+    updated_at: '2026-04-05T16:00:00Z',
   },
   {
     id: 'pos-003',
@@ -207,8 +412,8 @@ export const mockPositions = [
     current_price: '875.20',
     market_value: '13128.00',
     unrealized_pnl: '2928.00',
-    created_at: '2026-02-05T09:00:00Z',
-    updated_at: '2026-03-14T16:00:00Z',
+    last_synced_at: '2026-04-05T16:00:00Z',
+    updated_at: '2026-04-05T16:00:00Z',
   },
   {
     id: 'pos-004',
@@ -220,8 +425,8 @@ export const mockPositions = [
     current_price: '73.50',
     market_value: '14700.00',
     unrealized_pnl: '140.00',
-    created_at: '2026-01-15T10:00:00Z',
-    updated_at: '2026-03-14T16:00:00Z',
+    last_synced_at: '2026-04-05T16:00:00Z',
+    updated_at: '2026-04-05T16:00:00Z',
   },
   {
     id: 'pos-005',
@@ -233,8 +438,8 @@ export const mockPositions = [
     current_price: '412.60',
     market_value: '10315.00',
     unrealized_pnl: '815.00',
-    created_at: '2026-02-15T14:00:00Z',
-    updated_at: '2026-03-14T16:00:00Z',
+    last_synced_at: '2026-04-05T16:00:00Z',
+    updated_at: '2026-04-05T16:00:00Z',
   },
   {
     id: 'pos-006',
@@ -246,8 +451,8 @@ export const mockPositions = [
     current_price: '71500.00',
     market_value: '10725.00',
     unrealized_pnl: '1425.00',
-    created_at: '2026-03-01T08:00:00Z',
-    updated_at: '2026-03-14T16:00:00Z',
+    last_synced_at: '2026-04-05T16:00:00Z',
+    updated_at: '2026-04-05T16:00:00Z',
   },
 ];
 
@@ -257,10 +462,13 @@ export const mockPortfolio = {
   name: 'Main Portfolio',
   portfolio_type: 'paper' as const,
   base_currency: 'USD',
+  initial_cash: '100000',
+  linked_strategy_id: 'strat-001',
+  linked_goal_id: 'goal-001',
   status: 'active' as const,
   connector_account_id: null,
   created_at: '2026-01-15T10:00:00Z',
-  updated_at: '2026-03-14T16:00:00Z',
+  updated_at: '2026-04-05T16:00:00Z',
 };
 
 export const mockChatMessages = [
@@ -374,8 +582,8 @@ export const mockCommunityStrategies = [
   {
     id: 'cs-001',
     name: 'AI Momentum Alpha',
-    author: 'QuantTrader42',
-    avatar: 'QT',
+    author: 'Alice Chen',
+    avatar: 'AC',
     description:
       'Machine learning-driven momentum strategy focusing on large-cap tech with volatility filters.',
     returnYtd: '+22.4%',
@@ -388,8 +596,8 @@ export const mockCommunityStrategies = [
   {
     id: 'cs-002',
     name: 'Dividend Aristocrats Plus',
-    author: 'IncomeInvestor',
-    avatar: 'II',
+    author: 'Bob Martinez',
+    avatar: 'BM',
     description:
       'Enhanced dividend aristocrats strategy with quality screening and sector rotation.',
     returnYtd: '+8.7%',
@@ -402,8 +610,8 @@ export const mockCommunityStrategies = [
   {
     id: 'cs-003',
     name: 'Global Macro Momentum',
-    author: 'MacroHawk',
-    avatar: 'MH',
+    author: 'Charlie Wang',
+    avatar: 'CW',
     description:
       'Cross-asset momentum strategy spanning equities, bonds, commodities, and currencies.',
     returnYtd: '+15.3%',
@@ -416,8 +624,8 @@ export const mockCommunityStrategies = [
   {
     id: 'cs-004',
     name: 'ESG Growth Leaders',
-    author: 'GreenAlpha',
-    avatar: 'GA',
+    author: 'Diana Kim',
+    avatar: 'DK',
     description:
       'Sustainable investing strategy targeting high-growth companies with top ESG scores.',
     returnYtd: '+11.9%',
@@ -430,19 +638,19 @@ export const mockCommunityStrategies = [
 ];
 
 export const mockLeaderboard = [
-  { rank: 1, name: 'QuantTrader42', avatar: 'QT', returnYtd: '+28.4%', winRate: '74%', followers: 1847 },
-  { rank: 2, name: 'AlphaSeeker', avatar: 'AS', returnYtd: '+24.1%', winRate: '71%', followers: 2103 },
-  { rank: 3, name: 'DeepValue99', avatar: 'DV', returnYtd: '+19.8%', winRate: '68%', followers: 1256 },
-  { rank: 4, name: 'MacroHawk', avatar: 'MH', returnYtd: '+15.3%', winRate: '65%', followers: 962 },
-  { rank: 5, name: 'GreenAlpha', avatar: 'GA', returnYtd: '+11.9%', winRate: '63%', followers: 1523 },
+  { rank: 1, name: 'Alice Chen', avatar: 'AC', returnYtd: '+28.4%', winRate: '74%', followers: 1847 },
+  { rank: 2, name: 'Evan Taylor', avatar: 'ET', returnYtd: '+24.1%', winRate: '71%', followers: 2103 },
+  { rank: 3, name: 'Bob Martinez', avatar: 'BM', returnYtd: '+19.8%', winRate: '68%', followers: 1256 },
+  { rank: 4, name: 'Charlie Wang', avatar: 'CW', returnYtd: '+15.3%', winRate: '65%', followers: 962 },
+  { rank: 5, name: 'Diana Kim', avatar: 'DK', returnYtd: '+11.9%', winRate: '63%', followers: 1523 },
 ];
 
 export const mockDiscussions = [
   {
     id: 'disc-001',
     title: 'Best approach for hedging tech exposure in Q2?',
-    author: 'PortfolioDoc',
-    avatar: 'PD',
+    author: 'Charlie Wang',
+    avatar: 'CW',
     replies: 34,
     likes: 89,
     timeAgo: '2h ago',
@@ -451,8 +659,8 @@ export const mockDiscussions = [
   {
     id: 'disc-002',
     title: 'AI-generated strategies vs manual: My 6-month comparison',
-    author: 'DataDrivenDan',
-    avatar: 'DD',
+    author: 'Alice Chen',
+    avatar: 'AC',
     replies: 67,
     likes: 215,
     timeAgo: '5h ago',
@@ -461,8 +669,8 @@ export const mockDiscussions = [
   {
     id: 'disc-003',
     title: 'Tax-loss harvesting automation — anyone tried it?',
-    author: 'TaxOptimizer',
-    avatar: 'TO',
+    author: 'Evan Taylor',
+    avatar: 'ET',
     replies: 22,
     likes: 56,
     timeAgo: '1d ago',
@@ -1375,18 +1583,20 @@ export const newUser = {
   created_at: new Date().toISOString(),
 };
 
-export const activeUser    = IS_NEW_USER ? newUser          : mockUser;
-export const activeGoals   = IS_NEW_USER ? []               : mockGoals;
-export const activeStrategies = IS_NEW_USER ? []            : mockStrategies;
-export const activeTasks   = IS_NEW_USER ? []               : mockTasks;
-export const activePositions = IS_NEW_USER ? []             : mockPositions;
-export const activePortfolio = IS_NEW_USER ? null           : mockPortfolio;
-export const activeChatMessages = IS_NEW_USER ? []          : mockChatMessages;
-export const activeReports = IS_NEW_USER ? []               : mockReports;
-export const activeExecutionIntents = IS_NEW_USER ? []      : mockExecutionIntents;
-export const activeOrderRequests = IS_NEW_USER ? []         : mockOrderRequests;
-export const activeOrderResults = IS_NEW_USER ? []          : mockOrderResults;
-export const activeAuditEvents = IS_NEW_USER ? []           : mockAuditEvents;
-export const activeNotifications = IS_NEW_USER ? []         : mockNotifications;
-export const activeTactics = IS_NEW_USER ? []               : mockTactics;
-export const activeStats   = IS_NEW_USER ? emptyStats       : mockStats;
+export const activeUser    = IS_NEW_USER ? newUser               : mockUser;
+export const activeGoals   = IS_NEW_USER ? []                    : mockGoals;
+export const activeStrategies = IS_NEW_USER ? []                 : mockStrategies;
+export const activeStrategyVersions = IS_NEW_USER ? []           : mockStrategyVersions;
+export const activeTasks   = IS_NEW_USER ? []                    : mockTasks;
+export const activeDailyTasks = IS_NEW_USER ? []                 : mockDailyTasks;
+export const activePositions = IS_NEW_USER ? []                  : mockPositions;
+export const activePortfolio = IS_NEW_USER ? null                : mockPortfolio;
+export const activeChatMessages = IS_NEW_USER ? []               : mockChatMessages;
+export const activeReports = IS_NEW_USER ? []                    : mockReports;
+export const activeExecutionIntents = IS_NEW_USER ? []           : mockExecutionIntents;
+export const activeOrderRequests = IS_NEW_USER ? []              : mockOrderRequests;
+export const activeOrderResults = IS_NEW_USER ? []               : mockOrderResults;
+export const activeAuditEvents = IS_NEW_USER ? []                : mockAuditEvents;
+export const activeNotifications = IS_NEW_USER ? []              : mockNotifications;
+export const activeTactics = IS_NEW_USER ? []                    : mockTactics;
+export const activeStats   = IS_NEW_USER ? emptyStats            : mockStats;

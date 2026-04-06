@@ -21,6 +21,7 @@ export type {
   RawTechnicalIndicators,
   RawNewsItem,
   RawSocialSentiment,
+  RawOHLCV,
 } from './market-data-types.js';
 
 export type {
@@ -28,14 +29,15 @@ export type {
   TechnicalIndicatorAdapter,
   NewsDataAdapter,
   SocialSentimentAdapter,
+  HistoricalDataAdapter,
   HealthCheckResult,
 } from './market-data-adapter.js';
 export { AdapterError } from './market-data-adapter.js';
 
 export { MockMarketDataAdapter, MockTechnicalIndicatorAdapter, MockNewsDataAdapter, MockSocialSentimentAdapter } from './mock-market-data.js';
-export { FmpMarketDataAdapter, FmpNewsAdapter, type FmpConfig } from './fmp-adapter.js';
-export { TwelveDataIndicatorAdapter, TwelveDataQuoteFallback, type TwelveDataConfig } from './twelve-data-adapter.js';
-export { FinnhubMarketDataAdapter, FinnhubNewsAdapter, FinnhubSentimentAdapter, type FinnhubConfig } from './finnhub-adapter.js';
+export { FmpMarketDataAdapter, FmpNewsAdapter, FmpHistoricalDataAdapter, type FmpConfig } from './fmp-adapter.js';
+export { TwelveDataIndicatorAdapter, TwelveDataQuoteFallback, TwelveDataHistoricalAdapter, type TwelveDataConfig } from './twelve-data-adapter.js';
+export { FinnhubMarketDataAdapter, FinnhubNewsAdapter, FinnhubSentimentAdapter, FinnhubHistoricalDataAdapter, type FinnhubConfig } from './finnhub-adapter.js';
 export { StockTwitsSentimentAdapter } from './stocktwits-adapter.js';
 export { AlphaVantageMarketDataAdapter, type AlphaVantageConfig } from './alpha-vantage-adapter.js';
 export { MassiveMarketDataAdapter, type MassiveConfig } from './massive-adapter.js';

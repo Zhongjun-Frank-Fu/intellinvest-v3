@@ -1,6 +1,6 @@
 # Module: Admin / Control Plane (M-12)
 
-> **关联文档**: [SSOT Matrix #35-36](../SSOT_MATRIX.md) · [Data Architecture Spec v0.1 §4.5](../PROJECT_CHARTER_v3.md) · [M-11 Audit](module-audit-ops.md)
+> **关联文档**: [SSOT Matrix #35-36](../project/SSOT_MATRIX.md) · [Data Architecture Spec v0.1 §4.5](../project/PROJECT_CHARTER_v3.md) · [M-11 Audit](module-audit-ops.md)
 
 ## 1. Purpose
 

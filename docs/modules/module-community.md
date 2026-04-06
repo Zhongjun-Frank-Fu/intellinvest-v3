@@ -1,6 +1,6 @@
 # Module: Community (M-10)
 
-> **关联文档**: [Charter §12.10](../PROJECT_CHARTER_v3.md) · [GLOSSARY](../GLOSSARY.md) · [SSOT Matrix](../SSOT_MATRIX.md) · [CC-09 Community Publication Flow](../cc/cc-community-publication-flow.md) · [CC-16 Community ML Ranking](../cc/cc-community-ml-ranking.md) · [M-02 Identity](module-identity-access.md) · [M-03 Strategy](module-strategy.md) · [M-07 Reporting](module-reporting.md)
+> **关联文档**: [Charter §12.10](../project/PROJECT_CHARTER_v3.md) · [GLOSSARY](../GLOSSARY.md) · [SSOT Matrix](../project/SSOT_MATRIX.md) · [CC-09 Community Publication Flow](../cc/cc-community-publication-flow.md) · [CC-16 Community ML Ranking](../cc/cc-community-ml-ranking.md) · [M-02 Identity](module-identity-access.md) · [M-03 Strategy](module-strategy.md) · [M-07 Reporting](module-reporting.md)
 
 ## 1. Purpose
 

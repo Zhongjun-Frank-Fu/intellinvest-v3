@@ -191,6 +191,11 @@ function StrategyDetailInner({ strategyId: idProp, demo = false }: StrategyDetai
   const [backtesting, setBacktesting] = useState(false);
   const [backtestResult, setBacktestResult] = useState<Record<string, unknown> | null>(null);
   const [backtestError, setBacktestError] = useState<string | null>(null);
+  const [btConfigOpen, setBtConfigOpen] = useState(false);
+  const [btStrategy, setBtStrategy] = useState('');
+  const [btStartDate, setBtStartDate] = useState('');
+  const [btEndDate, setBtEndDate] = useState('');
+  const [btCapital, setBtCapital] = useState(10000);
 
   // AI text generation state
   const [showTextGen, setShowTextGen] = useState(false);
@@ -483,7 +488,12 @@ function StrategyDetailInner({ strategyId: idProp, demo = false }: StrategyDetai
       return;
     }
     try {
-      const result = await api.strategies.backtest(id);
+      const opts: Record<string, unknown> = {};
+      if (btStrategy) opts.strategy_id = btStrategy;
+      if (btStartDate) opts.start_date = btStartDate;
+      if (btEndDate) opts.end_date = btEndDate;
+      if (btCapital && btCapital !== 10000) opts.initial_capital = btCapital;
+      const result = await api.strategies.backtest(id, opts as Parameters<typeof api.strategies.backtest>[1]);
       setBacktestResult(result as Record<string, unknown>);
       toast('Backtest complete!');
     } catch (err) {
@@ -1311,6 +1321,67 @@ function StrategyDetailInner({ strategyId: idProp, demo = false }: StrategyDetai
               </button>
             </div>
 
+            {/* Config panel (collapsible) */}
+            <div className="mb-3">
+              <button
+                onClick={() => setBtConfigOpen(!btConfigOpen)}
+                className="flex items-center gap-1 text-[10px] text-[var(--color-text-muted)] hover:text-[var(--color-text)] transition-colors"
+              >
+                <span className="material-symbols-outlined text-xs" style={{ transform: btConfigOpen ? 'rotate(90deg)' : 'rotate(0deg)', transition: 'transform 0.2s' }}>chevron_right</span>
+                Advanced Settings
+              </button>
+              {btConfigOpen && (
+                <div className="mt-2 grid grid-cols-2 sm:grid-cols-4 gap-2">
+                  {/* Strategy selector */}
+                  <div>
+                    <label className="text-[9px] text-[var(--color-text-muted)] block mb-0.5">Strategy</label>
+                    <select
+                      value={btStrategy}
+                      onChange={e => setBtStrategy(e.target.value)}
+                      className="w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-inset)] text-[10px] text-[var(--color-text)] px-2 py-1.5 focus:border-[var(--color-primary)] outline-none"
+                    >
+                      <option value="">Auto-detect</option>
+                      {((backtestResult?.available_strategies ?? []) as Array<{ id: string; name: string; category: string }>).map(s => (
+                        <option key={s.id} value={s.id}>{s.name}</option>
+                      ))}
+                    </select>
+                  </div>
+                  {/* Start date */}
+                  <div>
+                    <label className="text-[9px] text-[var(--color-text-muted)] block mb-0.5">Start Date</label>
+                    <input
+                      type="date"
+                      value={btStartDate}
+                      onChange={e => setBtStartDate(e.target.value)}
+                      className="w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-inset)] text-[10px] text-[var(--color-text)] px-2 py-1.5 focus:border-[var(--color-primary)] outline-none"
+                    />
+                  </div>
+                  {/* End date */}
+                  <div>
+                    <label className="text-[9px] text-[var(--color-text-muted)] block mb-0.5">End Date</label>
+                    <input
+                      type="date"
+                      value={btEndDate}
+                      onChange={e => setBtEndDate(e.target.value)}
+                      className="w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-inset)] text-[10px] text-[var(--color-text)] px-2 py-1.5 focus:border-[var(--color-primary)] outline-none"
+                    />
+                  </div>
+                  {/* Initial capital */}
+                  <div>
+                    <label className="text-[9px] text-[var(--color-text-muted)] block mb-0.5">Capital ($)</label>
+                    <input
+                      type="number"
+                      value={btCapital}
+                      onChange={e => setBtCapital(Number(e.target.value) || 10000)}
+                      min={1000}
+                      step={1000}
+                      className="w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-inset)] text-[10px] text-[var(--color-text)] px-2 py-1.5 focus:border-[var(--color-primary)] outline-none"
+                    />
+                  </div>
+                </div>
+              )}
+            </div>
+
             {backtestError && (
               <div className="rounded-lg bg-[var(--color-danger)]/10 border border-[var(--color-danger)]/20 p-3 mb-3">
                 <p className="text-xs text-[var(--color-danger)]">{backtestError}</p>
@@ -1345,7 +1416,7 @@ function StrategyDetailInner({ strategyId: idProp, demo = false }: StrategyDetai
                     {[
                       { label: 'Total Return', value: pct(m.total_return), color: num(m.total_return) >= 0 ? 'var(--color-accent)' : 'var(--color-danger)' },
                       { label: 'Annual Return', value: pct(m.annualized_return), color: num(m.annualized_return) >= 0 ? 'var(--color-accent)' : 'var(--color-danger)' },
-                      { label: 'Max Drawdown', value: pct(m.max_drawdown), color: 'var(--color-danger)' },
+                      { label: 'Max Drawdown', value: `-${num(m.max_drawdown).toFixed(1)}%`, color: 'var(--color-danger)' },
                       { label: 'Sharpe Ratio', value: num(m.sharpe_ratio).toFixed(2), color: num(m.sharpe_ratio) >= 1 ? 'var(--color-accent)' : 'var(--color-heading)' },
                       { label: 'Win Rate', value: `${num(m.win_rate).toFixed(1)}%`, color: num(m.win_rate) >= 50 ? 'var(--color-accent)' : 'var(--color-warning)' },
                       { label: 'Profit Factor', value: num(m.profit_factor).toFixed(2), color: num(m.profit_factor) >= 1.5 ? 'var(--color-accent)' : 'var(--color-heading)' },
@@ -1359,40 +1430,113 @@ function StrategyDetailInner({ strategyId: idProp, demo = false }: StrategyDetai
                     ))}
                   </div>
 
-                  {/* Equity curve (simple ASCII-style bar visualization) */}
-                  {eq.length > 0 && (
-                    <div>
-                      <p className="text-[10px] uppercase font-bold text-[var(--color-text-faint)] mb-2 tracking-wider">Equity Curve</p>
-                      <div className="h-24 flex items-end gap-px rounded-lg bg-[var(--color-surface-inset)] border border-[var(--color-border)] p-2 overflow-hidden">
-                        {(() => {
-                          const eqValues = eq.map(e => e.equity);
-                          const min = Math.min(...eqValues);
-                          const max = Math.max(...eqValues);
-                          const range = max - min || 1;
-                          return eq.map((e, i) => {
-                            const h = ((e.equity - min) / range) * 100;
-                            const isPositive = e.equity >= (eq[0]?.equity ?? 0);
+                  {/* Equity curve with benchmark overlay */}
+                  {eq.length > 0 && (() => {
+                    const bench = (backtestResult.benchmark_curve ?? []) as Array<{ date: string; equity: number }>;
+                    const benchReturn = backtestResult.benchmark_return as number | null;
+                    // Strategy uses its own scale for bars
+                    const eqValues = eq.map(e => e.equity);
+                    const min = Math.min(...eqValues);
+                    const max = Math.max(...eqValues);
+                    const range = max - min || 1;
+                    const startEquity = eq[0]?.equity ?? 0;
+
+                    // Benchmark normalized to % return for SVG overlay (same visual scale as strategy)
+                    const benchMap = new Map(bench.map(b => [b.date, b.equity]));
+                    const benchStart = bench[0]?.equity ?? startEquity;
+
+                    return (
+                      <div>
+                        <div className="flex items-center justify-between mb-2">
+                          <p className="text-[10px] uppercase font-bold text-[var(--color-text-faint)] tracking-wider">Equity Curve</p>
+                          {bench.length > 0 && (
+                            <div className="flex items-center gap-3 text-[9px] text-[var(--color-text-muted)]">
+                              <span className="flex items-center gap-1"><span className="inline-block w-2.5 h-0.5 rounded-full bg-[var(--color-accent)]" />Strategy</span>
+                              <span className="flex items-center gap-1"><span className="inline-block w-2.5 h-0.5 rounded-full bg-[var(--color-text-muted)]" style={{ opacity: 0.5 }} />Buy&Hold{benchReturn != null ? ` (${benchReturn >= 0 ? '+' : ''}${benchReturn.toFixed(1)}%)` : ''}</span>
+                            </div>
+                          )}
+                        </div>
+                        <div className="relative h-28 rounded-lg bg-[var(--color-surface-inset)] border border-[var(--color-border)] p-2 overflow-hidden">
+                          {/* Strategy bars */}
+                          <div className="absolute inset-2 flex items-end gap-px">
+                            {eq.map((e, i) => {
+                              const h = ((e.equity - min) / range) * 100;
+                              const isPositive = e.equity >= startEquity;
+                              return (
+                                <div
+                                  key={`s-${i}`}
+                                  className="flex-1 min-w-[2px] rounded-t-sm"
+                                  style={{
+                                    height: `${Math.max(2, h)}%`,
+                                    backgroundColor: isPositive ? 'var(--color-accent)' : 'var(--color-danger)',
+                                    opacity: 0.7 + (i / eq.length) * 0.3,
+                                  }}
+                                  title={`${e.date}: $${e.equity.toFixed(0)}`}
+                                />
+                              );
+                            })}
+                          </div>
+                          {/* Benchmark line overlay (SVG) — normalized to strategy's % return scale */}
+                          {bench.length > 1 && (
+                            <svg className="absolute inset-2 pointer-events-none" viewBox={`0 0 ${eq.length} 100`} preserveAspectRatio="none">
+                              <polyline
+                                fill="none"
+                                stroke="var(--color-text-muted)"
+                                strokeWidth="1.5"
+                                strokeOpacity="0.4"
+                                strokeDasharray="3,2"
+                                points={eq.map((e, i) => {
+                                  const bEq = benchMap.get(e.date) ?? bench[Math.min(Math.floor(i * bench.length / eq.length), bench.length - 1)]?.equity ?? benchStart;
+                                  // Map benchmark equity to strategy's scale using % return equivalence
+                                  const benchPctReturn = (bEq - benchStart) / (benchStart || 1);
+                                  const mappedEquity = startEquity * (1 + benchPctReturn);
+                                  const y = 100 - ((mappedEquity - min) / range) * 100;
+                                  return `${i},${y}`;
+                                }).join(' ')}
+                              />
+                            </svg>
+                          )}
+                        </div>
+                        <div className="flex justify-between mt-1 text-[9px] text-[var(--color-text-faint)]">
+                          <span>{eq[0]?.date ?? ''}</span>
+                          <span>{eq[eq.length - 1]?.date ?? ''}</span>
+                        </div>
+                      </div>
+                    );
+                  })()}
+
+                  {/* Drawdown chart */}
+                  {(() => {
+                    const dd = (backtestResult.drawdown_series ?? []) as Array<{ date: string; drawdown: number }>;
+                    if (dd.length === 0) return null;
+                    const maxDD = Math.max(...dd.map(d => d.drawdown), 1);
+                    return (
+                      <div>
+                        <p className="text-[10px] uppercase font-bold text-[var(--color-text-faint)] mb-2 tracking-wider">Drawdown</p>
+                        <div className="h-16 flex items-start gap-px rounded-lg bg-[var(--color-surface-inset)] border border-[var(--color-border)] p-2 overflow-hidden">
+                          {dd.map((d, i) => {
+                            const h = (d.drawdown / maxDD) * 100;
                             return (
                               <div
                                 key={i}
-                                className="flex-1 min-w-[2px] rounded-t-sm transition-all"
+                                className="flex-1 min-w-[2px] rounded-b-sm"
                                 style={{
-                                  height: `${Math.max(2, h)}%`,
-                                  backgroundColor: isPositive ? 'var(--color-accent)' : 'var(--color-danger)',
-                                  opacity: 0.7 + (i / eq.length) * 0.3,
+                                  height: `${Math.max(h > 0 ? 2 : 0, h)}%`,
+                                  backgroundColor: 'var(--color-danger)',
+                                  opacity: 0.3 + (d.drawdown / maxDD) * 0.7,
                                 }}
-                                title={`${e.date}: $${e.equity.toFixed(0)}`}
+                                title={`${d.date}: -${d.drawdown.toFixed(1)}%`}
                               />
                             );
-                          });
-                        })()}
+                          })}
+                        </div>
+                        <div className="flex justify-between mt-1 text-[9px] text-[var(--color-text-faint)]">
+                          <span>0%</span>
+                          <span>-{maxDD.toFixed(1)}%</span>
+                        </div>
                       </div>
-                      <div className="flex justify-between mt-1 text-[9px] text-[var(--color-text-faint)]">
-                        <span>{eq[0]?.date ?? ''}</span>
-                        <span>{eq[eq.length - 1]?.date ?? ''}</span>
-                      </div>
-                    </div>
-                  )}
+                    );
+                  })()}
 
                   {/* Additional risk metrics row */}
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
@@ -1474,6 +1618,21 @@ function StrategyDetailInner({ strategyId: idProp, demo = false }: StrategyDetai
                       </div>
                     </div>
                   )}
+                  {/* Warnings */}
+                  {(() => {
+                    const w = (backtestResult as Record<string, unknown>).warnings as string[] | undefined;
+                    if (!w || w.length === 0) return null;
+                    return (
+                      <div className="space-y-1.5">
+                        {w.map((msg, i) => (
+                          <p key={i} className="text-[10px] text-[var(--color-warning)] flex items-start gap-1.5 rounded-lg border border-[var(--color-warning)]/20 bg-[var(--color-warning)]/5 px-2.5 py-2">
+                            <span className="material-symbols-outlined text-xs mt-px shrink-0">warning</span>
+                            <span>{msg}</span>
+                          </p>
+                        ))}
+                      </div>
+                    );
+                  })()}
                 </div>
               );
             })()}

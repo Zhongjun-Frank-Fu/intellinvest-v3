@@ -28,6 +28,7 @@ import { isValidCardType, validateCardData } from './hsm/card-expectations.js';
 import { collectFieldsFromResponse } from './hsm/card-field-collector.js';
 import { mergeCardData } from './card-entity.js';
 import { buildFallbackCard } from './hsm/fallback-card-builder.js';
+import { buildCardData, METRIC_CARD_TYPES, initializeBuilders } from '../../services/metrics/card-data-builder.js';
 import { sseCorsHeaders } from '../../utils/sse-cors.js';
 
 const chatMessageSchema = z.object({
@@ -68,6 +69,11 @@ export async function chatRoutes(app: FastifyInstance, container: Container) {
 
   // Register all HSM flows once at startup
   try { registerAllFlows(); } catch { /* Already registered (HMR) */ }
+
+  // Initialize card data builders for real metrics pipeline
+  if (container.env.FF_REAL_METRICS) {
+    initializeBuilders().catch(() => { /* Non-fatal: builders load incrementally */ });
+  }
 
   /**
    * Detect user emotion (AI-1) and build enriched context (AI-2 + AI-7).
@@ -544,8 +550,12 @@ export async function chatRoutes(app: FastifyInstance, container: Container) {
     const lastEventIdHeader = request.headers['last-event-id'] as string | undefined;
     let eventId = lastEventIdHeader ? parseInt(lastEventIdHeader, 10) || 0 : 0;
     const sse = (event: string, data: Record<string, unknown>) => {
+      if (clientDisconnected) return; // Skip writes after client disconnected
       eventId++;
-      reply.raw.write(`id: ${eventId}\nevent: ${event}\ndata: ${JSON.stringify(data)}\n\n`);
+      const ok = reply.raw.write(`id: ${eventId}\nevent: ${event}\ndata: ${JSON.stringify(data)}\n\n`);
+      if (!ok) {
+        request.log.warn({ eventId, event }, 'SSE backpressure: write buffer full');
+      }
     };
 
     // SSE connection cleanup — cancel pending work on client disconnect
@@ -610,6 +620,12 @@ export async function chatRoutes(app: FastifyInstance, container: Container) {
     const sseLegacyCard = pendingCardId
       ? (_event: string, _data: Record<string, unknown>) => { /* suppressed */ }
       : (event: string, data: Record<string, unknown>) => sse(event, data);
+
+    // Card Pipeline V2: emit CardEvents from orchestrator (FEAT-15, FF_CARD_PIPELINE_V2)
+    if (bridgeResult.card_events && bridgeResult.card_events.length > 0) {
+      const { emitAllCardEvents } = await import('./pipeline/card-emitter.js');
+      emitAllCardEvents(sse, bridgeResult.card_events);
+    }
 
     // Continuous form collection: when user provides additional info for a pending form,
     // emit a card_update SSE event so the frontend can update the form with new CFC data
@@ -1030,6 +1046,46 @@ export async function chatRoutes(app: FastifyInstance, container: Container) {
 
             // ── P1-3: Post-validation + P1-4: Fallback card building ──
             const detectedIntent = bridgeResult.detected_intent ?? null;
+
+            // ── News intent enrichment: when AI DID produce a card, replace fabricated data with real API data ──
+            const NEWS_INTENTS = new Set(['market-news', 'news-analysis', 'analyze-news']);
+            if (extractedCard && detectedIntent && NEWS_INTENTS.has(detectedIntent)) {
+              try {
+                const newsTickers = bridgeResult.enriched_context?.tickers?.length
+                  ? bridgeResult.enriched_context.tickers.map((t: any) => typeof t === 'string' ? t : t.ticker ?? t) as string[]
+                  : [];
+                const realCard = await buildQueryIntentCard(detectedIntent, request.user.sub, container, newsTickers.length > 0 ? newsTickers : undefined);
+                if (realCard) {
+                  // Merge: keep AI's title/subtitle if better, but replace data with real API data
+                  const existingData = (extractedCard.data ?? {}) as Record<string, unknown>;
+                  const realData = (realCard.data ?? {}) as Record<string, unknown>;
+                  extractedCard = {
+                    ...extractedCard,
+                    data: {
+                      ...existingData,
+                      ...realData,  // Real data takes priority
+                    },
+                  };
+                  // Re-emit the card with real data (replaces AI-fabricated version)
+                  const ct = String(extractedCard.card_type);
+                  if (emittedCardTypes.has(ct)) {
+                    // Already emitted — send an updated version
+                    sseLegacyCard('card', {
+                      card_type: ct,
+                      title: extractedCard.title ?? realCard.title ?? null,
+                      subtitle: extractedCard.subtitle ?? realCard.subtitle ?? null,
+                      data: extractedCard.data,
+                      suggested_actions: extractedCard.suggested_actions ?? [],
+                      _enriched: true,
+                    });
+                  }
+                  request.log.info({ intent: detectedIntent }, '[stream] Enriched AI news card with real API data');
+                }
+              } catch (e) {
+                request.log.warn({ err: e, intent: detectedIntent }, '[stream] News enrichment failed — keeping AI data');
+              }
+            }
+
             if (extractedCard) {
               // Validate extracted card against expected type
               const cardType = extractedCard.card_type as string | undefined;
@@ -1049,36 +1105,17 @@ export async function chatRoutes(app: FastifyInstance, container: Container) {
                 }, '[stream] Card data missing required fields');
               }
             } else if (detectedIntent) {
-              // No card extracted — try building a fallback card
-              const fallbackCard = buildFallbackCard(
-                detectedIntent,
-                bridgeResult.enriched_context ?? undefined,
-                null,
-                bridgeResult.collected_card_fields,
-              );
-              if (fallbackCard) {
-                extractedCard = fallbackCard as unknown as Record<string, unknown>;
-                // P3-3: Deduplicate — only emit fallback if card_type hasn't been emitted
-                const fbCt = String(fallbackCard.card_type);
-                if (!emittedCardTypes.has(fbCt)) {
-                  emittedCardTypes.add(fbCt);
-                  sseLegacyCard('card', {
-                    card_type: fbCt,
-                    title: fallbackCard.title,
-                    subtitle: fallbackCard.subtitle ?? null,
-                    data: fallbackCard.data,
-                    suggested_actions: fallbackCard.suggested_actions,
-                    _fallback: true,
-                  });
-                }
-                request.log.info({
-                  intent: detectedIntent,
-                  fallback_card_type: fallbackCard.card_type,
-                }, '[stream] Emitted fallback card — AI did not produce card_data');
-              } else {
-                // Last resort: zero-AI-token DB-direct query intent card
+              // No card extracted — try real-data DB-direct card FIRST for data-heavy intents
+              // (news, tasks, goals, reports), then fall back to skeleton if DB query fails
+              const DB_FIRST_INTENTS = new Set(['market-news', 'news-analysis', 'analyze-news', 'today-tasks', 'goal-progress', 'report-list']);
+              let emittedDbCard = false;
+
+              if (DB_FIRST_INTENTS.has(detectedIntent)) {
                 try {
-                  const queryCard = await buildQueryIntentCard(detectedIntent, request.user.sub, container);
+                  const queryTickers = bridgeResult.enriched_context?.tickers?.length
+                    ? bridgeResult.enriched_context.tickers.map((t: any) => typeof t === 'string' ? t : t.ticker ?? t) as string[]
+                    : [];
+                  const queryCard = await buildQueryIntentCard(detectedIntent, request.user.sub, container, queryTickers.length > 0 ? queryTickers : undefined);
                   if (queryCard) {
                     extractedCard = queryCard;
                     const qcType = String(queryCard.card_type);
@@ -1093,13 +1130,72 @@ export async function chatRoutes(app: FastifyInstance, container: Container) {
                         _query_intent: true,
                       });
                     }
+                    emittedDbCard = true;
                     request.log.info({
                       intent: detectedIntent,
                       query_card_type: qcType,
-                    }, '[stream] Emitted query intent card — zero AI tokens');
+                    }, '[stream] Emitted DB-direct card — real API data, zero AI tokens');
                   }
                 } catch (e) {
-                  request.log.warn({ err: e, intent: detectedIntent }, '[stream] buildQueryIntentCard failed');
+                  request.log.warn({ err: e, intent: detectedIntent }, '[stream] buildQueryIntentCard failed, falling back to skeleton');
+                }
+              }
+
+              if (!emittedDbCard) {
+                // Fallback: build skeleton card
+                const fallbackCard = buildFallbackCard(
+                  detectedIntent,
+                  bridgeResult.enriched_context ?? undefined,
+                  null,
+                  bridgeResult.collected_card_fields,
+                );
+                if (fallbackCard) {
+                  extractedCard = fallbackCard as unknown as Record<string, unknown>;
+                  const fbCt = String(fallbackCard.card_type);
+                  if (!emittedCardTypes.has(fbCt)) {
+                    emittedCardTypes.add(fbCt);
+                    sseLegacyCard('card', {
+                      card_type: fbCt,
+                      title: fallbackCard.title,
+                      subtitle: fallbackCard.subtitle ?? null,
+                      data: fallbackCard.data,
+                      suggested_actions: fallbackCard.suggested_actions,
+                      _fallback: true,
+                    });
+                  }
+                  request.log.info({
+                    intent: detectedIntent,
+                    fallback_card_type: fallbackCard.card_type,
+                  }, '[stream] Emitted fallback card — AI did not produce card_data');
+                } else {
+                  // Last resort for non-DB-first intents: try DB-direct query
+                  try {
+                    const queryTickers = bridgeResult.enriched_context?.tickers?.length
+                      ? bridgeResult.enriched_context.tickers.map((t: any) => typeof t === 'string' ? t : t.ticker ?? t) as string[]
+                      : [];
+                    const queryCard = await buildQueryIntentCard(detectedIntent, request.user.sub, container, queryTickers.length > 0 ? queryTickers : undefined);
+                    if (queryCard) {
+                      extractedCard = queryCard;
+                      const qcType = String(queryCard.card_type);
+                      if (!emittedCardTypes.has(qcType)) {
+                        emittedCardTypes.add(qcType);
+                        sseLegacyCard('card', {
+                          card_type: qcType,
+                          title: queryCard.title ?? null,
+                          subtitle: queryCard.subtitle ?? null,
+                          data: queryCard.data ?? queryCard,
+                          suggested_actions: queryCard.suggested_actions ?? [],
+                          _query_intent: true,
+                        });
+                      }
+                      request.log.info({
+                        intent: detectedIntent,
+                        query_card_type: qcType,
+                      }, '[stream] Emitted query intent card — zero AI tokens');
+                    }
+                  } catch (e) {
+                    request.log.warn({ err: e, intent: detectedIntent }, '[stream] buildQueryIntentCard failed');
+                  }
                 }
               }
             }
@@ -1143,9 +1239,40 @@ export async function chatRoutes(app: FastifyInstance, container: Container) {
                 }
               }
 
+              // Real Metrics: replace AI-fabricated numerics with server-computed values
+              const cardType = bridgeResult.card_inference.card_type!;
+              if (container.env.FF_REAL_METRICS && container.metricEngine && METRIC_CARD_TYPES.has(cardType)) {
+                try {
+                  const builderSymbols = bridgeResult.enriched_context?.tickers?.length
+                    ? bridgeResult.enriched_context.tickers.map((t: any) => typeof t === 'string' ? t : t.ticker ?? t) as string[]
+                    : Object.keys((resolvedMarketData ?? shellMarketData ?? {}) as Record<string, unknown>);
+                  if (builderSymbols.length > 0 || !['stock_analysis', 'comparison_table', 'momentum_scan', 'risk_analysis', 'performance_report', 'chart_candlestick', 'chart_ohlc', 'chart_heikin_ashi', 'chart_renko', 'chart_kagi', 'chart_footprint'].includes(cardType)) {
+                    const aiNarrative: Record<string, unknown> = {};
+                    for (const key of ['summary', 'analysis', 'key_drivers', 'key_risks', 'opportunities', 'action_suggestion']) {
+                      if (mergedData[key] != null) aiNarrative[key] = mergedData[key];
+                    }
+                    const builderResult = await buildCardData(cardType, {
+                      symbols: builderSymbols,
+                      userId: request.user.sub,
+                      aiNarrative,
+                      container,
+                    }, container.metricEngine);
+                    if (builderResult) {
+                      mergedData = {
+                        ...mergedData,
+                        ...builderResult.data,
+                        _provenance: builderResult.provenance,
+                        _data_source: 'computed',
+                      };
+                    }
+                  }
+                } catch (err) {
+                  request.log.warn({ err, cardType }, '[stream] CardDataBuilder failed — falling back to AI data');
+                }
+              }
+
               // For form cards, map CFC field names → form field keys and wrap
               // into { collected, confidence } structure for frontend form components
-              const cardType = bridgeResult.card_inference.card_type!;
               let finalCardData: Record<string, unknown> = mergedData;
               if (cardType.endsWith('_form')) {
                 const mappedFields = mapCfcFieldsToFormKeys(cardType, mergedData);
@@ -1292,5 +1419,87 @@ export async function chatRoutes(app: FastifyInstance, container: Container) {
       event_summary: chatDiag.summary(),
       available_symptoms: chatDiag.symptoms,
     });
+  });
+
+  // ══════════════════════════════════════════════════════════════════════════
+  // FormCage REST Endpoints — FEAT-15 · CP-07
+  // ══════════════════════════════════════════════════════════════════════════
+
+  // GET /v3/chat/forms — List FormCages in session
+  app.get('/v3/chat/forms', async (request, reply) => {
+    if (!container.formStore) return fail(request, 'SERVICE_UNAVAILABLE', 'FormStore not available');
+    const { session_id, status, form_type } = request.query as Record<string, string>;
+    if (!session_id) return fail(request, 'VALIDATION_ERROR', 'session_id is required');
+    const cages = await container.formStore.listCages(session_id, {
+      status: status as any,
+      form_type,
+    });
+    return ok(request, { cages });
+  });
+
+  // GET /v3/chat/forms/:cage_id — Get single FormCage
+  app.get('/v3/chat/forms/:cage_id', async (request, reply) => {
+    if (!container.formStore) return fail(request, 'SERVICE_UNAVAILABLE', 'FormStore not available');
+    const { cage_id } = request.params as { cage_id: string };
+    const cage = await container.formStore.getCage(cage_id);
+    if (!cage) return fail(request, 'NOT_FOUND', 'FormCage not found');
+    if (cage.user_id !== request.user.sub) return fail(request, 'FORBIDDEN', 'Not your form');
+    return ok(request, { cage });
+  });
+
+  // PUT /v3/chat/forms/:cage_id/draft — Save draft
+  app.put('/v3/chat/forms/:cage_id/draft', async (request, reply) => {
+    if (!container.formStore) return fail(request, 'SERVICE_UNAVAILABLE', 'FormStore not available');
+    const { cage_id } = request.params as { cage_id: string };
+    const cage = await container.formStore.getCage(cage_id);
+    if (!cage) return fail(request, 'NOT_FOUND', 'FormCage not found');
+    if (cage.user_id !== request.user.sub) return fail(request, 'FORBIDDEN', 'Not your form');
+    const data = request.body as Record<string, unknown>;
+    await container.formStore.saveDraft(cage_id, data);
+    return ok(request, { saved: true });
+  });
+
+  // POST /v3/chat/forms/:cage_id/publish — Publish form
+  app.post('/v3/chat/forms/:cage_id/publish', async (request, reply) => {
+    if (!container.formStore) return fail(request, 'SERVICE_UNAVAILABLE', 'FormStore not available');
+    const { cage_id } = request.params as { cage_id: string };
+    const cage = await container.formStore.getCage(cage_id);
+    if (!cage) return fail(request, 'NOT_FOUND', 'FormCage not found');
+    if (cage.user_id !== request.user.sub) return fail(request, 'FORBIDDEN', 'Not your form');
+    const data = request.body as Record<string, unknown>;
+    const { FormPublisher } = await import('./form-publisher.js');
+    const publisher = new FormPublisher(container.formStore, container.eventBus);
+    const result = await publisher.publish(cage_id, data, container);
+    if (!result.success) {
+      return fail(request, 'VALIDATION_ERROR', result.errors?.join('; ') ?? 'Validation failed');
+    }
+    reply.code(201);
+    return ok(request, result);
+  });
+
+  // GET /v3/chat/forms/history — Published form history
+  app.get('/v3/chat/forms/history', async (request, reply) => {
+    if (!container.formStore) return fail(request, 'SERVICE_UNAVAILABLE', 'FormStore not available');
+    const { form_type, limit } = request.query as Record<string, string>;
+    const cages = await container.formStore.searchPublished(
+      request.user.sub,
+      form_type,
+      limit ? parseInt(limit, 10) : undefined,
+    );
+    return ok(request, { cages });
+  });
+
+  // POST /v3/chat/forms/:cage_id/clone — Clone as new draft
+  app.post('/v3/chat/forms/:cage_id/clone', async (request, reply) => {
+    if (!container.formStore) return fail(request, 'SERVICE_UNAVAILABLE', 'FormStore not available');
+    const { cage_id } = request.params as { cage_id: string };
+    const cage = await container.formStore.getCage(cage_id);
+    if (!cage) return fail(request, 'NOT_FOUND', 'FormCage not found');
+    if (cage.user_id !== request.user.sub) return fail(request, 'FORBIDDEN', 'Not your form');
+    const { session_id } = request.body as { session_id: string };
+    if (!session_id) return fail(request, 'VALIDATION_ERROR', 'session_id is required');
+    const clone = await container.formStore.cloneFrom(cage_id, session_id);
+    reply.code(201);
+    return ok(request, { cage: clone });
   });
 }

@@ -6,7 +6,7 @@
 
 | 文档 | 路径 |
 |------|------|
-| Project Charter §11 | [PROJECT_CHARTER_v3.md](../PROJECT_CHARTER_v3.md) |
+| Project Charter §11 | [PROJECT_CHARTER_v3.md](../project/PROJECT_CHARTER_v3.md) |
 | CC Spec Index | [CC_SPEC_INDEX.md](../cc/CC_SPEC_INDEX.md) |
 | Module Spec Index | [MODULE_SPEC_INDEX.md](../modules/MODULE_SPEC_INDEX.md) |
 

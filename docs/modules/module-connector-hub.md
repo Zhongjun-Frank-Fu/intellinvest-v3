@@ -1,6 +1,6 @@
 # Module: Connector Hub (M-09)
 
-> **关联文档**: [Charter §12.9](../PROJECT_CHARTER_v3.md) · [GLOSSARY](../GLOSSARY.md) · [SSOT Matrix](../SSOT_MATRIX.md) · [CC-04 Sync Protocols](../cc/cc-sync-protocols.md) · [CC-08 Execution Approval Flow](../cc/cc-execution-approval-flow.md) · [CC-10 Error Retry Idempotency](../cc/cc-error-retry-idempotency.md) · [M-05 Portfolio](module-portfolio-execution.md) · [M-06 Market](module-market-intelligence.md)
+> **关联文档**: [Charter §12.9](../project/PROJECT_CHARTER_v3.md) · [GLOSSARY](../GLOSSARY.md) · [SSOT Matrix](../project/SSOT_MATRIX.md) · [CC-04 Sync Protocols](../cc/cc-sync-protocols.md) · [CC-08 Execution Approval Flow](../cc/cc-execution-approval-flow.md) · [CC-10 Error Retry Idempotency](../cc/cc-error-retry-idempotency.md) · [M-05 Portfolio](module-portfolio-execution.md) · [M-06 Market](module-market-intelligence.md)
 
 ## 1. Purpose
 

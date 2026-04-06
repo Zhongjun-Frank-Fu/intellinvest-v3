@@ -1,6 +1,6 @@
 # CC-05: AI Orchestration Flow
 
-> **关联文档**: [Charter §10](../PROJECT_CHARTER_v3.md) · [GLOSSARY](../GLOSSARY.md) · [M-08 AI Orchestration](../modules/module-ai-orchestration.md) · [M-01 Web Experience](../modules/module-web-experience.md) · [CC-10 Error Retry](cc-error-retry-idempotency.md) · [ADR-002 AI Platform Boundary](../adr/ADR-002-ai-platform-boundary.md) · [Alignment Analysis](../MODULE_CC_ALIGNMENT_ANALYSIS.md) · [CC-11 Chat Intent Routing](cc-chat-intent-routing.md) · [CC-12 Chat Risk Evaluation](cc-chat-risk-evaluation.md) · [CC-13 Chat Structured Output](cc-chat-structured-output.md)
+> **关联文档**: [Charter §10](../project/PROJECT_CHARTER_v3.md) · [GLOSSARY](../GLOSSARY.md) · [M-08 AI Orchestration](../modules/module-ai-orchestration.md) · [M-01 Web Experience](../modules/module-web-experience.md) · [CC-10 Error Retry](cc-error-retry-idempotency.md) · [ADR-002 AI Platform Boundary](../adr/ADR-002-ai-platform-boundary.md) · [Alignment Analysis](../quality/MODULE_CC_ALIGNMENT_ANALYSIS.md) · [CC-11 Chat Intent Routing](cc-chat-intent-routing.md) · [CC-12 Chat Risk Evaluation](cc-chat-risk-evaluation.md) · [CC-13 Chat Structured Output](cc-chat-structured-output.md)
 >
 > **实现规格**: TECH_SPEC_v3.md §14（PromptSpec 注册、Provider Adapter 接口、SSE Streaming、Token Budget）
 

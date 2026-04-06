@@ -5,6 +5,7 @@ import type {
   TechnicalIndicatorAdapter,
   NewsDataAdapter,
   SocialSentimentAdapter,
+  HistoricalDataAdapter,
 } from './market-data-adapter.js';
 import { AdapterError } from './market-data-adapter.js';
 import type {
@@ -15,6 +16,7 @@ import type {
   RawTechnicalIndicators,
   RawNewsItem,
   RawSocialSentiment,
+  RawOHLCV,
 } from './market-data-types.js';
 import { CircuitBreakerRegistry, type CircuitBreakerOptions, type CircuitBreakerMetrics } from './circuit-breaker.js';
 
@@ -60,6 +62,7 @@ export class MarketAdapterManager {
   private indicatorAdapters: TechnicalIndicatorAdapter[];
   private newsAdapters: NewsDataAdapter[];
   private sentimentAdapters: SocialSentimentAdapter[];
+  private historicalAdapters: HistoricalDataAdapter[];
   private registry: CircuitBreakerRegistry;
 
   constructor(opts: {
@@ -67,16 +70,18 @@ export class MarketAdapterManager {
     indicatorAdapters: TechnicalIndicatorAdapter[];
     newsAdapters: NewsDataAdapter[];
     sentimentAdapters: SocialSentimentAdapter[];
+    historicalAdapters?: HistoricalDataAdapter[];
     circuitBreakerOptions?: CircuitBreakerOptions;
   }) {
     this.dataAdapters = opts.dataAdapters;
     this.indicatorAdapters = opts.indicatorAdapters;
     this.newsAdapters = opts.newsAdapters;
     this.sentimentAdapters = opts.sentimentAdapters;
+    this.historicalAdapters = opts.historicalAdapters ?? [];
     this.registry = new CircuitBreakerRegistry(opts.circuitBreakerOptions);
 
     // Pre-initialize breakers for all adapters
-    for (const a of [...opts.dataAdapters, ...opts.indicatorAdapters, ...opts.newsAdapters, ...opts.sentimentAdapters]) {
+    for (const a of [...opts.dataAdapters, ...opts.indicatorAdapters, ...opts.newsAdapters, ...opts.sentimentAdapters, ...this.historicalAdapters]) {
       this.registry.get(a.name);
     }
   }
@@ -113,6 +118,11 @@ export class MarketAdapterManager {
     return tryAdapters(this.sentimentAdapters, this.registry, (a) => a.fetchSentiment(symbol), `fetchSentiment(${symbol})`);
   }
 
+  async fetchHistoricalBars(symbol: string, from: string, to: string, timeframe?: 'daily' | 'weekly' | 'monthly'): Promise<RawOHLCV[]> {
+    if (this.historicalAdapters.length === 0) return [];
+    return tryAdapters(this.historicalAdapters, this.registry, (a) => a.fetchHistoricalBars(symbol, from, to, timeframe), `fetchHistoricalBars(${symbol})`);
+  }
+
   /** Run health checks on all registered adapters. Resets breakers on success. */
   async runHealthChecks(): Promise<Map<string, { healthy: boolean; latencyMs: number; circuit: CircuitBreakerMetrics }>> {
     const all = [
@@ -120,6 +130,7 @@ export class MarketAdapterManager {
       ...this.indicatorAdapters,
       ...this.newsAdapters,
       ...this.sentimentAdapters,
+      ...this.historicalAdapters,
     ];
     const unique = new Map<string, { name: string; healthCheck: () => Promise<{ healthy: boolean; latencyMs: number }> }>();
     for (const a of all) {

@@ -1,6 +1,6 @@
 # CC-06: Strategy → Task Lifecycle Flow
 
-> **关联文档**: [Charter §5.2](../PROJECT_CHARTER_v3.md) · [GLOSSARY](../GLOSSARY.md) · [M-03 Strategy](../modules/module-strategy.md) · [M-04 Tactic & Task](../modules/module-tactic-task.md) · [M-08 AI Orchestration](../modules/module-ai-orchestration.md) · [CC-05 AI Orchestration Flow](cc-ai-orchestration-flow.md) · [CC-11 Chat Intent Routing](cc-chat-intent-routing.md)
+> **关联文档**: [Charter §5.2](../project/PROJECT_CHARTER_v3.md) · [GLOSSARY](../GLOSSARY.md) · [M-03 Strategy](../modules/module-strategy.md) · [M-04 Tactic & Task](../modules/module-tactic-task.md) · [M-08 AI Orchestration](../modules/module-ai-orchestration.md) · [CC-05 AI Orchestration Flow](cc-ai-orchestration-flow.md) · [CC-11 Chat Intent Routing](cc-chat-intent-routing.md)
 
 > 本文档定义从用户设定目标到每日任务执行的完整生命周期流程，包括各模块的交互、状态转换与事件传播。
 >

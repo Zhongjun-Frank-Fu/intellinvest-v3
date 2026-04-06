@@ -130,16 +130,17 @@ const FALLBACK_BUILDERS: Record<string, FallbackBuilder> = {
   }),
 
   'comparison': (_intent, enriched, partial) => ({
-    card_type: 'stock_analysis',
+    card_type: 'comparison_table',
     title: `Comparison: ${enriched?.tickers.join(' vs ') ?? 'Stocks'}`,
     subtitle: 'AI analysis unavailable — showing skeleton',
     data: {
-      symbols: enriched?.tickers ?? [],
-      comparison_type: 'side_by_side',
+      stocks: (enriched?.tickers ?? []).map(t => ({ ticker: t })),
+      summary: null,
       ...(partial?.data as Record<string, unknown> ?? {}),
     },
     suggested_actions: [
       { icon: 'refresh', label: 'Retry', action_type: 'chat_reply' },
+      { icon: 'add', label: 'Add Stock', action_type: 'chat_reply' },
     ],
     _fallback: true,
     _data_source: 'fallback',
@@ -217,6 +218,72 @@ const FALLBACK_BUILDERS: Record<string, FallbackBuilder> = {
     _data_source: 'fallback',
   }),
 
+  'market-news': (_intent, enriched, partial) => ({
+    card_type: 'market_news',
+    title: enriched?.tickers[0] ? `${enriched.tickers[0]} News` : 'Market News',
+    subtitle: 'AI analysis unavailable — showing skeleton',
+    data: {
+      symbol: enriched?.tickers[0] ?? null,
+      articles: partial?.articles ?? [],
+      ...(partial?.data as Record<string, unknown> ?? {}),
+    },
+    suggested_actions: [
+      { icon: 'refresh', label: 'Retry', action_type: 'chat_reply' },
+      { icon: 'psychology', label: 'Analyze Impact', action_type: 'chat_reply' },
+    ],
+    _fallback: true,
+    _data_source: 'fallback',
+  }),
+
+  'news-analysis': (_intent, enriched, partial) => ({
+    card_type: 'news_analysis',
+    title: 'News Analysis',
+    subtitle: 'AI analysis unavailable — showing skeleton',
+    data: {
+      insights: partial?.insights ?? [],
+      overall_sentiment: partial?.overall_sentiment ?? null,
+      sentiment_score: partial?.sentiment_score ?? null,
+      key_risks: partial?.key_risks ?? [],
+      opportunities: partial?.opportunities ?? [],
+      ...(partial?.data as Record<string, unknown> ?? {}),
+    },
+    suggested_actions: [
+      { icon: 'refresh', label: 'Retry', action_type: 'chat_reply' },
+      { icon: 'account_balance', label: 'Portfolio Impact', action_type: 'chat_reply' },
+    ],
+    _fallback: true,
+    _data_source: 'fallback',
+  }),
+
+  'backtest': (_intent, enriched, partial) => ({
+    card_type: 'backtest_result',
+    title: enriched?.tickers[0] ? `${enriched.tickers[0]} Backtest` : 'Backtest Results',
+    subtitle: 'AI analysis unavailable — showing skeleton',
+    data: {
+      strategy_name: partial?.strategy_name ?? null,
+      period: partial?.period ?? null,
+      total_return: partial?.total_return ?? null,
+      annual_return: partial?.annual_return ?? null,
+      max_drawdown: partial?.max_drawdown ?? null,
+      sharpe_ratio: partial?.sharpe_ratio ?? null,
+      win_rate: partial?.win_rate ?? null,
+      total_trades: partial?.total_trades ?? null,
+      initial_capital: partial?.initial_capital ?? null,
+      final_capital: partial?.final_capital ?? null,
+      equity_curve: partial?.equity_curve ?? [],
+      monthly_returns: partial?.monthly_returns ?? [],
+      drawdowns: partial?.drawdowns ?? [],
+      trades: partial?.trades ?? [],
+      ...(partial?.data as Record<string, unknown> ?? {}),
+    },
+    suggested_actions: [
+      { icon: 'refresh', label: 'Retry', action_type: 'chat_reply' },
+      { icon: 'tune', label: 'Adjust Parameters', action_type: 'chat_reply' },
+    ],
+    _fallback: true,
+    _data_source: 'fallback',
+  }),
+
   'rebalance': (_intent, _enriched, partial) => ({
     card_type: 'rebalance_analysis',
     title: 'Rebalance Analysis',
@@ -229,6 +296,30 @@ const FALLBACK_BUILDERS: Record<string, FallbackBuilder> = {
     },
     suggested_actions: [
       { icon: 'refresh', label: 'Retry', action_type: 'chat_reply' },
+    ],
+    _fallback: true,
+    _data_source: 'fallback',
+  }),
+
+  'strategy-refine': (_intent, enriched, partial) => ({
+    card_type: 'strategy_refine',
+    title: 'Strategy Refinement',
+    subtitle: 'AI analysis unavailable — showing skeleton',
+    data: {
+      overall_score: partial?.overall_score ?? null,
+      improvement_potential: partial?.improvement_potential ?? null,
+      summary: partial?.summary ?? null,
+      suggestions: partial?.suggestions ?? [],
+      adjustment_type: partial?.adjustment_type ?? null,
+      risk_change: partial?.risk_change ?? null,
+      sector_focus: enriched?.sectors ?? [],
+      tickers: enriched?.tickers ?? [],
+      current_risk_level: enriched?.risk_preference ?? null,
+      ...(partial?.data as Record<string, unknown> ?? {}),
+    },
+    suggested_actions: [
+      { icon: 'refresh', label: 'Retry', action_type: 'chat_reply' },
+      { icon: 'history', label: 'Backtest', action_type: 'chat_reply' },
     ],
     _fallback: true,
     _data_source: 'fallback',

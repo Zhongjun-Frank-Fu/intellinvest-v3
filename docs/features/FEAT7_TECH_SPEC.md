@@ -5,7 +5,7 @@
 | 状态 | Draft |
 | 版本 | 1.0.0 |
 | 日期 | 2026-03-20 |
-| 关联 | [FEAT7_SPRINT_PLAN](FEAT7_SPRINT_PLAN.md) · [STRATEGY_CHAT_WORKFLOW](STRATEGY_CHAT_WORKFLOW.md) · [CC-20](cc/cc-chat-strategy-command.md) · [TECH_SPEC_v3 §14](TECH_SPEC_v3.md) · [CLAUDE.md](../CLAUDE.md) |
+| 关联 | [FEAT7_SPRINT_PLAN](FEAT7_SPRINT_PLAN.md) · [STRATEGY_CHAT_WORKFLOW](STRATEGY_CHAT_WORKFLOW.md) · [CC-20](../cc/cc-chat-strategy-command.md) · [TECH_SPEC_v3 §14](../project/TECH_SPEC_v3.md) · [CLAUDE.md](../CLAUDE.md) |
 
 ---
 

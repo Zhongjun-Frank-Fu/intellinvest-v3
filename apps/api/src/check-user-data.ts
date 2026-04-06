@@ -1,6 +1,8 @@
 /**
  * Check which users have data in the database.
  * Run: npx tsx apps/api/src/check-user-data.ts
+ *
+ * ⚠ DEV-ONLY script — logs PII (emails). Never run in production.
  */
 import { createClient } from '@libsql/client';
 import { drizzle } from 'drizzle-orm/libsql';

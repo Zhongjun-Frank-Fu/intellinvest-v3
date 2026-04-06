@@ -67,15 +67,23 @@ function primaryTicker(ec: EnrichedContext): CollectedField | null {
     const t = ec.tickers[0]!;
     return { value: t.ticker, confidence: t.confidence, source: 'enriched_context' };
   }
+  // Fallback: implicit entity (asset_class like 黄金→GLD, or index like 纳指→QQQ)
+  const implicitEntity = ec.entity_annotations.find(
+    a => (a.entity_type === 'asset_class' || a.entity_type === 'index') && a.role === 'subject',
+  );
+  if (implicitEntity) {
+    return { value: implicitEntity.value, confidence: implicitEntity.confidence, source: 'entity_annotation' };
+  }
   return null;
 }
 
 /** Get all tickers as string array */
 function allTickers(ec: EnrichedContext): CollectedField | null {
   if (ec.tickers.length === 0) return null;
+  const confs = ec.tickers.map(t => t.confidence);
   return {
     value: ec.tickers.map(t => t.ticker),
-    confidence: Math.min(...ec.tickers.map(t => t.confidence)),
+    confidence: confs.length > 0 ? Math.min(...confs) : 0.5,
     source: 'enriched_context',
   };
 }
@@ -90,9 +98,10 @@ function primarySector(ec: EnrichedContext): CollectedField | null {
 /** Get all sector codes */
 function allSectors(ec: EnrichedContext): CollectedField | null {
   if (ec.sectors.length === 0) return null;
+  const confs = ec.sectors.map(s => s.confidence);
   return {
     value: ec.sectors.map(s => s.code),
-    confidence: Math.min(...ec.sectors.map(s => s.confidence)),
+    confidence: confs.length > 0 ? Math.min(...confs) : 0.5,
     source: 'enriched_context',
   };
 }
@@ -190,6 +199,22 @@ const CARD_FIELD_EXTRACTORS: Record<string, Record<string, FieldExtractor>> = {
     affected_sectors: (ec) => allSectors(ec),
   },
 
+  market_news: {
+    symbol: (ec) => primaryTicker(ec),
+  },
+
+  news_analysis: {
+    // News analysis is mostly AI-generated; we can hint tickers/sectors from context
+    tickers_of_interest: (ec) => allTickers(ec),
+    sectors_of_interest: (ec) => allSectors(ec),
+  },
+
+  backtest_result: {
+    // Backtest is AI-generated; we can extract symbol and period hints from context
+    symbol: (ec) => primaryTicker(ec),
+    period: (ec) => timeHorizonToPeriod(ec),
+  },
+
   portfolio_review: {
     // Portfolio review fields require live data — can't extract from text
     // but we can hint which tickers user is interested in
@@ -282,9 +307,10 @@ const CARD_FIELD_EXTRACTORS: Record<string, Record<string, FieldExtractor>> = {
     },
     style_hints: (ec) => {
       if (ec.style_hints.length === 0) return null;
+      const confs = ec.style_hints.map(s => s.confidence);
       return {
         value: ec.style_hints.map(s => s.code),
-        confidence: Math.min(...ec.style_hints.map(s => s.confidence)),
+        confidence: confs.length > 0 ? Math.min(...confs) : 0.5,
         source: 'enriched_context',
       };
     },
@@ -409,6 +435,157 @@ const CARD_FIELD_EXTRACTORS: Record<string, Record<string, FieldExtractor>> = {
   task_plan: {
     tickers: (ec) => allTickers(ec),
     sectors: (ec) => allSectors(ec),
+  },
+
+  // ── Sprint 1+2 Split Cards ────────────────────────────────────
+
+  dividend_analysis: {
+    symbol: (ec) => primaryTicker(ec),
+  },
+
+  etf_analysis: {
+    symbol: (ec) => primaryTicker(ec),
+  },
+
+  watchlist_view: {
+    symbols: (ec) => allTickers(ec),
+  },
+
+  macro_dashboard: {
+    // Macro overview is mostly AI-generated; hint sectors for context
+    sectors: (ec) => allSectors(ec),
+  },
+
+  allocation_review: {
+    // Allocation needs live portfolio — hint tickers for context
+    tickers_of_interest: (ec) => allTickers(ec),
+  },
+
+  performance_report: {
+    // Performance report is AI-generated; hint time horizon
+    period: (ec) => timeHorizonToPeriod(ec),
+  },
+
+  strategy_refine: {
+    // Strategy refine needs strategy_id from entity; hint tickers/sectors + refinement context
+    strategy_id: (_ec, slots) => {
+      const sid = slots['strategy_id'];
+      if (!sid) return null;
+      return { value: sid.value, confidence: sid.confidence, source: 'slot_extractor' };
+    },
+    tickers: (ec) => allTickers(ec),
+    sectors: (ec) => allSectors(ec),
+    risk_tolerance: (ec) => {
+      if (!ec.risk_preference) return null;
+      return { value: ec.risk_preference, confidence: 0.9, source: 'enriched_context' };
+    },
+    adjustment_type: (_ec, _slots, rawMessage) => {
+      const lower = rawMessage.toLowerCase();
+      const typeMap: Record<string, string> = {
+        'allocation': 'allocation', '配置': 'allocation', '仓位': 'allocation',
+        'risk': 'risk', '风险': 'risk',
+        'sector': 'sector', '板块': 'sector', '行业': 'sector',
+        'rebalance': 'rebalance', '再平衡': 'rebalance',
+        'diversify': 'diversification', '分散': 'diversification',
+      };
+      for (const [keyword, value] of Object.entries(typeMap)) {
+        if (lower.includes(keyword)) {
+          return { value, confidence: 0.75, source: 'inferred' };
+        }
+      }
+      return null;
+    },
+    style_hints: (ec) => {
+      if (ec.style_hints.length === 0) return null;
+      const confs = ec.style_hints.map(s => s.confidence);
+      return {
+        value: ec.style_hints.map(s => s.code),
+        confidence: confs.length > 0 ? Math.min(...confs) : 0.5,
+        source: 'enriched_context',
+      };
+    },
+  },
+
+  // ── Group B User Data Cards ───────────────────────────────────
+
+  goal_list: {
+    // List card — no text-extractable fields
+  },
+
+  goal_advice: {
+    // Advice is AI-generated; hint risk preference for context
+    risk_tolerance: (ec) => {
+      if (!ec.risk_preference) return null;
+      return { value: ec.risk_preference, confidence: 0.9, source: 'enriched_context' };
+    },
+  },
+
+  goal_progress: {
+    // Progress is data-driven — no text extraction needed
+  },
+
+  goal_edit_form: {
+    // Reuse goal_setup_form extractors for editable fields + edit-specific fields
+    goal_title: (_ec, slots) => {
+      const title = slots['goal_title'];
+      if (!title) return null;
+      return { value: title.value, confidence: title.confidence, source: 'slot_extractor' };
+    },
+    target_amount: (_ec, slots) => {
+      const amt = slots['amount'];
+      if (!amt) return null;
+      return { value: String(amt.value), confidence: amt.confidence, source: 'slot_extractor' };
+    },
+    target_date: (_ec, slots) => {
+      const date = slots['target_date'];
+      if (!date) return null;
+      return { value: date.value, confidence: date.confidence, source: 'slot_extractor' };
+    },
+    risk_tolerance: (ec) => {
+      if (!ec.risk_preference) return null;
+      return { value: ec.risk_preference, confidence: 0.9, source: 'enriched_context' };
+    },
+    priority: (_ec, slots) => {
+      const p = slots['priority'];
+      if (!p) return null;
+      return { value: p.value, confidence: p.confidence, source: 'slot_extractor' };
+    },
+    description: (_ec, slots) => {
+      const desc = slots['description'] ?? slots['notes'];
+      if (!desc) return null;
+      return { value: desc.value, confidence: desc.confidence, source: 'slot_extractor' };
+    },
+    status: (_ec, slots) => {
+      const s = slots['status'];
+      if (!s) return null;
+      return { value: s.value, confidence: s.confidence, source: 'slot_extractor' };
+    },
+  },
+
+  task_today: {
+    // Today tasks — date is implicit (today), no extraction needed
+  },
+
+  task_summary: {
+    // Summary is data-driven — hint period
+    period: (ec) => timeHorizonToPeriod(ec),
+  },
+
+  tactic_list: {
+    // Tactic list needs strategy context — no text extraction
+  },
+
+  tactic_detail: {
+    // Tactic detail needs tactic_id from entity — no text extraction
+  },
+
+  report_list: {
+    // Report list — no text-extractable fields
+  },
+
+  report_comparison: {
+    // Report comparison — hint period for context
+    period: (ec) => timeHorizonToPeriod(ec),
   },
 };
 

@@ -1,6 +1,6 @@
 # Module: Audit & Ops (M-11)
 
-> **关联文档**: [Charter §12.11](../PROJECT_CHARTER_v3.md) · [GLOSSARY](../GLOSSARY.md) · [SSOT Matrix](../SSOT_MATRIX.md) · [CC-10 Error Retry Idempotency](../cc/cc-error-retry-idempotency.md) · All Module Specs (all modules emit AuditEvent)
+> **关联文档**: [Charter §12.11](../project/PROJECT_CHARTER_v3.md) · [GLOSSARY](../GLOSSARY.md) · [SSOT Matrix](../project/SSOT_MATRIX.md) · [CC-10 Error Retry Idempotency](../cc/cc-error-retry-idempotency.md) · All Module Specs (all modules emit AuditEvent)
 
 ## 1. Purpose
 

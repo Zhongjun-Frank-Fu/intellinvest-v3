@@ -107,10 +107,20 @@ export interface CardData {
     | "backtest_result"
     | "macro_dashboard"
     | "comparison_table"
+    | "market_news"
+    | "news_analysis"
     | "prompt_guide"
     | "tactic_list"
     | "tactic_detail"
-    | "tactic_generated";
+    | "tactic_generated"
+    | "etf_analysis"
+    | "watchlist_view"
+    | "allocation_review"
+    | "portfolio_created"
+    | "portfolio_position_added"
+    | "portfolio_position_removed"
+    | "portfolio_optimize"
+    | "portfolio_strategy_linked";
   /**
    * 卡片标题
    */

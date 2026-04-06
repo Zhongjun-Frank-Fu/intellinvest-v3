@@ -53,10 +53,20 @@ export interface CardData {
     | "backtest_result"
     | "macro_dashboard"
     | "comparison_table"
+    | "market_news"
+    | "news_analysis"
     | "prompt_guide"
     | "tactic_list"
     | "tactic_detail"
-    | "tactic_generated";
+    | "tactic_generated"
+    | "etf_analysis"
+    | "watchlist_view"
+    | "allocation_review"
+    | "portfolio_created"
+    | "portfolio_position_added"
+    | "portfolio_position_removed"
+    | "portfolio_optimize"
+    | "portfolio_strategy_linked";
   /**
    * 卡片标题
    */
@@ -233,4 +243,86 @@ export interface ComplianceItem {
   rule: string;
   status: "pass" | "fail" | "warning";
   detail?: string;
+}
+/**
+ * This interface was referenced by `CardData`'s JSON-Schema
+ * via the `definition` "MarketNewsArticle".
+ */
+export interface MarketNewsArticle {
+  title: string;
+  summary?: string;
+  source_name?: string;
+  source_url?: string;
+  published_at?: string;
+  sentiment: "positive" | "neutral" | "negative";
+  symbols?: string[];
+}
+/**
+ * This interface was referenced by `CardData`'s JSON-Schema
+ * via the `definition` "NewsAnalysisInsight".
+ */
+export interface NewsAnalysisInsight {
+  theme: string;
+  summary: string;
+  sentiment: "bullish" | "bearish" | "neutral";
+  confidence?: number;
+  affected_tickers?: string[];
+  action_suggestion?: string;
+}
+/**
+ * This interface was referenced by `CardData`'s JSON-Schema
+ * via the `definition` "BacktestEquityPoint".
+ */
+export interface BacktestEquityPoint {
+  date: string;
+  value: number;
+  benchmark_value?: number;
+}
+/**
+ * This interface was referenced by `CardData`'s JSON-Schema
+ * via the `definition` "BacktestMonthlyReturn".
+ */
+export interface BacktestMonthlyReturn {
+  month: string;
+  return_pct: number;
+}
+/**
+ * This interface was referenced by `CardData`'s JSON-Schema
+ * via the `definition` "BacktestDrawdown".
+ */
+export interface BacktestDrawdown {
+  start: string;
+  end?: string;
+  depth_pct: number;
+  recovery_days?: number;
+}
+/**
+ * This interface was referenced by `CardData`'s JSON-Schema
+ * via the `definition` "BacktestTrade".
+ */
+export interface BacktestTrade {
+  date: string;
+  ticker: string;
+  action: "buy" | "sell";
+  price: number;
+  quantity?: number;
+  pnl?: number;
+  pnl_pct?: number;
+}
+/**
+ * This interface was referenced by `CardData`'s JSON-Schema
+ * via the `definition` "ComparisonStock".
+ */
+export interface ComparisonStock {
+  ticker: string;
+  name?: string;
+  price?: number;
+  change_pct?: number;
+  pe_ratio?: number;
+  ps_ratio?: number;
+  market_cap?: string;
+  revenue_growth?: number;
+  dividend_yield?: number;
+  rsi?: number;
+  signal?: string;
 }

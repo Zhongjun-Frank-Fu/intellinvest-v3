@@ -6,6 +6,7 @@
  */
 import React, { useReducer, useRef, useEffect, useCallback, useMemo } from 'react';
 import { api, ApiError } from '../lib/api-client';
+import { isSessionDead } from '../lib/auth-recovery';
 import { cardDataStore, generateCardId } from '../lib/card-data-store';
 import { CardRenderer } from './cards/CardRenderer.js';
 import { CardSkeleton } from './cards/CardSkeleton.js';
@@ -517,20 +518,36 @@ function AssistantMessage({ msg, apiReady, onSendMessage }: { msg: ChatMessage; 
     const result: Array<{ cardData: CardData; cardId: string }> = [];
     const cardArray = (msg as any)._cards as Array<Record<string, unknown>> | undefined;
 
+    // Robust data extraction: if card has nested `data`, use it; otherwise
+    // extract non-meta fields as data (handles flat AI card_data).
+    const META_KEYS = new Set(['card_type', 'title', 'subtitle', 'card_id', '_two_phase', '_fallback', '_data_source', 'suggested_actions', '_query_intent']);
+    const extractData = (cd: Record<string, unknown>): Record<string, unknown> => {
+      if (cd.data && typeof cd.data === 'object' && Object.keys(cd.data as object).length > 0) {
+        return cd.data as Record<string, unknown>;
+      }
+      const rest: Record<string, unknown> = {};
+      for (const [k, v] of Object.entries(cd)) {
+        if (!META_KEYS.has(k)) rest[k] = v;
+      }
+      return Object.keys(rest).length > 0 ? rest : {};
+    };
+
     if (cardArray && cardArray.length > 0) {
       // Multi-card from stream.card events
       for (const card of cardArray) {
         const id = generateCardId((card as any).card_id);
         const cd = card as unknown as CardData;
+        const cardRaw = card as Record<string, unknown>;
+        const resolvedData = extractData(cardRaw);
         cardDataStore.put(id, {
           card_type: (cd as any).card_type ?? 'unknown',
           title: (cd as any).title ?? '',
           subtitle: (cd as any).subtitle,
-          data: (cd as any).data ?? cd,
+          data: resolvedData,
           suggested_actions: (cd as any).suggested_actions,
           timestamp: Date.now(),
         });
-        result.push({ cardData: cd, cardId: id });
+        result.push({ cardData: { ...cardRaw, data: resolvedData } as unknown as CardData, cardId: id });
       }
     } else if (msg.card_data && typeof msg.card_data === 'object') {
       // Single card — prefer server card_id (two-phase) over client-generated
@@ -541,15 +558,16 @@ function AssistantMessage({ msg, apiReady, onSendMessage }: { msg: ChatMessage; 
         // Invalid/incomplete card_data — skip rather than crash
       } else {
         const id = generateCardId(cd.card_id);
+        const resolvedData = extractData(cd);
         cardDataStore.put(id, {
           card_type: cardType,
           title: cd.title ?? '',
           subtitle: cd.subtitle,
-          data: cd.data ?? {},
+          data: resolvedData,
           suggested_actions: msg.suggested_actions as unknown as Array<Record<string, unknown>>,
           timestamp: Date.now(),
         });
-        result.push({ cardData: { ...cd, title: cd.title ?? '', data: cd.data ?? {} } as unknown as CardData, cardId: id });
+        result.push({ cardData: { ...cd, title: cd.title ?? '', data: resolvedData } as unknown as CardData, cardId: id });
       }
     }
     return result;
@@ -821,18 +839,21 @@ function ChatPanel(props: ChatPanelProps) {
     // Retry /me check with backoff — ProdLayout's auto-login may still be in progress
     const apiUrl = document.querySelector('meta[name="api-base-url"]')?.getAttribute('content') ?? 'http://localhost:3001';
     const checkAuth = (attempt: number) => {
-      if (cancelled) return;
+      if (cancelled || isSessionDead()) return;
       fetch(`${apiUrl}/v3/identity/me`, { credentials: 'include' })
         .then(r => {
           if (r.ok && !cancelled) {
             dispatch({ type: 'API_READY' });
-          } else if (attempt < 5 && !cancelled) {
+          } else if (r.status === 429) {
+            // Rate limited — stop retrying
+            return;
+          } else if (attempt < 5 && !cancelled && !isSessionDead()) {
             // Retry — auto-login may still be completing
             setTimeout(() => checkAuth(attempt + 1), 1000 * attempt);
           }
         })
         .catch(() => {
-          if (attempt < 5 && !cancelled) {
+          if (attempt < 5 && !cancelled && !isSessionDead()) {
             setTimeout(() => checkAuth(attempt + 1), 1000 * attempt);
           }
         });
@@ -1282,8 +1303,20 @@ function ChatPanel(props: ChatPanelProps) {
           const cardFromStream = allCards.length > 0
             ? allCards[allCards.length - 1]
             : null;
+          // Robust data extraction: handle both nested { data: {...} } and flat card structures
+          // where the AI puts fields at the top level instead of inside a `data` sub-object
+          let cardStreamData: Record<string, unknown> = {};
+          if (cardFromStream) {
+            if (cardFromStream.data && typeof cardFromStream.data === 'object' && Object.keys(cardFromStream.data as object).length > 0) {
+              cardStreamData = cardFromStream.data as Record<string, unknown>;
+            } else {
+              // Flat card_data: extract all non-meta fields as data
+              const { card_type: _ct, title: _t, subtitle: _st, card_id: _ci, _two_phase: _tp, suggested_actions: _sa, _fallback: _fb, _data_source: _ds, ...rest } = cardFromStream;
+              if (Object.keys(rest).length > 0) cardStreamData = rest;
+            }
+          }
           const finalCardData = cardFromStream
-            ? { card_type: cardFromStream.card_type, title: cardFromStream.title ?? '', data: cardFromStream.data ?? {}, card_id: (cardFromStream as any).card_id }
+            ? { card_type: cardFromStream.card_type, title: cardFromStream.title ?? '', data: cardStreamData, card_id: (cardFromStream as any).card_id }
             : null;
           const assistantMsg: any = {
             id: `msg-${Date.now()}-ai`, role: 'assistant',

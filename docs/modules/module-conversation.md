@@ -1,6 +1,6 @@
 # Module: Conversation (M-13)
 
-> **关联文档**: [M-08 AI Orchestration](module-ai-orchestration.md) · [SSOT Matrix #22](../SSOT_MATRIX.md)
+> **关联文档**: [M-08 AI Orchestration](module-ai-orchestration.md) · [SSOT Matrix #22](../project/SSOT_MATRIX.md)
 
 ## 1. Purpose
 

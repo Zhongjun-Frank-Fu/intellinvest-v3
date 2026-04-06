@@ -1,6 +1,6 @@
 # CC-07: Report Generation Flow
 
-> **关联文档**: [Charter §5.3](../PROJECT_CHARTER_v3.md) · [GLOSSARY](../GLOSSARY.md) · [M-07 Reporting](../modules/module-reporting.md) · [M-03 Strategy](../modules/module-strategy.md) · [M-04 Task](../modules/module-tactic-task.md) · [M-05 Portfolio](../modules/module-portfolio-execution.md) · [M-06 Market](../modules/module-market-intelligence.md) · [M-08 AI Orchestration](../modules/module-ai-orchestration.md) · [CC-05 AI Orchestration Flow](cc-ai-orchestration-flow.md) · [Alignment Analysis](../MODULE_CC_ALIGNMENT_ANALYSIS.md)
+> **关联文档**: [Charter §5.3](../project/PROJECT_CHARTER_v3.md) · [GLOSSARY](../GLOSSARY.md) · [M-07 Reporting](../modules/module-reporting.md) · [M-03 Strategy](../modules/module-strategy.md) · [M-04 Task](../modules/module-tactic-task.md) · [M-05 Portfolio](../modules/module-portfolio-execution.md) · [M-06 Market](../modules/module-market-intelligence.md) · [M-08 AI Orchestration](../modules/module-ai-orchestration.md) · [CC-05 AI Orchestration Flow](cc-ai-orchestration-flow.md) · [Alignment Analysis](../quality/MODULE_CC_ALIGNMENT_ANALYSIS.md)
 
 > 本文档定义报告生成的端到端流程，包括数据聚合、AI 生成、版本化管理与调度策略。
 

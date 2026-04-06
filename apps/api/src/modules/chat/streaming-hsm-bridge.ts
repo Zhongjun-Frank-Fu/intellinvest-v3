@@ -96,6 +96,8 @@ export interface BridgeResult {
   detected_language?: 'zh' | 'en' | 'mixed';
   /** Two-phase card: shell to emit before AI stream (FF_TWO_PHASE_CARDS) */
   card_shell?: CardShell;
+  /** Card Pipeline V2: CardEvent[] from CardOrchestrator (FEAT-15, FF_CARD_PIPELINE_V2) */
+  card_events?: import('./pipeline/card-event.js').CardEvent[];
   /** Continuous form collection: updated form data to re-emit (when user provides more info) */
   form_collection_update?: {
     card_type: string;
@@ -109,9 +111,10 @@ export interface BridgeResult {
 
 const FORM_TYPE_TO_FLOW: Record<string, { flow_id: string; page: string; intent: string }> = {
   goal_setup_form: { flow_id: 'goal-management', page: 'executing', intent: 'goal-setting' },
-  goal_edit_form: { flow_id: 'goal-management', page: 'executing', intent: 'goal-setting' },
+  goal_edit_form: { flow_id: 'goal-management', page: 'executing', intent: 'goal-edit' },
   strategy_setup_form: { flow_id: 'strategy-generation', page: 'executing', intent: 'generate-strategy' },
   strategy_edit_form: { flow_id: 'strategy-generation', page: 'executing', intent: 'generate-strategy' },
+  strategy_refine: { flow_id: 'strategy-generation', page: 'executing', intent: 'strategy-refine' },
   task_create_form: { flow_id: 'task-management', page: 'executing', intent: 'generate-tasks' },
   task_edit_form: { flow_id: 'task-management', page: 'executing', intent: 'generate-tasks' },
   portfolio_setup_form: { flow_id: 'portfolio-operation', page: 'executing', intent: 'portfolio-review' },
@@ -1170,6 +1173,86 @@ function buildFormCardForFlow(
 }
 
 /**
+ * Fetch news with multi-layer fallback:
+ *   1. DB cache filtered by symbol
+ *   2. Live API fetch for the specific symbol → insert into DB
+ *   3. DB cache unfiltered (generic latest news)
+ *   4. Live API fetch generic → insert into DB
+ * Returns normalized article objects (camelCase from repo).
+ */
+async function fetchNewsWithFallback(
+  container: Container,
+  symbol: string | undefined,
+  limit: number,
+): Promise<Array<{ title: string; summary: string | null; sourceName: string | null; sourceUrl: string | null; publishedAt: string | null; symbols: string[] | null; sentiment: string | null }>> {
+  type ArticleRow = { title: string; summary: string | null; sourceName: string | null; sourceUrl: string | null; publishedAt: string | null; symbols: string[] | null; sentiment: string | null };
+
+  // Helper: convert raw API items to DB-friendly format and insert
+  const ingestAndReturn = async (rawItems: Array<{ title: string; summary: string; sourceName: string; sourceUrl: string; publishedAt: string; symbols: string[]; sentiment?: string; relevanceScore?: number }>): Promise<ArticleRow[]> => {
+    if (rawItems.length === 0) return [];
+    try {
+      await container.marketRepo.insertNews(
+        rawItems.map(n => ({
+          title: n.title,
+          summary: n.summary,
+          sourceName: n.sourceName,
+          sourceUrl: n.sourceUrl,
+          publishedAt: n.publishedAt,
+          relevanceScore: String(n.relevanceScore ?? 0.5),
+          symbols: n.symbols,
+          sentiment: (n.sentiment ?? 'neutral') as 'positive' | 'neutral' | 'negative',
+        })),
+      );
+    } catch { /* ignore duplicate insert errors */ }
+    return rawItems.map(n => ({
+      title: n.title,
+      summary: n.summary ?? null,
+      sourceName: n.sourceName ?? null,
+      sourceUrl: n.sourceUrl ?? null,
+      publishedAt: n.publishedAt ?? null,
+      symbols: n.symbols?.length ? n.symbols : null,
+      sentiment: n.sentiment ?? 'neutral',
+    }));
+  };
+
+  // Step 1: Try DB cache with symbol filter
+  if (symbol) {
+    const cached = await container.marketRepo.findNews(limit, 0, symbol);
+    if (cached.length >= 2) return cached as ArticleRow[];
+
+    // Step 2: On-demand live fetch for the specific symbol
+    try {
+      console.log(`[news] DB miss for ${symbol}, fetching live from API...`);
+      const liveItems = await container.marketAdapters.fetchNews({ symbols: [symbol], limit: limit + 5 });
+      if (liveItems.length > 0) {
+        const articles = await ingestAndReturn(liveItems);
+        if (articles.length > 0) return articles.slice(0, limit);
+      }
+    } catch (err) {
+      console.warn(`[news] Live API fetch failed for ${symbol}:`, err instanceof Error ? err.message : err);
+    }
+  }
+
+  // Step 3: DB cache without symbol filter (latest generic news)
+  const generic = await container.marketRepo.findNews(limit, 0);
+  if (generic.length >= 2) return generic as ArticleRow[];
+
+  // Step 4: Last resort — live fetch generic news
+  try {
+    console.log('[news] DB empty, fetching generic news from API...');
+    const liveItems = await container.marketAdapters.fetchNews({ limit: limit + 5 });
+    if (liveItems.length > 0) {
+      const articles = await ingestAndReturn(liveItems);
+      if (articles.length > 0) return articles.slice(0, limit);
+    }
+  } catch (err) {
+    console.warn('[news] Live generic API fetch failed:', err instanceof Error ? err.message : err);
+  }
+
+  return [];
+}
+
+/**
  * Build structured card_data for query-only intents that AI may not return cards for.
  * This ensures `today-tasks`, `goal-progress`, `report-list`, etc. always produce cards
  * by querying the database directly (zero additional AI tokens).
@@ -1180,6 +1263,7 @@ export async function buildQueryIntentCard(
   intent: string,
   userId: string,
   container: Container,
+  tickers?: string[],
 ): Promise<Record<string, unknown> | null> {
   const today = new Date().toISOString().slice(0, 10);
 
@@ -1222,8 +1306,11 @@ export async function buildQueryIntentCard(
         if (goals.length === 0) return null;
         const goal = goals[0] as Record<string, unknown>;
         const target = Number(goal.targetAmount ?? 0);
-        const simulated = target > 0 ? Math.round(target * (0.15 + Math.random() * 0.35)) : 0;
-        const progressPct = target > 0 ? Math.round((simulated / target) * 100) : 0;
+        // Use actual currentAmount from DB if available, otherwise null (no fabrication)
+        const currentAmount = goal.currentAmount != null ? Number(goal.currentAmount) : null;
+        const progressPct = (target > 0 && currentAmount != null)
+          ? Math.round((currentAmount / target) * 100)
+          : null;
         const targetDate = goal.targetDate ? String(goal.targetDate) : null;
         const daysRemaining = targetDate
           ? Math.max(0, Math.ceil((new Date(targetDate).getTime() - Date.now()) / 86400000))
@@ -1235,12 +1322,12 @@ export async function buildQueryIntentCard(
             goal_id: goal.id,
             title: goal.title,
             target_amount: target,
-            current_amount: simulated,
+            current_amount: currentAmount,
             progress_pct: progressPct,
             target_date: targetDate,
             days_remaining: daysRemaining,
             status: goal.status,
-            is_simulated: true,
+            needs_progress_update: currentAmount == null,
           },
         };
       }
@@ -1268,6 +1355,84 @@ export async function buildQueryIntentCard(
           card_type: 'report_list',
           title: '最近报告',
           data: { reports: reportItems, total: reports.length },
+        };
+      }
+
+      // ── News intents — zero-AI-token, real API data ──
+      // Shared helper: fetch news with on-demand API fallback
+      case 'market-news':
+      case 'news-analysis':
+      case 'analyze-news': {
+        const symbol = tickers?.[0] ?? undefined;
+        const articles = await fetchNewsWithFallback(container, symbol, intent === 'news-analysis' ? 15 : 10);
+        if (articles.length === 0) return null;
+
+        if (intent === 'market-news') {
+          return {
+            card_type: 'market_news',
+            title: symbol ? `${symbol} News` : 'Market News',
+            subtitle: `${articles.length} recent articles`,
+            data: {
+              symbol: symbol ?? null,
+              articles: articles.map(a => ({
+                title: a.title,
+                summary: a.summary ?? null,
+                source_name: a.sourceName ?? null,
+                source_url: a.sourceUrl ?? null,
+                published_at: a.publishedAt ?? null,
+                sentiment: a.sentiment ?? 'neutral',
+                symbols: a.symbols ?? null,
+              })),
+            },
+          };
+        }
+
+        // Shared sentiment computation for news-analysis and analyze-news
+        let bullish = 0, bearish = 0, neutral = 0;
+        for (const a of articles) {
+          const s = (a.sentiment ?? 'neutral').toLowerCase();
+          if (s === 'positive' || s === 'bullish') bullish++;
+          else if (s === 'negative' || s === 'bearish') bearish++;
+          else neutral++;
+        }
+        const total = bullish + bearish + neutral || 1;
+        const sentimentScore = Math.round((bullish * 100 + neutral * 50) / total);
+
+        if (intent === 'news-analysis') {
+          const overall = sentimentScore > 65 ? 'bullish' : sentimentScore < 35 ? 'bearish' : 'mixed';
+          const insights = articles.slice(0, 5).map(a => ({
+            theme: a.title ?? '',
+            summary: a.summary ?? '',
+            sentiment: (a.sentiment ?? 'neutral').toLowerCase().replace('positive', 'bullish').replace('negative', 'bearish'),
+            affected_tickers: a.symbols ?? undefined,
+            source_url: a.sourceUrl ?? null,
+            source_name: a.sourceName ?? null,
+          }));
+          return {
+            card_type: 'news_analysis',
+            title: symbol ? `${symbol} News Analysis` : 'News Sentiment Analysis',
+            subtitle: `${bullish} bullish · ${neutral} neutral · ${bearish} bearish`,
+            data: { insights, overall_sentiment: overall, sentiment_score: sentimentScore },
+          };
+        }
+
+        // analyze-news → news_impact card
+        const news = articles.map(a => ({
+          headline: a.title ?? '',
+          source: a.sourceName ?? null,
+          source_url: a.sourceUrl ?? null,
+          sentiment: (a.sentiment ?? 'neutral').toLowerCase().replace('positive', 'bullish').replace('negative', 'bearish'),
+          tickers: a.symbols ?? undefined,
+        }));
+        return {
+          card_type: 'news_impact',
+          title: symbol ? `${symbol} News Impact` : 'News Impact Analysis',
+          subtitle: `Sentiment score: ${sentimentScore}/100`,
+          data: {
+            news,
+            overall_sentiment: sentimentScore > 65 ? 'bullish' : sentimentScore < 35 ? 'bearish' : 'neutral',
+            sentiment_score: sentimentScore,
+          },
         };
       }
 

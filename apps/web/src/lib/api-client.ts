@@ -10,6 +10,8 @@ import type {
   Position,
 } from '@intellinvest/contracts';
 
+import { isSessionDead, reportAuthFailure, reportRateLimit } from './auth-recovery';
+
 const BASE_URL = import.meta.env.PUBLIC_API_URL ?? 'http://localhost:3001';
 
 // ─── Strategy Metrics Types ─────────────────────────────────
@@ -134,8 +136,14 @@ interface PaginatedResult<T> {
 /**
  * Core fetch wrapper. Auth is handled via httpOnly cookies (`credentials: 'include'`).
  * On 401, automatically attempts one silent refresh before throwing.
+ * Integrates with auth-recovery circuit breaker to prevent request floods.
  */
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  // Circuit breaker: abort immediately if session is unrecoverable or rate-limited
+  if (isSessionDead()) {
+    throw new ApiError(503, 'SESSION_DEAD', 'Auth recovery in progress');
+  }
+
   const base = getApiBaseUrl();
   let res = await fetch(`${base}/v3${path}`, {
     ...init,
@@ -145,6 +153,13 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
       ...init?.headers,
     },
   });
+
+  // 429 — rate limited: trip the circuit breaker
+  if (res.status === 429) {
+    const retryAfter = parseInt(res.headers.get('Retry-After') ?? '60', 10) * 1000;
+    reportRateLimit(retryAfter);
+    throw new ApiError(429, 'RATE_LIMITED', 'Too many requests, backing off');
+  }
 
   // If 401 and not already an auth endpoint, try a silent token refresh once
   if (res.status === 401 && !path.startsWith('/identity/')) {
@@ -158,6 +173,10 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
           ...init?.headers,
         },
       });
+    } else {
+      // Refresh failed — session is unrecoverable, trigger recovery
+      reportAuthFailure();
+      throw new ApiError(401, 'SESSION_EXPIRED', 'Session expired, redirecting to login');
     }
   }
 
@@ -186,6 +205,9 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
  */
 let _refreshing: Promise<boolean> | null = null;
 async function silentRefresh(): Promise<boolean> {
+  // Don't attempt refresh if circuit breaker is tripped
+  if (isSessionDead()) return false;
+
   // Deduplicate concurrent refresh attempts
   if (_refreshing) return _refreshing;
   _refreshing = (async () => {
@@ -195,6 +217,11 @@ async function silentRefresh(): Promise<boolean> {
         credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
       });
+      if (res.status === 429) {
+        const retryAfter = parseInt(res.headers.get('Retry-After') ?? '60', 10) * 1000;
+        reportRateLimit(retryAfter);
+        return false;
+      }
       return res.ok;
     } catch {
       return false;
@@ -422,6 +449,12 @@ export const api = {
     evaluate: (id: string, force?: boolean) =>
       request<Record<string, unknown>>(`/strategies/${id}/evaluate${force ? '?force=true' : ''}`, {
         method: 'POST',
+      }),
+    /** Run backtest on a strategy using its asset allocation. */
+    backtest: (id: string, opts?: { strategy_id?: string; strategy_params?: Record<string, unknown>; initial_capital?: number; start_date?: string; end_date?: string }) =>
+      request<Record<string, unknown>>(`/strategies/${id}/backtest`, {
+        method: 'POST',
+        body: JSON.stringify(opts ?? {}),
       }),
   },
 

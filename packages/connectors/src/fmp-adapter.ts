@@ -3,6 +3,7 @@
 import type {
   MarketDataAdapter,
   NewsDataAdapter,
+  HistoricalDataAdapter,
   HealthCheckResult,
 } from './market-data-adapter.js';
 import { AdapterError } from './market-data-adapter.js';
@@ -12,6 +13,7 @@ import type {
   RawSectorPerformance,
   RawMover,
   RawNewsItem,
+  RawOHLCV,
 } from './market-data-types.js';
 
 export interface FmpConfig {
@@ -144,6 +146,59 @@ export class FmpNewsAdapter implements NewsDataAdapter {
   }
 }
 
+export class FmpHistoricalDataAdapter implements HistoricalDataAdapter {
+  readonly name = 'fmp';
+  readonly priority = 1;
+  private base: string;
+  private key: string;
+  private timeout: number;
+
+  constructor(config: FmpConfig) {
+    this.key = config.apiKey;
+    this.base = config.baseUrl ?? DEFAULT_BASE;
+    this.timeout = config.timeoutMs ?? DEFAULT_TIMEOUT;
+  }
+
+  async fetchHistoricalBars(
+    symbol: string,
+    from: string,
+    to: string,
+    _timeframe: 'daily' | 'weekly' | 'monthly' = 'daily',
+  ): Promise<RawOHLCV[]> {
+    // FMP endpoint: /v3/historical-price-full/{symbol}?from=YYYY-MM-DD&to=YYYY-MM-DD
+    const data = await fmpFetch<{ symbol: string; historical: FmpHistoricalBar[] }>(
+      this.base,
+      `/historical-price-full/${symbol}?from=${from}&to=${to}`,
+      this.key,
+      this.timeout,
+    );
+    if (!data?.historical?.length) return [];
+    // FMP returns newest-first, reverse to chronological order
+    return data.historical
+      .sort((a, b) => a.date.localeCompare(b.date))
+      .map((bar) => ({
+        symbol,
+        date: bar.date,
+        open: bar.open,
+        high: bar.high,
+        low: bar.low,
+        close: bar.close,
+        volume: bar.volume,
+        adjClose: bar.adjClose,
+      }));
+  }
+
+  async healthCheck(): Promise<HealthCheckResult> {
+    const start = Date.now();
+    try {
+      await fmpFetch<unknown>(this.base, '/quote/AAPL', this.key, 5_000);
+      return { healthy: true, latencyMs: Date.now() - start };
+    } catch {
+      return { healthy: false, latencyMs: Date.now() - start };
+    }
+  }
+}
+
 // ── FMP response types (internal) ──
 
 interface FmpQuoteResponse {
@@ -180,6 +235,22 @@ interface FmpMoverResponse {
   price: number;
   changesPercentage: number;
   change: number;
+}
+
+interface FmpHistoricalBar {
+  date: string;       // "2026-04-03"
+  open: number;
+  high: number;
+  low: number;
+  close: number;
+  adjClose: number;
+  volume: number;
+  unadjustedVolume?: number;
+  change?: number;
+  changePercent?: number;
+  vwap?: number;
+  label?: string;
+  changeOverTime?: number;
 }
 
 interface FmpNewsResponse {

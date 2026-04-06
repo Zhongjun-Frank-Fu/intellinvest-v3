@@ -1,6 +1,6 @@
 # ALLOC-03: Work Assignment Allocation — 工作分配视图
 
-> **关联文档**: [MODULE_SPEC_INDEX §1/§6](../modules/MODULE_SPEC_INDEX.md) · [PROJECT_CHARTER](../PROJECT_CHARTER_v3.md) · [CC_SPEC_INDEX §7](../cc/CC_SPEC_INDEX.md) · [ALLOCATION_SPEC_INDEX](ALLOCATION_SPEC_INDEX.md)
+> **关联文档**: [MODULE_SPEC_INDEX §1/§6](../modules/MODULE_SPEC_INDEX.md) · [PROJECT_CHARTER](../project/PROJECT_CHARTER_v3.md) · [CC_SPEC_INDEX §7](../cc/CC_SPEC_INDEX.md) · [ALLOCATION_SPEC_INDEX](ALLOCATION_SPEC_INDEX.md)
 
 > 本文档定义 IntelliInvestment v3 各模块到团队角色和开发阶段的工作分配。权威模块 Owner 和 Phase 见 MODULE_SPEC_INDEX §1/§6，本文档扩展至角色职责、阶段定义、交付依赖和协作点。
 

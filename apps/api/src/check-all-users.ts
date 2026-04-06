@@ -1,3 +1,4 @@
+// ⚠ DEV-ONLY script — logs PII (emails). Never run in production.
 import { createClient } from '@libsql/client';
 import { drizzle } from 'drizzle-orm/libsql';
 import { sql } from 'drizzle-orm';

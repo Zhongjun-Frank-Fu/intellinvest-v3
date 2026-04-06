@@ -50,13 +50,23 @@ export class NewsdataNewsAdapter implements NewsDataAdapter {
     let path = `/latest?language=en&category=business&size=${size}`;
 
     // Use symbols as keyword search
-    if (params.symbols?.length) {
-      const q = params.symbols.join(' OR ');
+    const searchSymbols = params.symbols?.length ? params.symbols : [];
+    if (searchSymbols.length) {
+      const q = searchSymbols.join(' OR ');
       path += `&q=${encodeURIComponent(q)}`;
     }
 
     const data = await ndFetch<NdNewsResponse>(this.base, path, this.key, this.timeout);
-    return (data.results ?? []).map(mapNdNews);
+    return (data.results ?? []).map(n => {
+      const item = mapNdNews(n);
+      // Newsdata free tier doesn't tag symbols, so if we searched by symbols,
+      // tag results with the searched symbols that appear in title/content
+      if (searchSymbols.length && item.symbols.length === 0) {
+        const textToSearch = `${n.title ?? ''} ${n.description ?? ''} ${n.content ?? ''}`.toUpperCase();
+        item.symbols = searchSymbols.filter(s => textToSearch.includes(s.toUpperCase()));
+      }
+      return item;
+    });
   }
 
   async healthCheck(): Promise<HealthCheckResult> {

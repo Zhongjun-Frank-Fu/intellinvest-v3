@@ -29,7 +29,12 @@ export type NormalizedEvent =
   | StreamCardPatchEvent
   | StreamCardShellEvent
   | StreamCardDataEvent
-  | StreamCardUpdateEvent;
+  | StreamCardUpdateEvent
+  | StreamCompositeShellEvent
+  | StreamSlotLoadingEvent
+  | StreamSlotPartialEvent
+  | StreamSlotReadyEvent
+  | StreamCardErrorEvent;
 
 export interface StreamStartEvent {
   type: 'stream.start';
@@ -173,6 +178,55 @@ export interface StreamCardDataEvent {
   title?: string;
   /** AI-generated subtitle */
   subtitle?: string;
+  timestamp: number;
+}
+
+// ── Card Pipeline V2: Composite card SSE events (FEAT-15 · CP-15) ──
+
+/** Composite shell — multi-slot card skeleton with layout info */
+export interface StreamCompositeShellEvent {
+  type: 'stream.composite_shell';
+  card_id: string;
+  card_type: string;
+  title?: string;
+  layout: string;
+  slots: Array<{ slot_id: string; card_type?: string; position?: Record<string, unknown> }>;
+  timestamp: number;
+}
+
+/** Slot loading — a specific slot is being resolved */
+export interface StreamSlotLoadingEvent {
+  type: 'stream.slot_loading';
+  card_id: string;
+  slot_id: string;
+  timestamp: number;
+}
+
+/** Slot partial — intermediate data for a slot */
+export interface StreamSlotPartialEvent {
+  type: 'stream.slot_partial';
+  card_id: string;
+  slot_id: string;
+  data: Record<string, unknown>;
+  progress?: number;
+  timestamp: number;
+}
+
+/** Slot ready — a slot has completed resolution */
+export interface StreamSlotReadyEvent {
+  type: 'stream.slot_ready';
+  card_id: string;
+  slot_id: string;
+  data: Record<string, unknown>;
+  timestamp: number;
+}
+
+/** Card error — a card or slot failed with recoverable/fatal error */
+export interface StreamCardErrorEvent {
+  type: 'stream.card_error';
+  card_id: string;
+  error: string;
+  recoverable: boolean;
   timestamp: number;
 }
 
@@ -570,6 +624,70 @@ export class StreamNormalizer {
             type: 'stream.card_update',
             card_type: data.card_type,
             data: (data.data as Record<string, unknown>) ?? {},
+            timestamp: now,
+          });
+        }
+        break;
+
+      // ── Card Pipeline V2: Composite card events (FEAT-15) ──
+
+      case 'composite_shell':
+        if (typeof data.card_id === 'string') {
+          this.onEvent({
+            type: 'stream.composite_shell',
+            card_id: data.card_id,
+            card_type: (data.card_type as string) ?? 'composite',
+            title: data.title as string | undefined,
+            layout: (data.layout as string) ?? 'dashboard',
+            slots: (data.slots as StreamCompositeShellEvent['slots']) ?? [],
+            timestamp: now,
+          });
+        }
+        break;
+
+      case 'slot_loading':
+        if (typeof data.card_id === 'string' && typeof data.slot_id === 'string') {
+          this.onEvent({
+            type: 'stream.slot_loading',
+            card_id: data.card_id,
+            slot_id: data.slot_id,
+            timestamp: now,
+          });
+        }
+        break;
+
+      case 'slot_partial':
+        if (typeof data.card_id === 'string' && typeof data.slot_id === 'string') {
+          this.onEvent({
+            type: 'stream.slot_partial',
+            card_id: data.card_id,
+            slot_id: data.slot_id,
+            data: (data.data as Record<string, unknown>) ?? {},
+            progress: data.progress as number | undefined,
+            timestamp: now,
+          });
+        }
+        break;
+
+      case 'slot_ready':
+        if (typeof data.card_id === 'string' && typeof data.slot_id === 'string') {
+          this.onEvent({
+            type: 'stream.slot_ready',
+            card_id: data.card_id,
+            slot_id: data.slot_id,
+            data: (data.data as Record<string, unknown>) ?? {},
+            timestamp: now,
+          });
+        }
+        break;
+
+      case 'card_error':
+        if (typeof data.card_id === 'string') {
+          this.onEvent({
+            type: 'stream.card_error',
+            card_id: data.card_id,
+            error: (data.error as string) ?? 'Unknown error',
+            recoverable: (data.recoverable as boolean) ?? false,
             timestamp: now,
           });
         }

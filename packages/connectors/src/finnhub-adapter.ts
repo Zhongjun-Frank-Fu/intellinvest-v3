@@ -4,6 +4,7 @@ import type {
   MarketDataAdapter,
   NewsDataAdapter,
   SocialSentimentAdapter,
+  HistoricalDataAdapter,
   HealthCheckResult,
 } from './market-data-adapter.js';
 import { AdapterError } from './market-data-adapter.js';
@@ -14,6 +15,7 @@ import type {
   RawMover,
   RawNewsItem,
   RawSocialSentiment,
+  RawOHLCV,
 } from './market-data-types.js';
 
 export interface FinnhubConfig {
@@ -215,6 +217,62 @@ export class FinnhubSentimentAdapter implements SocialSentimentAdapter {
   }
 }
 
+/** Finnhub historical candle data — /stock/candle endpoint. */
+export class FinnhubHistoricalDataAdapter implements HistoricalDataAdapter {
+  readonly name = 'finnhub';
+  readonly priority = 2; // fallback after FMP
+  private base: string;
+  private key: string;
+  private timeout: number;
+
+  constructor(config: FinnhubConfig) {
+    this.key = config.apiKey;
+    this.base = config.baseUrl ?? DEFAULT_BASE;
+    this.timeout = config.timeoutMs ?? DEFAULT_TIMEOUT;
+  }
+
+  async fetchHistoricalBars(
+    symbol: string,
+    from: string,
+    to: string,
+    _timeframe: 'daily' | 'weekly' | 'monthly' = 'daily',
+  ): Promise<RawOHLCV[]> {
+    // Finnhub /stock/candle uses unix timestamps and resolution: D=daily, W=weekly, M=monthly
+    const fromTs = Math.floor(new Date(from).getTime() / 1000);
+    const toTs = Math.floor(new Date(to + 'T23:59:59Z').getTime() / 1000);
+    const data = await fhFetch<FhCandleResponse>(
+      this.base,
+      `/stock/candle?symbol=${symbol}&resolution=D&from=${fromTs}&to=${toTs}`,
+      this.key,
+      this.timeout,
+    );
+    if (!data || data.s !== 'ok' || !data.t?.length) return [];
+    const bars: RawOHLCV[] = [];
+    for (let i = 0; i < data.t.length; i++) {
+      bars.push({
+        symbol,
+        date: new Date(data.t[i]! * 1000).toISOString().split('T')[0]!,
+        open: data.o[i]!,
+        high: data.h[i]!,
+        low: data.l[i]!,
+        close: data.c[i]!,
+        volume: data.v[i]!,
+      });
+    }
+    return bars;
+  }
+
+  async healthCheck(): Promise<HealthCheckResult> {
+    const start = Date.now();
+    try {
+      await fhFetch<unknown>(this.base, '/quote?symbol=AAPL', this.key, 5_000);
+      return { healthy: true, latencyMs: Date.now() - start };
+    } catch {
+      return { healthy: false, latencyMs: Date.now() - start };
+    }
+  }
+}
+
 // ── Finnhub response types (internal) ──
 
 interface FhQuoteResponse {
@@ -236,6 +294,16 @@ interface FhNewsItem {
   datetime: number;
   related: string;
   category: string;
+}
+
+interface FhCandleResponse {
+  s: string;     // status: 'ok' | 'no_data'
+  t: number[];   // timestamps (unix)
+  o: number[];   // opens
+  h: number[];   // highs
+  l: number[];   // lows
+  c: number[];   // closes
+  v: number[];   // volumes
 }
 
 interface FhSentimentEntry {

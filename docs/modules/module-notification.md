@@ -1,6 +1,6 @@
 # Module: Notification (M-14)
 
-> **关联文档**: [SSOT Matrix S9](../SSOT_MATRIX.md) · [M-02 Identity](module-identity-access.md)
+> **关联文档**: [SSOT Matrix S9](../project/SSOT_MATRIX.md) · [M-02 Identity](module-identity-access.md)
 
 ## 1. Purpose
 

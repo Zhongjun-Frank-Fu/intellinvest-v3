@@ -1,6 +1,7 @@
 import { atom, computed } from 'nanostores';
 import type { User } from '@intellinvest/contracts';
 import { api } from '../lib/api-client';
+import { isSessionDead } from '../lib/auth-recovery';
 
 export const $currentUser = atom<User | null>(null);
 export const $isAuthenticated = computed($currentUser, (u) => u !== null);
@@ -30,6 +31,8 @@ export async function clearAuth(): Promise<void> {
  */
 export async function restoreAuth(): Promise<void> {
   if (typeof window === 'undefined') return;
+  // Circuit breaker: don't call /me if session is known dead
+  if (isSessionDead()) { $currentUser.set(null); return; }
   try {
     const { user } = await api.auth.me();
     $currentUser.set(user);

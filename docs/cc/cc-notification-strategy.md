@@ -14,7 +14,7 @@
 | M-01 Web Experience | [../modules/module-web-experience.md](../modules/module-web-experience.md) |
 | M-09 Connector Hub | [../modules/module-connector-hub.md](../modules/module-connector-hub.md) |
 | M-11 Audit & Ops | [../modules/module-audit-ops.md](../modules/module-audit-ops.md) |
-| QAR Gap G-07-04 | [../QAR_GAP_ANALYSIS.md](../QAR_GAP_ANALYSIS.md) |
+| QAR Gap G-07-04 | [../quality/QAR_GAP_ANALYSIS.md](../quality/QAR_GAP_ANALYSIS.md) |
 
 ---
 

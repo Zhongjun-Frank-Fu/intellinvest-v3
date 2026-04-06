@@ -2,6 +2,7 @@ import { CardAction } from './CardAction.js';
 import { useCardActions } from './useCardActions.js';
 import { EditableCardShell } from './EditableCardShell.js';
 import { useEditableCard } from './useEditableCard.js';
+import { safeNum } from './safeNum.js';
 import type { FormFieldDef } from './FormField.js';
 
 interface Props {
@@ -33,11 +34,11 @@ const GOAL_EDIT_FIELDS: FormFieldDef[] = [
 export function GoalProgressCard({ data, title, subtitle }: Props) {
   const { sendMessage, navigate } = useCardActions();
 
-  const targetAmount = Number(data.target_amount ?? 0);
-  const currentAmount = Number(data.current_amount ?? 0);
-  const progressPct = Number(data.progress_pct ?? 0);
+  const targetAmount = safeNum(data.target_amount) ?? 0;
+  const currentAmount = safeNum(data.current_amount) ?? 0;
+  const progressPct = safeNum(data.progress_pct) ?? 0;
   const targetDate = data.target_date as string | null;
-  const daysRemaining = data.days_remaining != null ? Number(data.days_remaining) : null;
+  const daysRemaining = safeNum(data.days_remaining);
   const status = String(data.status ?? 'active');
   const isSimulated = Boolean(data.is_simulated);
   const goalId = data.goal_id as string | undefined;

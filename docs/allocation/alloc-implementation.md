@@ -1,6 +1,6 @@
 # ALLOC-02: Implementation Allocation — 实现分配视图
 
-> **关联文档**: [MODULE_SPEC_INDEX §3](../modules/MODULE_SPEC_INDEX.md) · [PROJECT_CHARTER §9](../PROJECT_CHARTER_v3.md) · [ADR-001](../adr/ADR-001-deployment-topology.md) · [ALLOCATION_SPEC_INDEX](ALLOCATION_SPEC_INDEX.md)
+> **关联文档**: [MODULE_SPEC_INDEX §3](../modules/MODULE_SPEC_INDEX.md) · [PROJECT_CHARTER §9](../project/PROJECT_CHARTER_v3.md) · [ADR-001](../adr/ADR-001-deployment-topology.md) · [ALLOCATION_SPEC_INDEX](ALLOCATION_SPEC_INDEX.md)
 
 > 本文档定义 IntelliInvestment v3 各模块到代码包的实现映射。权威模块→Package 映射见 MODULE_SPEC_INDEX §3，本文档扩展至共享包职责、依赖方向和构建产物。
 

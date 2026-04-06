@@ -467,7 +467,8 @@ async function buildContext(
 const INTENT_CATEGORY_MAP: Record<string, string> = {
   'greeting': 'meta', 'general-help': 'meta', 'thanks': 'meta',
   'education': 'query', 'analyze-stock': 'query', 'market-analysis': 'query',
-  'analyze-news': 'query', 'earnings-analysis': 'query', 'portfolio-review': 'query',
+  'analyze-news': 'query', 'market-news': 'query', 'news-analysis': 'query',
+  'earnings-analysis': 'query', 'portfolio-review': 'query',
   'risk-analysis': 'query', 'momentum-scan': 'query', 'sector-analysis': 'query',
   'comparison': 'query', 'fear-concern': 'emotion',
   'today-tasks': 'query', 'goal-progress': 'query', 'goal-edit': 'command',
@@ -484,6 +485,7 @@ const INTENT_CATEGORY_MAP: Record<string, string> = {
 /** Intent → target_module mapping */
 const INTENT_MODULE_MAP: Record<string, string> = {
   'analyze-stock': 'market', 'market-analysis': 'market', 'analyze-news': 'market',
+  'market-news': 'market', 'news-analysis': 'market',
   'earnings-analysis': 'market', 'momentum-scan': 'market', 'sector-analysis': 'market',
   'comparison': 'market',
   'generate-strategy': 'strategy', 'strategy-refine': 'strategy',
@@ -625,6 +627,138 @@ async function buildQueryIntentCard(
           title: '最近报告',
           data: { reports: reportItems, total: reports.length },
         };
+      }
+
+      // ── Market News: fetch real articles from API adapters ──
+      case 'market-news': {
+        let articles = await container.marketRepo.findNews(10, 0);
+        // If DB is sparse, try fetching fresh news
+        if (articles.length < 3) {
+          try {
+            const fresh = await container.marketAdapters.fetchNews({ limit: 10 });
+            if (fresh.length > 0) {
+              await container.marketRepo.insertNews(
+                fresh.map((n) => ({
+                  title: n.title,
+                  summary: n.summary,
+                  sourceName: n.sourceName,
+                  sourceUrl: n.sourceUrl,
+                  publishedAt: n.publishedAt,
+                  relevanceScore: String(n.relevanceScore ?? '0.5'),
+                  symbols: n.symbols,
+                  sentiment: (n.sentiment ?? 'neutral') as 'positive' | 'neutral' | 'negative',
+                })),
+              );
+              articles = await container.marketRepo.findNews(10, 0);
+            }
+          } catch { /* adapter unavailable */ }
+        }
+        if (articles.length === 0) return null;
+        return {
+          card_type: 'market_news',
+          title: '最新市场新闻',
+          data: {
+            articles: articles.map((a: Record<string, unknown>) => ({
+              title: a.title,
+              summary: a.summary,
+              source_name: a.sourceName,
+              source_url: a.sourceUrl,
+              published_at: a.publishedAt,
+              sentiment: a.sentiment ?? 'neutral',
+              symbols: a.symbols ? (typeof a.symbols === 'string' ? JSON.parse(a.symbols as string) : a.symbols) : [],
+            })),
+          },
+        };
+      }
+
+      // ── News Analysis: fetch news then run LLM analysis ──
+      case 'news-analysis': {
+        let articles = await container.marketRepo.findNews(10, 0);
+        if (articles.length < 3) {
+          try {
+            const fresh = await container.marketAdapters.fetchNews({ limit: 10 });
+            if (fresh.length > 0) {
+              await container.marketRepo.insertNews(
+                fresh.map((n) => ({
+                  title: n.title,
+                  summary: n.summary,
+                  sourceName: n.sourceName,
+                  sourceUrl: n.sourceUrl,
+                  publishedAt: n.publishedAt,
+                  relevanceScore: String(n.relevanceScore ?? '0.5'),
+                  symbols: n.symbols,
+                  sentiment: (n.sentiment ?? 'neutral') as 'positive' | 'neutral' | 'negative',
+                })),
+              );
+              articles = await container.marketRepo.findNews(10, 0);
+            }
+          } catch { /* adapter unavailable */ }
+        }
+        if (articles.length === 0) return null;
+
+        // Build headlines context for LLM analysis
+        const headlinesCtx = articles.slice(0, 8).map((a: Record<string, unknown>, i: number) =>
+          `${i + 1}. [${a.sentiment ?? 'neutral'}] ${a.title}${a.summary ? ` — ${String(a.summary).slice(0, 120)}` : ''}`
+        ).join('\n');
+
+        if (!container.orchestrator) {
+          // No AI available — return a basic card with raw data
+          const pos = articles.filter((a: Record<string, unknown>) => a.sentiment === 'positive').length;
+          const neg = articles.filter((a: Record<string, unknown>) => a.sentiment === 'negative').length;
+          const score = articles.length > 0 ? Math.round((pos / articles.length) * 100) : 50;
+          return {
+            card_type: 'news_analysis',
+            title: '新闻分析',
+            data: {
+              source_count: articles.length,
+              analysis_date: today,
+              overall_sentiment: pos > neg ? 'bullish' : neg > pos ? 'bearish' : 'neutral',
+              sentiment_score: score,
+              insights: [{ theme: 'Market Headlines', summary: `${articles.length} articles analyzed: ${pos} positive, ${neg} negative.`, sentiment: pos > neg ? 'bullish' : neg > pos ? 'bearish' : 'neutral' as const }],
+              key_risks: [],
+              opportunities: [],
+            },
+          };
+        }
+
+        try {
+          const result = await container.orchestrator.execute({
+            use_case: 'news.analysis',
+            input: {
+              headlines: headlinesCtx,
+              instruction: 'Analyze these market news headlines. Return JSON: { insights: [{ theme, summary, sentiment("bullish"|"bearish"|"neutral"), confidence(0-1), affected_tickers[], action_suggestion }], overall_sentiment, sentiment_score(0-100), key_risks[], opportunities[] }',
+            },
+            user_id: userId,
+            trace_id: `news-analysis-${today}`,
+            options: { max_tokens: 800 },
+          });
+
+          const output = typeof result.output === 'string' ? JSON.parse(result.output) : result.output as Record<string, unknown>;
+          return {
+            card_type: 'news_analysis',
+            title: '新闻深度分析',
+            data: {
+              source_count: articles.length,
+              analysis_date: today,
+              overall_sentiment: output.overall_sentiment ?? 'neutral',
+              sentiment_score: output.sentiment_score ?? 50,
+              insights: (output.insights as unknown[]) ?? [],
+              key_risks: (output.key_risks as string[]) ?? [],
+              opportunities: (output.opportunities as string[]) ?? [],
+            },
+          };
+        } catch {
+          // LLM failed — return basic card
+          return null;
+        }
+      }
+
+      // ── Comparison: fetch real quotes for multiple symbols ──
+      case 'comparison': {
+        // This is only called when AI doesn't return card_data.
+        // We can't know which symbols to compare without the user message context,
+        // so this builder returns null and lets the AI handle it via card_data.
+        return null;
       }
 
       default:

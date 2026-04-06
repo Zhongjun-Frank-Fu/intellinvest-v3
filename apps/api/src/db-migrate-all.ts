@@ -19,6 +19,7 @@ const statements = [
   `ALTER TABLE portfolios ADD COLUMN linked_goal_id TEXT`,
   `ALTER TABLE reports ADD COLUMN content TEXT`,
   `ALTER TABLE reports ADD COLUMN strategy_id TEXT`,
+  `ALTER TABLE strategy_versions ADD COLUMN backtest_config TEXT`,
 
   // ── Missing tables ──
   `CREATE TABLE IF NOT EXISTS domain_events (id TEXT PRIMARY KEY NOT NULL, event_type TEXT NOT NULL, trace_id TEXT NOT NULL, actor_id TEXT NOT NULL, actor_type TEXT NOT NULL, source_module TEXT NOT NULL, payload TEXT NOT NULL, schema_version TEXT NOT NULL, occurred_at TEXT NOT NULL, recorded_at TEXT NOT NULL DEFAULT (datetime('now')), processed_at TEXT)`,

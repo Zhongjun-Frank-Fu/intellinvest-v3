@@ -1,6 +1,6 @@
 # IntelliInvest v3 — Accessibility Baseline (WCAG 2.1 AA)
 
-> **关联文档**: [M-01 §11 Quality Constraints](../modules/module-web-experience.md) · [QAR §QA-09](../QUALITY_ATTRIBUTE_REQUIREMENTS.md) · [PERFORMANCE_VERIFICATION.md](../PERFORMANCE_VERIFICATION.md)
+> **关联文档**: [M-01 §11 Quality Constraints](../modules/module-web-experience.md) · [QAR §QA-09](../quality/QUALITY_ATTRIBUTE_REQUIREMENTS.md) · [PERFORMANCE_VERIFICATION.md](../quality/PERFORMANCE_VERIFICATION.md)
 
 ## 1. Compliance Target
 

@@ -43,6 +43,10 @@ const VALID_INTENTS = new Set([
   'today-tasks', 'goal-progress', 'goal-edit', 'report-list',
   'dividend-analysis', 'etf-analysis', 'allocation-review',
   'backtest', 'watchlist', 'macro-overview',
+  'market-news', 'news-analysis',
+  // Group B intents
+  'goal-list', 'goal-advice', 'tactic-list', 'tactic-detail',
+  'task-summary', 'report-comparison',
 ]);
 
 // ─── Per-User Rate Limiter (uses IRateLimiter from container DI) ────────────

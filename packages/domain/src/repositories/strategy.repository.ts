@@ -28,6 +28,7 @@ export interface CreateStrategyVersionDTO {
   diversificationScore?: number;
   maxDrawdownEstimate?: number;
   sharpeEstimate?: number;
+  backtestConfig?: Record<string, unknown> | null;
 }
 
 export class StrategyRepository {
@@ -174,6 +175,7 @@ export class StrategyRepository {
     diversificationScore?: number;
     maxDrawdownEstimate?: number;
     sharpeEstimate?: number;
+    backtestConfig?: Record<string, unknown> | null;
   }) {
     const updates: Record<string, unknown> = {};
     if (data.fitnessScore !== undefined) updates.fitnessScore = data.fitnessScore;
@@ -183,6 +185,7 @@ export class StrategyRepository {
     if (data.diversificationScore !== undefined) updates.diversificationScore = data.diversificationScore;
     if (data.maxDrawdownEstimate !== undefined) updates.maxDrawdownEstimate = data.maxDrawdownEstimate;
     if (data.sharpeEstimate !== undefined) updates.sharpeEstimate = data.sharpeEstimate;
+    if (data.backtestConfig !== undefined) updates.backtestConfig = data.backtestConfig;
 
     const [version] = await this.db
       .update(strategyVersions)

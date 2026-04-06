@@ -140,6 +140,7 @@ async function migrate(db: DatabaseClient) {
       diversification_score REAL,
       max_drawdown_estimate REAL,
       sharpe_estimate REAL,
+      backtest_config TEXT,
       created_at TEXT NOT NULL DEFAULT (datetime('now'))
     )
   `);

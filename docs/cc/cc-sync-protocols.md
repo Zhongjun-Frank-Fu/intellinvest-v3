@@ -1,6 +1,6 @@
 # CC-04: Sync Protocols
 
-> **关联文档**: [Charter §14.3](../PROJECT_CHARTER_v3.md) · [GLOSSARY](../GLOSSARY.md) · [CC-10 Error Retry](cc-error-retry-idempotency.md) · [M-06 Market Intelligence](../modules/module-market-intelligence.md) · [M-09 Connector Hub](../modules/module-connector-hub.md)
+> **关联文档**: [Charter §14.3](../project/PROJECT_CHARTER_v3.md) · [GLOSSARY](../GLOSSARY.md) · [CC-10 Error Retry](cc-error-retry-idempotency.md) · [M-06 Market Intelligence](../modules/module-market-intelligence.md) · [M-09 Connector Hub](../modules/module-connector-hub.md)
 
 > 本文档定义模块间同步通信的协议规范，包括调用约定、超时、重试、序列化与依赖管理。
 

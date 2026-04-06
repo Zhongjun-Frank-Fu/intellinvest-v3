@@ -522,34 +522,34 @@ describe('Card Type Inference Engine (CTIE)', () => {
     }
   });
 
-  it('infers stock_analysis for dividend-analysis intent', () => {
+  it('infers dividend_analysis for dividend-analysis intent', () => {
     const ctx = decomposeMessage('Show AAPL dividend yield');
     const inference = inferCardType('dividend-analysis', 0.85, ctx);
-    expect(inference.card_type).toBe('stock_analysis');
+    expect(inference.card_type).toBe('dividend_analysis');
   });
 
-  it('infers stock_analysis for etf-analysis intent', () => {
+  it('infers etf_analysis for etf-analysis intent', () => {
     const ctx = decomposeMessage('Analyze QQQ ETF holdings');
     const inference = inferCardType('etf-analysis', 0.85, ctx);
-    expect(inference.card_type).toBe('stock_analysis');
+    expect(inference.card_type).toBe('etf_analysis');
   });
 
-  it('infers portfolio_review for allocation-review intent', () => {
+  it('infers allocation_review for allocation-review intent', () => {
     const ctx = decomposeMessage('Show my asset allocation');
     const inference = inferCardType('allocation-review', 0.85, ctx);
-    expect(inference.card_type).toBe('portfolio_review');
+    expect(inference.card_type).toBe('allocation_review');
   });
 
-  it('infers market_analysis for macro-overview intent', () => {
+  it('infers macro_dashboard for macro-overview intent', () => {
     const ctx = decomposeMessage('GDP and inflation outlook');
     const inference = inferCardType('macro-overview', 0.8, ctx);
-    expect(inference.card_type).toBe('market_analysis');
+    expect(inference.card_type).toBe('macro_dashboard');
   });
 
-  it('infers stock_analysis for watchlist intent with ticker', () => {
+  it('infers watchlist_view for watchlist intent with ticker', () => {
     const ctx = decomposeMessage('Add AAPL to watchlist');
     const inference = inferCardType('watchlist', 0.8, ctx);
-    expect(inference.card_type).toBe('stock_analysis');
+    expect(inference.card_type).toBe('watchlist_view');
   });
 
   it('returns null card_type for null intent', () => {
@@ -590,11 +590,11 @@ describe('Card Type Inference Engine (CTIE)', () => {
 describe('P-04 Full Pipeline Alignment', () => {
   // Cases where intent detection is unambiguous
   const UNAMBIGUOUS_CASES = [
-    { msg: 'Show AAPL dividend yield', intent: 'dividend-analysis', lang: 'en', card: 'stock_analysis' },
-    { msg: 'AAPL的股息收益率', intent: 'dividend-analysis', lang: 'zh', card: 'stock_analysis' },
-    { msg: 'GDP and inflation outlook', intent: 'macro-overview', lang: 'en', card: 'market_analysis' },
-    { msg: 'Add AAPL to watchlist', intent: 'watchlist', lang: 'en', card: 'stock_analysis' },
-    { msg: '添加自选股AAPL', intent: 'watchlist', lang: 'zh', card: 'stock_analysis' },
+    { msg: 'Show AAPL dividend yield', intent: 'dividend-analysis', lang: 'en', card: 'dividend_analysis' },
+    { msg: 'AAPL的股息收益率', intent: 'dividend-analysis', lang: 'zh', card: 'dividend_analysis' },
+    { msg: 'GDP and inflation outlook', intent: 'macro-overview', lang: 'en', card: 'macro_dashboard' },
+    { msg: 'Add AAPL to watchlist', intent: 'watchlist', lang: 'en', card: 'watchlist_view' },
+    { msg: '添加自选股AAPL', intent: 'watchlist', lang: 'zh', card: 'watchlist_view' },
   ];
 
   it.each(UNAMBIGUOUS_CASES)(
@@ -783,17 +783,17 @@ describe('P-04 Multi-turn with Summary', () => {
     // Turn 1: dividend-analysis
     const ctx1 = decomposeMessage('Show AAPL dividend history');
     const inf1 = inferCardType('dividend-analysis', 0.85, ctx1);
-    expect(inf1.card_type).toBe('stock_analysis');
+    expect(inf1.card_type).toBe('dividend_analysis');
 
     // Turn 2: allocation-review
     const ctx2 = decomposeMessage('Show my asset allocation');
     const inf2 = inferCardType('allocation-review', 0.8, ctx2);
-    expect(inf2.card_type).toBe('portfolio_review');
+    expect(inf2.card_type).toBe('allocation_review');
 
     // Turn 3: macro-overview
     const ctx3 = decomposeMessage('What is the macro outlook?');
     const inf3 = inferCardType('macro-overview', 0.8, ctx3);
-    expect(inf3.card_type).toBe('market_analysis');
+    expect(inf3.card_type).toBe('macro_dashboard');
   });
 
   it('summary preferences persist across P-04 intent changes', () => {

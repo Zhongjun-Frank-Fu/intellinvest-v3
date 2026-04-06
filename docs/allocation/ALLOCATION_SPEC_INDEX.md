@@ -9,7 +9,7 @@
 |------|------|
 | ADR-001 Deployment Topology | [ADR-001](../adr/ADR-001-deployment-topology.md) |
 | Module Spec Index | [MODULE_SPEC_INDEX.md](../modules/MODULE_SPEC_INDEX.md) |
-| Project Charter | [PROJECT_CHARTER_v3.md](../PROJECT_CHARTER_v3.md) |
+| Project Charter | [PROJECT_CHARTER_v3.md](../project/PROJECT_CHARTER_v3.md) |
 | CC-01 System Context | [cc-system-context.md](../cc/cc-system-context.md) |
 
 ---

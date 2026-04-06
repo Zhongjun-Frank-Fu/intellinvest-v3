@@ -1,6 +1,6 @@
 # CC-18: API Endpoint Registry & Contract
 
-> **关联文档**: [CC-04 Sync Protocols](cc-sync-protocols.md) · [CC-10 Error/Retry](cc-error-retry-idempotency.md) · [ADR-001 Deployment Topology](../adr/ADR-001-deployment-topology.md) · [ADR-007 Streaming](../adr/ADR-007-ai-streaming.md) · [ADR-008 Token Budget](../adr/ADR-008-token-budget.md) · [JSON Schema Registry](../JSON_SCHEMA_REGISTRY.md) · [Module Spec Index](../modules/MODULE_SPEC_INDEX.md)
+> **关联文档**: [CC-04 Sync Protocols](cc-sync-protocols.md) · [CC-10 Error/Retry](cc-error-retry-idempotency.md) · [ADR-001 Deployment Topology](../adr/ADR-001-deployment-topology.md) · [ADR-007 Streaming](../adr/ADR-007-ai-streaming.md) · [ADR-008 Token Budget](../adr/ADR-008-token-budget.md) · [JSON Schema Registry](../project/JSON_SCHEMA_REGISTRY.md) · [Module Spec Index](../modules/MODULE_SPEC_INDEX.md)
 
 > 本文档定义面向客户端（Web App）的全部 HTTP API 端点的统一注册表，包括路径、方法、请求/响应 Schema、鉴权要求、分页/过滤约定和版本策略。是 OpenAPI spec 自动生成的**架构真相源**。
 

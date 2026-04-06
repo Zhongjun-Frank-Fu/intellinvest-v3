@@ -86,7 +86,7 @@ describe('Section 1: Intent Recognition', () => {
       ['帮我分析AAPL', 'analyze-stock', 0.8],
       ['How is the market today?', 'market-analysis', 0.7],
       ['市场情绪怎么样', 'market-analysis', 0.7],
-      ['Show me the latest news', 'analyze-news', 0.8],
+      ['Show me the latest news', 'market-news', 0.8],
       ['AAPL earnings report', 'earnings-analysis', 0.8],
       ['Review my portfolio', 'portfolio-review', 0.7],
       ['分析我的持仓', 'portfolio-review', 0.7],
@@ -176,7 +176,7 @@ describe('Section 1: Intent Recognition', () => {
       ['Show the heatmap for tech sector', 'sector-analysis', 0.7],
       ['板块轮动分析', 'sector-analysis', 0.7],
       ['What is the VIX level?', 'market-analysis', 0.7],
-      ['帮我看看新闻', 'analyze-news', 0.8],
+      ['帮我看看新闻', 'market-news', 0.8],
       ['AAPL vs TSLA which is better', 'comparison', 0.8],
     ])('"%s" → %s (≥%s)', (message, expectedIntent, minConfidence) => {
       const state = freshState();
@@ -340,10 +340,10 @@ describe('Section 4: Card Type Expectations', () => {
       expect(getCardExpectation('market-analysis')?.primary).toBe('market_analysis');
     });
 
-    it('portfolio-review → primary: portfolio_review, alternatives includes portfolio_summary', () => {
+    it('portfolio-review → primary: portfolio_review, alternatives includes allocation_review', () => {
       const exp = getCardExpectation('portfolio-review');
       expect(exp?.primary).toBe('portfolio_review');
-      expect(exp?.alternatives).toContain('portfolio_summary');
+      expect(exp?.alternatives).toContain('allocation_review');
     });
 
     it('generate-strategy → primary: strategy_setup_form, alternatives includes strategy_report', () => {
@@ -382,8 +382,8 @@ describe('Section 4: Card Type Expectations', () => {
       expect(isValidCardType('analyze-stock', 'wrong_type')).toBe(false);
     });
 
-    it('portfolio-review + portfolio_summary → true (alternative)', () => {
-      expect(isValidCardType('portfolio-review', 'portfolio_summary')).toBe(true);
+    it('portfolio-review + allocation_review → true (alternative)', () => {
+      expect(isValidCardType('portfolio-review', 'allocation_review')).toBe(true);
     });
 
     it('portfolio-review + portfolio_review → true (primary)', () => {
@@ -411,7 +411,7 @@ describe('Section 4: Card Type Expectations', () => {
     it('portfolio-review → includes both primary and alternatives', () => {
       const hint = getExpectedCardTypeHint('portfolio-review');
       expect(hint).toContain('portfolio_review');
-      expect(hint).toContain('portfolio_summary');
+      expect(hint).toContain('allocation_review');
     });
 
     it('greeting → null (empty primary)', () => {
@@ -496,7 +496,7 @@ describe('Section 5: Intent → Card → Language Integration', () => {
     expect(evalResult.detected_intent).toBe('portfolio-review');
     expect(lang.lang).toBe('zh');
     expect(expectation?.primary).toBe('portfolio_review');
-    expect(isValidCardType('portfolio-review', 'portfolio_summary')).toBe(true);
+    expect(isValidCardType('portfolio-review', 'allocation_review')).toBe(true);
   });
 
   it('English chart intent: chart-candlestick + card + language', () => {

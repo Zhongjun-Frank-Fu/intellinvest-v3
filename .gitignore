@@ -29,4 +29,7 @@ Thumbs.db
 *.sqlite3
 *.db
 
+# Kaggle raw data (large CSV files — re-download via kaggle CLI)
+data/kaggle/
+
 # Drizzle migrations (packages/domain/drizzle/) are COMMITTED — they are deployment artifacts

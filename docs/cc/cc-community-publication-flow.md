@@ -1,6 +1,6 @@
 # CC-09: Community Publication Flow
 
-> **关联文档**: [Charter §5.5](../PROJECT_CHARTER_v3.md) · [GLOSSARY](../GLOSSARY.md) · [M-10 Community](../modules/module-community.md) · [M-03 Strategy](../modules/module-strategy.md) · [M-07 Reporting](../modules/module-reporting.md) · [CC-16 Community ML Ranking](cc-community-ml-ranking.md)
+> **关联文档**: [Charter §5.5](../project/PROJECT_CHARTER_v3.md) · [GLOSSARY](../GLOSSARY.md) · [M-10 Community](../modules/module-community.md) · [M-03 Strategy](../modules/module-strategy.md) · [M-07 Reporting](../modules/module-reporting.md) · [CC-16 Community ML Ranking](cc-community-ml-ranking.md)
 
 > 本文档定义策略发布、浏览、评分、克隆与排名的完整流程。
 

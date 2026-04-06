@@ -53,10 +53,20 @@
         "backtest_result",
         "macro_dashboard",
         "comparison_table",
+        "market_news",
+        "news_analysis",
         "prompt_guide",
         "tactic_list",
         "tactic_detail",
-        "tactic_generated"
+        "tactic_generated",
+        "etf_analysis",
+        "watchlist_view",
+        "allocation_review",
+        "portfolio_created",
+        "portfolio_position_added",
+        "portfolio_position_removed",
+        "portfolio_optimize",
+        "portfolio_strategy_linked"
       ],
       "description": "卡片类型，决定 data 字段的结构和前端渲染组件"
     },
@@ -240,6 +250,88 @@
         "detail": { "type": "string" }
       },
       "required": ["rule", "status"]
+    },
+    "MarketNewsArticle": {
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "summary": { "type": "string" },
+        "source_name": { "type": "string" },
+        "source_url": { "type": "string" },
+        "published_at": { "type": "string" },
+        "sentiment": { "type": "string", "enum": ["positive", "neutral", "negative"] },
+        "symbols": { "type": "array", "items": { "type": "string" } }
+      },
+      "required": ["title", "sentiment"]
+    },
+    "NewsAnalysisInsight": {
+      "type": "object",
+      "properties": {
+        "theme": { "type": "string" },
+        "summary": { "type": "string" },
+        "sentiment": { "type": "string", "enum": ["bullish", "bearish", "neutral"] },
+        "confidence": { "type": "number" },
+        "affected_tickers": { "type": "array", "items": { "type": "string" } },
+        "action_suggestion": { "type": "string" }
+      },
+      "required": ["theme", "summary", "sentiment"]
+    },
+    "BacktestEquityPoint": {
+      "type": "object",
+      "properties": {
+        "date": { "type": "string" },
+        "value": { "type": "number" },
+        "benchmark_value": { "type": "number" }
+      },
+      "required": ["date", "value"]
+    },
+    "BacktestMonthlyReturn": {
+      "type": "object",
+      "properties": {
+        "month": { "type": "string" },
+        "return_pct": { "type": "number" }
+      },
+      "required": ["month", "return_pct"]
+    },
+    "BacktestDrawdown": {
+      "type": "object",
+      "properties": {
+        "start": { "type": "string" },
+        "end": { "type": "string" },
+        "depth_pct": { "type": "number" },
+        "recovery_days": { "type": "number" }
+      },
+      "required": ["start", "depth_pct"]
+    },
+    "BacktestTrade": {
+      "type": "object",
+      "properties": {
+        "date": { "type": "string" },
+        "ticker": { "type": "string" },
+        "action": { "type": "string", "enum": ["buy", "sell"] },
+        "price": { "type": "number" },
+        "quantity": { "type": "number" },
+        "pnl": { "type": "number" },
+        "pnl_pct": { "type": "number" }
+      },
+      "required": ["date", "ticker", "action", "price"]
+    },
+    "ComparisonStock": {
+      "type": "object",
+      "properties": {
+        "ticker": { "type": "string" },
+        "name": { "type": "string" },
+        "price": { "type": "number" },
+        "change_pct": { "type": "number" },
+        "pe_ratio": { "type": "number" },
+        "ps_ratio": { "type": "number" },
+        "market_cap": { "type": "string" },
+        "revenue_growth": { "type": "number" },
+        "dividend_yield": { "type": "number" },
+        "rsi": { "type": "number" },
+        "signal": { "type": "string" }
+      },
+      "required": ["ticker"]
     }
   }
 }

@@ -13,8 +13,9 @@ import { getFlowStatusText } from '../preset-texts.js';
 import { safePublish } from '../../../../utils/events.js';
 import { createDomainEvent } from '@intellinvest/domain/events';
 import { MAX_STRATEGIES_PER_GOAL } from '@intellinvest/config';
+import { triggerAutoBacktest } from '../../backtest-trigger.js';
 
-// ─── Required Parameters ────────────────────────────────────────────────────
+// ─── Required Parameters ────────────────────────��───────────────────────────
 
 const REQUIRED_PARAMS = ['goal_title', 'risk_tolerance', 'investment_horizon'] as const;
 
@@ -401,6 +402,9 @@ export const strategyGenerationFlow: FlowDefinition = {
             source_module: 'chat-flow',
             payload: { strategy_id: strategy.id, version_id: version.id, ai_generated: true, source: 'chat_flow' },
           }), console as any);
+
+          // Fire-and-forget backtest after strategy creation
+          triggerAutoBacktest(strategy.id, version.id, ctx.container, ctx.request.log);
 
           // ── 6. Build response card ──
           const allocations = (aiAllocation as { allocations?: unknown[] }).allocations ?? [];

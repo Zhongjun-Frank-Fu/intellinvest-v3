@@ -7,10 +7,10 @@
 
 | 文档 | 路径 |
 |------|------|
-| Project Charter §14 | [PROJECT_CHARTER_v3.md](../PROJECT_CHARTER_v3.md) |
+| Project Charter §14 | [PROJECT_CHARTER_v3.md](../project/PROJECT_CHARTER_v3.md) |
 | GLOSSARY | [GLOSSARY.md](../GLOSSARY.md) |
 | Module Spec Index | [MODULE_SPEC_INDEX.md](../modules/MODULE_SPEC_INDEX.md) |
-| Alignment Analysis | [MODULE_CC_ALIGNMENT_ANALYSIS.md](../MODULE_CC_ALIGNMENT_ANALYSIS.md) |
+| Alignment Analysis | [MODULE_CC_ALIGNMENT_ANALYSIS.md](../quality/MODULE_CC_ALIGNMENT_ANALYSIS.md) |
 
 ---
 

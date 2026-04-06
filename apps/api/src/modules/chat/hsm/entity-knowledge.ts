@@ -16,25 +16,72 @@
 // Supplements slot-extractor's English-only COMPANY_NAMES
 
 export const COMPANY_NAMES_ZH: Record<string, string> = {
-  // US mega-cap
+  // ── Mega-cap tech ──
   '苹果': 'AAPL', '微软': 'MSFT', '谷歌': 'GOOGL', '亚马逊': 'AMZN',
   '特斯拉': 'TSLA', '英伟达': 'NVDA', '脸书': 'META', '奈飞': 'NFLX',
   '英特尔': 'INTC', '甲骨文': 'ORCL', '高通': 'QCOM', '博通': 'AVGO',
   '超威': 'AMD', '台积电': 'TSM', '三星': 'SSNLF',
-  // Finance
-  '摩根': 'JPM', '高盛': 'GS', '贝莱德': 'BLK', '伯克希尔': 'BRK.B',
-  // Consumer
+  '思科': 'CSCO', '赛富时': 'CRM', 'Adobe': 'ADBE',
+  // ── Semiconductors (extended) ──
+  '德州仪器': 'TXN', '应用材料': 'AMAT', '美光': 'MU',
+  'KLA': 'KLAC', '拉姆研究': 'LRCX', '迈威尔': 'MRVL',
+  // ── Finance & Banking ──
+  '摩根': 'JPM', '摩根大通': 'JPM', '高盛': 'GS', '贝莱德': 'BLK',
+  '伯克希尔': 'BRK.B', '美国银行': 'BAC', '花旗': 'C', '花旗银行': 'C',
+  // ── Consumer ──
   '沃尔玛': 'WMT', '可口可乐': 'KO', '百事': 'PEP', '迪士尼': 'DIS',
   '耐克': 'NKE', '星巴克': 'SBUX', '麦当劳': 'MCD', '宝洁': 'PG',
-  // EV & new energy
+  '好市多': 'COST', 'Costco': 'COST', '家得宝': 'HD',
+  '塔吉特': 'TGT', '劳氏': 'LOW',
+  // ── EV & Clean Energy ──
   '蔚来': 'NIO', '小鹏': 'XPEV', '理想': 'LI', '比亚迪': 'BYDDY',
-  // Crypto
+  '瑞维安': 'RIVN', '路西德': 'LCID', 'Enphase': 'ENPH',
+  '第一太阳能': 'FSLR', 'SolarEdge': 'SEDG',
+  // ── Pharma & Biotech ──
+  '辉瑞': 'PFE', '辉瑞制药': 'PFE', '莫德纳': 'MRNA', '莫德纳公司': 'MRNA',
+  '强生': 'JNJ', '艾伯维': 'ABBV', '默沙东': 'MRK', '默克': 'MRK',
+  '礼来': 'LLY', '诺和诺德': 'NVO', '安进': 'AMGN', '吉利德': 'GILD',
+  '联合健康': 'UNH', '百时美施贵宝': 'BMY', '阿斯利康': 'AZN',
+  // ── Healthcare Equipment & Life Sciences ──
+  '赛默飞': 'TMO', '丹纳赫': 'DHR', '直觉外科': 'ISRG',
+  // ── Fintech & Payments ──
+  '贝宝': 'PYPL', 'Square': 'SQ', 'Visa': 'V', '万事达': 'MA',
+  '帕兰提尔': 'PLTR', 'Coinbase': 'COIN', 'Robinhood': 'HOOD',
+  // ── Notable growth / momentum ──
+  '微策略': 'MSTR', '超微电脑': 'SMCI', 'CrowdStrike': 'CRWD',
+  '优步': 'UBER', '爱彼迎': 'ABNB', 'Snapchat': 'SNAP',
+  // ── Software & Cybersecurity ──
+  'ServiceNow': 'NOW', '派拓网络': 'PANW', '雪花': 'SNOW',
+  // ── Industrials & Defense ──
+  '波音': 'BA', '卡特彼勒': 'CAT', '霍尼韦尔': 'HON',
+  '联合包裹': 'UPS', '通用电气': 'GE', '3M': 'MMM',
+  // ── Energy ──
+  '埃克森美孚': 'XOM', '雪佛龙': 'CVX', '康菲石油': 'COP',
+  '斯伦贝谢': 'SLB',
+  // ── Utilities & REITs ──
+  'NextEra': 'NEE', '杜克能源': 'DUK', '美国电塔': 'AMT',
+  '安博': 'PLD', 'Prologis': 'PLD',
+  // ── Materials ──
+  '林德': 'LIN', '自由港': 'FCX', '纽蒙特': 'NEM',
+  // ── Telecom ──
+  'AT&T': 'T',
+  // ── Crypto ──
   '比特币': 'BTC', '以太坊': 'ETH', '瑞波': 'XRP', '狗狗币': 'DOGE',
-  // Fintech
-  '贝宝': 'PYPL', 'Square': 'SQ',
-  // E-commerce
+  '索拉纳': 'SOL',
+  // ── China ADRs ──
   '阿里': 'BABA', '阿里巴巴': 'BABA', '拼多多': 'PDD', '京东': 'JD',
   '百度': 'BIDU', '腾讯': 'TCEHY', '网易': 'NTES', '哔哩哔哩': 'BILI',
+  '爱奇艺': 'IQ', '满帮': 'YMM', '富途': 'FUTU', '老虎证券': 'TIGR',
+  '好未来': 'TAL', '新东方': 'EDU', '腾讯音乐': 'TME', '知乎': 'ZH',
+  '名创优品': 'MNSO',
+  // ── Sector ETFs ──
+  // NOTE: Sector terms like 科技板块 are handled by extractSectors() → SECTOR_VOCAB.
+  // Index terms (纳指, 标普, 道指) and asset-class terms (黄金, 白银, 原油, 国债) are
+  // handled by IMPLICIT_ENTITIES in message-decomposer.ts with correct entity_type
+  // ('index' / 'asset_class'). Do NOT duplicate them here — COMPANY_NAMES_ZH maps
+  // everything as entity_type 'ticker', which overrides the correct classification.
+  // ── Bond & Thematic (non-implicit only) ──
+  '债券基金': 'BND', '清洁能源': 'ICLN',
 };
 
 // ─── Sector Vocabulary → Standardized Sector Code ───────────────────────────

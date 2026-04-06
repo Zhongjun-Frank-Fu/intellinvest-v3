@@ -23,6 +23,31 @@ export interface CardExpectation {
   optional_fields?: string[];
   /** Whether this intent can legitimately produce no card */
   allow_no_card: boolean;
+  /**
+   * Form field definitions for FormCage schema derivation (FEAT-15 audit fix H-3).
+   * When present, LiveFormResolver uses these to build FormSchema instead of
+   * hardcoded FormField arrays in handler files.
+   */
+  form_fields?: FormFieldDef[];
+}
+
+/** Form field definition — mirrors frontend FormField.tsx interface */
+export interface FormFieldDef {
+  key: string;
+  label: string;
+  label_zh?: string;
+  type: 'text' | 'currency' | 'date' | 'select' | 'textarea' | 'number'
+    | 'checkbox' | 'toggle' | 'slider' | 'multi_select' | 'tag_input';
+  required?: boolean;
+  options?: FormFieldOption[];
+  min?: number;
+  max?: number;
+  hint?: string;
+}
+
+export interface FormFieldOption {
+  label: string;
+  value: string;
 }
 
 // ─── Intent → Card Expectation Map ──────────────────────────────────────────
@@ -45,6 +70,20 @@ export const INTENT_CARD_EXPECTATIONS: Record<string, CardExpectation> = {
     primary: 'news_impact',
     required_fields: [],
     optional_fields: ['headlines', 'sentiment', 'affected_sectors'],
+    allow_no_card: false,
+  },
+  'market-news': {
+    primary: 'market_news',
+    alternatives: ['news_impact'],
+    required_fields: [],
+    optional_fields: ['symbol', 'articles'],
+    allow_no_card: false,
+  },
+  'news-analysis': {
+    primary: 'news_analysis',
+    alternatives: ['news_impact'],
+    required_fields: [],
+    optional_fields: ['insights', 'overall_sentiment', 'sentiment_score', 'key_risks', 'opportunities'],
     allow_no_card: false,
   },
   'earnings-analysis': {
@@ -73,7 +112,7 @@ export const INTENT_CARD_EXPECTATIONS: Record<string, CardExpectation> = {
   },
   'portfolio-review': {
     primary: 'portfolio_review',
-    alternatives: ['portfolio_summary'],
+    alternatives: ['allocation_review'],
     required_fields: [],
     optional_fields: ['total_value', 'daily_change', 'holdings', 'allocation'],
     allow_no_card: false,
@@ -86,33 +125,35 @@ export const INTENT_CARD_EXPECTATIONS: Record<string, CardExpectation> = {
     allow_no_card: false,
   },
   'dividend-analysis': {
-    primary: 'stock_analysis',
+    primary: 'dividend_analysis',
     required_fields: ['symbol'],
-    optional_fields: ['dividend_yield', 'payout_ratio', 'ex_date'],
+    optional_fields: ['dividend_yield', 'payout_ratio', 'growth_5y', 'ex_date', 'history'],
     allow_no_card: true,
   },
   'etf-analysis': {
-    primary: 'stock_analysis',
+    primary: 'etf_analysis',
     required_fields: ['symbol'],
-    optional_fields: ['expense_ratio', 'holdings_count', 'aum'],
+    optional_fields: ['expense_ratio', 'holdings_count', 'aum', 'top_holdings', 'category', 'tracking_index'],
     allow_no_card: true,
   },
   'allocation-review': {
-    primary: 'portfolio_review',
+    primary: 'allocation_review',
+    alternatives: ['portfolio_review'],
     required_fields: [],
-    optional_fields: ['allocation', 'drift'],
+    optional_fields: ['allocation', 'drift', 'current_weights', 'target_weights'],
     allow_no_card: false,
   },
   'backtest': {
-    primary: 'stock_analysis',
+    primary: 'backtest_result',
+    alternatives: ['strategy_report'],
     required_fields: [],
-    optional_fields: ['return_pct', 'max_drawdown', 'sharpe'],
-    allow_no_card: true,
+    optional_fields: ['total_return', 'annual_return', 'max_drawdown', 'sharpe_ratio', 'win_rate', 'total_trades', 'initial_capital', 'final_capital', 'equity_curve', 'monthly_returns', 'drawdowns', 'trades', 'benchmark', 'benchmark_return', 'alpha', 'beta'],
+    allow_no_card: false,
   },
   'macro-overview': {
-    primary: 'market_analysis',
+    primary: 'macro_dashboard',
     required_fields: [],
-    optional_fields: ['gdp', 'cpi', 'fed_rate', 'unemployment'],
+    optional_fields: ['gdp', 'cpi', 'fed_rate', 'unemployment', 'yield_curve', 'sector_performance'],
     allow_no_card: true,
   },
 
@@ -158,20 +199,61 @@ export const INTENT_CARD_EXPECTATIONS: Record<string, CardExpectation> = {
   'generate-strategy': {
     primary: 'strategy_setup_form',
     alternatives: ['strategy_report'],
-    required_fields: [],
-    optional_fields: ['risk_tolerance', 'investment_horizon', 'target_amount', 'sectors'],
+    required_fields: ['goal_title', 'risk_tolerance', 'investment_horizon'],
+    optional_fields: ['target_amount', 'initial_capital', 'sectors', 'notes'],
     allow_no_card: false,
+    form_fields: [
+      { key: 'goal_title', label: 'Investment Goal', label_zh: '投资目标', type: 'text', required: true, hint: 'What are you investing for?' },
+      { key: 'risk_tolerance', label: 'Risk Tolerance', label_zh: '风险承受能力', type: 'select', required: true, options: [
+        { label: 'Conservative', value: 'low' }, { label: 'Moderate', value: 'medium' }, { label: 'Aggressive', value: 'high' },
+      ] },
+      { key: 'investment_horizon', label: 'Time Horizon', label_zh: '投资期限', type: 'select', required: true, options: [
+        { label: '< 1 year', value: 'short' }, { label: '1-5 years', value: 'medium' }, { label: '5+ years', value: 'long' },
+      ] },
+      { key: 'target_amount', label: 'Target Amount', label_zh: '目标金额', type: 'currency', required: false },
+      { key: 'initial_capital', label: 'Initial Capital', label_zh: '初始资金', type: 'currency', required: false },
+      { key: 'sectors', label: 'Preferred Sectors', label_zh: '偏好板块', type: 'tag_input', required: false },
+      { key: 'notes', label: 'Additional Notes', label_zh: '备注', type: 'textarea', required: false },
+    ],
   },
   'strategy-refine': {
     primary: 'strategy_refine',
     required_fields: [],
     optional_fields: ['strategy_id', 'adjustments'],
     allow_no_card: false,
+    form_fields: [
+      { key: 'strategy_id', label: 'Strategy ID', label_zh: '策略ID', type: 'hidden', required: false },
+      { key: 'risk_tolerance', label: 'Risk Tolerance', label_zh: '风险承受能力', type: 'select', required: false, options: [
+        { label: 'Conservative', value: 'low' }, { label: 'Moderate', value: 'medium' }, { label: 'Aggressive', value: 'high' },
+      ] },
+      { key: 'adjustments', label: 'Adjustments', label_zh: '调整说明', type: 'textarea', required: false },
+    ],
   },
   'goal-setting': {
     primary: 'goal_setup_form',
+    required_fields: ['goal_title', 'target_amount', 'target_date'],
+    optional_fields: ['risk_tolerance', 'description'],
+    allow_no_card: false,
+    form_fields: [
+      { key: 'goal_title', label: 'Goal Title', label_zh: '目标名称', type: 'text', required: true },
+      { key: 'target_amount', label: 'Target Amount', label_zh: '目标金额', type: 'currency', required: true },
+      { key: 'target_date', label: 'Target Date', label_zh: '目标日期', type: 'date', required: true },
+      { key: 'risk_tolerance', label: 'Risk Tolerance', label_zh: '风险承受能力', type: 'select', required: false, options: [
+        { label: 'Conservative', value: 'low' }, { label: 'Moderate', value: 'medium' }, { label: 'Aggressive', value: 'high' },
+      ] },
+      { key: 'description', label: 'Description', label_zh: '描述', type: 'textarea', required: false },
+    ],
+  },
+  'goal-list': {
+    primary: 'goal_list',
     required_fields: [],
-    optional_fields: ['goal_title', 'target_amount', 'target_date', 'risk_tolerance'],
+    optional_fields: ['goals', 'count', 'active_count'],
+    allow_no_card: true,
+  },
+  'goal-advice': {
+    primary: 'goal_advice',
+    required_fields: [],
+    optional_fields: ['goal_id', 'feasibility', 'suggestions', 'on_track', 'risk_factors'],
     allow_no_card: false,
   },
   'goal-progress': {
@@ -181,9 +263,23 @@ export const INTENT_CARD_EXPECTATIONS: Record<string, CardExpectation> = {
     allow_no_card: false,
   },
   'goal-edit': {
-    primary: 'goal_setup_form',
+    primary: 'goal_edit_form',
+    alternatives: ['goal_setup_form'],
     required_fields: [],
     allow_no_card: false,
+    form_fields: [
+      { key: 'goal_title', label: 'Goal Title', label_zh: '目标名称', type: 'text', required: false },
+      { key: 'target_amount', label: 'Target Amount', label_zh: '目标金额', type: 'currency', required: false },
+      { key: 'target_date', label: 'Target Date', label_zh: '目标日期', type: 'date', required: false },
+      { key: 'risk_tolerance', label: 'Risk Tolerance', label_zh: '风险承受能力', type: 'select', required: false, options: [
+        { label: 'Conservative', value: 'low' }, { label: 'Moderate', value: 'medium' }, { label: 'Aggressive', value: 'high' },
+      ] },
+      { key: 'description', label: 'Description', label_zh: '描述', type: 'textarea', required: false },
+      { key: 'status', label: 'Status', label_zh: '状态', type: 'select', required: false, options: [
+        { label: 'Active', value: 'active' }, { label: 'Completed', value: 'completed' },
+        { label: 'Paused', value: 'paused' }, { label: 'Cancelled', value: 'cancelled' },
+      ] },
+    ],
   },
   'generate-tasks': {
     primary: 'task_plan',
@@ -192,23 +288,48 @@ export const INTENT_CARD_EXPECTATIONS: Record<string, CardExpectation> = {
     allow_no_card: false,
   },
   'today-tasks': {
-    primary: 'task_plan',
-    alternatives: ['task_today'],
+    primary: 'task_today',
+    alternatives: ['task_plan'],
     required_fields: [],
     optional_fields: ['tasks', 'completed', 'pending'],
     allow_no_card: true,
   },
+  'task-summary': {
+    primary: 'task_summary',
+    required_fields: [],
+    optional_fields: ['total', 'completed', 'pending', 'completion_rate', 'period'],
+    allow_no_card: true,
+  },
+  'tactic-list': {
+    primary: 'tactic_list',
+    required_fields: [],
+    optional_fields: ['strategy_id', 'tactics', 'count'],
+    allow_no_card: true,
+  },
+  'tactic-detail': {
+    primary: 'tactic_detail',
+    required_fields: [],
+    optional_fields: ['tactic_id', 'steps', 'status', 'dependencies'],
+    allow_no_card: false,
+  },
   'generate-report': {
     primary: 'performance_report',
-    alternatives: ['report_setup_form'],
+    alternatives: ['report_list'],
     required_fields: [],
     optional_fields: ['report_type', 'period', 'metrics'],
     allow_no_card: false,
   },
   'report-list': {
-    primary: 'performance_report',
+    primary: 'report_list',
+    alternatives: ['performance_report'],
     required_fields: [],
     allow_no_card: true,
+  },
+  'report-comparison': {
+    primary: 'report_comparison',
+    required_fields: [],
+    optional_fields: ['period_a', 'period_b', 'metrics_diff', 'highlights'],
+    allow_no_card: false,
   },
   'rebalance': {
     primary: 'rebalance_analysis',
@@ -223,8 +344,9 @@ export const INTENT_CARD_EXPECTATIONS: Record<string, CardExpectation> = {
     allow_no_card: false,
   },
   'watchlist': {
-    primary: 'stock_analysis',
+    primary: 'watchlist_view',
     required_fields: [],
+    optional_fields: ['symbols', 'quotes', 'alerts'],
     allow_no_card: true,
   },
 

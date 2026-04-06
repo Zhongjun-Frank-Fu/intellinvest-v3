@@ -1,6 +1,6 @@
 # Module: Web Experience (M-01)
 
-> **关联文档**: [Charter §12.1](../PROJECT_CHARTER_v3.md) · [GLOSSARY](../GLOSSARY.md) · [SSOT Matrix](../SSOT_MATRIX.md) · [CC-05 AI Orchestration Flow](../cc/cc-ai-orchestration-flow.md) · [CC-07 Report Generation](../cc/cc-report-generation-flow.md) · [M-02 Identity](module-identity-access.md) · [M-03 Strategy](module-strategy.md) · [M-04 Task](module-tactic-task.md) · [M-05 Portfolio](module-portfolio-execution.md) · [M-06 Market](module-market-intelligence.md) · [M-07 Reporting](module-reporting.md) · [M-08 AI Orchestration](module-ai-orchestration.md) · [M-10 Community](module-community.md)
+> **关联文档**: [Charter §12.1](../project/PROJECT_CHARTER_v3.md) · [GLOSSARY](../GLOSSARY.md) · [SSOT Matrix](../project/SSOT_MATRIX.md) · [CC-05 AI Orchestration Flow](../cc/cc-ai-orchestration-flow.md) · [CC-07 Report Generation](../cc/cc-report-generation-flow.md) · [M-02 Identity](module-identity-access.md) · [M-03 Strategy](module-strategy.md) · [M-04 Task](module-tactic-task.md) · [M-05 Portfolio](module-portfolio-execution.md) · [M-06 Market](module-market-intelligence.md) · [M-07 Reporting](module-reporting.md) · [M-08 AI Orchestration](module-ai-orchestration.md) · [M-10 Community](module-community.md)
 >
 > **DemoV1.1 前端实现文档**: [MODULE_SPEC](../../docs_demo/MODULE_SPEC.md) · [CC_SPEC](../../docs_demo/CC_SPEC.md) · [TECH_SPEC](../../docs_demo/TECH_SPEC.md) · [GAP_ANALYSIS](../../docs_demo/FRONTEND_BACKEND_GAP_ANALYSIS.md)
 
@@ -2067,7 +2067,7 @@ interface NavigatePayload {
 
 > **Canonical 定义**: CC-07 §11.1（`ActionableRecommendation` interface）。本节仅描述前端消费方式，不重复接口定义。
 >
-> Schema: `domain.actionable-recommendation`（见 [JSON_SCHEMA_REGISTRY](../JSON_SCHEMA_REGISTRY.md)）
+> Schema: `domain.actionable-recommendation`（见 [JSON_SCHEMA_REGISTRY](../project/JSON_SCHEMA_REGISTRY.md)）
 
 前端从 Report API 接收的 `recommendations` 数组元素即为 `ActionableRecommendation`，包含 `text`（必填）和可选 `action`（含 `action_type` / `label` / `payload` / `severity`）。
 

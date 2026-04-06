@@ -1,6 +1,6 @@
 # CC-08: Execution Approval Flow
 
-> **关联文档**: [Charter §5.6](../PROJECT_CHARTER_v3.md) · [GLOSSARY](../GLOSSARY.md) · [M-05 Portfolio & Execution](../modules/module-portfolio-execution.md) · [M-09 Connector Hub](../modules/module-connector-hub.md) · [CC-10 Error Retry](cc-error-retry-idempotency.md)
+> **关联文档**: [Charter §5.6](../project/PROJECT_CHARTER_v3.md) · [GLOSSARY](../GLOSSARY.md) · [M-05 Portfolio & Execution](../modules/module-portfolio-execution.md) · [M-09 Connector Hub](../modules/module-connector-hub.md) · [CC-10 Error Retry](cc-error-retry-idempotency.md)
 
 > 本文档定义交易执行的完整审批流程，从意图提出到订单完成，确保所有资金相关动作经过 Human-in-the-Loop 审批。
 

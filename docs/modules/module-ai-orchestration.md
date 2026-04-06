@@ -1,6 +1,6 @@
 # Module: AI Orchestration (M-08)
 
-> **关联文档**: [Charter §12.8](../PROJECT_CHARTER_v3.md) · [GLOSSARY](../GLOSSARY.md) · [SSOT Matrix](../SSOT_MATRIX.md) · [CC-05 AI Orchestration Flow](../cc/cc-ai-orchestration-flow.md) · [CC-10 Error Retry Idempotency](../cc/cc-error-retry-idempotency.md) · [ADR-002 AI Platform Boundary](../adr/ADR-002-ai-platform-boundary.md) · [M-11 Audit](module-audit-ops.md) · [CC-12 Chat Risk Evaluation](../cc/cc-chat-risk-evaluation.md)
+> **关联文档**: [Charter §12.8](../project/PROJECT_CHARTER_v3.md) · [GLOSSARY](../GLOSSARY.md) · [SSOT Matrix](../project/SSOT_MATRIX.md) · [CC-05 AI Orchestration Flow](../cc/cc-ai-orchestration-flow.md) · [CC-10 Error Retry Idempotency](../cc/cc-error-retry-idempotency.md) · [ADR-002 AI Platform Boundary](../adr/ADR-002-ai-platform-boundary.md) · [M-11 Audit](module-audit-ops.md) · [CC-12 Chat Risk Evaluation](../cc/cc-chat-risk-evaluation.md)
 
 ## 1. Purpose
 
