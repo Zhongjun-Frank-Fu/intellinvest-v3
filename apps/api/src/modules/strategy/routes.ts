@@ -10,7 +10,10 @@ import { safePublish } from '../../utils/events.js';
 import { parseBodyWithSchema, parseParams } from '../../utils/validate.js';
 import { MAX_STRATEGIES_PER_GOAL, STRATEGY_TRANSITIONS, TACTIC_TRANSITIONS, TASK_GENERATION_PERIOD, TASK_GENERATION_MARKET_DEFAULT } from '@intellinvest/config';
 import { computeStrategyMetrics, compareVersions } from '../../utils/strategy-metrics.js';
-import { generateTacticsForVersion } from '../../services/tactic-generation.js';
+import { generateTacticsForVersion, inferSemanticHints } from '../../services/tactic-generation.js';
+import { BacktestEngine, listStrategies as listBacktestStrategies, getStrategyDefinition, backtestConfigSchema } from '../../services/backtest/index.js';
+import type { Bar, BacktestConfig } from '../../services/backtest/types.js';
+import { triggerAutoBacktest } from '../chat/backtest-trigger.js';
 
 const createGoalSchema = z.object({
   title: z.string().min(1, 'title is required'),
@@ -499,6 +502,8 @@ export async function strategyRoutes(app: FastifyInstance, container: Container)
         ? output.constraints as Record<string, unknown>
         : null;
       const aiRationale = typeof output.rationale === 'string' ? output.rationale : undefined;
+      const aiBacktestConfig = output.backtest_config != null && typeof output.backtest_config === 'object' && !Array.isArray(output.backtest_config)
+        ? output.backtest_config as Record<string, unknown> : null;
 
       const strategy = await strategyRepo.create({
         userId: request.user.sub,
@@ -525,6 +530,7 @@ export async function strategyRoutes(app: FastifyInstance, container: Container)
         diversificationScore: genMetrics.diversification_score,
         maxDrawdownEstimate: genMetrics.max_drawdown_estimate,
         sharpeEstimate: genMetrics.sharpe_estimate,
+        backtestConfig: aiBacktestConfig,
       });
 
       await safePublish(eventBus, createDomainEvent({
@@ -938,6 +944,7 @@ export async function strategyRoutes(app: FastifyInstance, container: Container)
           current_allocation: JSON.stringify(latestVersion.assetAllocation),
           current_risk: JSON.stringify(latestVersion.riskParameters),
           current_constraints: JSON.stringify(latestVersion.constraints ?? {}),
+          current_backtest_config: JSON.stringify(latestVersion.backtestConfig ?? {}),
           instructions: parsed.data.instructions,
           risk_tolerance: parsed.data.risk_tolerance ?? 'unchanged',
           market_context: parsed.data.market_context ?? 'current market conditions',
@@ -956,6 +963,8 @@ export async function strategyRoutes(app: FastifyInstance, container: Container)
       const aiConstraints = output.constraints != null && typeof output.constraints === 'object' && !Array.isArray(output.constraints)
         ? output.constraints as Record<string, unknown> : latestVersion.constraints as Record<string, unknown> | null;
       const aiRationale = typeof output.rationale === 'string' ? output.rationale : undefined;
+      const aiBacktestConfig = output.backtest_config != null && typeof output.backtest_config === 'object' && !Array.isArray(output.backtest_config)
+        ? output.backtest_config as Record<string, unknown> : latestVersion.backtestConfig as Record<string, unknown> | null;
 
       const newMetrics = computeStrategyMetrics(aiAllocation, aiRiskParams);
       const oldMetrics = computeStrategyMetrics(
@@ -967,7 +976,7 @@ export async function strategyRoutes(app: FastifyInstance, container: Container)
         { methodology: aiMethodology, assetAllocation: aiAllocation, riskParameters: aiRiskParams, metrics: newMetrics },
       );
 
-      // Extract extended fields from AI output (v2.0.0 prompt)
+      // Extract extended fields from AI output (v3.0.0 prompt)
       const aiRationaleDetailed = typeof output.rationale_detailed === 'string' ? output.rationale_detailed : undefined;
       const aiRiskAssessment = typeof output.risk_assessment === 'string' ? output.risk_assessment : undefined;
       const aiPredictedTactics = Array.isArray(output.predicted_tactics)
@@ -976,6 +985,7 @@ export async function strategyRoutes(app: FastifyInstance, container: Container)
             action_type: String(t.action_type ?? 'monitor'),
             target_asset: t.target_asset ? String(t.target_asset) : null,
             frequency: String(t.frequency ?? 'weekly'),
+            parameters: t.parameters != null && typeof t.parameters === 'object' ? t.parameters : undefined,
           }))
         : [];
 
@@ -986,6 +996,7 @@ export async function strategyRoutes(app: FastifyInstance, container: Container)
           asset_allocation: aiAllocation,
           risk_parameters: aiRiskParams,
           constraints: aiConstraints,
+          backtest_config: aiBacktestConfig,
           rationale: aiRationale,
           rationale_detailed: aiRationaleDetailed,
           risk_assessment: aiRiskAssessment,
@@ -997,6 +1008,7 @@ export async function strategyRoutes(app: FastifyInstance, container: Container)
           methodology: latestVersion.methodology,
           asset_allocation: latestVersion.assetAllocation,
           risk_parameters: latestVersion.riskParameters,
+          backtest_config: latestVersion.backtestConfig,
           metrics: oldMetrics,
         },
         comparison,
@@ -1022,6 +1034,7 @@ export async function strategyRoutes(app: FastifyInstance, container: Container)
       rationale: z.string().optional(),
       change_reason: z.string().min(1, 'change_reason is required'),
       ai_run_id: z.string().optional(),
+      backtest_config: z.record(z.unknown()).nullable().optional(),
     });
 
     const parsed = parseBodyWithSchema(request.body, applySchema, request, reply);
@@ -1050,6 +1063,10 @@ export async function strategyRoutes(app: FastifyInstance, container: Container)
       parsed.data.risk_parameters as Record<string, unknown>,
     );
 
+    const applyBacktestConfig = parsed.data.backtest_config != null
+      ? parsed.data.backtest_config as Record<string, unknown>
+      : (latestVersion.backtestConfig as Record<string, unknown> | null) ?? null;
+
     const version = await strategyRepo.createVersion({
       strategyId: id,
       version: nextVersion,
@@ -1065,13 +1082,27 @@ export async function strategyRoutes(app: FastifyInstance, container: Container)
       diversificationScore: metrics.diversification_score,
       maxDrawdownEstimate: metrics.max_drawdown_estimate,
       sharpeEstimate: metrics.sharpe_estimate,
+      backtestConfig: applyBacktestConfig,
     });
 
     await strategyRepo.update(id, request.user.sub, {});
 
-    // Auto-generate tactics for the new version
+    // Cancel old version tactics before generating new ones
+    try {
+      await tacticRepo.cancelByVersionId(latestVersion.id);
+      request.log.info(`[apply-refine] Cancelled tactics for old version ${latestVersion.id}`);
+    } catch (cancelErr) {
+      request.log.warn(cancelErr, '[apply-refine] Failed to cancel old tactics');
+    }
+
+    // Auto-generate tactics for the new version (with inferred semantic hints)
     let tacticsGenerated = 0;
     try {
+      const hints = inferSemanticHints(
+        parsed.data.methodology,
+        parsed.data.risk_parameters as Record<string, unknown>,
+        applyBacktestConfig,
+      );
       const tacticResult = await generateTacticsForVersion(
         String((current as Record<string, unknown>).name),
         version.id,
@@ -1081,11 +1112,16 @@ export async function strategyRoutes(app: FastifyInstance, container: Container)
         request.user.sub,
         request.traceId,
         container,
+        hints,
+        applyBacktestConfig,
       );
       tacticsGenerated = tacticResult.tactics.length;
     } catch (tacticErr) {
       request.log.warn(tacticErr, '[apply-refine] Tactic generation failed');
     }
+
+    // Fire-and-forget backtest after refinement
+    triggerAutoBacktest(id, version.id, container, request.log);
 
     safePublish(eventBus, createDomainEvent({
       event_type: 'strategy.refined',
@@ -1099,6 +1135,7 @@ export async function strategyRoutes(app: FastifyInstance, container: Container)
         from_version: latestVersion.version,
         to_version: nextVersion,
         ai_run_id: parsed.data.ai_run_id,
+        old_tactics_cancelled: true,
       },
     }), request.log);
 
@@ -1171,6 +1208,7 @@ export async function strategyRoutes(app: FastifyInstance, container: Container)
           current_allocation: JSON.stringify(latestVersion.assetAllocation),
           current_risk: JSON.stringify(latestVersion.riskParameters),
           current_constraints: JSON.stringify(latestVersion.constraints ?? {}),
+          current_backtest_config: JSON.stringify(latestVersion.backtestConfig ?? {}),
           instructions: parsed.data.instructions,
           risk_tolerance: parsed.data.risk_tolerance ?? 'unchanged',
           market_context: parsed.data.market_context ?? 'current market conditions',
@@ -1191,6 +1229,9 @@ export async function strategyRoutes(app: FastifyInstance, container: Container)
       const aiConstraints = output.constraints != null && typeof output.constraints === 'object' && !Array.isArray(output.constraints)
         ? output.constraints as Record<string, unknown> : latestVersion.constraints;
       const aiRationale = typeof output.rationale === 'string' ? output.rationale : undefined;
+      const aiBacktestConfig = output.backtest_config != null && typeof output.backtest_config === 'object' && !Array.isArray(output.backtest_config)
+        ? output.backtest_config as Record<string, unknown>
+        : (latestVersion.backtestConfig as Record<string, unknown> | null) ?? null;
 
       const refineMetrics = computeStrategyMetrics(
         aiAllocation as Record<string, unknown>,
@@ -1212,14 +1253,28 @@ export async function strategyRoutes(app: FastifyInstance, container: Container)
         diversificationScore: refineMetrics.diversification_score,
         maxDrawdownEstimate: refineMetrics.max_drawdown_estimate,
         sharpeEstimate: refineMetrics.sharpe_estimate,
+        backtestConfig: aiBacktestConfig,
       });
 
       // Bump current_version on the strategy
       await strategyRepo.update(id, request.user.sub, {});
 
-      // Auto-generate tactics for the new version
+      // Cancel old version tactics before generating new ones
+      try {
+        await tacticRepo.cancelByVersionId(latestVersion.id);
+        request.log.info(`[refine] Cancelled tactics for old version ${latestVersion.id}`);
+      } catch (cancelErr) {
+        request.log.warn(cancelErr, '[refine] Failed to cancel old tactics');
+      }
+
+      // Auto-generate tactics for the new version (with inferred semantic hints)
       let tacticsGenerated = 0;
       try {
+        const refineHints = inferSemanticHints(
+          aiMethodology,
+          aiRiskParams as Record<string, unknown>,
+          aiBacktestConfig,
+        );
         const tacticResult = await generateTacticsForVersion(
           String((current as Record<string, unknown>).name),
           version.id,
@@ -1229,12 +1284,17 @@ export async function strategyRoutes(app: FastifyInstance, container: Container)
           request.user.sub,
           request.traceId,
           container,
+          refineHints,
+          aiBacktestConfig,
         );
         tacticsGenerated = tacticResult.tactics.length;
         request.log.info(`[refine] Generated ${tacticsGenerated} tactics for version ${version.id}`);
       } catch (tacticErr) {
         request.log.warn(tacticErr, '[refine] Tactic generation failed, version created without tactics');
       }
+
+      // Fire-and-forget backtest after refinement
+      triggerAutoBacktest(id, version.id, container, request.log);
 
       safePublish(eventBus, createDomainEvent({
         event_type: 'strategy.refined',
@@ -1818,4 +1878,294 @@ export async function strategyRoutes(app: FastifyInstance, container: Container)
       return fail(request, 'AI_ERROR', 'Tactic refinement failed. Please try again.');
     }
   });
+
+  // ─── Backtest ─────────────────────────────────────────────
+
+  const backtestSchema = z.object({
+    strategy_id: z.string().optional(), // override: use specific backtest strategy
+    strategy_params: z.record(z.unknown()).optional(),
+    initial_capital: z.number().min(100).max(100_000_000).optional(),
+    start_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+    end_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+  });
+
+  // POST /:id/backtest — run backtest for a strategy's allocation
+  app.post('/:id/backtest', { onRequest: [app.authenticate] }, async (request, reply) => {
+    const { id } = parseParams<{ id: string }>(request.params);
+    const ownership = await verifyOwnership(findStrategy, id, request.user.sub, request, reply, 'Strategy');
+    if (!ownership.ok) return ownership.response;
+
+    const parsed = parseBodyWithSchema(request.body ?? {}, backtestSchema, request, reply);
+    if (!parsed.ok) return parsed.response;
+    const body = parsed.data;
+
+    // Get latest version's allocation
+    const versions = await strategyRepo.findVersionsByStrategyId(id);
+    const latestVersion = versions[0];
+    if (!latestVersion) {
+      reply.status(400);
+      return fail(request, 'NO_VERSION', 'Strategy has no versions to backtest');
+    }
+
+    const allocation = latestVersion.assetAllocation as Record<string, unknown>;
+    const riskParams = latestVersion.riskParameters as Record<string, unknown>;
+
+    // Map allocation to representative ETF ticker
+    const primaryTicker = resolveAllocationTicker(allocation);
+
+    // Infer backtest strategy from risk parameters
+    const backtestStrategyId = body.strategy_id ?? inferBacktestStrategy(riskParams);
+
+    const today = new Date().toISOString().split('T')[0]!;
+    const yearAgo = new Date(Date.now() - 365 * 24 * 60 * 60 * 1000).toISOString().split('T')[0]!;
+    const startDate = body.start_date ?? yearAgo;
+    const endDate = body.end_date ?? today;
+    const initialCapital = body.initial_capital ?? 10000;
+
+    // Fetch OHLCV data
+    const bars = await fetchBacktestBars(primaryTicker, startDate, endDate, container);
+    if (bars.length < 30) {
+      reply.status(422);
+      return fail(request, 'INSUFFICIENT_DATA', `Only ${bars.length} bars for ${primaryTicker} (need ≥ 30)`);
+    }
+
+    // Run backtest
+    const config: BacktestConfig = {
+      symbols: [primaryTicker],
+      strategy: backtestStrategyId,
+      strategyParams: body.strategy_params ?? {},
+      initialCapital,
+      startDate,
+      endDate,
+      benchmark: 'SPY',
+      slippage: { type: 'percentage', value: 0.001 },
+      commission: { type: 'per_trade', value: 1.0 },
+    };
+
+    const engine = new BacktestEngine();
+    try {
+      const result = await engine.run(config, bars);
+      const m = result.metrics;
+
+      // Persist key metrics to the strategy version
+      await strategyRepo.updateVersion(latestVersion.id, {
+        expectedReturn: m.annualizedReturn,
+        riskScore: m.volatility,
+        maxDrawdownEstimate: m.maxDrawdown,
+        sharpeEstimate: m.sharpeRatio,
+      });
+
+      const sampleRate = Math.max(1, Math.floor(result.equityCurve.length / 80));
+
+      return ok(request, {
+        strategy_id: id,
+        version_id: latestVersion.id,
+        ticker: primaryTicker,
+        backtest_strategy: backtestStrategyId,
+        backtest_strategy_name: getStrategyDefinition(backtestStrategyId)?.name ?? backtestStrategyId,
+        period: `${startDate} to ${endDate}`,
+        bars_processed: result.totalBarsProcessed,
+        execution_time_ms: result.executionTimeMs,
+        metrics: {
+          total_return: m.totalReturn,
+          annualized_return: m.annualizedReturn,
+          max_drawdown: m.maxDrawdown,
+          sharpe_ratio: m.sharpeRatio,
+          sortino_ratio: m.sortinoRatio,
+          calmar_ratio: m.calmarRatio,
+          volatility: m.volatility,
+          win_rate: m.winRate,
+          profit_factor: m.profitFactor,
+          total_trades: m.totalTrades,
+          avg_trade_pnl: m.avgTradePnL,
+          avg_holding_days: m.avgHoldingDays,
+          expectancy: m.expectancy,
+          sqn: m.sqn,
+          var_95: m.var95,
+          cvar_95: m.cvar95,
+          alpha: m.alpha,
+          beta: m.beta,
+        },
+        benchmark_return: result.benchmarkMetrics?.totalReturn ?? null,
+        initial_capital: initialCapital,
+        final_capital: result.equityCurve[result.equityCurve.length - 1]?.equity ?? initialCapital,
+        equity_curve: result.equityCurve
+          .filter((_, i) => i % sampleRate === 0 || i === result.equityCurve.length - 1)
+          .map(s => ({ date: s.date, equity: s.equity, drawdown: s.drawdown })),
+        monthly_returns: result.monthlyReturns,
+        trades: result.trades.slice(-20).map(t => ({
+          entry_date: t.entryDate,
+          exit_date: t.exitDate,
+          side: t.side,
+          entry_price: t.entryPrice,
+          exit_price: t.exitPrice,
+          pnl: t.pnl,
+          pnl_pct: t.pnlPct,
+          holding_days: t.holdingDays,
+        })),
+        monte_carlo: result.monteCarlo ? {
+          equity_p5: result.monteCarlo.equityDistribution.p5,
+          equity_p50: result.monteCarlo.equityDistribution.p50,
+          equity_p95: result.monteCarlo.equityDistribution.p95,
+          max_drawdown_p95: result.monteCarlo.drawdownDistribution.p95,
+          probability_of_ruin: result.monteCarlo.probabilityOfRuin,
+        } : null,
+        available_strategies: listBacktestStrategies().map(s => ({ id: s.id, name: s.name, category: s.category })),
+        warnings: result.warnings,
+      });
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Backtest failed';
+      reply.status(500);
+      return fail(request, 'BACKTEST_ERROR', message);
+    }
+  });
+
+  // ─── PATCH /:id/backtest-config — Update backtest configuration ──────────
+
+  app.patch<{ Params: { id: string } }>('/:id/backtest-config', {
+    onRequest: [app.authenticate],
+  }, async (request, reply) => {
+    const { id } = parseParams<{ id: string }>(request.params);
+
+    const parsed = parseBodyWithSchema(request.body, backtestConfigSchema, request, reply);
+    if (!parsed.ok) return parsed.response;
+
+    const currentResult = await verifyOwnership(findStrategy, id, request.user.sub, request, reply, 'Strategy');
+    if (!currentResult.ok) return currentResult.response;
+
+    const versions = await strategyRepo.findVersionsByStrategyId(id);
+    const latestVersion = versions[0];
+    if (!latestVersion) {
+      reply.status(400);
+      return fail(request, 'NO_VERSION', 'Strategy has no versions');
+    }
+
+    const existing = (latestVersion.backtestConfig as Record<string, unknown> | null) ?? {};
+    const updated: Record<string, unknown> = {
+      ...existing,
+      strategy_type: parsed.data.strategy_type,
+    };
+    if (parsed.data.primary_ticker) updated.primary_ticker = parsed.data.primary_ticker;
+    if (parsed.data.params) {
+      updated.params = { ...((existing as Record<string, unknown>).params as Record<string, unknown> ?? {}), ...parsed.data.params };
+    }
+
+    await strategyRepo.updateVersion(latestVersion.id, { backtestConfig: updated });
+
+    return ok(request, {
+      strategy_id: id,
+      version_id: latestVersion.id,
+      backtest_config: updated,
+    });
+  });
+}
+
+// ─── Asset Allocation → Ticker Mapping ──────────────────────────────────────
+
+/**
+ * Map a strategy's asset allocation to a representative ETF ticker.
+ * The highest-weighted asset class determines the primary backtest ticker.
+ */
+const ALLOCATION_TICKER_MAP: Record<string, string> = {
+  'us equities': 'SPY', 'us equity': 'SPY', 'us stocks': 'SPY', 'domestic equity': 'SPY',
+  'large cap': 'SPY', 'large-cap': 'SPY', 's&p 500': 'SPY', 's&p500': 'SPY',
+  'tech': 'QQQ', 'technology': 'QQQ', 'nasdaq': 'QQQ', 'growth': 'QQQ',
+  'international': 'VEA', 'international equities': 'VEA', 'developed markets': 'VEA', 'ex-us': 'VEA',
+  'emerging': 'VWO', 'emerging markets': 'VWO', 'em equities': 'VWO',
+  'bonds': 'BND', 'fixed income': 'BND', 'bond': 'BND', 'us bonds': 'BND',
+  'treasury': 'TLT', 'treasuries': 'TLT', 'long-term bonds': 'TLT',
+  'corporate bonds': 'LQD', 'investment grade': 'LQD',
+  'high yield': 'HYG', 'high-yield bonds': 'HYG', 'junk bonds': 'HYG',
+  'real estate': 'VNQ', 'reits': 'VNQ', 'reit': 'VNQ',
+  'commodities': 'DBC', 'commodity': 'DBC', 'gold': 'GLD',
+  'crypto': 'BITO', 'cryptocurrency': 'BITO', 'bitcoin': 'BITO',
+  'small cap': 'IWM', 'small-cap': 'IWM', 'russell 2000': 'IWM',
+  'mid cap': 'IJH', 'mid-cap': 'IJH',
+  'dividend': 'VYM', 'dividends': 'VYM', 'income': 'VYM',
+  'value': 'VTV', 'value stocks': 'VTV',
+  'cash': 'SHV', 'money market': 'SHV', 'short-term': 'SHV',
+  'tips': 'TIP', 'inflation protected': 'TIP',
+};
+
+function resolveAllocationTicker(allocation: Record<string, unknown>): string {
+  // Find the highest-weighted allocation
+  let maxWeight = 0;
+  let maxKey = '';
+
+  for (const [key, value] of Object.entries(allocation)) {
+    const weight = typeof value === 'number' ? value : parseFloat(String(value)) || 0;
+    if (weight > maxWeight) {
+      maxWeight = weight;
+      maxKey = key;
+    }
+  }
+
+  if (!maxKey) return 'SPY';
+
+  // Check if the key itself looks like a ticker (all caps, 1-5 chars)
+  if (/^[A-Z]{1,5}$/.test(maxKey)) return maxKey;
+
+  // Look up in mapping
+  const lower = maxKey.toLowerCase().trim();
+  return ALLOCATION_TICKER_MAP[lower] ?? 'SPY';
+}
+
+/**
+ * Infer a suitable backtest strategy from risk parameters.
+ */
+function inferBacktestStrategy(riskParams: Record<string, unknown>): string {
+  const riskLevel = String(riskParams.risk_level ?? riskParams.risk_tolerance ?? '').toLowerCase();
+  const methodology = String(riskParams.methodology ?? riskParams.approach ?? '').toLowerCase();
+
+  if (methodology.includes('momentum')) return 'momentum';
+  if (methodology.includes('mean reversion') || methodology.includes('value')) return 'mean_reversion';
+  if (methodology.includes('turtle') || methodology.includes('breakout')) return 'turtle';
+  if (methodology.includes('bollinger')) return 'bollinger';
+
+  // Map risk tolerance to strategy
+  if (riskLevel === 'aggressive' || riskLevel === 'high') return 'momentum';
+  if (riskLevel === 'conservative' || riskLevel === 'low') return 'sma_crossover';
+  if (riskLevel === 'moderate' || riskLevel === 'medium') return 'macd';
+
+  return 'sma_crossover'; // safe default
+}
+
+async function fetchBacktestBars(
+  symbol: string,
+  startDate: string,
+  endDate: string,
+  container: Container,
+): Promise<Bar[]> {
+  let rawBars = await container.ohlcvRepo.findBars(symbol, startDate, endDate, 'daily');
+
+  if (rawBars.length < 30) {
+    try {
+      const freshBars = await container.marketAdapters.fetchHistoricalBars(symbol, startDate, endDate, 'daily');
+      if (freshBars.length > 0) {
+        await container.ohlcvRepo.upsertBars(
+          freshBars.map(b => ({
+            symbol,
+            barDate: b.date,
+            timeframe: 'daily' as const,
+            open: String(b.open),
+            high: String(b.high),
+            low: String(b.low),
+            close: String(b.close),
+            volume: b.volume,
+            source: 'strategy_backtest',
+          })),
+        );
+        rawBars = await container.ohlcvRepo.findBars(symbol, startDate, endDate, 'daily');
+      }
+    } catch { /* API unavailable */ }
+  }
+
+  return rawBars.map(b => ({
+    date: (b.barDate ?? '') as string,
+    open: Number(b.open),
+    high: Number(b.high),
+    low: Number(b.low),
+    close: Number(b.close),
+    volume: Number(b.volume ?? 0),
+  }));
 }

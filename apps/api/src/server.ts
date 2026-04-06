@@ -12,6 +12,7 @@ import { registerStrategySubscribers } from './events/strategy-subscribers.js';
 import { registerSensingSubscribers } from './events/sensing-subscribers.js';
 import { registerNotificationSubscribers } from './events/notification-subscribers.js';
 import { registerSemanticFeedbackSubscribers } from './events/semantic-feedback-subscribers.js';
+import { registerPortfolioSubscribers } from './events/portfolio-subscribers.js';
 import { createMarketSyncScheduler, type MarketSyncScheduler } from './services/market-sync-scheduler.js';
 
 // Load .env file if present (development convenience — production uses real env vars)
@@ -112,6 +113,7 @@ export async function buildApp(
   registerSensingSubscribers(container, app.log);
   registerNotificationSubscribers(container);  // CC-24: Event-to-notification bridge
   registerSemanticFeedbackSubscribers(container, app.log);  // Phase 5: Feedback loop
+  registerPortfolioSubscribers(container, app.log);  // OPT-7: Portfolio rebalance signals
 
   return { app, container };
 }

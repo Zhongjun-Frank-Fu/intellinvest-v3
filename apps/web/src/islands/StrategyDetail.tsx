@@ -30,8 +30,21 @@ interface VersionData {
   constraints?: Record<string, unknown> | null;
   rationale?: string | null;
   changeReason?: string | null;
+  backtestConfig?: { strategy_type?: string; primary_ticker?: string; params?: Record<string, unknown> } | null;
   createdAt: string;
 }
+
+/** Human-readable strategy type labels */
+const STRATEGY_TYPE_LABELS: Record<string, string> = {
+  sma_crossover: 'SMA Crossover',
+  macd: 'MACD',
+  rsi: 'RSI',
+  bollinger: 'Bollinger',
+  momentum: 'Momentum',
+  mean_reversion: 'Mean Reversion',
+  dual_thrust: 'Dual Thrust',
+  turtle: 'Turtle',
+};
 
 interface TacticData {
   id: string;
@@ -75,6 +88,7 @@ function normalizeVersion(raw: Record<string, unknown>): VersionData {
     constraints: (raw.constraints as Record<string, unknown> | null) ?? null,
     rationale: (raw.rationale as string | null) ?? null,
     changeReason: (raw.changeReason ?? raw.change_reason) as string | null ?? null,
+    backtestConfig: (raw.backtestConfig ?? raw.backtest_config) as VersionData['backtestConfig'] ?? null,
     createdAt: String(raw.createdAt ?? raw.created_at ?? ''),
   };
 }
@@ -155,6 +169,7 @@ function StrategyDetailInner({ strategyId: idProp, demo = false }: StrategyDetai
 
   const [strategy, setStrategy] = useState<StrategyData | null>(null);
   const [version, setVersion] = useState<VersionData | null>(null);
+  const [versionHistory, setVersionHistory] = useState<VersionData[]>([]);
   const [tactics, setTactics] = useState<TacticData[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -171,6 +186,11 @@ function StrategyDetailInner({ strategyId: idProp, demo = false }: StrategyDetai
   const [refiningStrategy, setRefiningStrategy] = useState(false);
   const [refinePreview, setRefinePreview] = useState<RefinePreviewData | null>(null);
   const [applyingRefine, setApplyingRefine] = useState(false);
+
+  // Backtest state
+  const [backtesting, setBacktesting] = useState(false);
+  const [backtestResult, setBacktestResult] = useState<Record<string, unknown> | null>(null);
+  const [backtestError, setBacktestError] = useState<string | null>(null);
 
   // AI text generation state
   const [showTextGen, setShowTextGen] = useState(false);
@@ -219,12 +239,13 @@ function StrategyDetailInner({ strategyId: idProp, demo = false }: StrategyDetai
       ]);
 
       const s = normalizeStrategy(stratResult.strategy as unknown as Record<string, unknown>);
-      const versions = (stratResult.versions as unknown as Record<string, unknown>[]).map(normalizeVersion);
-      const latestVersion = versions.length > 0 ? versions[versions.length - 1] : null;
+      const allVersions = (stratResult.versions as unknown as Record<string, unknown>[]).map(normalizeVersion);
+      const latestVersion = allVersions.length > 0 ? allVersions[allVersions.length - 1] : null;
       const tacs = (tacticsResult.tactics as unknown as Record<string, unknown>[]).map(normalizeTactic);
 
       setStrategy(s);
       setVersion(latestVersion);
+      setVersionHistory(allVersions);
       setTactics(tacs);
       updateBreadcrumb(s.name);
     } catch (err) {
@@ -441,6 +462,36 @@ function StrategyDetailInner({ strategyId: idProp, demo = false }: StrategyDetai
       toast(err instanceof ApiError ? err.message : 'Evaluation failed', 'error');
     } finally {
       setEvaluating(false);
+    }
+  }
+
+  async function handleBacktest() {
+    if (!strategy) return;
+    setBacktesting(true);
+    setBacktestError(null);
+    if (isDemo) {
+      await new Promise(r => setTimeout(r, 2000));
+      setBacktestResult({
+        config: { symbol: 'SPY', strategy: 'SMA Crossover', period: '2025-04-05 to 2026-04-05', initial_capital: 10000, bars_processed: 252 },
+        metrics: { totalReturn: 12.4, annualizedReturn: 12.4, maxDrawdown: -8.2, sharpeRatio: 1.15, sortinoRatio: 1.62, winRate: 58.3, totalTrades: 24, profitFactor: 1.85, expectancy: 51.7, volatility: 14.2 },
+        equity_curve: Array.from({ length: 50 }, (_, i) => ({ date: `2025-${String(Math.floor(i / 4) + 4).padStart(2, '0')}-${String((i % 28) + 1).padStart(2, '0')}`, equity: 10000 + i * 25 + Math.sin(i * 0.5) * 200 })),
+        trades: [],
+        monte_carlo: { simulations: 1000, equity_p5: 9200, equity_p50: 11200, equity_p95: 13800, max_drawdown_p95: -15.4, probability_of_ruin: 0.02 },
+      });
+      toast('Backtest complete!');
+      setBacktesting(false);
+      return;
+    }
+    try {
+      const result = await api.strategies.backtest(id);
+      setBacktestResult(result as Record<string, unknown>);
+      toast('Backtest complete!');
+    } catch (err) {
+      const msg = err instanceof ApiError ? err.message : 'Backtest failed';
+      setBacktestError(msg);
+      toast(msg, 'error');
+    } finally {
+      setBacktesting(false);
     }
   }
 
@@ -811,6 +862,16 @@ function StrategyDetailInner({ strategyId: idProp, demo = false }: StrategyDetai
                   <span className="text-xs text-[var(--color-text-muted)] bg-[var(--color-surface-inset)] px-2 py-0.5 rounded">
                     v{strategy.currentVersion}
                   </span>
+                  {version?.backtestConfig?.strategy_type && (
+                    <span className="text-[9px] px-2 py-0.5 rounded-full font-bold bg-[var(--color-primary)]/10 text-[var(--color-primary)]">
+                      {STRATEGY_TYPE_LABELS[version.backtestConfig.strategy_type] ?? version.backtestConfig.strategy_type}
+                    </span>
+                  )}
+                  {version?.backtestConfig?.primary_ticker && (
+                    <span className="text-[9px] px-1.5 py-0.5 rounded font-mono font-bold bg-[var(--color-surface-inset)] text-[var(--color-heading)]">
+                      {version.backtestConfig.primary_ticker}
+                    </span>
+                  )}
                 </div>
                 {version?.methodology && (
                   <p className="text-sm text-[var(--color-text-muted)] leading-relaxed line-clamp-3">{version.methodology}</p>
@@ -1220,6 +1281,196 @@ function StrategyDetailInner({ strategyId: idProp, demo = false }: StrategyDetai
             );
           })()}
 
+          {/* ═══ Backtest ═══ */}
+          <div className="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-5 section-enter hover-glow-border">
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="text-xs font-semibold text-[var(--color-text-muted)] uppercase tracking-wider flex items-center gap-1.5">
+                <span className="material-symbols-outlined text-sm text-[var(--color-primary)]">query_stats</span>
+                Backtest
+              </h3>
+              <button
+                onClick={handleBacktest}
+                disabled={backtesting}
+                className="flex items-center gap-1 rounded-lg bg-[var(--color-primary)]/10 px-3 py-1.5 text-xs font-medium text-[var(--color-primary)] hover:bg-[var(--color-primary)]/20 transition-colors btn-press disabled:opacity-50"
+              >
+                {backtesting ? (
+                  <span className="material-symbols-outlined text-sm btn-loading">progress_activity</span>
+                ) : (
+                  <span className="material-symbols-outlined text-sm">play_arrow</span>
+                )}
+                {backtesting ? 'Running...' : backtestResult ? 'Re-run' : 'Run Backtest'}
+              </button>
+            </div>
+
+            {backtestError && (
+              <div className="rounded-lg bg-[var(--color-danger)]/10 border border-[var(--color-danger)]/20 p-3 mb-3">
+                <p className="text-xs text-[var(--color-danger)]">{backtestError}</p>
+              </div>
+            )}
+
+            {!backtestResult && !backtesting && !backtestError && (
+              <p className="text-xs text-[var(--color-text-muted)]">Run a backtest to see how this strategy would have performed historically using real market data.</p>
+            )}
+
+            {backtestResult && (() => {
+              const m = (backtestResult.metrics ?? {}) as Record<string, unknown>;
+              const config = (backtestResult.config ?? {}) as Record<string, unknown>;
+              const mc = (backtestResult.monte_carlo ?? null) as Record<string, unknown> | null;
+              const eq = (backtestResult.equity_curve ?? []) as Array<{ date: string; equity: number }>;
+              const trades = (backtestResult.trades ?? []) as Array<Record<string, unknown>>;
+
+              const num = (v: unknown) => typeof v === 'number' ? v : 0;
+              const pct = (v: unknown, d = 1) => `${num(v) >= 0 ? '+' : ''}${num(v).toFixed(d)}%`;
+
+              return (
+                <div className="space-y-4">
+                  {/* Config summary */}
+                  <div className="flex flex-wrap gap-2 text-[10px] text-[var(--color-text-muted)]">
+                    <span className="px-2 py-0.5 rounded bg-[var(--color-surface-inset)] border border-[var(--color-border)]">{String(config.symbol ?? '—')}</span>
+                    <span className="px-2 py-0.5 rounded bg-[var(--color-surface-inset)] border border-[var(--color-border)]">{String(config.strategy ?? '—')}</span>
+                    <span className="px-2 py-0.5 rounded bg-[var(--color-surface-inset)] border border-[var(--color-border)]">{String(config.period ?? '—')}</span>
+                    <span className="px-2 py-0.5 rounded bg-[var(--color-surface-inset)] border border-[var(--color-border)]">{String(config.bars_processed ?? 0)} bars</span>
+                  </div>
+
+                  {/* Key metrics grid */}
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                    {[
+                      { label: 'Total Return', value: pct(m.totalReturn), color: num(m.totalReturn) >= 0 ? 'var(--color-accent)' : 'var(--color-danger)' },
+                      { label: 'Annual Return', value: pct(m.annualizedReturn), color: num(m.annualizedReturn) >= 0 ? 'var(--color-accent)' : 'var(--color-danger)' },
+                      { label: 'Max Drawdown', value: pct(m.maxDrawdown), color: 'var(--color-danger)' },
+                      { label: 'Sharpe Ratio', value: num(m.sharpeRatio).toFixed(2), color: num(m.sharpeRatio) >= 1 ? 'var(--color-accent)' : 'var(--color-heading)' },
+                      { label: 'Win Rate', value: `${num(m.winRate).toFixed(1)}%`, color: num(m.winRate) >= 50 ? 'var(--color-accent)' : 'var(--color-warning)' },
+                      { label: 'Profit Factor', value: num(m.profitFactor).toFixed(2), color: num(m.profitFactor) >= 1.5 ? 'var(--color-accent)' : 'var(--color-heading)' },
+                      { label: 'Trades', value: String(m.totalTrades ?? 0), color: 'var(--color-heading)' },
+                      { label: 'Volatility', value: `${num(m.volatility).toFixed(1)}%`, color: 'var(--color-heading)' },
+                    ].map(s => (
+                      <div key={s.label} className="rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-inset)] p-2.5">
+                        <p className="text-[10px] text-[var(--color-text-muted)]">{s.label}</p>
+                        <p className="text-sm font-bold mt-0.5" style={{ color: s.color }}>{s.value}</p>
+                      </div>
+                    ))}
+                  </div>
+
+                  {/* Equity curve (simple ASCII-style bar visualization) */}
+                  {eq.length > 0 && (
+                    <div>
+                      <p className="text-[10px] uppercase font-bold text-[var(--color-text-faint)] mb-2 tracking-wider">Equity Curve</p>
+                      <div className="h-24 flex items-end gap-px rounded-lg bg-[var(--color-surface-inset)] border border-[var(--color-border)] p-2 overflow-hidden">
+                        {(() => {
+                          const eqValues = eq.map(e => e.equity);
+                          const min = Math.min(...eqValues);
+                          const max = Math.max(...eqValues);
+                          const range = max - min || 1;
+                          return eq.map((e, i) => {
+                            const h = ((e.equity - min) / range) * 100;
+                            const isPositive = e.equity >= (eq[0]?.equity ?? 0);
+                            return (
+                              <div
+                                key={i}
+                                className="flex-1 min-w-[2px] rounded-t-sm transition-all"
+                                style={{
+                                  height: `${Math.max(2, h)}%`,
+                                  backgroundColor: isPositive ? 'var(--color-accent)' : 'var(--color-danger)',
+                                  opacity: 0.7 + (i / eq.length) * 0.3,
+                                }}
+                                title={`${e.date}: $${e.equity.toFixed(0)}`}
+                              />
+                            );
+                          });
+                        })()}
+                      </div>
+                      <div className="flex justify-between mt-1 text-[9px] text-[var(--color-text-faint)]">
+                        <span>{eq[0]?.date ?? ''}</span>
+                        <span>{eq[eq.length - 1]?.date ?? ''}</span>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Additional risk metrics row */}
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                    {[
+                      { label: 'Sortino', value: num(m.sortinoRatio).toFixed(2) },
+                      { label: 'Calmar', value: num(m.calmarRatio).toFixed(2) },
+                      { label: 'Expectancy', value: `$${num(m.expectancy).toFixed(0)}` },
+                      { label: 'SQN', value: num(m.sqn).toFixed(2) },
+                    ].map(s => (
+                      <div key={s.label} className="flex items-center justify-between rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-inset)] px-2.5 py-1.5">
+                        <span className="text-[10px] text-[var(--color-text-muted)]">{s.label}</span>
+                        <span className="text-xs font-semibold text-[var(--color-heading)]">{s.value}</span>
+                      </div>
+                    ))}
+                  </div>
+
+                  {/* Monte Carlo summary */}
+                  {mc && (
+                    <div>
+                      <p className="text-[10px] uppercase font-bold text-[var(--color-text-faint)] mb-2 tracking-wider">Monte Carlo ({String(mc.simulations ?? 1000)} simulations)</p>
+                      <div className="grid grid-cols-3 gap-2">
+                        <div className="rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-inset)] p-2.5 text-center">
+                          <p className="text-[9px] text-[var(--color-text-muted)]">5th Pctl</p>
+                          <p className="text-xs font-bold text-[var(--color-danger)]">${num(mc.equity_p5).toLocaleString()}</p>
+                        </div>
+                        <div className="rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-inset)] p-2.5 text-center">
+                          <p className="text-[9px] text-[var(--color-text-muted)]">Median</p>
+                          <p className="text-xs font-bold text-[var(--color-heading)]">${num(mc.equity_p50).toLocaleString()}</p>
+                        </div>
+                        <div className="rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-inset)] p-2.5 text-center">
+                          <p className="text-[9px] text-[var(--color-text-muted)]">95th Pctl</p>
+                          <p className="text-xs font-bold text-[var(--color-accent)]">${num(mc.equity_p95).toLocaleString()}</p>
+                        </div>
+                      </div>
+                      {num(mc.probability_of_ruin) > 0 && (
+                        <p className="text-[10px] text-[var(--color-warning)] mt-1.5 flex items-center gap-1">
+                          <span className="material-symbols-outlined text-xs">warning</span>
+                          Probability of ruin: {(num(mc.probability_of_ruin) * 100).toFixed(1)}%
+                        </p>
+                      )}
+                    </div>
+                  )}
+
+                  {/* Recent trades (last 10) */}
+                  {trades.length > 0 && (
+                    <div>
+                      <p className="text-[10px] uppercase font-bold text-[var(--color-text-faint)] mb-2 tracking-wider">Recent Trades ({trades.length})</p>
+                      <div className="overflow-x-auto">
+                        <table className="w-full text-[10px]">
+                          <thead>
+                            <tr className="border-b border-[var(--color-border)]">
+                              <th className="text-left py-1 text-[var(--color-text-muted)] font-medium">Date</th>
+                              <th className="text-left py-1 text-[var(--color-text-muted)] font-medium">Side</th>
+                              <th className="text-right py-1 text-[var(--color-text-muted)] font-medium">Entry</th>
+                              <th className="text-right py-1 text-[var(--color-text-muted)] font-medium">Exit</th>
+                              <th className="text-right py-1 text-[var(--color-text-muted)] font-medium">P&L</th>
+                              <th className="text-right py-1 text-[var(--color-text-muted)] font-medium">Days</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {trades.slice(-10).map((t, i) => (
+                              <tr key={i} className="border-b border-[var(--color-border)]/50 hover:bg-[var(--color-surface-inset)]">
+                                <td className="py-1 text-[var(--color-text)]">{String(t.exit_date ?? t.entry_date ?? '').slice(0, 10)}</td>
+                                <td className="py-1">
+                                  <span className={`px-1 py-0.5 rounded text-[9px] font-bold ${String(t.side) === 'long' ? 'text-[var(--color-accent)] bg-[var(--color-accent)]/10' : 'text-[var(--color-danger)] bg-[var(--color-danger)]/10'}`}>
+                                    {String(t.side ?? 'long').toUpperCase()}
+                                  </span>
+                                </td>
+                                <td className="py-1 text-right text-[var(--color-text)]">${num(t.entry_price).toFixed(2)}</td>
+                                <td className="py-1 text-right text-[var(--color-text)]">${num(t.exit_price).toFixed(2)}</td>
+                                <td className="py-1 text-right font-medium" style={{ color: num(t.pnl) >= 0 ? 'var(--color-accent)' : 'var(--color-danger)' }}>
+                                  {num(t.pnl) >= 0 ? '+' : ''}{num(t.pnl).toFixed(2)}
+                                </td>
+                                <td className="py-1 text-right text-[var(--color-text-muted)]">{String(t.holding_days ?? '—')}</td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              );
+            })()}
+          </div>
+
           {/* ═══ Performance Stats ═══ */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 cascade">
             {[
@@ -1528,6 +1779,79 @@ function StrategyDetailInner({ strategyId: idProp, demo = false }: StrategyDetai
             strategyName={strategy.name}
             goalId={strategy.goalId}
           />
+
+          {/* ═══ Version History ═══ */}
+          {versionHistory.length > 1 && (
+            <div className="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-6">
+              <h2 className="text-sm font-semibold text-[var(--color-heading)] mb-4 flex items-center gap-2">
+                <span className="material-symbols-outlined text-base text-[var(--color-primary)]">history</span>
+                Version History
+                <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-[var(--color-surface-inset)] text-[var(--color-text-muted)]">
+                  {versionHistory.length}
+                </span>
+              </h2>
+              <div className="space-y-2">
+                {[...versionHistory].reverse().map((v, idx) => {
+                  const isCurrent = v.version === strategy.currentVersion;
+                  const stratType = v.backtestConfig?.strategy_type;
+                  const stratLabel = stratType ? (STRATEGY_TYPE_LABELS[stratType] ?? stratType) : null;
+                  const prevVersion = idx < versionHistory.length - 1 ? [...versionHistory].reverse()[idx + 1] : null;
+                  const typeChanged = prevVersion && prevVersion.backtestConfig?.strategy_type !== stratType;
+
+                  return (
+                    <div
+                      key={v.id}
+                      className={`flex items-start gap-3 rounded-lg px-3 py-2.5 border transition-colors ${
+                        isCurrent
+                          ? 'border-[var(--color-primary)]/30 bg-[var(--color-primary)]/5'
+                          : 'border-transparent hover:bg-[var(--color-surface-inset)]'
+                      }`}
+                    >
+                      {/* Timeline dot */}
+                      <div className="flex flex-col items-center mt-1">
+                        <div className={`w-2.5 h-2.5 rounded-full flex-shrink-0 ${isCurrent ? 'bg-[var(--color-primary)]' : 'bg-[var(--color-border)]'}`} />
+                        {idx < versionHistory.length - 1 && (
+                          <div className="w-px h-6 bg-[var(--color-border)] mt-1" />
+                        )}
+                      </div>
+
+                      {/* Content */}
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <span className={`text-xs font-bold ${isCurrent ? 'text-[var(--color-primary)]' : 'text-[var(--color-heading)]'}`}>
+                            v{v.version}
+                          </span>
+                          {isCurrent && (
+                            <span className="text-[8px] px-1.5 py-0.5 rounded-full bg-[var(--color-primary)]/15 text-[var(--color-primary)] font-bold uppercase">
+                              Current
+                            </span>
+                          )}
+                          {stratLabel && (
+                            <span className={`text-[8px] px-1.5 py-0.5 rounded-full font-bold ${typeChanged ? 'bg-[var(--color-warning)]/15 text-[var(--color-warning)]' : 'bg-[var(--color-surface-inset)] text-[var(--color-text-muted)]'}`}>
+                              {stratLabel}
+                            </span>
+                          )}
+                          {v.backtestConfig?.primary_ticker && (
+                            <span className="text-[8px] font-mono font-bold text-[var(--color-text-muted)]">
+                              {v.backtestConfig.primary_ticker}
+                            </span>
+                          )}
+                        </div>
+                        {v.changeReason && (
+                          <p className="text-[10px] text-[var(--color-text-muted)] mt-0.5 line-clamp-1">
+                            {v.changeReason}
+                          </p>
+                        )}
+                        <p className="text-[9px] text-[var(--color-text-faint)] mt-0.5">
+                          {new Date(v.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}
+                        </p>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
         </div>
 
         {/* ═══ Sidebar ═══ */}

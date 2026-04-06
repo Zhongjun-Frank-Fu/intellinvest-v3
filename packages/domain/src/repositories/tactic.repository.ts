@@ -124,6 +124,14 @@ export class TacticRepository {
     return deleted ?? null;
   }
 
+  /** Cancel all active tactics for a strategy version (lifecycle: version superseded). */
+  async cancelByVersionId(strategyVersionId: string) {
+    return this.db
+      .update(tactics)
+      .set({ status: 'cancelled', updatedAt: new Date().toISOString() })
+      .where(eq(tactics.strategyVersionId, strategyVersionId));
+  }
+
   /** Bulk delete tactics by strategy version IDs (cascade helper). */
   async deleteByVersionIds(versionIds: string[]) {
     if (versionIds.length === 0) return;

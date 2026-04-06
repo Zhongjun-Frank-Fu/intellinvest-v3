@@ -4,12 +4,64 @@ import type { CardData } from './types.js';
 const esc = escapeHtml;
 const clr = (n: number) => n >= 0 ? 'var(--color-accent)' : 'var(--color-danger)';
 
+/** Human-readable strategy type labels */
+const STRATEGY_TYPE_LABELS: Record<string, string> = {
+  sma_crossover: 'SMA Crossover',
+  macd: 'MACD',
+  rsi: 'RSI',
+  bollinger: 'Bollinger Bands',
+  momentum: 'Momentum',
+  mean_reversion: 'Mean Reversion',
+  dual_thrust: 'Dual Thrust',
+  turtle: 'Turtle Trading',
+};
+
+/** Render backtest config params as a compact grid */
+function renderBacktestParams(config: any): string {
+  if (!config || typeof config !== 'object') return '';
+  const strategyType = config.strategy_type as string | undefined;
+  const params = config.params as Record<string, unknown> | undefined;
+  if (!strategyType) return '';
+
+  const label = STRATEGY_TYPE_LABELS[strategyType] ?? strategyType;
+  const ticker = config.primary_ticker ? esc(String(config.primary_ticker)) : '';
+
+  let paramsHtml = '';
+  if (params && typeof params === 'object') {
+    const entries = Object.entries(params).filter(([, v]) => v != null);
+    if (entries.length > 0) {
+      paramsHtml = `<div class="grid grid-cols-3 gap-1.5 mt-2">${entries.map(([k, v]) =>
+        `<div class="bg-[var(--color-surface)] rounded px-2 py-1 border border-[var(--color-border)]">
+          <div class="text-[9px] text-[var(--color-text-faint)] uppercase">${esc(k.replace(/([A-Z])/g, ' $1').replace(/_/g, ' '))}</div>
+          <div class="text-[11px] font-medium text-[var(--color-heading)]">${esc(String(v))}</div>
+        </div>`
+      ).join('')}</div>`;
+    }
+  }
+
+  return `<div class="bg-[var(--color-surface-inset)] rounded-xl p-3 border border-[var(--color-border)] mt-3">
+    <div class="flex items-center justify-between mb-1">
+      <div class="flex items-center gap-2">
+        <span class="material-symbols-outlined text-sm text-[var(--color-primary)]">insights</span>
+        <span class="text-[10px] uppercase font-bold text-[var(--color-text-faint)] tracking-wider">Quant Strategy</span>
+      </div>
+      <span class="text-[10px] px-2 py-0.5 rounded-full bg-[var(--color-primary)]/15 text-[var(--color-primary)] font-bold">${esc(label)}</span>
+    </div>
+    ${ticker ? `<p class="text-[10px] text-[var(--color-text-muted)]">Primary: <span class="font-bold text-[var(--color-heading)]">${ticker}</span></p>` : ''}
+    ${paramsHtml}
+  </div>`;
+}
+
 export const strategyRenderers: Record<string, (cd: CardData) => string> = {
   strategy_report: (cd) => {
     const d = cd.data;
     const allocs = (d.allocations ?? []) as any[];
+    const backtestConfig = d.backtest_config as any;
     return `<div class="bg-black rounded-2xl border border-[var(--color-border)] shadow-2xl overflow-hidden p-6">
-        <span class="bg-[var(--color-primary)]/20 text-[var(--color-primary)] text-[10px] font-bold px-2.5 py-1 rounded uppercase tracking-wider">Strategy Report</span>
+        <div class="flex items-center justify-between">
+          <span class="bg-[var(--color-primary)]/20 text-[var(--color-primary)] text-[10px] font-bold px-2.5 py-1 rounded uppercase tracking-wider">Strategy Report</span>
+          ${d.user_archetype ? `<span class="text-[10px] px-2 py-0.5 rounded-full border border-[var(--color-accent)]/30 text-[var(--color-accent)]">${esc(String(d.user_archetype))}</span>` : ''}
+        </div>
         <h3 class="text-white text-lg font-bold mt-2">${esc(cd.title)}</h3>
         ${cd.subtitle ? `<p class="text-[var(--color-text-muted)] text-xs mt-0.5">${esc(cd.subtitle)}</p>` : ''}
         <div class="grid grid-cols-3 gap-4 mt-5">${[
@@ -22,8 +74,9 @@ export const strategyRenderers: Record<string, (cd: CardData) => string> = {
           <p class="text-[10px] uppercase font-bold text-[var(--color-text-faint)] tracking-wider mb-3">Key Allocations</p>
           <div class="space-y-2.5">${allocs.map(a => `<div class="flex items-center justify-between">
             <div class="flex items-center gap-2"><span class="material-symbols-outlined text-sm" style="color:${clr(a.change ?? 0)}">${(a.change ?? 0) >= 0 ? 'trending_up' : 'trending_down'}</span>
-              <span class="text-xs text-white font-medium">${esc(a.category)}${a.tickers?.length ? ` (${a.tickers.join(', ')})` : ''}</span></div>
-            ${a.change != null ? `<span class="text-xs font-bold" style="color:${clr(a.change)}">${a.change >= 0 ? '+' : ''}${a.change}%</span>` : ''}</div>`).join('')}</div></div>` : ''}</div>`;
+              <span class="text-xs text-white font-medium">${esc(a.category ?? a.asset_class ?? 'Unknown')}${a.tickers?.length ? ` (${a.tickers.join(', ')})` : ''}${a.symbols?.length ? ` (${a.symbols.join(', ')})` : ''}</span></div>
+            ${a.change != null ? `<span class="text-xs font-bold" style="color:${clr(a.change)}">${a.change >= 0 ? '+' : ''}${a.change}%</span>` : a.target_pct != null ? `<span class="text-xs font-bold text-[var(--color-text)]">${a.target_pct}%</span>` : ''}</div>`).join('')}</div></div>` : ''}
+        ${renderBacktestParams(backtestConfig)}</div>`;
   },
 
   strategy_setup_form: (cd) => {
@@ -66,8 +119,15 @@ export const strategyRenderers: Record<string, (cd: CardData) => string> = {
     const d = cd.data;
     const allocs = ((d.asset_allocation as any)?.allocations ?? d.allocations ?? []) as any[];
     const profile = (d.profile ?? {}) as any;
+    const backtestConfig = d.backtest_config as any ?? (d.asset_allocation as any)?.backtest_config;
+    const userArchetype = d.user_archetype as string | undefined;
     const chartColors = ['var(--chart-1)', 'var(--chart-2)', 'var(--chart-3)', 'var(--chart-4)', 'var(--chart-5)', 'var(--chart-6)'];
-    const content = `${allocs.length > 0 ? `<div class="mb-3">
+
+    // Collect all symbols across allocations
+    const allSymbols = allocs.flatMap((a: any) => a.symbols ?? a.tickers ?? []).filter(Boolean);
+
+    const content = `${userArchetype ? `<div class="mb-3"><span class="text-[10px] px-2.5 py-1 rounded-full bg-[var(--color-accent)]/10 border border-[var(--color-accent)]/30 text-[var(--color-accent)] font-medium">${esc(userArchetype)}</span></div>` : ''}
+        ${allocs.length > 0 ? `<div class="mb-3">
           <div class="text-[10px] text-[var(--color-text-faint)] uppercase font-bold mb-1">Asset Allocation</div>
           <div class="flex h-6 rounded-lg overflow-hidden">${allocs.map((a: any, i: number) => {
             const color = chartColors[i % chartColors.length];
@@ -76,17 +136,20 @@ export const strategyRenderers: Record<string, (cd: CardData) => string> = {
           }).join('')}</div>
           <div class="flex flex-wrap gap-x-3 gap-y-1 mt-1.5">${allocs.map((a: any, i: number) => {
             const color = chartColors[i % chartColors.length];
+            const symbols = (a.symbols ?? a.tickers ?? []) as string[];
             return `<span class="text-[10px] text-[var(--color-text-muted)] flex items-center gap-1">
               <span class="inline-block w-2 h-2 rounded-full" style="background:${color}"></span>
-              ${esc(a.asset_class ?? 'Unknown')} ${typeof a.target_pct === 'number' ? a.target_pct + '%' : ''}</span>`;
+              ${esc(a.asset_class ?? 'Unknown')} ${typeof a.target_pct === 'number' ? a.target_pct + '%' : ''}${symbols.length ? ` <span class="text-[var(--color-text-faint)]">(${symbols.join(', ')})</span>` : ''}</span>`;
           }).join('')}</div></div>` : ''}
         <div class="flex flex-wrap gap-2 mb-3">${[
           profile.risk_tolerance ? `<span class="text-[10px] px-2 py-1 rounded-full border border-[var(--color-border)] text-[var(--color-text-muted)]">${esc(profile.risk_tolerance)}</span>` : '',
           profile.investment_horizon ? `<span class="text-[10px] px-2 py-1 rounded-full border border-[var(--color-border)] text-[var(--color-text-muted)]">${esc(profile.investment_horizon)}</span>` : '',
           profile.experience_level ? `<span class="text-[10px] px-2 py-1 rounded-full border border-[var(--color-border)] text-[var(--color-text-muted)]">${esc(profile.experience_level)}</span>` : '',
         ].filter(Boolean).join('')}</div>
+        ${allSymbols.length > 0 ? `<div class="mb-3"><div class="text-[10px] text-[var(--color-text-faint)] uppercase font-bold mb-1">Symbol Universe</div><div class="flex flex-wrap gap-1">${allSymbols.map((s: string) => `<span class="text-[10px] px-2 py-0.5 rounded bg-[var(--color-surface-inset)] border border-[var(--color-border)] text-[var(--color-heading)] font-mono font-bold">${esc(s)}</span>`).join('')}</div></div>` : ''}
         ${d.methodology ? `<p class="text-xs text-[var(--color-text-muted)] mb-2"><span class="font-bold text-[var(--color-heading)]">Methodology:</span> ${esc(String(d.methodology))}</p>` : ''}
-        ${d.rationale ? `<p class="text-xs text-[var(--color-text-muted)] leading-relaxed line-clamp-3 mb-4">${esc(String(d.rationale))}</p>` : ''}`;
+        ${d.rationale ? `<p class="text-xs text-[var(--color-text-muted)] leading-relaxed line-clamp-3 mb-3">${esc(String(d.rationale))}</p>` : ''}
+        ${renderBacktestParams(backtestConfig)}`;
     const actions = `<div class="flex gap-2 pt-3 border-t border-[var(--color-border)]" data-card-actions>
           <button data-action-type="activate_strategy" data-strategy-id="${esc(String(d.strategy_id ?? ''))}"
             class="flex-1 rounded-lg bg-[var(--color-primary)] px-3 py-2 text-xs font-medium text-white hover:opacity-90 min-h-[44px] cursor-pointer">
@@ -197,6 +260,43 @@ export const strategyRenderers: Record<string, (cd: CardData) => string> = {
 
   strategy_refine: (cd) => {
     const d = cd.data;
-    const sg=(d.suggestions??[]) as any[];return `<div class="bg-[var(--color-surface)] rounded-xl border border-[var(--color-border)] shadow-sm p-5"><div class="flex items-center justify-between mb-4"><h4 class="text-[var(--color-primary)] font-bold text-[10px] uppercase tracking-widest flex items-center gap-2"><span class="material-symbols-outlined text-sm">tune</span> ${esc(cd.title)}</h4>${d.overall_score!=null?`<div class="text-center"><p class="text-lg font-bold text-[var(--color-primary)]">${d.overall_score}/100</p></div>`:''}</div>${d.summary?`<p class="text-xs text-[var(--color-text-muted)] mb-4">${esc(d.summary)}</p>`:''}<div class="space-y-2">${sg.map((s:any)=>`<div class="bg-[var(--color-surface-inset)] rounded-lg p-3 border border-[var(--color-border)]"><p class="text-xs font-bold text-[var(--color-heading)] mb-2">${esc(s.area)}</p><div class="flex items-center gap-2 text-xs"><div class="flex-1 rounded px-2 py-1 border border-[var(--color-danger)]/20" style="background:rgba(239,68,68,0.1)"><p class="text-[10px] uppercase font-bold">Current</p><p class="text-[var(--color-text-muted)]">${esc(s.current)}</p></div><span class="material-symbols-outlined text-sm text-[var(--color-primary)]">arrow_forward</span><div class="flex-1 rounded px-2 py-1 border border-[var(--color-accent)]/20" style="background:rgba(16,185,129,0.1)"><p class="text-[10px] uppercase font-bold">Recommended</p><p class="text-[var(--color-text-muted)]">${esc(s.recommended)}</p></div></div>${s.impact?`<p class="text-[10px] text-[var(--color-primary)] mt-1 font-medium">${esc(s.impact)}</p>`:''}</div>`).join('')}</div></div>`;
+    const sg = (d.suggestions ?? []) as any[];
+    const predictedTactics = (d.predicted_tactics ?? []) as any[];
+    const backtestConfig = d.backtest_config as any;
+    const riskAssessment = d.risk_assessment as string | undefined;
+
+    return `<div class="bg-[var(--color-surface)] rounded-xl border border-[var(--color-border)] shadow-sm p-5">
+      <div class="flex items-center justify-between mb-4">
+        <h4 class="text-[var(--color-primary)] font-bold text-[10px] uppercase tracking-widest flex items-center gap-2">
+          <span class="material-symbols-outlined text-sm">tune</span> ${esc(cd.title)}</h4>
+        ${d.overall_score != null ? `<div class="text-center"><p class="text-lg font-bold text-[var(--color-primary)]">${d.overall_score}/100</p></div>` : ''}
+      </div>
+      ${d.summary ? `<p class="text-xs text-[var(--color-text-muted)] mb-4">${esc(d.summary)}</p>` : ''}
+      <div class="space-y-2">${sg.map((s: any) => `<div class="bg-[var(--color-surface-inset)] rounded-lg p-3 border border-[var(--color-border)]">
+        <p class="text-xs font-bold text-[var(--color-heading)] mb-2">${esc(s.area)}</p>
+        <div class="flex items-center gap-2 text-xs">
+          <div class="flex-1 rounded px-2 py-1 border border-[var(--color-danger)]/20" style="background:rgba(239,68,68,0.1)">
+            <p class="text-[10px] uppercase font-bold">Current</p>
+            <p class="text-[var(--color-text-muted)]">${esc(s.current)}</p></div>
+          <span class="material-symbols-outlined text-sm text-[var(--color-primary)]">arrow_forward</span>
+          <div class="flex-1 rounded px-2 py-1 border border-[var(--color-accent)]/20" style="background:rgba(16,185,129,0.1)">
+            <p class="text-[10px] uppercase font-bold">Recommended</p>
+            <p class="text-[var(--color-text-muted)]">${esc(s.recommended)}</p></div>
+        </div>
+        ${s.impact ? `<p class="text-[10px] text-[var(--color-primary)] mt-1 font-medium">${esc(s.impact)}</p>` : ''}</div>`).join('')}</div>
+      ${renderBacktestParams(backtestConfig)}
+      ${riskAssessment ? `<div class="mt-3 p-2 rounded-lg bg-[var(--color-warning)]/5 border border-[var(--color-warning)]/20"><p class="text-[10px] text-[var(--color-warning)] flex items-center gap-1"><span class="material-symbols-outlined text-xs">shield</span> ${esc(riskAssessment)}</p></div>` : ''}
+      ${predictedTactics.length > 0 ? `<div class="mt-3">
+        <p class="text-[10px] uppercase font-bold text-[var(--color-text-faint)] tracking-wider mb-2">Predicted Tactic Changes</p>
+        <div class="space-y-1">${predictedTactics.slice(0, 5).map((t: any) => {
+          const actionColors: Record<string, string> = { buy: 'var(--color-accent)', sell: 'var(--color-danger)', monitor: 'var(--color-primary)', rebalance: 'var(--color-warning)', research: 'var(--color-text-muted)' };
+          const color = actionColors[t.action_type] ?? 'var(--color-text-muted)';
+          return `<div class="flex items-center gap-2 text-[11px]">
+            <span class="w-14 text-right font-bold uppercase" style="color:${color}">${esc(t.action_type)}</span>
+            <span class="text-[var(--color-text)]">${esc(t.title)}</span>
+            ${t.target_asset ? `<span class="font-mono text-[10px] text-[var(--color-heading)] bg-[var(--color-surface-inset)] px-1.5 py-0.5 rounded">${esc(t.target_asset)}</span>` : ''}
+          </div>`;
+        }).join('')}${predictedTactics.length > 5 ? `<p class="text-[10px] text-[var(--color-text-faint)]">+${predictedTactics.length - 5} more</p>` : ''}</div></div>` : ''}
+    </div>`;
   },
 };

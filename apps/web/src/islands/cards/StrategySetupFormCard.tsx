@@ -76,6 +76,20 @@ const STRATEGY_FIELDS: FormFieldDef[] = [
     required: false,
     placeholder: 'e.g., US Stocks, ETFs, Bonds',
   },
+  {
+    key: 'strategy_style',
+    label: 'Strategy Style',
+    label_zh: '策略类型偏好',
+    type: 'select',
+    required: false,
+    options: [
+      { value: 'auto', label: 'AI 推荐 (Auto)' },
+      { value: 'trend_following', label: '趋势跟踪 Trend Following (SMA/Turtle)' },
+      { value: 'momentum', label: '动量 Momentum (MACD/Momentum)' },
+      { value: 'mean_reversion', label: '均值回归 Mean Reversion (RSI/Bollinger)' },
+      { value: 'breakout', label: '突破 Breakout (Dual Thrust)' },
+    ],
+  },
 ];
 
 export function StrategySetupFormCard({ data, title, subtitle }: Props) {

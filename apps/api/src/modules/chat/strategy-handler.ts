@@ -12,6 +12,7 @@ import { safePublish } from '../../utils/events.js';
 import { createDomainEvent } from '@intellinvest/domain/events';
 import { MAX_STRATEGIES_PER_GOAL } from '@intellinvest/config';
 import { BudgetExceededError, OrchestratorError } from '@intellinvest/ai';
+import { triggerAutoBacktest } from './backtest-trigger.js';
 
 /** Parameter structure extracted by strategy.setup PromptSpec */
 interface SetupParameters {
@@ -282,6 +283,8 @@ export async function handleStrategyGeneration(
         const aiConstraints = genOutput.constraints != null && typeof genOutput.constraints === 'object' && !Array.isArray(genOutput.constraints)
           ? genOutput.constraints as Record<string, unknown> : null;
         const aiRationale = typeof genOutput.rationale === 'string' ? genOutput.rationale : '';
+        const aiBacktestConfig = genOutput.backtest_config != null && typeof genOutput.backtest_config === 'object' && !Array.isArray(genOutput.backtest_config)
+          ? genOutput.backtest_config as Record<string, unknown> : null;
 
         const nextVersion = await strategyRepo.getNextVersionNumber(goalId);
         const strategy = await strategyRepo.create({ userId, goalId, name: aiName });
@@ -294,6 +297,7 @@ export async function handleStrategyGeneration(
           constraints: aiConstraints,
           rationale: aiRationale,
           aiRunId: generateResult.ai_run_id,
+          backtestConfig: aiBacktestConfig,
         });
 
         await safePublish(eventBus, createDomainEvent({
@@ -304,6 +308,9 @@ export async function handleStrategyGeneration(
           source_module: 'chat',
           payload: { strategy_id: strategy.id, version_id: version.id, ai_generated: true, source: 'chat_form' },
         }), request.log);
+
+        // Fire-and-forget backtest after strategy creation
+        triggerAutoBacktest(strategy.id, version.id, container, request.log);
 
         const allocations = (aiAllocation as { allocations?: unknown[] }).allocations ?? [];
         return ok(request, {
@@ -326,7 +333,9 @@ export async function handleStrategyGeneration(
               asset_allocation: aiAllocation,
               risk_parameters: aiRiskParams,
               constraints: aiConstraints,
+              backtest_config: aiBacktestConfig,
               rationale: aiRationale,
+              user_archetype: typeof genOutput.user_archetype === 'string' ? genOutput.user_archetype : undefined,
               profile: { risk_tolerance: riskTolerance, investment_horizon: formData.investment_horizon ?? 'medium', experience_level: formData.experience_level ?? 'intermediate' },
               allocations,
             },
@@ -338,7 +347,7 @@ export async function handleStrategyGeneration(
       }
 
       if (command === 'modify') {
-        // Strategy modification via form — use refine endpoint
+        // Strategy modification via form — use refine endpoint with full context
         const strategyId = String(formData.strategy_id ?? '');
         if (!strategyId) {
           return ok(request, {
@@ -356,9 +365,47 @@ export async function handleStrategyGeneration(
 
         if (orchestrator) {
           try {
+            // Load current strategy + version for full refine context
+            const currentStrategy = await strategyRepo.findById(strategyId, userId);
+            if (!currentStrategy) {
+              return ok(request, {
+                response_text: '策略未找到或无权限。',
+                intent: { category: 'command', target_module: 'strategy', target_command: 'modify', confidence: 1 },
+                suggested_actions: [{ action_type: 'navigate', label: '查看策略', href: '/strategies' }],
+                requires_confirmation: false,
+                card_data: null,
+                emotion: 'neutral',
+              });
+            }
+
+            const versions = await strategyRepo.findVersionsByStrategyId(strategyId);
+            const latestVersion = versions[0];
+            if (!latestVersion) {
+              return ok(request, {
+                response_text: '策略没有可用版本。',
+                intent: { category: 'command', target_module: 'strategy', target_command: 'modify', confidence: 1 },
+                suggested_actions: [],
+                requires_confirmation: false,
+                card_data: null,
+                emotion: 'neutral',
+              });
+            }
+
+            // Load goal context
+            const strategyGoalId = (currentStrategy as Record<string, unknown>).goalId as string;
+            const goal = strategyGoalId ? await goalRepo.findById(strategyGoalId) : null;
+            const goalTitle = goal ? String((goal as Record<string, unknown>).title) : 'unknown';
+
             const refineResult = await orchestrator.execute({
               use_case: 'strategy.refine',
               input: {
+                strategy_name: (currentStrategy as Record<string, unknown>).name,
+                goal: goalTitle,
+                current_methodology: latestVersion.methodology,
+                current_allocation: JSON.stringify(latestVersion.assetAllocation),
+                current_risk: JSON.stringify(latestVersion.riskParameters),
+                current_constraints: JSON.stringify(latestVersion.constraints ?? {}),
+                current_backtest_config: JSON.stringify(latestVersion.backtestConfig ?? {}),
                 instructions: instructions || `Update risk tolerance to ${riskTolerance}`,
                 risk_tolerance: riskTolerance,
                 market_context: 'current market conditions',
@@ -368,13 +415,16 @@ export async function handleStrategyGeneration(
             });
 
             return ok(request, {
-              response_text: '策略已更新！',
+              response_text: '策略优化方案已生成！请查看建议并确认应用。',
               intent: { category: 'command', target_module: 'strategy', target_command: 'modify', confidence: 1 },
-              suggested_actions: [{ action_type: 'navigate', label: '查看策略', href: '/strategies' }],
+              suggested_actions: [
+                { action_type: 'navigate', label: '查看策略', href: `/strategies/${strategyId}` },
+                { action_type: 'apply_refinement', label: '应用优化', strategy_id: strategyId },
+              ],
               requires_confirmation: false,
               card_data: {
                 card_type: 'strategy_refine',
-                title: String(formData.name ?? 'Strategy'),
+                title: String((currentStrategy as Record<string, unknown>).name ?? 'Strategy'),
                 data: refineResult.output,
               },
               emotion: 'neutral',
@@ -628,6 +678,8 @@ export async function handleStrategyGeneration(
       ? genOutput.constraints as Record<string, unknown>
       : null;
     const aiRationale = typeof genOutput.rationale === 'string' ? genOutput.rationale : '';
+    const aiBacktestConfig = genOutput.backtest_config != null && typeof genOutput.backtest_config === 'object' && !Array.isArray(genOutput.backtest_config)
+      ? genOutput.backtest_config as Record<string, unknown> : null;
 
     const nextVersion = await strategyRepo.getNextVersionNumber(goalId);
 
@@ -646,6 +698,7 @@ export async function handleStrategyGeneration(
       constraints: aiConstraints,
       rationale: aiRationale,
       aiRunId: generateResult.ai_run_id,
+      backtestConfig: aiBacktestConfig,
     });
 
     await safePublish(eventBus, createDomainEvent({
@@ -663,7 +716,9 @@ export async function handleStrategyGeneration(
       },
     }), request.log);
 
-    // ─── 7. Return result card ───────────────────────────────
+    // ─── 7. Auto-backtest + return result card ────────────────
+    triggerAutoBacktest(strategy.id, version.id, container, request.log);
+
     const allocations = (aiAllocation as { allocations?: unknown[] }).allocations ?? [];
 
     return ok(request, {

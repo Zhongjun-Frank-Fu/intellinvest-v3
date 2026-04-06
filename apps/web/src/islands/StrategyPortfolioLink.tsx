@@ -98,7 +98,10 @@ export default function StrategyPortfolioLink({ strategyId, strategyName, goalId
 
   // ─── Link / Unlink ────────────────────────────────────
 
-  const handleLink = (portfolioId: string) => {
+  const handleLink = async (portfolioId: string) => {
+    const pName = portfolios.find(p => p.id === portfolioId)?.name;
+
+    // Optimistic UI update
     const updated = portfolios.map(p =>
       p.id === portfolioId
         ? { ...p, linkedStrategyId: strategyId, linkedGoalId: goalId, updatedAt: new Date().toISOString() }
@@ -107,13 +110,32 @@ export default function StrategyPortfolioLink({ strategyId, strategyName, goalId
     savePortfolios(updated);
     setPortfolios(updated);
     setShowPicker(false);
-    const pName = portfolios.find(p => p.id === portfolioId)?.name;
-    showToast(`Linked "${pName}" to "${strategyName}"`);
+
+    // Call API
+    try {
+      const { api } = await import('../lib/api-client.js');
+      await api.portfolios.linkStrategy(portfolioId, strategyId);
+      showToast(`Linked "${pName}" to "${strategyName}"`);
+    } catch (err) {
+      // Revert on failure
+      const reverted = portfolios.map(p =>
+        p.id === portfolioId
+          ? { ...p, linkedStrategyId: null, linkedGoalId: null }
+          : p
+      );
+      savePortfolios(reverted);
+      setPortfolios(reverted);
+      showToast(`Failed to link portfolio`, 'error');
+      return;
+    }
+
     window.dispatchEvent(new CustomEvent('portfolio:linked', { detail: { portfolioId, strategyId } }));
   };
 
-  const handleUnlink = (portfolioId: string) => {
+  const handleUnlink = async (portfolioId: string) => {
     const portfolio = portfolios.find(p => p.id === portfolioId);
+
+    // Optimistic UI update
     const updated = portfolios.map(p =>
       p.id === portfolioId
         ? { ...p, linkedStrategyId: null, linkedGoalId: null, updatedAt: new Date().toISOString() }
@@ -121,7 +143,25 @@ export default function StrategyPortfolioLink({ strategyId, strategyName, goalId
     );
     savePortfolios(updated);
     setPortfolios(updated);
-    showToast(`Unlinked "${portfolio?.name}"`);
+
+    // Call API
+    try {
+      const { api } = await import('../lib/api-client.js');
+      await api.portfolios.unlinkStrategy(portfolioId);
+      showToast(`Unlinked "${portfolio?.name}"`);
+    } catch {
+      // Revert on failure
+      const reverted = portfolios.map(p =>
+        p.id === portfolioId
+          ? { ...p, linkedStrategyId: strategyId, linkedGoalId: goalId }
+          : p
+      );
+      savePortfolios(reverted);
+      setPortfolios(reverted);
+      showToast(`Failed to unlink portfolio`, 'error');
+      return;
+    }
+
     window.dispatchEvent(new CustomEvent('portfolio:unlinked', { detail: { portfolioId } }));
   };
 
@@ -151,7 +191,7 @@ export default function StrategyPortfolioLink({ strategyId, strategyName, goalId
           <span className="material-symbols-outlined text-3xl text-[var(--color-text-muted)]/40 mb-2 block">account_balance_wallet</span>
           <p className="text-xs text-[var(--color-text-muted)] mb-3">No portfolios yet. Create one to link to this strategy.</p>
           <a
-            href="/demov1.1-portfolio"
+            href="/portfolio"
             className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--color-primary)] px-3.5 py-2 text-xs font-medium text-white hover:bg-[var(--color-primary-dark)] transition-colors no-underline"
           >
             <span className="material-symbols-outlined text-sm">add</span>
@@ -181,7 +221,7 @@ export default function StrategyPortfolioLink({ strategyId, strategyName, goalId
               </div>
               <div className="flex items-center gap-2">
                 <a
-                  href="/demov1.1-portfolio"
+                  href="/portfolio"
                   className="opacity-0 group-hover:opacity-100 flex items-center gap-1 text-[10px] text-[var(--color-primary)] font-medium transition-opacity no-underline"
                 >
                   <span className="material-symbols-outlined text-xs">open_in_new</span>

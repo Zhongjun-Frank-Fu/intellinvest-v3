@@ -28,10 +28,11 @@ export function registerTaskSubscribers(container: Container, logger: FastifyBas
     notificationRepo,
   } = container;
 
-  // ── Strategy activated → generate tasks ──────────────
-  // NOTE: This is the sole handler for task generation on strategy activation.
-  // Tactic generation (AI enrichment) is handled separately by ai-subscribers.ts.
-  eventBus.subscribe('strategy.activated', async (event: DomainEvent) => {
+  // ── Tactics ready → generate tasks ──────────────
+  // Triggered AFTER ai-subscribers.ts generates tactics for the strategy.
+  // This ordering ensures tactics exist before task generation runs.
+  // Flow: strategy.activated → [ai-subscriber: tactics] → strategy.tactics_ready → [here: tasks]
+  eventBus.subscribe('strategy.tactics_ready', async (event: DomainEvent) => {
     const payload = event.payload as { user_id: string; strategy_id: string };
     try {
       const result = await runTaskGeneration(payload.user_id, container, {
@@ -48,9 +49,9 @@ export function registerTaskSubscribers(container: Container, logger: FastifyBas
         });
       }
 
-      logger.info({ eventType: 'strategy.activated', tasksCreated: result.tasksCreated }, 'task-subscriber: strategy.activated handled');
+      logger.info({ eventType: 'strategy.tactics_ready', tasksCreated: result.tasksCreated }, 'task-subscriber: strategy.tactics_ready handled');
     } catch (err) {
-      logger.error({ err, eventType: 'strategy.activated', strategyId: payload.strategy_id }, 'task-subscriber: strategy.activated failed');
+      logger.error({ err, eventType: 'strategy.tactics_ready', strategyId: payload.strategy_id }, 'task-subscriber: strategy.tactics_ready failed');
     }
   });
 

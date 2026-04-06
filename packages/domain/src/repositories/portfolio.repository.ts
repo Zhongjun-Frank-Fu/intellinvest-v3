@@ -102,6 +102,14 @@ export class PortfolioRepository {
     return row ?? null;
   }
 
+  /** Find all portfolios linked to a specific strategy. */
+  async findByLinkedStrategyId(strategyId: string) {
+    return this.db
+      .select()
+      .from(portfolios)
+      .where(eq(portfolios.linkedStrategyId, strategyId));
+  }
+
   async unlinkStrategy(id: string, userId: string) {
     const [row] = await this.db
       .update(portfolios)

@@ -1,26 +1,39 @@
 import type { DomainEvent, IEventBus } from '@intellinvest/domain/events';
+import { createDomainEvent } from '@intellinvest/domain/events';
 import type { FastifyBaseLogger } from 'fastify';
 import type { Container } from '../container.js';
+import { generateTacticsForVersion } from '../services/tactic-generation.js';
+import { safePublish } from '../utils/events.js';
 
 /**
  * Register AI-driven event subscribers.
  *
  * Separation of concerns:
  *   - ai-subscribers handles AI enrichment only (e.g. tactic generation via the orchestrator).
- *   - task-subscribers (in task-subscribers.ts) handles task generation via runTaskGeneration().
+ *   - task-subscribers (in task-subscribers.ts) handles task generation via `strategy.tactics_ready` event.
  *
- * This avoids duplicate task creation when both subscribers listen to the same event.
+ * Flow: strategy.activated → [ai-subscribers: generate tactics] → strategy.tactics_ready → [task-subscribers: generate tasks]
+ * This ordering prevents the race condition where tasks are generated before tactics exist.
  */
 export function registerAiSubscribers(container: Container, logger: FastifyBaseLogger) {
-  const { eventBus, orchestrator, strategyRepo, tacticRepo } = container;
+  const { eventBus, orchestrator, strategyRepo } = container;
 
-  // strategy.activated → generate tactics via AI (task generation is handled by task-subscribers.ts)
+  // strategy.activated → generate tactics via AI, then emit strategy.tactics_ready
   eventBus.subscribe('strategy.activated', async (event: DomainEvent) => {
     const payload = event.payload as { user_id: string; strategy_id: string };
     const { user_id: userId, strategy_id: strategyId } = payload;
 
     if (!orchestrator) {
       logger.warn({ eventType: 'strategy.activated', strategyId }, 'ai-subscriber: AI orchestrator not available, skipping tactic generation');
+      // Still emit tactics_ready so task-subscriber can try with existing tactics
+      safePublish(eventBus, createDomainEvent({
+        event_type: 'strategy.tactics_ready',
+        trace_id: event.trace_id,
+        actor_id: userId,
+        actor_type: 'system',
+        source_module: 'ai-subscriber',
+        payload: { user_id: userId, strategy_id: strategyId, tactics_generated: 0 },
+      }), logger);
       return;
     }
 
@@ -38,40 +51,31 @@ export function registerAiSubscribers(container: Container, logger: FastifyBaseL
       const strategy = await strategyRepo.findById(strategyId);
       if (!strategy) return;
 
-      // Generate tactics via AI orchestrator
-      const tacticResult = await orchestrator.execute({
-        use_case: 'tactic.generate',
-        input: {
-          strategy: strategy.name,
-          asset_allocation: JSON.stringify(latestVersion.assetAllocation),
-          risk_parameters: JSON.stringify(latestVersion.riskParameters),
-          constraints: JSON.stringify(latestVersion.constraints ?? {}),
-        },
-        user_id: userId,
-        trace_id: event.trace_id,
-      });
-
-      const tacticItems = Array.isArray(tacticResult.output)
-        ? (tacticResult.output as Array<Record<string, unknown>>)
-        : ((tacticResult.output as Record<string, unknown>)?.tactics as Array<Record<string, unknown>> ?? []);
-
-      const savedTactics = await tacticRepo.createMany(
-        tacticItems.map((t) => ({
-          strategyVersionId: latestVersion.id,
-          title: String(t.title ?? 'Untitled'),
-          description: String(t.description ?? ''),
-          actionType: (t.action_type as 'buy' | 'sell' | 'hold' | 'rebalance' | 'monitor' | 'research') ?? 'monitor',
-          targetAsset: t.target_asset ? String(t.target_asset) : undefined,
-          frequency: (t.frequency as 'once' | 'daily' | 'weekly' | 'monthly' | 'quarterly') ?? 'weekly',
-          priority: typeof t.priority === 'number' ? t.priority : 3,
-          aiRunId: tacticResult.ai_run_id,
-        })),
+      // Generate tactics via shared service (includes symbol universe extraction)
+      const result = await generateTacticsForVersion(
+        strategy.name,
+        latestVersion.id,
+        latestVersion.assetAllocation as Record<string, unknown>,
+        latestVersion.riskParameters as Record<string, unknown>,
+        latestVersion.constraints as Record<string, unknown> | null,
+        userId,
+        event.trace_id,
+        container,
+        undefined,
+        latestVersion.backtestConfig as Record<string, unknown> | null,
       );
 
-      // NOTE: Task generation is NOT done here — it is the sole responsibility of
-      // task-subscribers.ts via runTaskGeneration(). This prevents duplicate task creation.
+      logger.info({ eventType: 'strategy.activated', strategyId, tacticsGenerated: result.tactics.length }, 'ai-subscriber: tactics generated, emitting strategy.tactics_ready');
 
-      logger.info({ eventType: 'strategy.activated', strategyId, tacticsGenerated: savedTactics.length }, 'ai-subscriber: tactics generated for strategy');
+      // Emit tactics_ready so task-subscriber can safely generate tasks
+      safePublish(eventBus, createDomainEvent({
+        event_type: 'strategy.tactics_ready',
+        trace_id: event.trace_id,
+        actor_id: userId,
+        actor_type: 'system',
+        source_module: 'ai-subscriber',
+        payload: { user_id: userId, strategy_id: strategyId, tactics_generated: result.tactics.length },
+      }), logger);
     } catch (err) {
       logger.error({ err, eventType: 'strategy.activated', strategyId }, 'ai-subscriber: strategy.activated failed');
     }

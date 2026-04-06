@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { withErrorBoundary } from './ErrorBoundary';
 import { api, ApiError } from '../lib/api-client';
+import { STRATEGY_STATUS_CONFIG } from '../lib/status-config';
 
 // ─── Types ───────────────────────────────────────────────
 
@@ -21,9 +22,16 @@ interface Strategy {
   name: string;
   currentVersion: number;
   status: 'draft' | 'active' | 'paused' | 'archived';
+  strategyType?: string | null;
+  primaryTicker?: string | null;
   createdAt: string;
   updatedAt: string;
 }
+
+const STRATEGY_TYPE_LABELS: Record<string, string> = {
+  sma_crossover: 'SMA Crossover', macd: 'MACD', rsi: 'RSI', bollinger: 'Bollinger',
+  momentum: 'Momentum', mean_reversion: 'Mean Reversion', dual_thrust: 'Dual Thrust', turtle: 'Turtle',
+};
 
 interface StrategyManagerProps {
   // All data flows through API (Data Architecture v0.2)
@@ -45,12 +53,17 @@ function normalizeGoal(raw: Record<string, unknown>): Goal {
 }
 
 function normalizeStrategy(raw: Record<string, unknown>): Strategy {
+  // Extract strategy type from latest version's backtest config if available
+  const latestVersion = (raw.latestVersion ?? raw.latest_version) as Record<string, unknown> | undefined;
+  const bc = (latestVersion?.backtestConfig ?? latestVersion?.backtest_config) as Record<string, unknown> | undefined;
   return {
     id: String(raw.id ?? ''),
     goalId: String(raw.goalId ?? raw.goal_id ?? ''),
     name: String(raw.name ?? ''),
     currentVersion: (typeof raw.currentVersion === 'number' ? raw.currentVersion : typeof raw.current_version === 'number' ? raw.current_version : 1),
     status: (raw.status as Strategy['status']) ?? 'draft',
+    strategyType: bc?.strategy_type ? String(bc.strategy_type) : null,
+    primaryTicker: bc?.primary_ticker ? String(bc.primary_ticker) : null,
     createdAt: String(raw.createdAt ?? raw.created_at ?? ''),
     updatedAt: String(raw.updatedAt ?? raw.updated_at ?? ''),
   };
@@ -58,12 +71,7 @@ function normalizeStrategy(raw: Record<string, unknown>): Strategy {
 
 // ─── Constants ───────────────────────────────────────────
 
-const STATUS_CONFIG: Record<string, { label: string; color: string; icon: string }> = {
-  active: { label: 'Active', color: 'var(--color-accent)', icon: 'play_circle' },
-  draft: { label: 'Draft', color: 'var(--color-warning)', icon: 'edit_note' },
-  paused: { label: 'Paused', color: 'var(--color-text-muted)', icon: 'pause_circle' },
-  archived: { label: 'Archived', color: 'var(--color-danger)', icon: 'archive' },
-};
+const STATUS_CONFIG = STRATEGY_STATUS_CONFIG;
 
 const RISK_OPTIONS = [
   { value: 'conservative', label: 'Conservative', icon: 'shield', desc: 'Low risk, stable returns' },
@@ -702,12 +710,20 @@ function StrategyCard({ strategy, goalTitle, metrics, isSelected, onSelect, onPa
               </span>
             )}
           </div>
-          <div className="flex items-center gap-3 mt-0.5 text-[10px] text-[var(--color-text-muted)]">
+          <div className="flex items-center gap-3 mt-0.5 text-[10px] text-[var(--color-text-muted)] flex-wrap">
             <span className="flex items-center gap-0.5">
               <span className="material-symbols-outlined text-[10px]">flag</span>
               {goalTitle}
             </span>
             <span>v{strategy.currentVersion}</span>
+            {strategy.strategyType && (
+              <span className="font-bold px-1.5 py-0.5 rounded-full bg-[var(--color-primary)]/10 text-[var(--color-primary)]">
+                {STRATEGY_TYPE_LABELS[strategy.strategyType] ?? strategy.strategyType}
+              </span>
+            )}
+            {strategy.primaryTicker && (
+              <span className="font-mono font-bold text-[var(--color-heading)]">{strategy.primaryTicker}</span>
+            )}
             <span>Updated {formatDate(strategy.updatedAt)}</span>
           </div>
         </div>

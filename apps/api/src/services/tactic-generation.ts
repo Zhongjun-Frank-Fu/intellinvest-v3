@@ -11,11 +11,97 @@ export interface TacticGenerationResult {
   ai_run_id?: string;
 }
 
-/** Optional semantic signals to enrich tactic generation (Phase 2). */
+/** Optional semantic signals to enrich tactic generation. */
 export interface TacticSemanticHints {
   style_preference?: string;
   sector_focus?: string;
   time_horizon?: string;
+}
+
+/**
+ * Infer semantic hints from strategy version data.
+ * Used when explicit hints are not available (e.g., API-based refinement).
+ */
+export function inferSemanticHints(
+  methodology: string,
+  riskParameters: Record<string, unknown>,
+  backtestConfig: Record<string, unknown> | null,
+): TacticSemanticHints {
+  const hints: TacticSemanticHints = {};
+
+  // Infer style from backtest strategy type
+  const strategyType = backtestConfig?.strategy_type as string | undefined;
+  if (strategyType) {
+    const styleMap: Record<string, string> = {
+      sma_crossover: 'trend-following',
+      macd: 'momentum',
+      rsi: 'value/contrarian',
+      bollinger: 'volatility',
+      momentum: 'growth/momentum',
+      mean_reversion: 'statistical/value',
+      dual_thrust: 'breakout/short-term',
+      turtle: 'systematic trend',
+    };
+    hints.style_preference = styleMap[strategyType] ?? strategyType;
+  }
+
+  // Infer time horizon from risk parameters
+  const riskLevel = riskParameters.risk_level as string | undefined;
+  const rebalanceFreq = riskParameters.rebalance_frequency as string | undefined;
+  if (rebalanceFreq === 'daily' || rebalanceFreq === 'weekly') {
+    hints.time_horizon = 'short';
+  } else if (rebalanceFreq === 'quarterly') {
+    hints.time_horizon = 'long';
+  } else {
+    hints.time_horizon = 'medium';
+  }
+
+  // Infer sector focus from methodology keywords
+  const methLower = methodology.toLowerCase();
+  const sectorKeywords: Record<string, string> = {
+    tech: 'technology', healthcare: 'healthcare', energy: 'energy',
+    financ: 'financials', consumer: 'consumer', industrial: 'industrials',
+    'real estate': 'real estate', crypto: 'crypto/digital assets',
+  };
+  for (const [keyword, sector] of Object.entries(sectorKeywords)) {
+    if (methLower.includes(keyword)) {
+      hints.sector_focus = sector;
+      break;
+    }
+  }
+
+  return hints;
+}
+
+/**
+ * Extract all ticker symbols from an asset allocation object.
+ * Handles both { allocations: [{ symbols: [...] }] } and flat formats.
+ */
+export function extractSymbolUniverse(allocation: Record<string, unknown>): string[] {
+  const symbols = new Set<string>();
+
+  // Format: { allocations: [{ symbols: ["VTI", "SPY"], ... }] }
+  const allocations = allocation.allocations as Array<Record<string, unknown>> | undefined;
+  if (Array.isArray(allocations)) {
+    for (const a of allocations) {
+      if (Array.isArray(a.symbols)) {
+        for (const s of a.symbols) {
+          if (typeof s === 'string' && s.length > 0) symbols.add(s.toUpperCase());
+        }
+      }
+      // Also check tickers field (legacy)
+      if (Array.isArray(a.tickers)) {
+        for (const s of a.tickers) {
+          if (typeof s === 'string' && s.length > 0) symbols.add(s.toUpperCase());
+        }
+      }
+    }
+  }
+
+  // Also check backtest primary_ticker if present
+  // (handled by caller — not duplicated here)
+
+  return [...symbols];
 }
 
 /**
@@ -34,6 +120,7 @@ export async function generateTacticsForVersion(
   traceId: string,
   container: Container,
   semanticHints?: TacticSemanticHints,
+  backtestConfig?: Record<string, unknown> | null,
 ): Promise<TacticGenerationResult> {
   const { orchestrator, tacticRepo } = container;
 
@@ -51,6 +138,13 @@ export async function generateTacticsForVersion(
     if (parts.length > 0) strategyDesc += ` [${parts.join(', ')}]`;
   }
 
+  // Extract symbol universe from allocation + backtest config
+  const symbolUniverse = extractSymbolUniverse(allocation);
+  if (backtestConfig?.primary_ticker) {
+    const pt = String(backtestConfig.primary_ticker).toUpperCase();
+    if (!symbolUniverse.includes(pt)) symbolUniverse.unshift(pt);
+  }
+
   const tacticResult = await orchestrator.execute({
     use_case: 'tactic.generate',
     input: {
@@ -58,6 +152,10 @@ export async function generateTacticsForVersion(
       asset_allocation: JSON.stringify(allocation),
       risk_parameters: JSON.stringify(riskParameters),
       constraints: JSON.stringify(constraints ?? {}),
+      backtest_config: JSON.stringify(backtestConfig ?? {}),
+      symbol_universe: symbolUniverse.length > 0
+        ? symbolUniverse.join(', ')
+        : 'No specific symbols — use major ETFs (VTI, BND, VXUS)',
     },
     user_id: userId,
     trace_id: traceId,
@@ -68,7 +166,7 @@ export async function generateTacticsForVersion(
     ? (tacticResult.output as Array<Record<string, unknown>>)
     : ((tacticResult.output as Record<string, unknown>)?.tactics as Array<Record<string, unknown>> ?? []);
 
-  // Save tactics to DB
+  // Save tactics to DB (now includes parameters field)
   const savedTactics = await tacticRepo.createMany(
     tacticItems.map((t) => ({
       strategyVersionId: versionId,
@@ -78,6 +176,7 @@ export async function generateTacticsForVersion(
       targetAsset: t.target_asset ? String(t.target_asset) : undefined,
       frequency: (t.frequency as 'once' | 'daily' | 'weekly' | 'monthly' | 'quarterly') ?? 'weekly',
       priority: typeof t.priority === 'number' ? t.priority : 3,
+      parameters: t.parameters != null && typeof t.parameters === 'object' ? t.parameters as Record<string, unknown> : undefined,
       aiRunId: tacticResult.ai_run_id,
     })),
   );

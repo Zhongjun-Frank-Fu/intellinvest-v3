@@ -21,6 +21,7 @@ interface VersionData {
   constraints?: Record<string, unknown> | null;
   rationale?: string | null;
   changeReason?: string | null;
+  backtestConfig?: { strategy_type?: string; primary_ticker?: string; params?: Record<string, unknown> } | null;
   createdAt: string;
   expectedReturn?: number;
   riskScore?: number;
@@ -809,6 +810,42 @@ export default function StrategyRefineWorkspace() {
               {/* ── Methodology Tab ── */}
               {activeTab === 'methodology' && preview && (
                 <div className="space-y-4">
+                  {/* Strategy type change */}
+                  {(() => {
+                    const curBc = (preview.current as any).backtest_config as Record<string, unknown> | undefined;
+                    const newBc = (preview.preview as any).backtest_config as Record<string, unknown> | undefined;
+                    const curType = curBc?.strategy_type as string | undefined;
+                    const newType = newBc?.strategy_type as string | undefined;
+                    const typeChanged = curType !== newType && newType;
+                    const LABELS: Record<string, string> = { sma_crossover: 'SMA Crossover', macd: 'MACD', rsi: 'RSI', bollinger: 'Bollinger', momentum: 'Momentum', mean_reversion: 'Mean Reversion', dual_thrust: 'Dual Thrust', turtle: 'Turtle' };
+
+                    return (curType || newType) ? (
+                      <div className="flex items-center gap-3 p-3 rounded-lg bg-[var(--color-surface-inset)] border border-[var(--color-border)]">
+                        <span className="material-symbols-outlined text-sm text-[var(--color-primary)]">insights</span>
+                        <div className="flex items-center gap-2 text-xs flex-wrap">
+                          {curType && (
+                            <span className={`font-bold px-2 py-0.5 rounded-full ${typeChanged ? 'bg-[var(--color-danger)]/10 text-[var(--color-danger)] line-through' : 'bg-[var(--color-primary)]/10 text-[var(--color-primary)]'}`}>
+                              {LABELS[curType] ?? curType}
+                            </span>
+                          )}
+                          {typeChanged && (
+                            <>
+                              <span className="material-symbols-outlined text-xs text-[var(--color-primary)]">arrow_forward</span>
+                              <span className="font-bold px-2 py-0.5 rounded-full bg-[var(--color-accent)]/10 text-[var(--color-accent)]">
+                                {LABELS[newType!] ?? newType}
+                              </span>
+                            </>
+                          )}
+                          {newBc?.primary_ticker && (
+                            <span className="font-mono font-bold text-[var(--color-heading)] bg-[var(--color-surface)] px-1.5 py-0.5 rounded border border-[var(--color-border)]">
+                              {String(newBc.primary_ticker)}
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                    ) : null;
+                  })()}
+
                   <div>
                     <p className="text-[10px] font-bold text-[var(--color-text-muted)] uppercase tracking-wider mb-2">Current</p>
                     <p className="text-xs text-[var(--color-danger)] leading-relaxed line-through opacity-60">{preview.current.methodology}</p>
