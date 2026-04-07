@@ -127,10 +127,15 @@ async function executeRecovery(): Promise<void> {
   window.location.replace(`/login?expired=true&redirect=${redirect}`);
 }
 
-// ─── Reset (for testing / HMR) ────────────────────────────────
+// ─── Reset ────────────────────────────────────────────────────
 
-/** @internal — Reset state. Used by tests and HMR. */
-export function _resetRecovery(): void {
+/**
+ * Reset the circuit breaker to CLOSED state.
+ * Called after a successful login to ensure the breaker doesn't
+ * block subsequent auth checks (fixes mobile re-login loop).
+ * Also used by tests and HMR.
+ */
+export function resetRecovery(): void {
   _state = 'closed';
   _recovering = null;
   if (_rateLimitTimer) {
@@ -138,3 +143,6 @@ export function _resetRecovery(): void {
     _rateLimitTimer = null;
   }
 }
+
+/** @internal — Alias for backward compat in tests. */
+export const _resetRecovery = resetRecovery;

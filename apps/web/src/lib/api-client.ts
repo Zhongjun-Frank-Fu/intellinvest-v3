@@ -139,8 +139,10 @@ interface PaginatedResult<T> {
  * Integrates with auth-recovery circuit breaker to prevent request floods.
  */
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  // Circuit breaker: abort immediately if session is unrecoverable or rate-limited
-  if (isSessionDead()) {
+  // Circuit breaker: abort immediately if session is unrecoverable or rate-limited.
+  // EXCEPT for login/register — these must always work so users can re-authenticate.
+  const isAuthEntry = path === '/identity/login' || path === '/identity/register';
+  if (isSessionDead() && !isAuthEntry) {
     throw new ApiError(503, 'SESSION_DEAD', 'Auth recovery in progress');
   }
 

@@ -148,9 +148,12 @@ export class SessionMonitor {
 
     try {
       const base = getApiBaseUrl();
+      // Use longer timeout on mobile to avoid false negatives on slow networks
+      const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+      const timeout = isMobile ? 15_000 : 5_000;
       const res = await fetch(`${base}/v3/identity/me`, {
         credentials: 'include',
-        signal: AbortSignal.timeout(5000),
+        signal: AbortSignal.timeout(timeout),
       });
 
       if (res.ok) {

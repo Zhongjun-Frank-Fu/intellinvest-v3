@@ -1,6 +1,8 @@
 import { useState, useEffect } from 'react';
 import { api, ApiError } from '../lib/api-client';
 import { setAuth } from '../stores/auth';
+import { resetRecovery } from '../lib/auth-recovery';
+import { clearAuthCache } from '../lib/auth-state';
 
 interface AuthFormProps {
   mode: 'login' | 'register';
@@ -60,9 +62,13 @@ export default function AuthForm({ mode }: AuthFormProps) {
     try {
       if (isRegister) {
         const { user } = await api.auth.register(email, password, displayName);
+        resetRecovery();
+        clearAuthCache();
         setAuth(user);
       } else {
         const { user } = await api.auth.login(email, password);
+        resetRecovery();
+        clearAuthCache();
         setAuth(user);
       }
       redirectAfterAuth();
@@ -82,6 +88,8 @@ export default function AuthForm({ mode }: AuthFormProps) {
     setLoadingAccount(account.email);
     try {
       const { user } = await api.auth.login(account.email, account.password);
+      resetRecovery();
+      clearAuthCache();
       setAuth(user);
       redirectAfterAuth();
     } catch {

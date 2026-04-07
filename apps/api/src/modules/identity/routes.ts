@@ -79,7 +79,7 @@ function setAuthCookies(
     httpOnly: true,
     secure: isProduction,
     sameSite,
-    path: '/v3/identity', // only sent to auth endpoints
+    path: '/', // Must be '/' for cross-origin (CF Pages → Fly.io) — browser won't match server-relative paths
     maxAge: refreshMaxAge,
   });
 }
@@ -99,7 +99,7 @@ function clearAuthCookies(reply: FastifyReply, env: Container['env']): void {
     httpOnly: true,
     secure: isProduction,
     sameSite,
-    path: '/v3/identity',
+    path: '/',
   });
 }
 

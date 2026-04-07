@@ -47,9 +47,13 @@ export async function resolveAuthState(): Promise<AuthUser | null> {
 
   _resolving = (async () => {
     try {
+      const isMobile = typeof navigator !== 'undefined'
+        && /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+      const timeout = isMobile ? 15_000 : 5_000;
       const res = await fetch(`${getApiBaseUrl()}/v3/identity/me`, {
         credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
+        signal: AbortSignal.timeout(timeout),
       });
 
       // Rate limited — trip circuit breaker
@@ -66,12 +70,14 @@ export async function resolveAuthState(): Promise<AuthUser | null> {
             method: 'POST',
             credentials: 'include',
             headers: { 'Content-Type': 'application/json' },
+            signal: AbortSignal.timeout(timeout),
           });
           if (refreshRes.ok) {
             // Retry /me after successful refresh
             const retryRes = await fetch(`${getApiBaseUrl()}/v3/identity/me`, {
               credentials: 'include',
               headers: { 'Content-Type': 'application/json' },
+              signal: AbortSignal.timeout(timeout),
             });
             if (retryRes.ok) {
               const retryJson = await retryRes.json();
@@ -83,12 +89,14 @@ export async function resolveAuthState(): Promise<AuthUser | null> {
               }
             }
           }
+          // Refresh returned non-ok (e.g. 401/403) — session truly dead
+          reportAuthFailure();
+          return null;
         } catch {
-          // Refresh network error — fall through
+          // Network/timeout error during refresh — DON'T trip circuit breaker.
+          // This is likely a transient mobile network issue, not an expired session.
+          return null;
         }
-        // Refresh failed or retry failed — session is dead
-        reportAuthFailure();
-        return null;
       }
 
       if (!res.ok) return null;
@@ -119,4 +127,12 @@ export async function resolveAuthState(): Promise<AuthUser | null> {
 export async function isAuthenticated(): Promise<boolean> {
   const user = await resolveAuthState();
   return user !== null;
+}
+
+/**
+ * Clear cached auth state. Called after login to force a fresh /me check.
+ */
+export function clearAuthCache(): void {
+  _cachedUser = null;
+  _resolving = null;
 }
