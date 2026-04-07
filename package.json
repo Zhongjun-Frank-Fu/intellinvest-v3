@@ -29,13 +29,16 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@types/pg": "^8.20.0",
     "eslint": "^10.0.3",
     "exceljs": "^4.4.0",
     "globals": "^17.4.0",
+    "pg": "^8.20.0",
     "prettier": "^3.5.0",
     "turbo": "^2.4.0",
     "typescript": "^5.7.0",
-    "typescript-eslint": "^8.57.0"
+    "typescript-eslint": "^8.57.0",
+    "wrangler": "^4.80.0"
   },
   "packageManager": "pnpm@9.15.0",
   "engines": {

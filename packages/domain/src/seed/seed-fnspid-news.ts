@@ -93,7 +93,7 @@ async function main() {
   });
 
   let lineNum = 0;
-  let headerMap: Record<string, number> = {};
+  const headerMap: Record<string, number> = {};
   let imported = 0;
   let skipped = 0;
   let truncated = 0;

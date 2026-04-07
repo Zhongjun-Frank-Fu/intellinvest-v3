@@ -65,7 +65,9 @@ export async function handleMarketCommand(
   enrichedContext?: import('./hsm/message-decomposer.js').EnrichedContext | null,
 ): Promise<unknown> {
   const { marketRepo, marketAdapters, orchestrator } = container;
-  let { subIntent, symbol } = extractMarketParams(chatOutput);
+  const extracted = extractMarketParams(chatOutput);
+  const subIntent = extracted.subIntent;
+  let symbol = extracted.symbol;
 
   // Pattern B: EC ticker fallback — if AI missed symbol, use pre-detected ticker
   if (!symbol && enrichedContext && enrichedContext.tickers.length > 0) {

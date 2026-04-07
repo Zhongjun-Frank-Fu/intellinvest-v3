@@ -497,7 +497,7 @@ export async function handleStrategyGeneration(
       options: { timeout_ms: 10_000 },
     });
 
-    let setup = setupResult.output as SetupResult;
+    const setup = setupResult.output as SetupResult;
 
     // ─── 2b. Merge EnrichedContext signals into AI-extracted params ───
     // Fill gaps the AI may have missed using rule-based semantic extraction

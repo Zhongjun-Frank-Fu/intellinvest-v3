@@ -49,12 +49,64 @@ function createSqliteDb(url: string, authToken?: string) {
 }
 
 function createPgDb(url: string, poolSize = 10) {
+  // Patch SQLite JSON column mappers so they work with PostgreSQL's native JSON handling.
+  // PostgreSQL returns JSON columns as already-parsed objects, but SQLiteTextJson.mapFromDriverValue
+  // calls JSON.parse() expecting a string → crashes with "[object Object] is not valid JSON".
+  patchSqliteJsonMappers();
+
   const sql = neon(url, { fetchOptions: { keepalive: true } });
   // Cast to shared DatabaseClient type — both drivers expose the same Drizzle query API.
   // Schema definitions use sqliteTable but Drizzle ORM handles SQL generation for both dialects.
   // Note: Neon serverless HTTP driver is connectionless (no TCP pool), but poolSize is reserved
   // for future migration to @neondatabase/serverless WebSocket driver with connection pooling.
   return drizzleNeon(sql, { schema }) as unknown as ReturnType<typeof createSqliteDb>;
+}
+
+/**
+ * Patch SQLiteTextJson column mappers to handle PostgreSQL's native JSON returns.
+ * When PG returns a JSON column, the value is already a parsed JS object.
+ * The original mapFromDriverValue calls JSON.parse(value), which fails on objects.
+ * This patch adds a typeof guard: if value is already an object, return it as-is.
+ */
+let _patched = false;
+function patchSqliteJsonMappers() {
+  if (_patched) return;
+  _patched = true;
+
+  try {
+    // Walk all schema tables and patch any SQLiteTextJson columns
+    for (const key of Object.keys(schema)) {
+      const table = (schema as Record<string, unknown>)[key];
+      if (!table || typeof table !== 'object') continue;
+
+      // Drizzle tables have a Symbol-keyed columns property, but we can access
+      // columns via the table's own enumerable keys (column names)
+      for (const colKey of Object.keys(table)) {
+        const col = (table as Record<string, unknown>)[colKey];
+        if (!col || typeof col !== 'object') continue;
+
+        // Check if this column has a mapFromDriverValue that might be SQLiteTextJson
+        const proto = Object.getPrototypeOf(col);
+        if (
+          proto?.constructor?.name === 'SQLiteTextJson' &&
+          typeof proto.mapFromDriverValue === 'function'
+        ) {
+          const original = proto.mapFromDriverValue;
+          // Only patch once per prototype (shared across instances)
+          if (!(original as any).__pgPatched) {
+            proto.mapFromDriverValue = function (value: unknown) {
+              if (value === null || value === undefined) return value;
+              if (typeof value === 'object') return value; // PG already parsed it
+              return original.call(this, value);
+            };
+            (proto.mapFromDriverValue as any).__pgPatched = true;
+          }
+        }
+      }
+    }
+  } catch (err) {
+    console.warn('[db] Failed to patch SQLite JSON mappers for PG compatibility:', err);
+  }
 }
 
 /**
@@ -77,6 +129,7 @@ export async function waitForDb(
       if (attempt === maxRetries) {
         throw new Error(
           `Database connection failed after ${maxRetries} retries: ${err instanceof Error ? err.message : String(err)}`,
+          { cause: err },
         );
       }
       const delay = baseDelay * Math.pow(2, attempt - 1) + Math.random() * 500;

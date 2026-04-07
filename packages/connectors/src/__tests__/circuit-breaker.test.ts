@@ -149,7 +149,7 @@ describe('CircuitBreaker', () => {
   });
 
   it('tracks lastSuccessTime', () => {
-    let clock = 500;
+    const clock = 500;
     const cb = createBreaker({ now: () => clock });
     cb.onSuccess();
     expect(cb.getMetrics().lastSuccessTime).toBe(500);
@@ -196,7 +196,7 @@ describe('CircuitBreakerRegistry', () => {
 
 describe('CircuitBreaker integration with tryAdapters pattern', () => {
   it('skips adapter with open circuit and falls through to next', async () => {
-    let clock = 0;
+    const clock = 0;
     const registry = new CircuitBreakerRegistry({
       failureThreshold: 1,
       resetTimeoutMs: 10_000,

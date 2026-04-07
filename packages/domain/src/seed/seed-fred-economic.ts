@@ -167,7 +167,7 @@ async function main() {
   }
 
   let totalImported = 0;
-  let totalSkipped = 0;
+  const totalSkipped = 0;
   const errors: string[] = [];
 
   for (const series of FRED_SERIES) {

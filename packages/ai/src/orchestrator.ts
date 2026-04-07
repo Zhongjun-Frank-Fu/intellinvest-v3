@@ -135,7 +135,6 @@ export class AIOrchestrator {
     try {
       output = parseJsonOutput<TOutput>(response!.content);
     } catch {
-      outputValid = false;
       throw new OrchestratorError(
         `Failed to parse AI output as JSON for ${params.use_case}`,
       );

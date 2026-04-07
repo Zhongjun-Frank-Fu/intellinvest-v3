@@ -85,7 +85,7 @@ function extractPortfolioParams(
 
   // Initial cash detection
   if (!existing.initial_cash) {
-    const cashMatch = message.match(/(?:初始资金|资金|cash|capital)\s*[：:=]?\s*[\$￥]?\s*(\d{1,3}(?:[,，]\d{3})*(?:\.\d+)?)\s*(万|k|K)?/i);
+    const cashMatch = message.match(/(?:初始资金|资金|cash|capital)\s*[：:=]?\s*[$￥]?\s*(\d{1,3}(?:[,，]\d{3})*(?:\.\d+)?)\s*(万|k|K)?/i);
     if (cashMatch) {
       let amount = parseFloat(cashMatch[1]!.replace(/[,，]/g, ''));
       if (cashMatch[2] === '万') amount *= 10000;

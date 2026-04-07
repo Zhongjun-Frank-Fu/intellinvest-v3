@@ -119,7 +119,6 @@ export async function decomposeWithLLM(
   const inputJson = JSON.stringify(input, null, 0);
 
   let lastError: Error | null = null;
-  let retries = 0;
 
   for (let attempt = 0; attempt <= DECOMPOSITION_RETRY_MAX; attempt++) {
     // Rate limit gate — reject early if at capacity
@@ -161,7 +160,6 @@ export async function decomposeWithLLM(
       };
     } catch (err) {
       lastError = err instanceof Error ? err : new Error(String(err));
-      retries = attempt + 1;
 
       // Non-retryable error — fail immediately
       if (!isRetryableError(lastError)) {

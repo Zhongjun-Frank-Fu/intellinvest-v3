@@ -85,7 +85,7 @@ function extractParamsFromMessage(
 
   // Amount detection
   if (!existingParams.target_amount) {
-    const amountMatch = message.match(/[\$￥]?\s*(\d{1,3}(?:[,，]\d{3})*(?:\.\d+)?)\s*(万|k|K|千|百万|million)?/);
+    const amountMatch = message.match(/[$￥]?\s*(\d{1,3}(?:[,，]\d{3})*(?:\.\d+)?)\s*(万|k|K|千|百万|million)?/);
     if (amountMatch) {
       let amount = parseFloat(amountMatch[1]!.replace(/[,，]/g, ''));
       const unit = amountMatch[2];

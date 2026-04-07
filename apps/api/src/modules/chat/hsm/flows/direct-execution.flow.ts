@@ -132,7 +132,7 @@ function buildEnrichedUserContext(ctx: FlowContext): string {
 
     // CTIE: Multi-signal card type inference (upgraded from P2-2 intent-only lookup)
     const detectedIntent = ctx.state.parameters?._detected_intent as string ?? null;
-    let cardHint: string | null = null;
+    let cardHint: string | null;
     if (ctx.enrichedContext) {
       const inference = inferCardType(detectedIntent, 0.75, ctx.enrichedContext as any);
       cardHint = formatCardHint(inference);

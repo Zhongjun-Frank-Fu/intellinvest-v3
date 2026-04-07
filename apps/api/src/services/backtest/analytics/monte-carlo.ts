@@ -195,7 +195,7 @@ function computeCVaR(sortedReturns: number[], alpha: number): number {
  * Not cryptographic — just for shuffling reproducibility.
  */
 function pseudoRandom(seed: number): number {
-  let x = Math.sin(seed + 1) * 10000;
+  const x = Math.sin(seed + 1) * 10000;
   return x - Math.floor(x);
 }
 

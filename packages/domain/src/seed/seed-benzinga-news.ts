@@ -113,7 +113,7 @@ async function importNews(db: ReturnType<typeof drizzle>): Promise<number> {
   });
 
   let lineNum = 0;
-  let headerMap: Record<string, number> = {};
+  const headerMap: Record<string, number> = {};
   let imported = 0;
   let skipped = 0;
   const batch: Array<string> = [];
@@ -154,7 +154,7 @@ async function importNews(db: ReturnType<typeof drizzle>): Promise<number> {
     }
 
     // Normalize date to YYYY-MM-DD format
-    let normalizedDate = date.slice(0, 10);
+    const normalizedDate = date.slice(0, 10);
     if (normalizedDate.length !== 10) {
       skipped++;
       continue;
@@ -216,7 +216,7 @@ async function importRatings(db: ReturnType<typeof drizzle>): Promise<number> {
   });
 
   let lineNum = 0;
-  let headerMap: Record<string, number> = {};
+  const headerMap: Record<string, number> = {};
   let imported = 0;
   let skipped = 0;
   const batch: Array<string> = [];

@@ -79,4 +79,12 @@ export interface StrategyGenerateResponse {
    * AI 生成的推理说明
    */
   rationale: string;
+  /**
+   * 用户投资画像类型（如 Balanced Grower, Steady Compounder）
+   */
+  user_archetype?: string;
+  /**
+   * AI 建议的策略名称
+   */
+  name?: string;
 }

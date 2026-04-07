@@ -316,13 +316,8 @@ export async function createContainer(
   const anomalyEngine = new AnomalyEngine(eventBus, auditRepo, consoleLogger);
   anomalyEngine.start();
 
-  // P04: Consumers (behind FF flags)
-  let alertConsumer: Container['alertConsumer'];
-  let userProfileConsumer: Container['userProfileConsumer'];
-
+  // P04: Consumers (behind FF flags) — initialized as undefined, assigned later via container.*
   // P02-S7-T07: SessionService + OrchestratorService (behind FF flags)
-  let sessionService: Container['sessionService'];
-  let orchestratorService: Container['orchestratorService'];
 
   // Container object (needed by services that reference it)
   const container: Container = {
@@ -370,10 +365,10 @@ export async function createContainer(
     streamBus,
     telemetry,
     anomalyEngine,
-    alertConsumer,
-    userProfileConsumer,
-    sessionService,
-    orchestratorService,
+    alertConsumer: undefined,
+    userProfileConsumer: undefined,
+    sessionService: undefined,
+    orchestratorService: undefined,
   };
 
   // MetricEngine — server-side metric computation (FF_REAL_METRICS)

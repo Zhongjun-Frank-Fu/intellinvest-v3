@@ -73,8 +73,8 @@ async function main() {
   });
 
   let lineNum = 0;
-  let tickers: TickerMeta[] = [];
-  let sectionOffsets = { close: 0, high: 0, low: 0, open: 0, volume: 0 };
+  const tickers: TickerMeta[] = [];
+  const sectionOffsets = { close: 0, high: 0, low: 0, open: 0, volume: 0 };
   let sectionSize = 0;
 
   const pendingBatch: Array<{

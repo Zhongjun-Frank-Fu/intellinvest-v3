@@ -329,7 +329,7 @@ export async function handleGoalCommand(
       options: { timeout_ms: 10_000 },
     });
 
-    let setup = setupResult.output as GoalSetupResult;
+    const setup = setupResult.output as GoalSetupResult;
 
     // ─── 3. Multi-turn merge (for create intent) ──────────────
     if (previousState && setup.intent_subtype === 'create') {

@@ -302,8 +302,8 @@ describe('SimulatedBroker', () => {
 // ─── Strategy Registry Tests ──────────────────────────────────────────────
 
 describe('Strategy Registry', () => {
-  it('has 8 registered strategies', () => {
-    expect(STRATEGY_REGISTRY.size).toBe(8);
+  it('has 12 registered strategies', () => {
+    expect(STRATEGY_REGISTRY.size).toBe(12);
   });
 
   it('all strategies have required fields', () => {
@@ -335,7 +335,7 @@ describe('Strategy Registry', () => {
 
   it('listStrategies returns all strategies', () => {
     const list = listStrategies();
-    expect(list).toHaveLength(8);
+    expect(list).toHaveLength(12);
   });
 
   it('isValidStrategy checks correctly', () => {

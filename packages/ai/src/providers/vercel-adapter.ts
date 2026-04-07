@@ -40,7 +40,7 @@ export async function* vercelStreamText(
   const model = getModel(options?.modelOverride ?? spec.model);
   const userContent = renderTemplate(spec.user_template, input);
 
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Vercel AI SDK v6 type flexibility
+   
   const result = streamText({
     model: model as any,
     system: spec.system_prompt,
@@ -75,7 +75,7 @@ export async function vercelGenerateText(
   const model = getModel(options?.modelOverride ?? spec.model);
   const userContent = renderTemplate(spec.user_template, input);
 
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+   
   const result = await generateText({
     model: model as any,
     system: spec.system_prompt,
