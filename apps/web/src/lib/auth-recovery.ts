@@ -105,6 +105,14 @@ export function reportRateLimit(retryAfterMs = 60_000): void {
 async function executeRecovery(): Promise<void> {
   if (typeof window === 'undefined') return;
 
+  const path = window.location.pathname.replace(/\/+$/, '') || '/';
+
+  // Already on login/register — don't redirect (prevents infinite loop).
+  // Just set state to open so UI knows session is dead.
+  if (path === '/login' || path === '/register') {
+    return;
+  }
+
   const base = getApiBaseUrl();
 
   // Best-effort logout to clear HttpOnly cookies server-side
@@ -120,10 +128,10 @@ async function executeRecovery(): Promise<void> {
     // The stale cookie won't work anyway.
   }
 
-  // Redirect to login with context
-  const redirect = encodeURIComponent(
-    window.location.pathname + window.location.search,
-  );
+  // Build redirect param — use only the pathname, never include /login itself
+  // to prevent nested redirect encoding loops.
+  const safePath = path.startsWith('/login') ? '/dashboard' : path;
+  const redirect = encodeURIComponent(safePath);
   window.location.replace(`/login?expired=true&redirect=${redirect}`);
 }
 

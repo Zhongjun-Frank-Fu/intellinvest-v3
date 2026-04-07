@@ -8,6 +8,7 @@
 
 import { resolveAuthState } from './auth-state';
 import { isSessionDead } from './auth-recovery';
+import { getApiBaseUrl } from './api-client';
 
 const PUBLIC_PAGES = ['/login', '/register', '/onboarding', '/'];
 
@@ -17,30 +18,23 @@ export async function guardAuth(): Promise<void> {
   // Circuit breaker: recovery is already in progress — let it handle the redirect
   if (isSessionDead()) return;
 
-  const path = window.location.pathname;
+  const path = window.location.pathname.replace(/\/+$/, '') || '/';
 
   // Skip guard on public pages
-  if (PUBLIC_PAGES.some((p) => path === p || path === p + '/')) return;
+  if (PUBLIC_PAGES.includes(path)) return;
 
   // Use the centralized, deduplicated auth resolver
   const user = await resolveAuthState();
-  if (user) {
-    // Authenticated — if somehow on login/register, redirect to dashboard
-    if (path === '/login' || path === '/register') {
-      window.location.replace('/dashboard');
-    }
-    return;
-  }
+  if (user) return;
 
   // resolveAuthState returned null — could be network error OR truly unauthenticated.
   // Only redirect if the circuit breaker explicitly tripped (= confirmed 401 after refresh).
-  // If it's just a network timeout, don't redirect — let the session monitor retry later.
   if (isSessionDead()) {
-    // Circuit breaker tripped during resolveAuthState → confirmed expired
-    return; // Recovery handler will redirect
+    // Recovery handler will redirect from non-login pages
+    return;
   }
 
-  // No user returned but breaker is still closed → likely a network error on mobile.
+  // No user returned but breaker is still closed → likely a network error.
   // Give it one more chance after a short delay before kicking to login.
   await new Promise((r) => setTimeout(r, 2000));
   const retryUser = await resolveAuthState();
@@ -54,17 +48,30 @@ export async function guardAuth(): Promise<void> {
 
 /**
  * Redirect authenticated users away from login/register pages.
- * Does NOT check circuit breaker — login page must always be usable.
+ * Uses a lightweight /me check that does NOT trigger the circuit breaker
+ * on failure — the user is on the login page and must be able to log in.
  */
 export async function guardGuest(): Promise<void> {
   if (typeof window === 'undefined') return;
 
-  // Skip if circuit breaker is open — user is on login page to re-authenticate.
-  // Don't block them by trying to redirect to dashboard.
+  // If circuit breaker is open, user was redirected here to re-login. Don't interfere.
   if (isSessionDead()) return;
 
-  const user = await resolveAuthState();
-  if (user) {
-    window.location.replace('/dashboard');
+  // Lightweight check: just see if /me returns 200. Do NOT trigger
+  // reportAuthFailure on 401 — that would start the redirect loop.
+  try {
+    const res = await fetch(`${getApiBaseUrl()}/v3/identity/me`, {
+      credentials: 'include',
+      signal: AbortSignal.timeout(5000),
+    });
+    if (res.ok) {
+      const json = await res.json();
+      if (json.data?.user) {
+        window.location.replace('/dashboard');
+      }
+    }
+    // 401 or other error → user is not authenticated → stay on login page (correct)
+  } catch {
+    // Network error → stay on login page (safe default)
   }
 }
