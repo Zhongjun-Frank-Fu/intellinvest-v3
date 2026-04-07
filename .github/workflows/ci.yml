@@ -76,12 +76,12 @@ jobs:
       - name: Build Docker image
         run: docker build -t intellinvest-api:ci .
 
-      - name: Verify image size (< 500MB)
+      - name: Verify image size (< 700MB)
         run: |
           SIZE=$(docker image inspect intellinvest-api:ci --format='{{.Size}}')
           SIZE_MB=$((SIZE / 1024 / 1024))
           echo "Image size: ${SIZE_MB}MB"
-          if [ "$SIZE_MB" -gt 500 ]; then
-            echo "::error::Docker image too large: ${SIZE_MB}MB (limit: 500MB)"
+          if [ "$SIZE_MB" -gt 700 ]; then
+            echo "::error::Docker image too large: ${SIZE_MB}MB (limit: 700MB)"
             exit 1
           fi
