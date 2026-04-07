@@ -46,6 +46,10 @@ primary_region = "sin"
   FF_TWO_PHASE_CARDS = "true"
   FF_CSRF_ENABLED = "false"
   HSM_V2_ENABLED = "true"
+  FF_REAL_METRICS = "true"
+  FF_CARD_PIPELINE_V2 = "true"
+  FF_MULTI_CARD_SSE = "true"
+  MARKET_SYNC_ENABLED = "true"
   OTEL_ENABLED = "false"
 
 # Secrets (set via: fly secrets set KEY=VALUE)
