@@ -50,7 +50,7 @@ jobs:
           # Verify sub-checks: db, session_store, ai are all "ok"
           FAILED_CHECKS=""
           for CHECK in db session_store ai; do
-            RESULT=$(echo "$BODY" | jq -r ".checks.$CHECK // empty" 2>/dev/null)
+            RESULT=$(echo "$BODY" | jq -r ".data.checks.$CHECK // empty" 2>/dev/null)
             if [ "$RESULT" != "ok" ]; then
               FAILED_CHECKS="$FAILED_CHECKS $CHECK($RESULT)"
             fi
