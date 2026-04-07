@@ -78,9 +78,13 @@ function normalizeVersion(raw: Record<string, unknown>): VersionData {
 
 function normalizeAlloc(alloc: Record<string, unknown>): Record<string, number> {
   if (Array.isArray((alloc as any).allocations)) {
-    const items = (alloc as any).allocations as Array<{ category: string; weight: number }>;
+    const items = (alloc as any).allocations as Array<Record<string, unknown>>;
     const out: Record<string, number> = {};
-    for (const a of items) out[a.category] = a.weight;
+    for (const a of items) {
+      const name = String(a.asset_class ?? a.category ?? 'Unknown');
+      const pct = Number(a.target_pct ?? a.weight ?? 0);
+      out[name] = pct;
+    }
     return out;
   }
   const out: Record<string, number> = {};

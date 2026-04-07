@@ -25,7 +25,7 @@ interface VersionData {
   id: string;
   version: number;
   methodology: string;
-  assetAllocation: Record<string, number>;
+  assetAllocation: Record<string, unknown>;
   riskParameters: Record<string, unknown>;
   constraints?: Record<string, unknown> | null;
   rationale?: string | null;
@@ -83,7 +83,7 @@ function normalizeVersion(raw: Record<string, unknown>): VersionData {
     id: String(raw.id ?? ''),
     version: typeof raw.version === 'number' ? raw.version : 1,
     methodology: String(raw.methodology ?? ''),
-    assetAllocation: typeof alloc === 'object' && alloc !== null ? (alloc as Record<string, number>) : {},
+    assetAllocation: typeof alloc === 'object' && alloc !== null ? (alloc as Record<string, unknown>) : {},
     riskParameters: typeof risk === 'object' && risk !== null ? (risk as Record<string, unknown>) : {},
     constraints: (raw.constraints as Record<string, unknown> | null) ?? null,
     rationale: (raw.rationale as string | null) ?? null,
@@ -807,13 +807,23 @@ function StrategyDetailInner({ strategyId: idProp, demo = false }: StrategyDetai
   // Handle both flat { "US Equities": 45 } and nested { allocations: [...] } formats from AI
   const rawAlloc = version?.assetAllocation ?? {};
   let allocEntries: [string, number][] = [];
+  let allocSymbols: Record<string, string[]> = {};
   if (Array.isArray((rawAlloc as any).allocations)) {
-    // Nested format from AI: { allocations: [{ category: "US Equities", weight: 45 }] }
-    allocEntries = ((rawAlloc as any).allocations as Array<{ category: string; weight: number }>)
-      .map(a => [a.category, a.weight] as [string, number]);
+    // New format: { allocations: [{ asset_class: "US Equities", target_pct: 60, symbols: ["VTI"] }] }
+    const allocs = (rawAlloc as any).allocations as Array<Record<string, unknown>>;
+    allocEntries = allocs.map(a => [
+      String(a.asset_class ?? a.category ?? 'Unknown'),
+      Number(a.target_pct ?? a.weight ?? 0),
+    ] as [string, number]);
+    // Extract symbols per allocation
+    for (const a of allocs) {
+      const name = String(a.asset_class ?? a.category ?? '');
+      const syms = Array.isArray(a.symbols) ? a.symbols.map(String) : [];
+      if (name && syms.length > 0) allocSymbols[name] = syms;
+    }
   } else {
-    // Flat format: { "US Equities": 45, "Bonds": 25 }
-    allocEntries = Object.entries(rawAlloc).filter(([, v]) => typeof v === 'number') as [string, number][];
+    // Legacy flat format: { "US Equities": 45, "Bonds": 25 }
+    allocEntries = Object.entries(rawAlloc).filter(([k, v]) => typeof v === 'number' && k !== 'allocations') as [string, number][];
   }
   const allocTotal = allocEntries.reduce((sum, [, v]) => sum + v, 0) || 100;
 
@@ -2031,12 +2041,20 @@ function StrategyDetailInner({ strategyId: idProp, demo = false }: StrategyDetai
                 {allocEntries.map(([label, pct], idx) => {
                   const color = ALLOCATION_COLORS[idx % ALLOCATION_COLORS.length];
                   const percent = (pct / allocTotal) * 100;
+                  const symbols = allocSymbols[label];
                   return (
                     <div key={label}>
-                      <div className="flex items-center justify-between mb-1.5">
+                      <div className="flex items-center justify-between mb-1">
                         <span className="text-xs text-[var(--color-text-muted)]">{label}</span>
                         <span className="text-xs font-medium text-[var(--color-heading)]">{pct}%</span>
                       </div>
+                      {symbols && symbols.length > 0 && (
+                        <div className="flex gap-1 mb-1 flex-wrap">
+                          {symbols.map(s => (
+                            <span key={s} className="text-[9px] font-mono font-bold px-1.5 py-0.5 rounded bg-[var(--color-surface)] border border-[var(--color-border)] text-[var(--color-heading)]">{s}</span>
+                          ))}
+                        </div>
+                      )}
                       <div className="h-2 rounded-full bg-[var(--color-surface-inset)]">
                         <div className="h-2 rounded-full progress-bar" style={{ width: `${percent}%`, background: color }} />
                       </div>

@@ -380,6 +380,8 @@ export const strategyGenerationFlow: FlowDefinition = {
           const aiConstraints = genOutput.constraints != null && typeof genOutput.constraints === 'object' && !Array.isArray(genOutput.constraints)
             ? genOutput.constraints as Record<string, unknown> : null;
           const aiRationale = typeof genOutput.rationale === 'string' ? genOutput.rationale : '';
+          const aiBacktestConfig = genOutput.backtest_config != null && typeof genOutput.backtest_config === 'object' && !Array.isArray(genOutput.backtest_config)
+            ? genOutput.backtest_config as Record<string, unknown> : null;
 
           const nextVersion = await strategyRepo.getNextVersionNumber(goalId);
           const strategy = await strategyRepo.create({ userId: ctx.userId, goalId, name: aiName });
@@ -392,6 +394,7 @@ export const strategyGenerationFlow: FlowDefinition = {
             constraints: aiConstraints,
             rationale: aiRationale,
             aiRunId: result.ai_run_id,
+            backtestConfig: aiBacktestConfig,
           });
 
           await safePublish(eventBus, createDomainEvent({
@@ -423,7 +426,9 @@ export const strategyGenerationFlow: FlowDefinition = {
                 asset_allocation: aiAllocation,
                 risk_parameters: aiRiskParams,
                 constraints: aiConstraints,
+                backtest_config: aiBacktestConfig,
                 rationale: aiRationale,
+                user_archetype: typeof genOutput.user_archetype === 'string' ? genOutput.user_archetype : undefined,
                 profile: { risk_tolerance: riskTolerance, investment_horizon: params.investment_horizon ?? 'medium' },
                 allocations,
               },

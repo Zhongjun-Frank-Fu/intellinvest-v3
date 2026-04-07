@@ -82,6 +82,14 @@
       "type": "string",
       "minLength": 1,
       "description": "AI 生成的推理说明"
+    },
+    "user_archetype": {
+      "type": "string",
+      "description": "用户投资画像类型（如 Balanced Grower, Steady Compounder）"
+    },
+    "name": {
+      "type": "string",
+      "description": "AI 建议的策略名称"
     }
   },
   "required": ["methodology", "asset_allocation", "risk_parameters", "backtest_config", "rationale"],
