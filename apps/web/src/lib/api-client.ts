@@ -12,7 +12,11 @@ import type {
 
 import { isSessionDead, reportAuthFailure, reportRateLimit } from './auth-recovery';
 
-const BASE_URL = import.meta.env.PUBLIC_API_URL ?? 'http://localhost:3001';
+// In production, use the same-origin proxy (/api) to avoid third-party cookie
+// blocking on mobile browsers. In development, call the API directly.
+const BASE_URL = import.meta.env.DEV
+  ? 'http://localhost:3001'
+  : '/api';
 
 // ─── Strategy Metrics Types ─────────────────────────────────
 

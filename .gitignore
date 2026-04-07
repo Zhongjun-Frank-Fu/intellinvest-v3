@@ -8,8 +8,8 @@ coverage/
 .env
 .env.local
 .env.*.local
-.env.production
 .env.staging
+# Note: apps/web/.env.production is safe to commit (only PUBLIC_API_URL=/api, no secrets)
 
 # OS
 .DS_Store

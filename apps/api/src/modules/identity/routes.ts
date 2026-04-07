@@ -62,10 +62,10 @@ function setAuthCookies(
   const accessMaxAge = parseExpiryToSeconds(env.JWT_EXPIRY);
   const refreshMaxAge = parseExpiryToSeconds(env.REFRESH_TOKEN_EXPIRY);
 
-  // Cross-origin deployment (CF Pages ↔ Fly.io) requires SameSite=None.
-  // 'strict' would block cookies on cross-site requests entirely.
-  // Security is maintained via: httpOnly, Secure, CORS allowlist, short expiry.
-  const sameSite: 'strict' | 'lax' | 'none' = isProduction ? 'none' : 'lax';
+  // Same-origin proxy (CF Pages /api → Fly.io) means cookies are first-party.
+  // SameSite=Lax is sufficient and avoids third-party cookie blocking on mobile.
+  // Secure=true required in production (HTTPS).
+  const sameSite: 'strict' | 'lax' | 'none' = 'lax';
 
   reply.setCookie(ACCESS_TOKEN_COOKIE, accessToken, {
     httpOnly: true,
