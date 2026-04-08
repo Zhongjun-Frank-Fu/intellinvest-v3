@@ -15,8 +15,8 @@ describe('parseEnv', () => {
     expect(env.AI_PROVIDER).toBe('anthropic');
     expect(env.ANTHROPIC_API_KEY).toBe(VALID_ENV.ANTHROPIC_API_KEY);
     expect(env.JWT_SECRET).toBe(VALID_ENV.JWT_SECRET);
-    expect(env.JWT_EXPIRY).toBe('15m');
-    expect(env.REFRESH_TOKEN_EXPIRY).toBe('7d');
+    expect(env.JWT_EXPIRY).toBe('1h');
+    expect(env.REFRESH_TOKEN_EXPIRY).toBe('30d');
     expect(env.FF_COMMUNITY_ENABLED).toBe(false);
     expect(env.FF_STREAMING_ENABLED).toBe(true);
     expect(env.EVENT_BUS_IMPL).toBe('in-process');

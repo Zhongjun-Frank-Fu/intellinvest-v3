@@ -63,8 +63,8 @@ services:
 
       # Auth
       JWT_SECRET: ${JWT_SECRET:?JWT_SECRET must be set (min 32 chars)}
-      JWT_EXPIRY: ${JWT_EXPIRY:-15m}
-      REFRESH_TOKEN_EXPIRY: ${REFRESH_TOKEN_EXPIRY:-7d}
+      JWT_EXPIRY: ${JWT_EXPIRY:-1h}
+      REFRESH_TOKEN_EXPIRY: ${REFRESH_TOKEN_EXPIRY:-30d}
 
       # AI
       AI_PROVIDER: ${AI_PROVIDER:-anthropic}

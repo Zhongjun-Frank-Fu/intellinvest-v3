@@ -54,7 +54,7 @@ declare global {
 
 // ─── Constants ────────────────────────────────────────────────
 
-const DEFAULT_HEARTBEAT_MS = 4 * 60 * 1000;    // 4 minutes
+const DEFAULT_HEARTBEAT_MS = 15 * 60 * 1000;   // 15 minutes (well within 1h access token TTL)
 const DEFAULT_REDIRECT_DELAY_MS = 3000;          // 3 seconds
 const DEFAULT_MAX_FAILURES = 2;
 const DEFAULT_DEBOUNCE_MS = 10 * 1000;           // 10 seconds

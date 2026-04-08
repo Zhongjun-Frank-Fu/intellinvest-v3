@@ -20,8 +20,8 @@ const envSchema = z.object({
 
   // ── Auth ──
   JWT_SECRET: z.string().min(32),
-  JWT_EXPIRY: z.string().default('15m'),
-  REFRESH_TOKEN_EXPIRY: z.string().default('7d'),
+  JWT_EXPIRY: z.string().default('1h'),
+  REFRESH_TOKEN_EXPIRY: z.string().default('30d'),
 
   // ── AI Rate Limiting ──
   AI_RATE_LIMIT_MAX: z.coerce.number().int().positive().default(20),
