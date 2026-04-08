@@ -71,7 +71,7 @@ jobs:
       - name: Build web (SSG)
         run: pnpm --filter @intellinvest/web build
         env:
-          PUBLIC_API_URL: ${{ vars.PUBLIC_API_URL || 'https://intellinvest-api.fly.dev' }}
+          PUBLIC_API_URL: ${{ vars.PUBLIC_API_URL || '/api' }}
 
       - name: Deploy to Cloudflare Pages
         run: npx wrangler@3 pages deploy apps/web/dist/ --project-name=intellinvest-web --commit-dirty=true
