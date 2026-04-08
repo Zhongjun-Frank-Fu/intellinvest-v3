@@ -74,7 +74,8 @@ jobs:
           PUBLIC_API_URL: ${{ vars.PUBLIC_API_URL || '/api' }}
 
       - name: Deploy to Cloudflare Pages
-        run: npx wrangler@3 pages deploy apps/web/dist/ --project-name=intellinvest-web --commit-dirty=true
+        working-directory: apps/web
+        run: npx wrangler@3 pages deploy dist/ --project-name=intellinvest-web --commit-dirty=true
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
