@@ -555,7 +555,25 @@ const currentPath = Astro.url.pathname.replace(/\/$/, '') || '/';
         return true;
       }
 
+      // Bug fix (auto-login removed in production): previously every page load called
+      // _autoLogin() with the demo account when /me returned 401. This raced any real
+      // login the user attempted — they'd log in with their own account but the demo
+      // cookie was already set, so the sidebar showed "Demo / Free Plan" with the demo
+      // user's data. The function is now hostname-gated: it only runs on localhost (dev)
+      // and is a no-op on production hostnames (pages.dev, intellinvest.app, etc.).
+      function _isDevHost() {
+        try {
+          var h = (typeof window !== 'undefined' ? window.location.hostname : '');
+          return h === 'localhost' || h === '127.0.0.1' || h.endsWith('.local');
+        } catch (e) { return false; }
+      }
+
       function _autoLogin(apiBase) {
+        if (!_isDevHost()) {
+          // Production: do NOT silently log in as demo. Let the user's own login flow
+          // (or the unauthenticated state) take effect. Returning false signals "no auto-auth".
+          return Promise.resolve(false);
+        }
         // Dev auto-login: try demo account when no session exists
         return fetch(apiBase + '/v3/identity/login', {
           method: 'POST', credentials: 'include',
@@ -566,7 +584,7 @@ const currentPath = Astro.url.pathname.replace(/\/$/, '') || '/';
             if (!res.ok) return false;
             return res.json().then(function(json) {
               if (!json.success) return false;
-              console.log('[auth] Auto-login succeeded');
+              console.log('[auth] Auto-login succeeded (dev only)');
               // Now re-fetch /me to hydrate user
               return fetch(apiBase + '/v3/identity/me', { credentials: 'include' })
                 .then(function(r) { return r.ok ? r.json() : null; })
@@ -585,8 +603,8 @@ const currentPath = Astro.url.pathname.replace(/\/$/, '') || '/';
         })
           .then(function(res) {
             if (!res.ok) {
-              console.warn('[auth] ensureAuth: not authenticated, status=' + res.status + ' — attempting auto-login');
-              return _autoLogin(apiBase);
+              console.warn('[auth] ensureAuth: not authenticated, status=' + res.status);
+              return _autoLogin(apiBase); // no-op on production
             }
             return res.json().then(_hydrateUser);
           })

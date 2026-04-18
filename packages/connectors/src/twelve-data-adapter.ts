@@ -72,13 +72,49 @@ export class TwelveDataIndicatorAdapter implements TechnicalIndicatorAdapter {
       timestamp: new Date().toISOString(),
     };
 
-    if (sma20.status === 'fulfilled') result.sma20 = parseFloat(sma20.value.values?.[0]?.sma ?? '0');
-    if (sma50.status === 'fulfilled') result.sma50 = parseFloat(sma50.value.values?.[0]?.sma ?? '0');
-    if (sma200.status === 'fulfilled') result.sma200 = parseFloat(sma200.value.values?.[0]?.sma ?? '0');
-    if (rsi.status === 'fulfilled') result.rsi14 = parseFloat(rsi.value.values?.[0]?.rsi ?? '0');
+    // Bug fix (RSI/MACD-A): previous code used `parseFloat(... ?? '0')` which silently
+    // poisoned the cache with 0 when TwelveData returned errors / rate-limited / empty
+    // values. RSI=0 looks like extreme oversold, SMA=0 looks like the stock crashed —
+    // both are wrong signals downstream (stock_analysis card, momentum-scan, comparisons).
+    // Now: only assign when the field is genuinely present and parses to a finite number.
+    const safeNum = (raw: string | undefined | null): number | undefined => {
+      if (raw == null || raw === '') return undefined;
+      const n = parseFloat(raw);
+      return Number.isFinite(n) ? n : undefined;
+    };
+
+    if (sma20.status === 'fulfilled') {
+      const v = safeNum(sma20.value.values?.[0]?.sma);
+      if (v != null) result.sma20 = v;
+    }
+    if (sma50.status === 'fulfilled') {
+      const v = safeNum(sma50.value.values?.[0]?.sma);
+      if (v != null) result.sma50 = v;
+    }
+    if (sma200.status === 'fulfilled') {
+      const v = safeNum(sma200.value.values?.[0]?.sma);
+      if (v != null) result.sma200 = v;
+    }
+    if (rsi.status === 'fulfilled') {
+      const v = safeNum(rsi.value.values?.[0]?.rsi);
+      if (v != null) result.rsi14 = v;
+    }
+
+    // Bug fix (RSI/MACD-B): previous code passed undefined into parseFloat (-> NaN) and
+    // wrote a `{ value: NaN, signal: NaN, histogram: NaN }` object into the cache when
+    // any of the three TwelveData MACD fields was missing. NaN propagated to the
+    // stock_analysis card and rendered as literal "NaN" in the UI. Require ALL THREE
+    // fields to be valid finite numbers before publishing a MACD object.
     if (macd.status === 'fulfilled') {
       const m = macd.value.values?.[0];
-      if (m) result.macd = { value: parseFloat(m.macd), signal: parseFloat(m.macd_signal), histogram: parseFloat(m.macd_hist) };
+      if (m) {
+        const value = safeNum(m.macd);
+        const signal = safeNum(m.macd_signal);
+        const histogram = safeNum(m.macd_hist);
+        if (value != null && signal != null && histogram != null) {
+          result.macd = { value, signal, histogram };
+        }
+      }
     }
 
     return result;
