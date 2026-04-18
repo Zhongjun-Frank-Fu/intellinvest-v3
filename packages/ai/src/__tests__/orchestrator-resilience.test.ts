@@ -117,7 +117,7 @@ describe('AIOrchestrator resilience (HIGH-11)', () => {
         trace_id: 't1',
       });
     } catch (e) {
-      caught = e as never;
+      caught = e as (OrchestratorError & { allErrors?: Array<{ provider: string; error: Error }> });
     }
     expect(caught?.allErrors).toBeDefined();
     expect(caught!.allErrors!.length).toBe(3);
@@ -167,7 +167,7 @@ describe('AIOrchestrator resilience (HIGH-11)', () => {
         user_id: 'u1', trace_id: 't1',
       });
     } catch (e) {
-      caught = e as never;
+      caught = e as (OrchestratorError & { allErrors?: Array<{ provider: string; error: Error }> });
     }
     expect(caught?.allErrors).toBeDefined();
     expect(caught!.allErrors!.length).toBe(1);
