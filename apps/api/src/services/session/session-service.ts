@@ -70,22 +70,42 @@ export class SessionService {
   async processMessage(input: ProcessMessageInput): Promise<SessionResult> {
     const shimRequest = this.createShimRequest(input.userId, input.traceId);
 
+    // Bug fix (HIGH-5): the previous `as any` cast hid the fact that ShimRequest is only
+    // duck-type compatible with FastifyRequest. The bridge accepts a structurally-typed
+    // request via the dedicated `BridgeRequestLike` shape — see processStreamMessage signature.
+    // We use a single `unknown` hop instead of `any` to preserve TS catching unrelated misuse
+    // elsewhere while admitting the intentional structural-typing here.
     const bridgeResult = await processStreamMessage(
       input.message,
       input.conversationId,
       this.container,
-      shimRequest as any,  // Shim is duck-type compatible with FastifyRequest for bridge usage
+      shimRequest as unknown as Parameters<typeof processStreamMessage>[3],
       input.formData,
     );
 
     // Fire-and-forget: emit semantic event to streaming bus
+    // Bug fix (M36): silently swallowed StreamBus failures meant Kafka/Redis outages were
+    // invisible — downstream listeners (analytics, alerts) silently missed events.
+    // Now we log so ops can detect prolonged streamBus failures.
     if (this.streamBus && bridgeResult.detected_intent) {
-      this.emitSemanticEvent(input, bridgeResult).catch(() => {});
+      this.emitSemanticEvent(input, bridgeResult).catch((err) => {
+        console.warn('[session-service] streamBus.emitSemanticEvent failed', {
+          userId: input.userId,
+          traceId: input.traceId,
+          err: err instanceof Error ? err.message : String(err),
+        });
+      });
     }
 
     // Fire-and-forget: emit state change to streaming bus
     if (this.streamBus) {
-      this.emitStateChange(input, bridgeResult).catch(() => {});
+      this.emitStateChange(input, bridgeResult).catch((err) => {
+        console.warn('[session-service] streamBus.emitStateChange failed', {
+          userId: input.userId,
+          traceId: input.traceId,
+          err: err instanceof Error ? err.message : String(err),
+        });
+      });
     }
 
     return {
@@ -108,20 +128,31 @@ export class SessionService {
       conversationId,
       bridgeResult.state,
       this.container,
-      shimRequest as any,
+      shimRequest as unknown as Parameters<typeof persistStreamState>[3],
     );
   }
 
   // ─── Private Helpers ──────────────────────────────────────────────────────
 
   private createShimRequest(userId: string, traceId: string): ShimRequest {
+    // Bug fix (HIGH-6): the previous no-op logger silently discarded EVERY warning and
+    // error inside the bridge. Production debugging was effectively blind for any flow
+    // routed through SessionService. Wire the bridge's logs into console with traceId
+    // context so they show up in Fly.io logs.
+    const tag = `[bridge:${traceId.slice(0, 8)}]`;
     return {
       user: { sub: userId },
       traceId,
       log: {
-        info: (_obj: Record<string, unknown>, _msg?: string) => {},
-        warn: (_obj: Record<string, unknown>, _msg?: string) => {},
-        error: (_obj: Record<string, unknown>, _msg?: string) => {},
+        info: (obj: Record<string, unknown>, msg?: string) => {
+          console.info(tag, msg ?? '', { userId, traceId, ...obj });
+        },
+        warn: (obj: Record<string, unknown>, msg?: string) => {
+          console.warn(tag, msg ?? '', { userId, traceId, ...obj });
+        },
+        error: (obj: Record<string, unknown>, msg?: string) => {
+          console.error(tag, msg ?? '', { userId, traceId, ...obj });
+        },
       },
     };
   }

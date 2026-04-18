@@ -17,8 +17,17 @@ import type { BuilderParams, BuilderResult } from '../card-data-builder.js';
 import type { MetricEngine } from '../metric-engine.js';
 import type { MetricProvenance } from '../metric-registry.js';
 import { registerBuilder } from '../card-data-builder.js';
+import {
+  CHART_LOOKBACK_DAYS_CANDLESTICK,
+  CHART_LOOKBACK_DAYS_OHLC,
+  CHART_LOOKBACK_DAYS_HEIKIN_ASHI,
+  CHART_LOOKBACK_DAYS_RENKO,
+  CHART_LOOKBACK_DAYS_KAGI,
+  CHART_LOOKBACK_DAYS_FOOTPRINT,
+} from '@intellinvest/config';
+import { MarketDataUnavailableError } from '../../market-data-gateway.js';
 
-// ─── OHLCV Fetching (API → cache → fallback) ────────────────────────────────
+// ─── OHLCV Fetching (delegated to MarketDataGateway) ─────────────────────────
 
 interface OHLCVBar {
   date: string;
@@ -30,11 +39,10 @@ interface OHLCVBar {
 }
 
 /**
- * Fetch OHLCV bars for a symbol. Strategy:
- * 1. Try external API via marketAdapters.fetchHistoricalBars()
- * 2. Cache results in ohlcvRepo for future use
- * 3. If API fails, try ohlcvRepo cache
- * 4. Return empty array if all fail
+ * Fetch OHLCV bars via MarketDataGateway.
+ * The gateway handles L1 cache → DB → API fallback with freshness enforcement and Zod validation.
+ * On complete failure (no data anywhere), returns empty bars with `source: 'none'` — callers
+ * should treat this as degraded and NOT substitute AI-fabricated data.
  */
 async function fetchOHLCV(
   symbol: string,
@@ -42,69 +50,22 @@ async function fetchOHLCV(
   params: BuilderParams,
 ): Promise<{ bars: OHLCVBar[]; source: string; timestamp: string }> {
   const { container } = params;
-  const to = new Date().toISOString().split('T')[0]!;
-  const from = new Date(Date.now() - days * 24 * 60 * 60 * 1000).toISOString().split('T')[0]!;
   const now = new Date().toISOString();
 
-  // 1. Try external API
   try {
-    const rawBars = await container.marketAdapters.fetchHistoricalBars(symbol, from, to, 'daily');
-    if (rawBars.length > 0) {
-      // Cache to ohlcvRepo (fire-and-forget)
-      container.ohlcvRepo.upsertBars(
-        rawBars.map(b => ({
-          symbol,
-          barDate: b.date,
-          timeframe: 'daily' as const,
-          open: String(b.open),
-          high: String(b.high),
-          low: String(b.low),
-          close: String(b.close),
-          volume: b.volume,
-          adjClose: b.adjClose != null ? String(b.adjClose) : undefined,
-          source: 'fmp',
-        })),
-      ).catch(() => {}); // ignore cache errors
-
-      return {
-        bars: rawBars.map(b => ({
-          date: b.date,
-          open: b.open,
-          high: b.high,
-          low: b.low,
-          close: b.close,
-          volume: b.volume,
-        })),
-        source: 'api',
-        timestamp: now,
-      };
+    const result = await container.marketDataGateway.getBars(symbol, days, { timeframe: 'daily' });
+    return {
+      bars: result.data,
+      source: result.source,
+      timestamp: result.timestamp,
+    };
+  } catch (err) {
+    if (err instanceof MarketDataUnavailableError) {
+      // No live data AND no cached data — return empty, caller handles degradation
+      return { bars: [], source: 'none', timestamp: now };
     }
-  } catch {
-    // API failed, try cache
+    throw err;
   }
-
-  // 2. Fallback to ohlcvRepo cache
-  try {
-    const cached = await container.ohlcvRepo.findBars(symbol, from, to, 'daily');
-    if (cached.length > 0) {
-      return {
-        bars: cached.map(b => ({
-          date: b.barDate,
-          open: Number(b.open),
-          high: Number(b.high),
-          low: Number(b.low),
-          close: Number(b.close),
-          volume: b.volume ?? 0,
-        })),
-        source: 'cache',
-        timestamp: cached[cached.length - 1]!.barDate ?? now,
-      };
-    }
-  } catch {
-    // cache also failed
-  }
-
-  return { bars: [], source: 'none', timestamp: now };
 }
 
 // ─── Chart Transformations ──────────────────────────────────────────────────
@@ -250,7 +211,7 @@ function makeProvenance(
 
 async function buildChartCandlestick(params: BuilderParams, _engine: MetricEngine): Promise<BuilderResult> {
   const symbol = params.symbols[0] ?? 'SPY';
-  const { bars, source, timestamp } = await fetchOHLCV(symbol, 90, params);
+  const { bars, source, timestamp } = await fetchOHLCV(symbol, CHART_LOOKBACK_DAYS_CANDLESTICK, params);
   return {
     data: {
       ticker: symbol,
@@ -265,7 +226,7 @@ async function buildChartCandlestick(params: BuilderParams, _engine: MetricEngin
 
 async function buildChartOhlc(params: BuilderParams, _engine: MetricEngine): Promise<BuilderResult> {
   const symbol = params.symbols[0] ?? 'SPY';
-  const { bars, source, timestamp } = await fetchOHLCV(symbol, 90, params);
+  const { bars, source, timestamp } = await fetchOHLCV(symbol, CHART_LOOKBACK_DAYS_OHLC, params);
   return {
     data: {
       ticker: symbol,
@@ -280,7 +241,7 @@ async function buildChartOhlc(params: BuilderParams, _engine: MetricEngine): Pro
 
 async function buildChartHeikinAshi(params: BuilderParams, _engine: MetricEngine): Promise<BuilderResult> {
   const symbol = params.symbols[0] ?? 'SPY';
-  const { bars, source, timestamp } = await fetchOHLCV(symbol, 90, params);
+  const { bars, source, timestamp } = await fetchOHLCV(symbol, CHART_LOOKBACK_DAYS_HEIKIN_ASHI, params);
   return {
     data: {
       ticker: symbol,
@@ -295,7 +256,7 @@ async function buildChartHeikinAshi(params: BuilderParams, _engine: MetricEngine
 
 async function buildChartRenko(params: BuilderParams, _engine: MetricEngine): Promise<BuilderResult> {
   const symbol = params.symbols[0] ?? 'SPY';
-  const { bars, source, timestamp } = await fetchOHLCV(symbol, 180, params);
+  const { bars, source, timestamp } = await fetchOHLCV(symbol, CHART_LOOKBACK_DAYS_RENKO, params);
   const bricks = buildRenko(bars);
   return {
     data: {
@@ -310,7 +271,7 @@ async function buildChartRenko(params: BuilderParams, _engine: MetricEngine): Pr
 
 async function buildChartKagi(params: BuilderParams, _engine: MetricEngine): Promise<BuilderResult> {
   const symbol = params.symbols[0] ?? 'SPY';
-  const { bars, source, timestamp } = await fetchOHLCV(symbol, 180, params);
+  const { bars, source, timestamp } = await fetchOHLCV(symbol, CHART_LOOKBACK_DAYS_KAGI, params);
   const lines = buildKagi(bars);
   return {
     data: {
@@ -325,7 +286,7 @@ async function buildChartKagi(params: BuilderParams, _engine: MetricEngine): Pro
 
 async function buildChartFootprint(params: BuilderParams, _engine: MetricEngine): Promise<BuilderResult> {
   const symbol = params.symbols[0] ?? 'SPY';
-  const { bars, source, timestamp } = await fetchOHLCV(symbol, 30, params);
+  const { bars, source, timestamp } = await fetchOHLCV(symbol, CHART_LOOKBACK_DAYS_FOOTPRINT, params);
   const levels = buildFootprint(bars);
   return {
     data: {

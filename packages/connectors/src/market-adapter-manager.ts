@@ -119,7 +119,13 @@ export class MarketAdapterManager {
   }
 
   async fetchHistoricalBars(symbol: string, from: string, to: string, timeframe?: 'daily' | 'weekly' | 'monthly'): Promise<RawOHLCV[]> {
-    if (this.historicalAdapters.length === 0) return [];
+    if (this.historicalAdapters.length === 0) {
+      throw new AdapterError(
+        'manager',
+        'NO_HISTORICAL_ADAPTERS',
+        `No historical data adapters registered. Check FMP_API_KEY / FINNHUB_API_KEY / TWELVE_DATA_API_KEY env vars.`,
+      );
+    }
     return tryAdapters(this.historicalAdapters, this.registry, (a) => a.fetchHistoricalBars(symbol, from, to, timeframe), `fetchHistoricalBars(${symbol})`);
   }
 

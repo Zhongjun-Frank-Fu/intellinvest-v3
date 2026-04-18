@@ -47,6 +47,8 @@ import { InMemoryAiTaskQueue } from '../../utils/ai-task-queue.js';
 import { createNoopTelemetry } from '../../utils/telemetry.js';
 import { registerPlugins } from '../../plugins/index.js';
 import { registerModules } from '../../modules/index.js';
+import { MarketCache } from '../../utils/market-cache.js';
+import { createMarketDataGateway } from '../../services/market-data-gateway.js';
 
 const JWT_SECRET = 'test-secret-that-is-at-least-32-characters-long';
 
@@ -956,7 +958,20 @@ export function createMockOrchestrator() {
     async execute(params: { use_case: string; input: unknown; user_id: string; trace_id: string }) {
       return { output: mockOutputs[params.use_case] ?? {}, ai_run_id: 'mock-run-id', usage: { input_tokens: 100, output_tokens: 50, total_tokens: 150 }, latency_ms: 10, provider_id: 'mock', model_id: 'mock', fallback_used: false, degraded: false };
     },
-    async stream() { throw new Error('Mock stream not implemented'); },
+    /**
+     * Mock streaming — yields chat.respond JSON in chunks so chat-stream tests
+     * can consume SSE events end-to-end without a real LLM provider.
+     */
+    async *stream(params: { use_case: string }) {
+      const output = mockOutputs[params.use_case] ?? { response_text: 'Mock streamed response.', intent: null, suggested_actions: [] };
+      const json = JSON.stringify(output);
+      // Emit the JSON in 3 chunks to exercise the streaming path
+      const third = Math.ceil(json.length / 3);
+      yield { type: 'text', delta: json.slice(0, third) };
+      yield { type: 'text', delta: json.slice(third, third * 2) };
+      yield { type: 'text', delta: json.slice(third * 2) };
+      yield { type: 'done', usage: { input_tokens: 100, output_tokens: 50, total_tokens: 150 }, ai_run_id: 'mock-run-id', provider_id: 'mock', model_id: 'mock' };
+    },
   };
 }
 
@@ -969,6 +984,19 @@ export async function createFullTestApp(opts?: { withAI?: boolean }) {
   const inProcessBus = new InProcessEventBus();
   const eventBus = new PersistingEventBus(eventRepo, inProcessBus);
 
+  const marketRepo = new MarketRepository(db);
+  const ohlcvRepo = new OhlcvRepository(db);
+  const marketAdapters = createMarketAdapterManager({ provider: 'mock' });
+  const marketCache = new MarketCache(100);
+  const testLogger = { info: () => {}, warn: () => {}, error: () => {} };
+  const marketDataGateway = createMarketDataGateway({
+    adapters: marketAdapters,
+    marketRepo,
+    ohlcvRepo,
+    cache: marketCache,
+    log: testLogger,
+  });
+
   const container: Container = {
     env,
     db,
@@ -980,7 +1008,7 @@ export async function createFullTestApp(opts?: { withAI?: boolean }) {
     portfolioRepo: new PortfolioRepository(db),
     tacticRepo: new TacticRepository(db),
     executionRepo: new ExecutionRepository(db),
-    marketRepo: new MarketRepository(db),
+    marketRepo,
     notificationRepo: new NotificationRepository(db),
     reportRepo: new ReportRepository(db),
     connectorRepo: new ConnectorRepository(db),
@@ -988,7 +1016,7 @@ export async function createFullTestApp(opts?: { withAI?: boolean }) {
     communityRepo: new CommunityRepository(db),
     memoryRepo: new MemoryRepository(db),
     conversationRepo: new ConversationRepository(db),
-    ohlcvRepo: new OhlcvRepository(db),
+    ohlcvRepo,
     financialsRepo: new FinancialsRepository(db),
     companyProfileRepo: new CompanyProfileRepository(db),
     analystRatingRepo: new AnalystRatingRepository(db),
@@ -1004,7 +1032,9 @@ export async function createFullTestApp(opts?: { withAI?: boolean }) {
     semanticContextRepo: new SemanticContextRepository(db),
     aiTaskQueue: new InMemoryAiTaskQueue(new AiTaskRunRepository(db), undefined),
     broker: new MockBrokerAdapter(),
-    marketAdapters: createMarketAdapterManager({ provider: 'mock' }),
+    marketAdapters,
+    marketCache,
+    marketDataGateway,
     aiRateLimiter: new RateLimiter(20, 60_000),
     sessionStore: new InMemorySessionStore(),
     tokenBudget: new InMemoryTokenBudget(100_000, 2_000_000),

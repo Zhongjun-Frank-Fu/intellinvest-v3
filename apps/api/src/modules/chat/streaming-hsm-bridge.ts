@@ -948,11 +948,25 @@ async function loadSessionState(conversationId: string, container: Container): P
     const json = await container.conversationRepo.getSessionState(conversationId);
     if (json) {
       const state = migrateState(JSON.parse(json) as SessionState);
-      await container.sessionStore.set(conversationId, state).catch(() => {});
+      // Bug fix: log cache warmup failure instead of swallowing silently.
+      // Previously `.catch(() => {})` hid Redis/InMemory store failures, breaking
+      // observability for session-state cache health.
+      try {
+        await container.sessionStore.set(conversationId, state);
+      } catch (err) {
+        console.warn('[loadSessionState] sessionStore warmup failed', {
+          conversationId,
+          err: err instanceof Error ? err.message : String(err),
+        });
+      }
       return state;
     }
-  } catch {
-    // Fallback to fresh state
+  } catch (err) {
+    // Fallback to fresh state — but log so silent corruption doesn't go unnoticed
+    console.warn('[loadSessionState] failed to load state, falling back to fresh', {
+      conversationId,
+      err: err instanceof Error ? err.message : String(err),
+    });
   }
   return createInitialState('user');
 }
@@ -1203,7 +1217,17 @@ async function fetchNewsWithFallback(
           sentiment: (n.sentiment ?? 'neutral') as 'positive' | 'neutral' | 'negative',
         })),
       );
-    } catch { /* ignore duplicate insert errors */ }
+    } catch (err) {
+      // Bug fix (M13): comment claimed "ignore duplicate" but the bare catch was actually
+      // swallowing ALL errors (network timeouts, FK violations, etc.). Inspect the error
+      // message: only proceed silently for SQLite/PG unique-constraint violations,
+      // log everything else so genuine failures aren't masked.
+      const msg = err instanceof Error ? err.message.toLowerCase() : String(err).toLowerCase();
+      const isDuplicate = msg.includes('unique') || msg.includes('duplicate') || msg.includes('constraint');
+      if (!isDuplicate) {
+        console.warn('[hsm-bridge] insertNews failed (non-duplicate error)', { err: err instanceof Error ? err.message : String(err) });
+      }
+    }
     return rawItems.map(n => ({
       title: n.title,
       summary: n.summary ?? null,

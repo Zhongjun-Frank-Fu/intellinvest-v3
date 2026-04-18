@@ -26,6 +26,14 @@ export interface StreamExecutionInput {
   traceId: string;
   /** SSE writer function */
   sse: SSEWriter;
+  /**
+   * Optional client-disconnect probe. Called between AI chunks to short-circuit
+   * the loop when the user closes the connection — without this, the AI provider
+   * keeps generating tokens that nobody will ever read.
+   * (Bug fix HIGH-4: previously `sse('chunk', ...)` failures were silently swallowed
+   * and the for-await loop ran to completion.)
+   */
+  isClientConnected?: () => boolean;
 }
 
 export interface StreamExecutionOutput {
@@ -75,7 +83,7 @@ export class OrchestratorService {
    * and this method streams AI output directly to the client.
    */
   async executeStream(input: StreamExecutionInput): Promise<StreamExecutionOutput> {
-    const { bridgeResult, sse } = input;
+    const { bridgeResult, sse, isClientConnected } = input;
 
     // Build semantic context string from bridge result
     const semanticContextStr = this.buildSemanticContext(bridgeResult);
@@ -101,8 +109,13 @@ export class OrchestratorService {
       aiInput.expected_card_type = bridgeResult.expected_card_type;
     }
 
-    // Stream from AI
-    const chunks = this.container.orchestrator!.stream({
+    // Bug fix (M33): the previous `.orchestrator!` non-null assertion would throw a
+    // confusing TypeError ("Cannot read properties of undefined") if the container was
+    // built without an orchestrator (no API keys). Surface a clear precondition error.
+    if (!this.container.orchestrator) {
+      throw new Error('OrchestratorService.executeStream called but container.orchestrator is not configured. Set ANTHROPIC_API_KEY or OPENAI_API_KEY.');
+    }
+    const chunks = this.container.orchestrator.stream({
       use_case: 'chat.respond',
       input: aiInput,
       user_id: input.userId,
@@ -114,6 +127,12 @@ export class OrchestratorService {
     let insideThinkBlock = false;
 
     for await (const chunk of chunks) {
+      // Bug fix (HIGH-4): short-circuit on client disconnect to stop draining the AI
+      // provider (avoids wasted tokens / compute). Mirrors the same fix already applied
+      // in routes.ts:927 for the legacy non-service path.
+      if (isClientConnected && !isClientConnected()) {
+        break;
+      }
       if (chunk.type === 'text' && chunk.text) {
         fullText += chunk.text;
 

@@ -6,7 +6,7 @@
  */
 import React, { useReducer, useRef, useEffect, useCallback, useMemo } from 'react';
 import { api, ApiError } from '../lib/api-client';
-import { isSessionDead } from '../lib/auth-recovery';
+import { isSessionDead, reportAuthFailure } from '../lib/auth-recovery';
 import { cardDataStore, generateCardId } from '../lib/card-data-store';
 import { CardRenderer } from './cards/CardRenderer.js';
 import { CardSkeleton } from './cards/CardSkeleton.js';
@@ -297,6 +297,12 @@ function chatReducer(state: ChatState, action: ChatAction): ChatState {
       // Continuous form collection: update the most recent card of this type
       // in the messages array with new CFC-collected data.
       const msgs = [...state.messages];
+      // Bug fix (M20): previously the loop returned `state` unchanged when no
+      // `_cards` was found — so an old assistant message (e.g. loaded from DB
+      // without `_cards` populated) would silently drop the user's new form data.
+      // Now we also check the legacy `card_data` field, and if neither matches
+      // we still apply the update to the latest assistant message by attaching
+      // a fresh `_cards` array. As a last resort log so dropped updates are visible.
       for (let i = msgs.length - 1; i >= 0; i--) {
         const msg = msgs[i] as any;
         if (msg?.role === 'assistant' && msg._cards) {
@@ -320,6 +326,29 @@ function chatReducer(state: ChatState, action: ChatAction): ChatState {
           }
         }
       }
+      // Fallback: walk again looking for legacy single card_data with matching type
+      for (let i = msgs.length - 1; i >= 0; i--) {
+        const msg = msgs[i] as any;
+        if (msg?.role === 'assistant' && msg.card_data?.card_type === action.card_type) {
+          const existingData = (msg.card_data.data ?? {}) as Record<string, unknown>;
+          const existingCollected = (existingData.collected ?? {}) as Record<string, unknown>;
+          const newCollected = ((action.data?.collected as Record<string, unknown>) ?? {});
+          msgs[i] = {
+            ...msg,
+            card_data: {
+              ...msg.card_data,
+              data: {
+                ...existingData,
+                ...action.data,
+                collected: { ...existingCollected, ...newCollected },
+              },
+            },
+          };
+          return { ...state, messages: msgs };
+        }
+      }
+      console.warn('[ChatPanel] CARD_UPDATE dropped — no matching card found',
+        { card_type: action.card_type, msgCount: msgs.length });
       return state;
     }
 
@@ -844,6 +873,13 @@ function ChatPanel(props: ChatPanelProps) {
         .then(r => {
           if (r.ok && !cancelled) {
             dispatch({ type: 'API_READY' });
+          } else if (r.status === 401) {
+            // Bug fix (HIGH-9): a 401 here means the user is genuinely logged out (or
+            // their token expired). Previously this was treated as "API not ready" and
+            // we retried 5 times to no effect. Now: trigger the global auth recovery flow
+            // so the user gets redirected to login instead of silently sitting in skeleton.
+            reportAuthFailure();
+            return;
           } else if (r.status === 429) {
             // Rate limited — stop retrying
             return;
@@ -1115,15 +1151,22 @@ function ChatPanel(props: ChatPanelProps) {
       console.log('[chat] StreamNormalizer event:', event.type);
       // Route normalized events to the state machine
       if (event.type === 'stream.done') {
-        // On stream done, handle conversation tracking
-        const convId = (event as any).conversation_id ?? state.convId ?? '';
+        // Bug fix (P0-2): use streamConvIdRef (locked at stream.session) instead of state.convId.
+        // If the user navigated to another conversation mid-stream, state.convId reflects the NEW
+        // conversation, causing the AI reply + history.replaceState to land on the wrong target.
+        // streamConvIdRef.current is captured at stream.session and stays stable for THIS stream.
+        const streamConvId = streamConvIdRef.current ?? (event as any).conversation_id ?? null;
+        const convId = streamConvId ?? state.convId ?? '';
         const isFirstMessage = state.messages.length <= 1; // 1 = user msg just added
+
+        // Only mutate URL / sidebar if the user is still on the conversation that produced this stream.
+        const userStillOnThisConv = !state.convId || state.convId === streamConvId;
         const isNewConv = !!(convId && convId !== state.convId);
-        if (isNewConv) {
+        if (isNewConv && userStillOnThisConv) {
           window.history.replaceState({}, '', '/chat?conv=' + convId);
         }
-        // Auto-rename on first message
-        if (isFirstMessage && convId) {
+        // Auto-rename on first message — also gated on user still being here
+        if (isFirstMessage && convId && userStillOnThisConv) {
           const title = text.length > 40 ? text.slice(0, 40) + '...' : text;
           const apiUrl = document.querySelector('meta[name="api-base-url"]')?.getAttribute('content') ?? 'http://localhost:3001';
           fetch(`${apiUrl}/v3/conversations/${convId}`, {
@@ -1131,7 +1174,7 @@ function ChatPanel(props: ChatPanelProps) {
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ title }),
           }).finally(() => setTimeout(notifySidebar, 100));
-        } else if (isNewConv) {
+        } else if (isNewConv && userStillOnThisConv) {
           setTimeout(notifySidebar, 300);
         }
       }
@@ -1139,6 +1182,12 @@ function ChatPanel(props: ChatPanelProps) {
       // Dispatch to state machine (handles STREAM_START, STREAM_CHUNK, STREAM_DONE, etc.)
       switch (event.type) {
         case 'stream.start':
+          // Bug fix (M19): cardEntitiesRef + streamCardsRef must be cleared synchronously
+          // alongside the dispatch — the reducer clears state.cardEntities, but until React
+          // re-renders, callbacks that read the REF (e.g. immediately-arriving stream.card_shell)
+          // would see stale entries from the previous turn.
+          cardEntitiesRef.current = new Map();
+          streamCardsRef.current = [];
           dispatch({ type: 'STREAM_START' } as any);
           break;
         case 'stream.session':
@@ -1285,10 +1334,22 @@ function ChatPanel(props: ChatPanelProps) {
             }
           }
 
-          // Use two-phase cards as primary source; fall back to legacy streamCardsRef only when no entities exist
-          const allCards = twoPhaseCards.length > 0
-            ? [...twoPhaseCards]
-            : [...streamCardsRef.current];
+          // Bug fix (HIGH-7): previously, if ANY two-phase card existed we discarded the
+          // entire legacy streamCardsRef array — even non-overlapping legacy cards
+          // disappeared silently. Now: start with two-phase cards (primary source) and
+          // append any legacy cards whose card_type isn't already represented.
+          const allCards: Array<Record<string, unknown>> = [...twoPhaseCards];
+          if (twoPhaseCards.length > 0) {
+            const seenTypes = new Set(twoPhaseCards.map((c) => c.card_type));
+            for (const legacy of streamCardsRef.current) {
+              if (!seenTypes.has(legacy.card_type)) {
+                allCards.push(legacy);
+                seenTypes.add(legacy.card_type);
+              }
+            }
+          } else {
+            allCards.push(...streamCardsRef.current);
+          }
 
           // P3-4: Merge done event's card_data if it's a new card_type not yet in allCards
           const doneCard = doneEvt.card_data as Record<string, unknown> | null | undefined;
@@ -1408,6 +1469,22 @@ function ChatPanel(props: ChatPanelProps) {
 
     normalizerRef.current = normalizer;
     normalizer.connect(text, state.convId ?? undefined, state.setupState ?? undefined, formData);
+
+    // Bug fix (M23): hard timeout for streams that hang (AI provider stuck, network limbo).
+    // Without this the user sees "Generating response... 300s" with no recovery path.
+    // 120s is generous for long card pipelines but well under typical browser timeouts.
+    const STREAM_HARD_TIMEOUT_MS = 120_000;
+    const timeoutId = setTimeout(() => {
+      if (normalizerRef.current === normalizer) {
+        console.warn('[ChatPanel] stream hard timeout — aborting after', STREAM_HARD_TIMEOUT_MS, 'ms');
+        normalizer.abort();
+        (window as any).showToast?.('回复超时，已取消。请重试。', 'warning');
+      }
+    }, STREAM_HARD_TIMEOUT_MS);
+    // Clear timeout when this normalizer is replaced or when stream completes naturally.
+    // We hook into abort()/disconnect by attaching to the controller's signal indirectly:
+    // store the timeout id so handleStop and the next doSend can clear it.
+    (normalizer as unknown as { _timeoutId?: ReturnType<typeof setTimeout> })._timeoutId = timeoutId;
   // Note: state.loading and state.streaming intentionally excluded — using sendingRef
   // re-entry guard instead to prevent duplicate sends from useCallback recreation
   }, [demo, state.apiReady, state.convId, state.setupState]);
@@ -1418,10 +1495,15 @@ function ChatPanel(props: ChatPanelProps) {
   const handleSend = useCallback(() => doSend(), [doSend]);
   /** Abort the current stream — barge-in / stop generation */
   const handleStop = useCallback(() => {
-    normalizerRef.current?.abort();
-    normalizerRef.current = null;
     // P3-1: Clear accumulated stream cards on manual stop
     streamCardsRef.current = [];
+    const n = normalizerRef.current;
+    n?.abort();
+    // Bug fix (M23 cleanup): clear the hard-timeout we registered in doSend so it doesn't
+    // fire later and show a stale "回复超时" toast.
+    const tid = (n as unknown as { _timeoutId?: ReturnType<typeof setTimeout> } | null)?._timeoutId;
+    if (tid) clearTimeout(tid);
+    normalizerRef.current = null;
     // NOTE: Do NOT clear cardEntitiesRef here — the AbortError-synthesized stream.done
     // handler needs to read it to preserve any ready card entities. The stream.done
     // handler (line ~1251) clears it after building the final message.

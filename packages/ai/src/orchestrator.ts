@@ -121,10 +121,19 @@ export class AIOrchestrator {
 
     if (errors.length === providersToTry.length) {
       const summary = errors.map((e) => `${e.provider}: ${e.error.message}`).join('; ');
-      throw new OrchestratorError(
+      // Bug fix (HIGH-11): previously only the LAST provider's error was attached as the
+      // structured `cause` — but the FIRST provider is the primary one and usually the
+      // root cause we care about (e.g., auth/quota/model issues on Anthropic before
+      // falling back to OpenAI). Preserve the full chain via `allErrors` so debug tooling
+      // can inspect every failure, while keeping `cause` as the primary (first) provider's
+      // error for stack-trace continuity.
+      const compoundError = new OrchestratorError(
         `All providers failed for ${params.use_case}: ${summary}`,
-        errors[errors.length - 1]!.error,
+        errors[0]!.error,
       );
+      (compoundError as OrchestratorError & { allErrors?: Array<{ provider: string; error: Error }> }).allErrors =
+        errors.map((e) => ({ provider: e.provider, error: e.error }));
+      throw compoundError;
     }
 
     const latencyMs = Date.now() - start;
@@ -150,13 +159,23 @@ export class AIOrchestrator {
         if (!validate(output)) {
           outputValid = false;
           const validationErrors = validate.errors ?? [];
-          console.warn(
-            `[orchestrator] Schema validation warning for ${params.use_case} (${schemaId}):`,
-            validationErrors.map(e => `${e.instancePath} ${e.message}`).join('; '),
-          );
+          // Bug fix (M39): structured log with trace_id/use_case so warnings can be
+          // filtered/aggregated. Previous string-concat log was unsearchable.
+          console.warn('[orchestrator] schema_validation_warning', {
+            use_case: params.use_case,
+            schema_id: schemaId,
+            trace_id: params.trace_id,
+            errors: validationErrors.map(e => `${e.instancePath} ${e.message}`).slice(0, 5),
+          });
         }
-      } catch {
-        // Schema not found or validator error — log and continue (non-fatal)
+      } catch (err) {
+        // Schema not found or validator error — log so missing-schema setup bugs are visible
+        console.warn('[orchestrator] schema_validator_lookup_failed', {
+          use_case: params.use_case,
+          schema_id: schemaId,
+          trace_id: params.trace_id,
+          err: err instanceof Error ? err.message : String(err),
+        });
       }
     }
 

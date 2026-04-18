@@ -1,5 +1,39 @@
 # CLAUDE.md — AI Coding Conventions
 
+## Project Context (READ FIRST)
+
+**Stack**: TypeScript-first ESM monorepo. Astro 5.5 SSG + React 19 islands (frontend), Fastify 5.2 (backend), Drizzle ORM + Neon PostgreSQL (prod) / libsql SQLite (dev), Turborepo + pnpm workspaces. Deployed to Cloudflare Pages (web) + Fly.io (api).
+
+**Module system**: All packages use `"type": "module"`. **Always use ES module imports** (`import x from './y.js'`). NEVER use `require()`. Always use `.js` extension in relative imports (TS source still uses `.ts` files, but imports point at `.js`).
+
+**Env file locations**: Web env lives in `apps/web/.env` (NOT root). API env in `.env` at repo root. `PUBLIC_API_URL` is a build-time variable for the web app — production must be `/api`, never `https://intellinvest-api.fly.dev` (cross-origin breaks SameSite=Lax cookies).
+
+**Two-track frontend** (see Frontend Environment Isolation section): production pages have NO prefix, demo pages start with `demov1.1-`. **Production work must use production routes** — never default to demo/dev routes for screenshots, walkthroughs, or smoke tests.
+
+**Hooks active**: This repo has 7 PostToolUse hooks in `.claude/settings.json` (Prettier, cross-ref check, package tests, contract validators, monorepo typecheck, ESLint --fix, astro check). Edits to `.ts/.tsx` files automatically run typecheck + tests + lint — wait for them rather than re-running manually.
+
+## Anti-Regression Rules (MANDATORY)
+
+These rules exist because of recurring real failures in this repo (43+ buggy_code regressions over 34 sessions, recurrent breakage in AI chat / auth / rich card subsystems).
+
+1. **Don't claim a fix complete without running the test suite.** When the hook output shows test failures, fix them before declaring done. Never leave tests red.
+
+2. **Before editing a fragile subsystem, list what currently works.** The fragile subsystems are:
+   - `apps/api/src/modules/chat/` (HSM v1.03 streaming, SSE, card pipeline)
+   - `apps/api/src/modules/identity/` + `apps/web/src/lib/auth-*.ts` (login, session monitor, refresh, circuit breaker)
+   - `apps/api/src/services/metrics/builders/` (card data builders)
+   - `apps/api/src/modules/market/routes.ts` + `apps/api/src/services/market-data-gateway.ts`
+
+   Before touching these, write a short TODO of "currently working flows I must not break" (e.g., "login → /me → guard succeeds", "chart_candlestick returns ≥60 bars when ticker present"). After the change, verify each item.
+
+3. **Don't substitute fake/AI-fabricated data when real data is unavailable.** Throw a typed error (`MarketDataUnavailableError`, etc.) and let the caller render a degraded state. Past incident: `fetchHistoricalBars()` silently returned `[]` → AI filled with 8 fabricated candles instead of 60-90 real bars.
+
+4. **Don't widen scope beyond the asked fix.** No drive-by refactors, no "while I'm here" cleanups, no adding error handling to unrelated code paths. Each session = one focused goal.
+
+5. **Verify production routes, not demo routes.** When taking screenshots or running smoke tests for production behavior, use `/<page>.astro` URLs, not `/demov1.1-<page>` URLs.
+
+6. **State the verification plan before coding** when the change crosses a fragility boundary. Format: "(1) files I'll change, (2) what could break, (3) how I'll verify each change without preview screenshots."
+
 ## Dev Server Startup (MANDATORY)
 
 When opening Preview or running the dev environment, **ALWAYS start both servers**:

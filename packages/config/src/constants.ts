@@ -158,6 +158,45 @@ export const FRESHNESS_NEWS_FRESH_MIN = 60;
 export const FRESHNESS_NEWS_ACCEPTABLE_MIN = 120;
 export const FRESHNESS_NEWS_STALE_MIN = 480;
 
+// ── OHLCV Freshness SLA ──
+/** OHLCV bars considered "fresh" within these minutes (intra-day / just-synced) */
+export const FRESHNESS_OHLCV_FRESH_MIN = 60;
+/** OHLCV bars considered "acceptable" (same trading day) */
+export const FRESHNESS_OHLCV_ACCEPTABLE_MIN = 1440;
+/** OHLCV bars considered "stale" (beyond = must refetch from API) */
+export const FRESHNESS_OHLCV_STALE_MIN = 4320;
+
+// ── Quote Freshness SLA (seconds; live quotes turn over fast) ──
+export const FRESHNESS_QUOTE_FRESH_SEC = 60;
+export const FRESHNESS_QUOTE_ACCEPTABLE_SEC = 300;
+export const FRESHNESS_QUOTE_STALE_SEC = 1800;
+
+// ── Indicator Freshness SLA ──
+export const FRESHNESS_INDICATOR_FRESH_MIN = 30;
+export const FRESHNESS_INDICATOR_ACCEPTABLE_MIN = 120;
+export const FRESHNESS_INDICATOR_STALE_MIN = 1440;
+
+// ── Chart Lookback Windows (days) ──
+export const CHART_LOOKBACK_DAYS_CANDLESTICK = 90;
+export const CHART_LOOKBACK_DAYS_OHLC = 90;
+export const CHART_LOOKBACK_DAYS_HEIKIN_ASHI = 90;
+export const CHART_LOOKBACK_DAYS_RENKO = 180;
+export const CHART_LOOKBACK_DAYS_KAGI = 180;
+export const CHART_LOOKBACK_DAYS_FOOTPRINT = 30;
+
+// ── Backtest Configuration ──
+export const BACKTEST_LOOKBACK_DAYS = 365;
+export const BACKTEST_MIN_BARS = 30;
+
+// ── Market Sync Job Limits ──
+export const SYNC_SENTIMENT_SYMBOL_LIMIT = 10;
+export const SYNC_NEWS_SYMBOL_LIMIT = 10;
+export const SYNC_NEWS_ARTICLE_LIMIT = 50;
+
+// ── News Article Freshness (per-article refresh policy) ──
+export const NEWS_STALE_THRESHOLD_HOURS = 6;
+export const NEWS_MIN_FRESH_COUNT = 5;
+
 // ── External Service Timeouts (centralized) ──
 /** AI provider call timeout (non-streaming) */
 export const AI_PROVIDER_TIMEOUT_MS = 30_000;

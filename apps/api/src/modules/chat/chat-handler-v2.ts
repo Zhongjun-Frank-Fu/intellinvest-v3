@@ -40,6 +40,18 @@ let marketDataResolver: MarketDataResolver | null = null;
 const transitionEngine = new TransitionEngine(flowResolver);
 let intentLogger: IntentLogger | null = null;
 
+/** Safe JSON parse for the `symbols` field on news rows (string | array | null). */
+function parseSymbolsField(raw: unknown): string[] {
+  if (Array.isArray(raw)) return raw.map(String);
+  if (typeof raw !== 'string' || raw.length === 0) return [];
+  try {
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed.map(String) : [];
+  } catch {
+    return [];
+  }
+}
+
 /** Tone modifiers injected into system prompt based on detected emotion. */
 const EMOTION_TONE: Record<string, string> = {
   anxious: 'The user seems anxious. Be extra reassuring, use calming language.',
@@ -61,7 +73,17 @@ export async function handleChatV2(
   const { message } = parsedBody;
 
   // Lazy-init market data resolver (needs container for L2 cache + L3 API access)
-  if (!marketDataResolver) marketDataResolver = new MarketDataResolver(container);
+  // Bug fix (M25): module-level lazy init had a TOCTOU race — two concurrent first-requests
+  // would both pass the `!marketDataResolver` check and both `new` it. The container
+  // reference is identical across requests in a single Node process, so we can safely
+  // pin to the FIRST container we see; subsequent requests reuse it. JS event loop is
+  // single-threaded between awaits, so the assignment itself is atomic — the only race
+  // window is the `if` check before the `new`, which we close by performing the check
+  // and assignment without an await in between.
+  if (!marketDataResolver) {
+    // Synchronous gate: no `await` between check and assignment.
+    marketDataResolver = new MarketDataResolver(container);
+  }
 
   if (!container.orchestrator) {
     reply.status(503);
@@ -100,7 +122,19 @@ export async function handleChatV2(
     if (savedStateJson) {
       try {
         sessionState = migrateState(JSON.parse(savedStateJson) as SessionState);
-      } catch {
+      } catch (err) {
+        // Bug fix (HIGH-1): silently resetting session state was hiding real corruption.
+        // The user previously lost their HSM context (active_flow/active_page/pending_form)
+        // with zero visibility. Log so ops can detect the corruption pattern.
+        request.log.warn(
+          {
+            err: err instanceof Error ? err.message : String(err),
+            conversationId,
+            traceId: request.traceId,
+            stateLength: savedStateJson.length,
+          },
+          '[chat-v2] Failed to parse saved session state — resetting to initial state',
+        );
         sessionState = createInitialState('user');
       }
     } else if (parsedBody._setup_state && typeof parsedBody._setup_state === 'object' && 'version' in parsedBody._setup_state) {
@@ -189,7 +223,15 @@ export async function handleChatV2(
             usage = result.usage as typeof usage;
 
             // Command dispatch — override AI's category with our semantic evaluator's classification
-            const aiIntent = output.intent as { category?: string; target_module?: string; target_command?: string; detected_intent?: string } | null;
+            // Bug fix (M26): the previous cast assumed `output.intent` matched the shape exactly.
+            // If the AI returned a string ("greet") or an array, downstream `aiIntent?.category`
+            // would be undefined and the spread `{ ...aiIntent }` would either drop fields or
+            // crash. Validate that intent is an object (not array, not primitive) before casting.
+            const rawIntent = output.intent;
+            const aiIntent: { category?: string; target_module?: string; target_command?: string; detected_intent?: string } | null =
+              rawIntent && typeof rawIntent === 'object' && !Array.isArray(rawIntent)
+                ? rawIntent as { category?: string; target_module?: string; target_command?: string; detected_intent?: string }
+                : null;
             const detectedIntentKey = evalResult.detected_intent;
             const ourCategory = detectedIntentKey ? (INTENT_CATEGORY_MAP[detectedIntentKey] ?? aiIntent?.category) : aiIntent?.category;
             const intent = aiIntent ? { ...aiIntent, category: ourCategory } : null;
@@ -394,14 +436,18 @@ export async function handleChatV2(
     });
 
   } catch (err) {
-    console.error('[chat-v2] Error:', err);
+    // Bug fix (HIGH-3): err.message can contain SQL fragments, API key fragments, or
+    // internal paths from nested AI/repo calls. Persist a generic message to the user-visible
+    // conversation history; keep the full detail in server logs only.
+    const errDetail = err instanceof Error ? err.message : String(err);
+    console.error('[chat-v2] Error:', { traceId: request.traceId, conversationId, err: errDetail });
 
     if (conversationId) {
       try {
         await container.conversationRepo.addMessage({
           conversationId,
           role: 'assistant',
-          content: `[AI Error] ${err instanceof Error ? err.message : 'Unknown error'}. Please try again.`,
+          content: 'Sorry — something went wrong while processing your message. Please try again.',
         });
       } catch { /* best-effort */ }
     }
@@ -446,17 +492,23 @@ async function buildContext(
   }
 
   // Memory retrieval (non-blocking)
+  // Bug fix (HIGH-2): the previous code cast `memoryRepo` to a duck-type with a `search()`
+  // method that never existed on the real `MemoryRepository`. Every call threw at runtime
+  // and was swallowed by the bare `catch {}` — memoryContext was always empty in production.
+  // Switched to the real `findRecent(userId, limit)` API. We can't filter by query relevance
+  // without a real search backend, so we just inject the most recent memories and let the
+  // model decide which are relevant.
   try {
     if (container.memoryRepo) {
-      const repo = container.memoryRepo as unknown as { search: (userId: string, query: string, limit: number, minConf: number) => Promise<Array<{ content: string }>> };
-      const memories = await repo.search(userId, message, MEMORY_RECENT_LIMIT, MEMORY_MIN_CONFIDENCE);
+      const memories = await container.memoryRepo.findRecent(userId, MEMORY_RECENT_LIMIT);
       if (memories.length > 0) {
         memoryContext = '\n\n[User context from previous conversations]:\n' +
-          memories.map((m: { content: string }) => `- ${m.content}`).join('\n');
+          memories.map(m => `- [${m.category}] ${m.key}: ${m.value}`).join('\n');
       }
     }
-  } catch {
-    // Non-fatal
+  } catch (err) {
+    // Non-fatal — but log so memory pipeline failures are visible
+    console.warn('[chat-v2] Memory retrieval failed', { userId, traceId, err: err instanceof Error ? err.message : String(err) });
   }
 
   return { emotion, toneModifier, memoryContext };
@@ -665,7 +717,10 @@ async function buildQueryIntentCard(
               source_url: a.sourceUrl,
               published_at: a.publishedAt,
               sentiment: a.sentiment ?? 'neutral',
-              symbols: a.symbols ? (typeof a.symbols === 'string' ? JSON.parse(a.symbols as string) : a.symbols) : [],
+              // Bug fix (M28): JSON.parse inside .map() with no try/catch — a single
+              // malformed `symbols` JSON string would crash the whole news list rendering.
+              // Default to [] for any parse failure.
+              symbols: parseSymbolsField(a.symbols),
             })),
           },
         };

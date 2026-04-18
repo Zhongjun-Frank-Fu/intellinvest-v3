@@ -2,14 +2,20 @@ import type { FastifyInstance } from 'fastify';
 import type { Container } from '../../container.js';
 import { ok, fail, type DegradationMeta } from '../../utils/envelope.js';
 import { parsePagination, paginationOffset } from '../../utils/pagination.js';
-import { MarketCache, CACHE_TTL } from '../../utils/market-cache.js';
+import { CACHE_TTL } from '../../utils/market-cache.js';
+import {
+  FRESHNESS_QUOTE_FRESH_SEC,
+  FRESHNESS_SNAPSHOT_FRESH_MIN,
+  FRESHNESS_OHLCV_STALE_MIN,
+} from '@intellinvest/config';
 
 const SYMBOL_RE = /^[A-Z0-9.]{1,10}$/;
-const QUOTE_CACHE_MS = 60_000; // 60s during trading hours
-const DATA_CACHE_MS = 300_000; // 5min for sectors/movers/indicators
-
-/** Shared L1 in-memory cache instance (per-process). */
-const l1 = new MarketCache(500);
+/** Per-endpoint TTL policies, derived from centralized freshness constants.
+ *  QUOTE → 60s (live quotes turn over fast during trading hours).
+ *  DATA  → 5min — threshold for snapshot/indicators/sectors/movers to be flagged `degraded`.
+ *          Tied to SNAPSHOT "acceptable" divided by 6 to stay tight in intraday. */
+const QUOTE_CACHE_MS = FRESHNESS_QUOTE_FRESH_SEC * 1000;
+const DATA_CACHE_MS = (FRESHNESS_SNAPSHOT_FRESH_MIN / 2) * 60 * 1000;
 
 function isStale(updatedAt: string | undefined, maxAgeMs: number): boolean {
   if (!updatedAt) return true;
@@ -155,7 +161,7 @@ export async function marketRoutes(app: FastifyInstance, container: Container) {
 
     // L1: in-memory cache
     const l1Key = `quote:${symbol}`;
-    const l1Hit = l1.get<Record<string, unknown>>(l1Key);
+    const l1Hit = container.marketCache.get<Record<string, unknown>>(l1Key);
     if (l1Hit) {
       reply.header('Cache-Control', 'public, max-age=30');
       return ok(request, { quote: l1Hit }, undefined, { data_source: 'cache' });
@@ -164,7 +170,7 @@ export async function marketRoutes(app: FastifyInstance, container: Container) {
     // L2: SQLite cache
     const cached = await marketRepo.getQuote(symbol);
     if (cached && !isStale(cached.updatedAt, QUOTE_CACHE_MS)) {
-      l1.set(l1Key, cached, CACHE_TTL.QUOTE);
+      container.marketCache.set(l1Key, cached, CACHE_TTL.QUOTE);
       reply.header('Cache-Control', 'public, max-age=30');
       return ok(request, { quote: cached }, undefined, { data_source: 'cache' });
     }
@@ -186,7 +192,7 @@ export async function marketRoutes(app: FastifyInstance, container: Container) {
         previousClose: String(fresh.previousClose),
       });
       const updated = await marketRepo.getQuote(symbol);
-      if (updated) l1.set(l1Key, updated, CACHE_TTL.QUOTE);
+      if (updated) container.marketCache.set(l1Key, updated, CACHE_TTL.QUOTE);
       reply.header('Cache-Control', 'public, max-age=30');
       return ok(request, { quote: updated }, undefined, { data_source: 'live' });
     } catch {
@@ -283,13 +289,13 @@ export async function marketRoutes(app: FastifyInstance, container: Container) {
 
     // L1
     const l1Key = `ind:${symbol}`;
-    const l1Hit = l1.get<Record<string, unknown>>(l1Key);
+    const l1Hit = container.marketCache.get<Record<string, unknown>>(l1Key);
     if (l1Hit) return ok(request, { indicators: l1Hit }, undefined, { data_source: 'cache' });
 
     // L2
     const cached = await marketRepo.getIndicators(symbol);
     if (cached && !isStale(cached.updatedAt, DATA_CACHE_MS)) {
-      l1.set(l1Key, cached, CACHE_TTL.INDICATOR);
+      container.marketCache.set(l1Key, cached, CACHE_TTL.INDICATOR);
       return ok(request, { indicators: cached }, undefined, { data_source: 'cache' });
     }
 
@@ -306,7 +312,7 @@ export async function marketRoutes(app: FastifyInstance, container: Container) {
 
       await marketRepo.upsertIndicators({ symbol, indicatorData, source: 'adapter' });
       const updated = await marketRepo.getIndicators(symbol);
-      if (updated) l1.set(l1Key, updated, CACHE_TTL.INDICATOR);
+      if (updated) container.marketCache.set(l1Key, updated, CACHE_TTL.INDICATOR);
       return ok(request, { indicators: updated }, undefined, { data_source: 'live' });
     } catch {
       // T-008: Degradation transparency
@@ -327,7 +333,7 @@ export async function marketRoutes(app: FastifyInstance, container: Container) {
   app.get('/sectors', async (request, reply) => {
     // L1 (only use cache if non-empty)
     const l1Key = 'sectors';
-    const l1Hit = l1.get<unknown[]>(l1Key);
+    const l1Hit = container.marketCache.get<unknown[]>(l1Key);
     if (l1Hit && l1Hit.length > 0) {
       reply.header('Cache-Control', 'public, max-age=300');
       return ok(request, { sectors: l1Hit }, undefined, { data_source: 'cache' });
@@ -338,7 +344,7 @@ export async function marketRoutes(app: FastifyInstance, container: Container) {
     const today = new Date().toISOString().split('T')[0]!;
 
     if (cached.length > 0 && cached[0]!.snapshotDate === today) {
-      l1.set(l1Key, cached, CACHE_TTL.SECTOR);
+      container.marketCache.set(l1Key, cached, CACHE_TTL.SECTOR);
       reply.header('Cache-Control', 'public, max-age=300');
       return ok(request, { sectors: cached }, undefined, { data_source: 'cache' });
     }
@@ -353,7 +359,7 @@ export async function marketRoutes(app: FastifyInstance, container: Container) {
         })),
       );
       const updated = await marketRepo.getLatestSectorPerformance();
-      if (updated.length > 0) l1.set(l1Key, updated, CACHE_TTL.SECTOR);
+      if (updated.length > 0) container.marketCache.set(l1Key, updated, CACHE_TTL.SECTOR);
       reply.header('Cache-Control', 'public, max-age=300');
       return ok(request, { sectors: updated }, undefined, { data_source: 'live' });
     } catch {
@@ -472,7 +478,7 @@ export async function marketRoutes(app: FastifyInstance, container: Container) {
 
   // ── Phase B: Layer A data routes ──────────────────────────
 
-  // GET /ohlcv/:symbol — OHLCV bars with date range
+  // GET /ohlcv/:symbol — OHLCV bars with date range (routed through MarketDataGateway)
   app.get<{ Params: { symbol: string } }>('/ohlcv/:symbol', async (request, reply) => {
     const symbol = request.params.symbol.toUpperCase();
     if (!SYMBOL_RE.test(symbol)) return fail(request, 'VALIDATION_ERROR', 'Invalid symbol');
@@ -483,18 +489,41 @@ export async function marketRoutes(app: FastifyInstance, container: Container) {
       : 'daily';
     const to = query.to ?? new Date().toISOString().slice(0, 10);
     const from = query.from ?? new Date(Date.now() - 365 * 86400000).toISOString().slice(0, 10);
+    const days = Math.max(
+      1,
+      Math.ceil((new Date(to).getTime() - new Date(from).getTime()) / 86400000),
+    );
 
-    const bars = await container.ohlcvRepo.findBars(symbol, from, to, timeframe);
-    const latestBar = bars.length > 0 ? bars[bars.length - 1]! : undefined;
-    const barAge = (latestBar as any)?.date
-      ? Date.now() - new Date((latestBar as any).date).getTime()
-      : 0;
     reply.header('Cache-Control', 'public, max-age=3600');
-    return ok(request, { symbol, timeframe, from, to, bars, count: bars.length }, undefined, {
-      degraded: false,
-      data_source: 'cache',
-      data_age_ms: barAge,
-    });
+    const staleMs = FRESHNESS_OHLCV_STALE_MIN * 60 * 1000;
+
+    try {
+      const result = await container.marketDataGateway.getBars(symbol, days, { timeframe });
+      const routeDegraded = result.degraded || result.age_ms > staleMs;
+      return ok(
+        request,
+        { symbol, timeframe, from, to, bars: result.data, count: result.data.length },
+        undefined,
+        {
+          degraded: routeDegraded,
+          data_source: result.source === 'live' ? 'live' : 'cache',
+          data_age_ms: result.age_ms,
+        },
+      );
+    } catch {
+      // Gateway threw MarketDataUnavailableError — surface empty bars with degraded=true
+      // (preserves backward compat: clients get 200 with a clear staleness signal rather than 503)
+      return ok(
+        request,
+        { symbol, timeframe, from, to, bars: [], count: 0 },
+        undefined,
+        {
+          degraded: true,
+          data_source: 'cache',
+          data_age_ms: 0,
+        },
+      );
+    }
   });
 
   // GET /fundamentals/:symbol — financials, company profile, analyst ratings, earnings

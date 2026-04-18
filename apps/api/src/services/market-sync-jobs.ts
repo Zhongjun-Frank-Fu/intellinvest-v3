@@ -14,6 +14,11 @@ import type { MarketCache } from '../utils/market-cache.js';
 import { createDomainEvent } from '@intellinvest/domain/events';
 import { safePublish } from '../utils/events.js';
 import { pLimit } from '../utils/concurrency.js';
+import {
+  SYNC_SENTIMENT_SYMBOL_LIMIT,
+  SYNC_NEWS_SYMBOL_LIMIT,
+  SYNC_NEWS_ARTICLE_LIMIT,
+} from '@intellinvest/config';
 
 export interface SyncJobResult {
   job: string;
@@ -191,7 +196,7 @@ export async function syncSentiment(
     // T-007: Concurrent adapter calls with p-limit(3)
     const limit = pLimit(3);
     const results = await Promise.allSettled(
-      symbols.slice(0, 10).map(symbol =>
+      symbols.slice(0, SYNC_SENTIMENT_SYMBOL_LIMIT).map(symbol =>
         limit(() => container.marketAdapters.fetchSocialSentiment(symbol)),
       ),
     );
@@ -241,8 +246,8 @@ export async function syncNews(
 
   try {
     const items = await container.marketAdapters.fetchNews({
-      symbols: symbols.slice(0, 10),
-      limit: 50,
+      symbols: symbols.slice(0, SYNC_NEWS_SYMBOL_LIMIT),
+      limit: SYNC_NEWS_ARTICLE_LIMIT,
     });
 
     await container.marketRepo.insertNews(

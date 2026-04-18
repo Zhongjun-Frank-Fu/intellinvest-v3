@@ -12,6 +12,8 @@
  * Principle: "Partial input and final input are separated."
  */
 
+import { reportAuthFailure, reportRateLimit } from './auth-recovery.js';
+
 // ─── Normalized Event Types ──────────────────────────────────────────────────
 
 export type NormalizedEvent =
@@ -302,6 +304,32 @@ export class StreamNormalizer {
         });
 
         if (!res.ok || !res.body) {
+          // Bug fix (P0-4): detect auth failures mid-stream and trigger recovery so the user
+          // doesn't silently get bounced into demo-mode after a fallback retry. Previously
+          // 401 was lumped into a generic STREAM_CONNECT_ERROR, the caller's .catch() then
+          // showed demo data, and the user never saw a "please log in" prompt.
+          if (res.status === 401) {
+            reportAuthFailure();
+            this.onEvent({
+              type: 'stream.error',
+              code: 'STREAM_AUTH_EXPIRED',
+              message: 'Session expired. Please log in again.',
+              timestamp: Date.now(),
+            });
+            return;
+          }
+          if (res.status === 429) {
+            const retryAfterHeader = res.headers.get('retry-after');
+            const retryAfterMs = retryAfterHeader ? Number(retryAfterHeader) * 1000 : 60_000;
+            reportRateLimit(Number.isFinite(retryAfterMs) && retryAfterMs > 0 ? retryAfterMs : 60_000);
+            this.onEvent({
+              type: 'stream.error',
+              code: 'STREAM_RATE_LIMITED',
+              message: 'Too many requests. Please wait and try again.',
+              timestamp: Date.now(),
+            });
+            return;
+          }
           this.onEvent({
             type: 'stream.error',
             code: 'STREAM_CONNECT_ERROR',
@@ -315,21 +343,43 @@ export class StreamNormalizer {
         const decoder = new TextDecoder();
         let buffer = '';
 
-        const processLines = (lines: string[]) => {
-          let currentEvent = '';
-          for (const line of lines) {
+        // Bug fix (M14): SSE spec allows multiple `data:` lines per event — they should
+        // be concatenated with `\n` to form the final payload. Previous parser treated
+        // each line independently, breaking events whose JSON contained literal newlines
+        // that the server split into multiple data: lines.
+        // Bug fix (M15): we now process ONE event-block at a time (split on the SSE
+        // record separator `\n\n`), which makes incomplete final blocks naturally stay
+        // in the buffer instead of being silently truncated.
+        // Bug fix (M16): all parse warnings carry the partial event text + last 80 chars
+        // for grep-ability in browser dev tools.
+        const processBlock = (block: string) => {
+          let currentEvent = 'message';
+          const dataLines: string[] = [];
+          for (const line of block.split(/\r?\n/)) {
             if (line.startsWith('event: ')) {
               currentEvent = line.slice(7).trim();
             } else if (line.startsWith('data: ')) {
-              const raw = line.slice(6);
-              try {
-                const data = JSON.parse(raw);
-                this.handleSSEEvent(currentEvent, data);
-              } catch (e) {
-                console.warn('[StreamNormalizer] Malformed SSE JSON, skipping:', raw.slice(0, 120), e);
-              }
-              currentEvent = '';
+              dataLines.push(line.slice(6));
+            } else if (line.startsWith('event:')) {
+              // tolerate variant spacing
+              currentEvent = line.slice(6).trim();
+            } else if (line.startsWith('data:')) {
+              dataLines.push(line.slice(5));
             }
+          }
+          if (dataLines.length === 0) return;
+          const raw = dataLines.join('\n');
+          try {
+            const data = JSON.parse(raw);
+            this.handleSSEEvent(currentEvent, data);
+          } catch (e) {
+            console.warn('[StreamNormalizer] sse_parse_failed', {
+              event: currentEvent,
+              preview: raw.slice(0, 80),
+              tail: raw.slice(-80),
+              len: raw.length,
+              err: e instanceof Error ? e.message : String(e),
+            });
           }
         };
 
@@ -338,15 +388,26 @@ export class StreamNormalizer {
           if (done) break;
 
           buffer += decoder.decode(value, { stream: true });
-          const lines = buffer.split('\n');
-          buffer = lines.pop() ?? '';
-          processLines(lines);
+          // Split on SSE record separator. Keep last (possibly incomplete) block in buffer.
+          const blocks = buffer.split(/\r?\n\r?\n/);
+          buffer = blocks.pop() ?? '';
+          for (const block of blocks) {
+            if (block.trim()) processBlock(block);
+          }
         }
 
-        // Flush remaining buffer content (handles missing trailing newline)
+        // Flush remaining buffer content — only if it looks like a complete event
+        // (has at least one data: line). Otherwise drop and warn so silent truncation
+        // doesn't corrupt downstream state.
         if (buffer.trim()) {
-          const remainingLines = buffer.split('\n');
-          processLines(remainingLines);
+          if (/(^|\n)data:/.test(buffer)) {
+            processBlock(buffer);
+          } else {
+            console.warn('[StreamNormalizer] discarding non-event buffer at stream end', {
+              len: buffer.length,
+              preview: buffer.slice(0, 80),
+            });
+          }
         }
 
         // Fallback: if stream ended without a 'done' SSE event, synthesize one
@@ -361,7 +422,9 @@ export class StreamNormalizer {
           this.doneEmitted = true;
         }
       } catch (err: unknown) {
-        if ((err as Error).name === 'AbortError') {
+        const errName = (err as Error)?.name ?? '';
+        const errMsg = (err as Error)?.message ?? 'Stream failed';
+        if (errName === 'AbortError') {
           // User-initiated barge-in — save partial text as a completed message
           if (!this.doneEmitted && this.accumulated) {
             this.doneEmitted = true;
@@ -372,10 +435,18 @@ export class StreamNormalizer {
             });
           }
         } else {
+          // Bug fix (M17): distinguish network vs unexpected error. Previously every
+          // error said "Stream failed", making debugging hard and leaving the UI unable
+          // to show appropriate messaging.
+          const isNetworkError =
+            errName === 'TypeError' /* fetch network failure */ ||
+            /failed to fetch|networkerror|load failed/i.test(errMsg);
           this.onEvent({
             type: 'stream.error',
-            code: 'STREAM_ERROR',
-            message: (err as Error).message ?? 'Stream failed',
+            code: isNetworkError ? 'STREAM_NETWORK_ERROR' : 'STREAM_ERROR',
+            message: isNetworkError
+              ? 'Network error — check your connection and try again.'
+              : errMsg,
             timestamp: Date.now(),
           });
         }

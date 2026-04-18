@@ -1,11 +1,11 @@
-import { eq, and, gte, lte, desc } from 'drizzle-orm';
+import { eq, and, gte, lte, desc, sql } from 'drizzle-orm';
 import { ohlcvBars } from '../schema/ohlcv.js';
 import type { DatabaseClient } from '../db.js';
 
 export class OhlcvRepository {
   constructor(private db: DatabaseClient) {}
 
-  /** Upsert a batch of OHLCV bars (insert or update by symbol+date+timeframe). */
+  /** Upsert a batch of OHLCV bars (insert or update by symbol+date+timeframe). Single SQL statement. */
   async upsertBars(
     bars: Array<{
       symbol: string;
@@ -20,23 +20,22 @@ export class OhlcvRepository {
       source: string;
     }>,
   ) {
-    for (const bar of bars) {
-      await this.db
-        .insert(ohlcvBars)
-        .values(bar)
-        .onConflictDoUpdate({
-          target: [ohlcvBars.symbol, ohlcvBars.barDate, ohlcvBars.timeframe],
-          set: {
-            open: bar.open,
-            high: bar.high,
-            low: bar.low,
-            close: bar.close,
-            volume: bar.volume,
-            adjClose: bar.adjClose,
-            source: bar.source,
-          },
-        });
-    }
+    if (bars.length === 0) return;
+    await this.db
+      .insert(ohlcvBars)
+      .values(bars)
+      .onConflictDoUpdate({
+        target: [ohlcvBars.symbol, ohlcvBars.barDate, ohlcvBars.timeframe],
+        set: {
+          open: sql`excluded.open`,
+          high: sql`excluded.high`,
+          low: sql`excluded.low`,
+          close: sql`excluded.close`,
+          volume: sql`excluded.volume`,
+          adjClose: sql`excluded.adj_close`,
+          source: sql`excluded.source`,
+        },
+      });
   }
 
   /** Find OHLCV bars for a symbol within a date range. */

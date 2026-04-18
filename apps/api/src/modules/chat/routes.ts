@@ -72,7 +72,12 @@ export async function chatRoutes(app: FastifyInstance, container: Container) {
 
   // Initialize card data builders for real metrics pipeline
   if (container.env.FF_REAL_METRICS) {
-    initializeBuilders().catch(() => { /* Non-fatal: builders load incrementally */ });
+    // Bug fix (M1): silent .catch() hid builder load failures. If builders fail to register,
+    // FF_REAL_METRICS pipelines silently degrade to AI-fabricated data. Log so ops can detect.
+    initializeBuilders().catch((err) => {
+      console.warn('[chat/routes] initializeBuilders failed — real metrics pipeline degraded',
+        { err: err instanceof Error ? err.message : String(err) });
+    });
   }
 
   /**
@@ -470,6 +475,15 @@ export async function chatRoutes(app: FastifyInstance, container: Container) {
     }
     activeStreams.add(userId);
 
+    // Bug fix: register the lock-release on socket close IMMEDIATELY after lock acquisition,
+    // BEFORE any code that could throw (HSM bridge calls, DB persistence, etc.).
+    // Previously the close listener was registered ~90 lines later, leaving a window where
+    // a thrown exception would close the response without releasing the lock —
+    // permanently locking the user out of streaming until process restart.
+    request.raw.once('close', () => {
+      activeStreams.delete(userId);
+    });
+
     const v013 = container.env.FF_V013_STREAMING;
     const streamStartMs = Date.now();
 
@@ -586,15 +600,30 @@ export async function chatRoutes(app: FastifyInstance, container: Container) {
 
     // Two-phase card: emit card shell before any content (FF_TWO_PHASE_CARDS)
     // Pre-resolve market data for shell enrichment (show real price in skeleton)
+    // Bug fix (P0-3): hoist the FF read to a single const so all 4 downstream branches
+    // (shell emit / handled-card data / orphan card_error / AI-stream card data) read
+    // the SAME value within one request. Previously each branch re-read container.env
+    // separately, creating a window where FF could be inconsistent across the request.
+    const twoPhaseCardsEnabled = !!container.env.FF_TWO_PHASE_CARDS;
     let pendingCardId: string | null = null;
     let shellMarketData: Record<string, unknown> | null = null;
-    if (container.env.FF_TWO_PHASE_CARDS && bridgeResult.card_shell) {
+    if (twoPhaseCardsEnabled && bridgeResult.card_shell) {
       // Quick market data fetch to enrich shell_data with live prices
       if (bridgeResult.enriched_context?.tickers && bridgeResult.enriched_context.tickers.length > 0) {
         try {
-          const tickerSymbols = bridgeResult.enriched_context.tickers.map((t: any) =>
-            typeof t === 'string' ? t : t.ticker ?? t,
-          );
+          // Bug fix (M3): map() with `?? t` could leak non-string objects through if the
+          // ticker entry is malformed (no `.ticker` field). marketDataResolver.resolve()
+          // would then fail in confusing ways. Now we filter strictly to non-empty strings.
+          const tickerSymbols: string[] = bridgeResult.enriched_context.tickers
+            .map((t: unknown) => {
+              if (typeof t === 'string') return t;
+              if (t && typeof t === 'object' && 'ticker' in t && typeof (t as { ticker: unknown }).ticker === 'string') {
+                return (t as { ticker: string }).ticker;
+              }
+              return null;
+            })
+            .filter((s): s is string => s !== null && s.length > 0 && s.length <= 12);
+          if (tickerSymbols.length === 0) throw new Error('No valid ticker symbols after filtering');
           const resolved = await marketDataResolver.resolve(tickerSymbols);
           if (Object.keys(resolved.data).length > 0) {
             shellMarketData = resolved.data;
@@ -653,7 +682,7 @@ export async function chatRoutes(app: FastifyInstance, container: Container) {
 
         // Two-phase card: emit card_data for handled/preset responses (no AI stream)
         // Without this, the card_shell would leave a perpetual skeleton on the frontend.
-        if (container.env.FF_TWO_PHASE_CARDS && pendingCardId) {
+        if (twoPhaseCardsEnabled && pendingCardId) {
           const handledCardData = bridgeResult.card_data ?? {};
           const aiTitle = (handledCardData as Record<string, unknown>).title as string | undefined;
           const aiSubtitle = (handledCardData as Record<string, unknown>).subtitle as string | undefined;
@@ -668,6 +697,7 @@ export async function chatRoutes(app: FastifyInstance, container: Container) {
         }
 
         // Persist assistant message
+        let persistedOk = true;
         try {
           await container.conversationRepo.addMessage({
             conversationId: conversationId!,
@@ -678,7 +708,11 @@ export async function chatRoutes(app: FastifyInstance, container: Container) {
             sessionState: JSON.stringify(bridgeResult.state),
           });
         } catch (e) {
-          request.log.warn({ err: e }, '[stream] Failed to persist assistant message');
+          // Bug fix (P0-1): persistence failure was silently swallowed → user saw a normal
+          // completion but the message was never stored. Now we surface `persisted: false`
+          // in the done event so the frontend can show a "message may not be saved" hint.
+          persistedOk = false;
+          request.log.error({ err: e, conversationId, traceId: request.traceId }, '[stream] Failed to persist assistant message');
         }
 
         // Emit done event
@@ -688,6 +722,7 @@ export async function chatRoutes(app: FastifyInstance, container: Container) {
           suggested_actions: bridgeResult.suggested_actions ?? [],
           session_state: bridgeResult.state,
           card_data: bridgeResult.card_data ?? null,
+          persisted: persistedOk,
         });
 
         // Final state event
@@ -925,6 +960,13 @@ export async function chatRoutes(app: FastifyInstance, container: Container) {
         let thinkBuffer = '';
 
         for await (const chunk of chunks) {
+          // Bug fix: short-circuit when client disconnected to stop draining the AI provider
+          // (avoids wasted tokens / compute). Without this the loop ran to completion even
+          // though no SSE writes would reach the closed connection.
+          if (clientDisconnected) {
+            request.log.info({ userId, conversationId }, '[stream] Stopping AI consumption — client disconnected');
+            break;
+          }
           if (chunk.type === 'text') {
             fullText += chunk.text;
 
@@ -1200,8 +1242,19 @@ export async function chatRoutes(app: FastifyInstance, container: Container) {
               }
             }
 
+            // Bug fix: when card_shell was emitted but card_inference fails to produce a card_type,
+            // we MUST emit a card_error so the frontend can stop the skeleton. Otherwise the
+            // shell renders forever waiting for data that never arrives.
+            if (twoPhaseCardsEnabled && pendingCardId && !bridgeResult.card_inference?.card_type) {
+              sse('card_error', {
+                card_id: pendingCardId,
+                error_code: 'CARD_INFERENCE_FAILED',
+                message: 'Could not infer card type for the shell that was emitted.',
+              });
+            }
+
             // Two-phase card: emit card_data with CFC Phase 2 merged fields
-            if (container.env.FF_TWO_PHASE_CARDS && pendingCardId && bridgeResult.card_inference?.card_type) {
+            if (twoPhaseCardsEnabled && pendingCardId && bridgeResult.card_inference?.card_type) {
               // Safe fallback: if CFC Phase 1 wasn't collected (e.g. default directive path),
               // create an empty CollectedCardFields so Phase 2 still works
               const phase1Fields = bridgeResult.collected_card_fields ?? {
@@ -1246,6 +1299,17 @@ export async function chatRoutes(app: FastifyInstance, container: Container) {
                   const builderSymbols = bridgeResult.enriched_context?.tickers?.length
                     ? bridgeResult.enriched_context.tickers.map((t: any) => typeof t === 'string' ? t : t.ticker ?? t) as string[]
                     : Object.keys((resolvedMarketData ?? shellMarketData ?? {}) as Record<string, unknown>);
+
+                  // Fallback: extract ticker from AI card data when NER + market data both miss
+                  // This prevents chart builders from being skipped when the AI already identified the symbol
+                  if (builderSymbols.length === 0) {
+                    const aiTicker = (mergedData.ticker ?? mergedData.symbol ?? mergedData.stock) as string | undefined;
+                    if (aiTicker && typeof aiTicker === 'string' && aiTicker.length <= 10) {
+                      builderSymbols.push(aiTicker.toUpperCase());
+                      request.log.info({ aiTicker, cardType }, '[stream] Extracted ticker from AI card data as builder fallback');
+                    }
+                  }
+
                   if (builderSymbols.length > 0 || !['stock_analysis', 'comparison_table', 'momentum_scan', 'risk_analysis', 'performance_report', 'chart_candlestick', 'chart_ohlc', 'chart_heikin_ashi', 'chart_renko', 'chart_kagi', 'chart_footprint'].includes(cardType)) {
                     const aiNarrative: Record<string, unknown> = {};
                     for (const key of ['summary', 'analysis', 'key_drivers', 'key_risks', 'opportunities', 'action_suggestion']) {
@@ -1301,6 +1365,9 @@ export async function chatRoutes(app: FastifyInstance, container: Container) {
               : bridgeResult.state;
 
             // Persist assistant message with extracted display text (not raw JSON)
+            // Bug fix (P0-1): persistence failure was silently swallowed → user saw a normal
+            // completion but the message was never stored. Track success and surface it.
+            let persistedOk = true;
             try {
               await container.conversationRepo.addMessage({
                 conversationId: conversationId!,
@@ -1311,7 +1378,8 @@ export async function chatRoutes(app: FastifyInstance, container: Container) {
                 sessionState: JSON.stringify(finalState),
               });
             } catch (e) {
-              request.log.warn({ err: e }, '[stream] Failed to persist assistant message');
+              persistedOk = false;
+              request.log.error({ err: e, conversationId, traceId: request.traceId }, '[stream] Failed to persist assistant message');
             }
 
             sse('done', {
@@ -1322,6 +1390,7 @@ export async function chatRoutes(app: FastifyInstance, container: Container) {
               display_text: displayText !== fullText ? displayText : undefined,
               card_data: extractedCard ?? null,
               suggested_actions: extractedActions ?? bridgeResult.suggested_actions ?? [],
+              persisted: persistedOk,
             });
             doneEmitted = true;
 
@@ -1353,6 +1422,14 @@ export async function chatRoutes(app: FastifyInstance, container: Container) {
               emotion: ctx.emotion,
             });
           } catch { /* best-effort */ }
+          // Bug fix: emit final state BEFORE done so frontend's state machine stays in sync
+          // with the server's. Symmetric with the normal-completion path above.
+          sse('state', {
+            core_state: bridgeResult.state.core_state,
+            active_flow: bridgeResult.state.active_flow,
+            active_page: bridgeResult.state.active_page,
+            turn_id: bridgeResult.state.turn_id ?? 0,
+          });
           sse('done', { conversation_id: conversationId });
         }
 
@@ -1389,6 +1466,10 @@ export async function chatRoutes(app: FastifyInstance, container: Container) {
         detail: errMsg,
         trace_id: request.traceId,
       });
+      // Bug fix: must always emit `done` so frontend stops the loading skeleton.
+      // Without this, `error` is delivered but the SSE consumer keeps waiting for `done`,
+      // freezing the UI until the connection times out.
+      sse('done', { conversation_id: conversationId, error: true });
     }
 
     // ADR-007: Release streaming lock

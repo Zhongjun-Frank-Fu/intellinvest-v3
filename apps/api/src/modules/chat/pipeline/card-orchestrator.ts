@@ -117,9 +117,10 @@ export class CardOrchestrator {
     const title = this.buildCompositeTitle(plan);
 
     // Phase 1: Emit composite shell
-    const compositeShell = createCompositeCardShell(plan.layout, placeholders, title);
-    // Override card_id to use our generated one
-    (compositeShell as { card_id: string }).card_id = cardId;
+    // Bug fix (M30): previously we created the shell, then mutated its (effectively
+    // readonly) card_id via a type cast. Now we pass cardId in directly so no mutation
+    // is needed and the shell stays immutable from the caller's POV.
+    const compositeShell = createCompositeCardShell(plan.layout, placeholders, title, cardId);
 
     yield { type: 'composite_shell', card_id: cardId, shell: compositeShell };
 
@@ -313,6 +314,18 @@ export class CardOrchestrator {
     ctx: OrchestratorContext,
     upstreamData?: Record<string, unknown>,
   ): ResolverContext {
+    // Bug fix (M32): `...params` was spread AFTER the built-in fields, which means a slot
+    // with a malicious or buggy `params: { container: null }` could overwrite the
+    // container reference and crash the resolver. Strip any keys that conflict with
+    // built-in fields before spreading.
+    const RESERVED_KEYS = new Set([
+      'user_id', 'session_id', 'conversation_id', 'card_id', 'slot_id',
+      'intent', 'entities', 'enriched_context', 'upstream_data', 'container',
+    ]);
+    const safeParams: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries(params)) {
+      if (!RESERVED_KEYS.has(k)) safeParams[k] = v;
+    }
     return {
       user_id: ctx.user_id,
       session_id: ctx.session_id,
@@ -324,7 +337,7 @@ export class CardOrchestrator {
       enriched_context: ctx.enriched_context,
       upstream_data: upstreamData,
       container: ctx.container,
-      ...params,
+      ...safeParams,
     } as ResolverContext;
   }
 

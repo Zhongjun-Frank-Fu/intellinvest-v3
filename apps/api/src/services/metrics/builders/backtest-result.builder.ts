@@ -13,6 +13,8 @@ import { registerBuilder, type BuilderParams, type BuilderResult } from '../card
 import type { MetricEngine } from '../metric-engine.js';
 import { BacktestEngine, getStrategyDefinition, listStrategies } from '../../backtest/index.js';
 import type { Bar, BacktestConfig } from '../../backtest/types.js';
+import { BACKTEST_LOOKBACK_DAYS, BACKTEST_MIN_BARS } from '@intellinvest/config';
+import { MarketDataUnavailableError } from '../../market-data-gateway.js';
 
 async function buildBacktestResult(
   params: BuilderParams,
@@ -21,39 +23,21 @@ async function buildBacktestResult(
   const now = new Date().toISOString();
   const symbol = params.symbols[0] ?? 'SPY';
 
-  // ─── 1. Fetch OHLCV Data ──────────────────────────────────────────────
-  const today = new Date().toISOString().split('T')[0]!;
-  const yearAgo = new Date(Date.now() - 365 * 24 * 60 * 60 * 1000).toISOString().split('T')[0]!;
-
-  let rawBars: Array<{ barDate?: string; date?: string; open: unknown; high: unknown; low: unknown; close: unknown; volume?: unknown }> = [];
+  // ─── 1. Fetch OHLCV Data via MarketDataGateway (unified L1/L2/L3 pipeline) ─
+  let rawBars: Array<{ date: string; open: number; high: number; low: number; close: number; volume: number }> = [];
   try {
-    rawBars = await params.container.ohlcvRepo.findBars(symbol, yearAgo, today, 'daily') as typeof rawBars;
-  } catch { /* no data */ }
-
-  // L3 fallback: fetch from API if cache is empty
-  if (rawBars.length < 30) {
-    try {
-      const freshBars = await params.container.marketAdapters.fetchHistoricalBars(symbol, yearAgo, today, 'daily');
-      if (freshBars.length > 0) {
-        await params.container.ohlcvRepo.upsertBars(
-          freshBars.map(b => ({
-            symbol,
-            barDate: b.date,
-            timeframe: 'daily' as const,
-            open: String(b.open),
-            high: String(b.high),
-            low: String(b.low),
-            close: String(b.close),
-            volume: b.volume,
-            source: 'backtest_builder',
-          })),
-        );
-        rawBars = await params.container.ohlcvRepo.findBars(symbol, yearAgo, today, 'daily') as typeof rawBars;
-      }
-    } catch { /* API unavailable */ }
+    const result = await params.container.marketDataGateway.getBars(
+      symbol,
+      BACKTEST_LOOKBACK_DAYS,
+      { timeframe: 'daily' },
+    );
+    rawBars = result.data;
+  } catch (err) {
+    if (!(err instanceof MarketDataUnavailableError)) throw err;
+    // no data anywhere — fall through to insufficient-data branch below
   }
 
-  if (!rawBars || rawBars.length < 30) {
+  if (!rawBars || rawBars.length < BACKTEST_MIN_BARS) {
     return {
       data: {
         summary: params.aiNarrative?.summary ?? 'Insufficient data for backtest.',
@@ -62,7 +46,7 @@ async function buildBacktestResult(
       provenance: [{
         metric_id: 'backtest',
         metric_name: 'Backtest Result',
-        formula: `Insufficient OHLCV data for ${symbol} (${rawBars?.length ?? 0} bars, need ≥ 30)`,
+        formula: `Insufficient OHLCV data for ${symbol} (${rawBars?.length ?? 0} bars, need ≥ ${BACKTEST_MIN_BARS})`,
         inputs_used: {},
         computed_at: now,
         data_source: 'unavailable',
@@ -74,7 +58,7 @@ async function buildBacktestResult(
 
   // Convert to engine Bar format
   const bars: Bar[] = rawBars.map(b => ({
-    date: (b.barDate ?? b.date ?? '') as string,
+    date: b.date,
     open: Number(b.open),
     high: Number(b.high),
     low: Number(b.low),

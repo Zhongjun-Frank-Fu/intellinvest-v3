@@ -24,6 +24,16 @@ export type {
   RawOHLCV,
 } from './market-data-types.js';
 
+// Zod validation schemas for runtime payload validation (adapters → pipeline)
+export {
+  RawQuoteSchema,
+  RawOHLCVSchema,
+  RawMoverSchema,
+  RawSectorPerformanceSchema,
+  RawNewsItemSchema,
+  RawSocialSentimentSchema,
+} from './market-data-types.js';
+
 export type {
   MarketDataAdapter,
   TechnicalIndicatorAdapter,

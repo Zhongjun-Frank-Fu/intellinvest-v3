@@ -53,6 +53,8 @@ import { createTelemetry, type Telemetry } from './utils/telemetry.js';
 import { createAppLogger, toMinimalLogger } from './utils/logger.js';
 import { AnomalyEngine } from './services/anomaly-engine.js';
 import { MetricEngine } from './services/metrics/metric-engine.js';
+import { MarketDataGateway, createMarketDataGateway } from './services/market-data-gateway.js';
+import { MarketCache } from './utils/market-cache.js';
 
 export interface Container {
   env: Env;
@@ -92,6 +94,10 @@ export interface Container {
   aiTaskQueue: IAiTaskQueue;
   broker: BrokerAdapter;
   marketAdapters: MarketAdapterManager;
+  /** Shared L1 cache for market data (LRU + TTL). Injected so routes + gateway + sync share one instance. */
+  marketCache: MarketCache;
+  /** Unified entrypoint for all market data reads/writes with freshness contract. */
+  marketDataGateway: MarketDataGateway;
   aiRateLimiter: IRateLimiter;
   revocationStore?: ITokenRevocationStore;
   sessionStore: ISessionStore;
@@ -273,6 +279,16 @@ export async function createContainer(
     newsdata: env.NEWSDATA_API_KEY ? { apiKey: env.NEWSDATA_API_KEY } : undefined,
   });
 
+  // Shared L1 cache and unified gateway for all market data access
+  const marketCache = new MarketCache(500);
+  const marketDataGateway = createMarketDataGateway({
+    adapters: marketAdapters,
+    marketRepo,
+    ohlcvRepo,
+    cache: marketCache,
+    log: consoleLogger,
+  });
+
   // Wire up AI orchestrator when API keys are available.
   // Register BOTH providers when keys exist; AI_PROVIDER determines which is primary (tried first).
   // This ensures Claude model PromptSpecs work even when AI_PROVIDER=openai, and vice versa.
@@ -358,6 +374,8 @@ export async function createContainer(
     aiTaskQueue,
     broker,
     marketAdapters,
+    marketCache,
+    marketDataGateway,
     aiRateLimiter,
     revocationStore,
     sessionStore,

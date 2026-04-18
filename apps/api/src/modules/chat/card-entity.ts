@@ -223,11 +223,11 @@ export function createCompositeCardShell(
   layout: import('@intellinvest/config').CompositeLayout,
   slots: import('./pipeline/card-event.js').SlotPlaceholder[],
   title: string,
+  /** Optional: provide a pre-generated card_id (for orchestrator path that generates earlier). */
+  cardId?: string,
 ): import('./pipeline/card-event.js').CompositeCardShell {
-  const cardId = createId();
-
   return {
-    card_id: cardId,
+    card_id: cardId ?? createId(),
     card_type: 'composite',
     title,
     status: 'shell',
